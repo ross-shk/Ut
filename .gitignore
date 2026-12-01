@@ -16,3 +16,6 @@ build/tests/
 __pycache__/
 *.pyc
 .jspace/
+
+# AI infrastructure 
+.kilo/
