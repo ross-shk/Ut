@@ -1,0 +1,5 @@
+# v1 tooling runs on Python 3.11+ standard library only.
+# The bundled validator (tools/utpli/validate.py) implements the exact JSON Schema
+# subset used by specs/spec.schema.json, so generation works offline.
+# CI may additionally install the reference validator for cross-checking:
+jsonschema==4.23.0

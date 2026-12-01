@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "module": "pal",
+  "version": "0.1.0",
+  "description": "Platform abstraction layer: windows, events, text, presentation; headless backend is deterministic for tests.",
+  "dependencies": [],
+  "platforms": ["linux", "macos", "windows", "headless"],
+  "types": [],
+  "procedures": [
+    {
+      "name": "PAL_INIT",
+      "summary": "Initialize the PAL backend.",
+      "params": [],
+      "returns": { "type": "int32" },
+      "thread": "any",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Initializes the selected backend. Returns UERR_NONE on success (0 in the v1 headless scaffold). Idempotent; call before other PAL procedures.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_CREATE_WINDOW",
+      "summary": "Create a PAL window.",
+      "description": "The v1 headless scaffold allocates an opaque window header and returns it; real backends create an OS window.",
+      "params": [
+        { "name": "title", "type": "string", "ownership": "borrowed", "description": "Initial UTF-8 window title." },
+        { "name": "width", "type": "int32", "description": "Requested width in pixels." },
+        { "name": "height", "type": "int32", "description": "Requested height in pixels." },
+        { "name": "flags", "type": "int32", "description": "UPAL_* window flags." }
+      ],
+      "returns": { "type": "pointer", "nullable": true, "ownership": "owned", "description": "Opaque window handle, or NULL() if the backend cannot create it." },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Allocates an opaque window header and copies the title. Returns NULL() when no window can be created; delete a non-null result with PAL_DESTROY_WINDOW.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_SHOW_WINDOW",
+      "summary": "Make a PAL window visible.",
+      "params": [
+        { "name": "window", "type": "pointer", "nullable": false, "ownership": "borrowed" }
+      ],
+      "returns": { "type": "void" },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Marks the window visible. Headless records the flag without opening a display.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_HIDE_WINDOW",
+      "summary": "Hide a PAL window.",
+      "params": [
+        { "name": "window", "type": "pointer", "nullable": false, "ownership": "borrowed" }
+      ],
+      "returns": { "type": "void" },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Marks the window hidden. A hidden window still receives explicitly injected events.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_SET_TITLE",
+      "summary": "Set a window title.",
+      "params": [
+        { "name": "window", "type": "pointer", "nullable": false, "ownership": "borrowed" },
+        { "name": "title", "type": "string", "ownership": "borrowed", "description": "UTF-8 title; copied by the callee." }
+      ],
+      "returns": { "type": "void" },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Copies the UTF-8 title into the window header, replacing the previous value.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_PRESENT",
+      "summary": "Present a raster buffer.",
+      "params": [
+        { "name": "pixels", "type": "pointer", "ownership": "borrowed" },
+        { "name": "width", "type": "int32" },
+        { "name": "height", "type": "int32" },
+        { "name": "stride", "type": "int32" },
+        { "name": "window", "type": "pointer", "ownership": "borrowed" }
+      ],
+      "returns": { "type": "void" },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Copies the raster described by (pixels, width, height, stride) to the window. The headless backend records the dimensions and writes a PPM when configured.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_POLL_EVENT",
+      "summary": "Poll for one pending event.",
+      "params": [
+        { "name": "event", "type": "pointer", "ownership": "borrowed", "description": "Caller storage for a PAL event record." }
+      ],
+      "returns": { "type": "int32", "description": "1 when an event was written, 0 when none was pending." },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Never blocks. Copies at most one UEVENT_* record into caller storage and returns 1, or returns 0 if the queue is empty.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_WAIT_EVENT",
+      "summary": "Wait for one event, with a timeout.",
+      "params": [
+        { "name": "event", "type": "pointer", "ownership": "borrowed" },
+        { "name": "timeout", "type": "int32", "description": "Timeout in milliseconds; 0 means poll." }
+      ],
+      "returns": { "type": "int32", "description": "1 on event, 0 on timeout." },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Polls first. On the deterministic headless backend, an empty queue advances the test clock by timeout and returns 0 instead of using wall-clock time.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_NOW_MS",
+      "summary": "Return the monotonic clock in milliseconds.",
+      "params": [],
+      "returns": { "type": "int64" },
+      "thread": "any",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns the backend monotonic clock. Headless starts at 0 and advances only through PAL_WAIT_EVENT and injected events.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_QUIT",
+      "summary": "Request event-loop termination.",
+      "params": [],
+      "returns": { "type": "void" },
+      "thread": "any",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Sets the quit flag. The event loop observes it on its next iteration; no callbacks are invoked from this call.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_DESTROY_WINDOW",
+      "summary": "Destroy a PAL window.",
+      "params": [
+        { "name": "window", "type": "pointer", "nullable": false, "ownership": "transferred" }
+      ],
+      "returns": { "type": "void" },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Releases the window header and all backend resources associated with it. NULL() is rejected in debug builds and ignored in release builds.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_TEXT_MEASURE",
+      "summary": "Measure UTF-8 text.",
+      "params": [
+        { "name": "text", "type": "string", "ownership": "borrowed" },
+        { "name": "size", "type": "int32", "description": "Font size in pixels." }
+      ],
+      "returns": { "type": "int32", "description": "Advance width in pixels." },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns the pixel width of text at the given size. The headless backend uses a fixed 8-pixel advance per byte, which is deterministic for golden tests.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_TEXT_DRAW",
+      "summary": "Draw UTF-8 text into a raster buffer.",
+      "params": [
+        { "name": "pixels", "type": "pointer", "ownership": "borrowed" },
+        { "name": "width", "type": "int32" },
+        { "name": "height", "type": "int32" },
+        { "name": "stride", "type": "int32" },
+        { "name": "text", "type": "string", "ownership": "borrowed" },
+        { "name": "x", "type": "int32" },
+        { "name": "y", "type": "int32" }
+      ],
+      "returns": { "type": "void" },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Draws text into the raster with clipping at the buffer bounds. The headless scaffold records the call; raster glyphs are implemented with the GUI module.",
+      "tests": ["t_pal_basic"]
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [
+    { "name": "UPAL_WINDOW_HIDDEN", "type": "int32", "value": 0, "description": "Create the window hidden." },
+    { "name": "UPAL_WINDOW_SHOWN", "type": "int32", "value": 1, "description": "Create the window visible." },
+    { "name": "UPAL_PRESENT_FLUSH", "type": "int32", "value": 1, "description": "Flush after presenting." },
+    { "name": "UPAL_PRESENT_COPY", "type": "int32", "value": 2, "description": "Copy the raster before presenting." }
+  ],
+  "events": [
+    { "name": "UEVENT_PAINT", "id": 1, "description": "The window needs repainting." },
+    { "name": "UEVENT_QUIT", "id": 2, "description": "The application should quit." },
+    { "name": "UEVENT_RESIZE", "id": 3, "description": "The window was resized." },
+    { "name": "UEVENT_KEY", "id": 4, "description": "Keyboard input." },
+    { "name": "UEVENT_MOUSE", "id": 5, "description": "Pointer input." },
+    { "name": "UEVENT_TIMER", "id": 6, "description": "A timer fired." },
+    { "name": "UEVENT_CLOSE", "id": 7, "description": "The window was requested to close." }
+  ],
+  "generated": [
+    "include/gen_pal_ids.inc",
+    "include/gen_pal_api.inc",
+    "include/gen_pal_types.inc",
+    "src/pal/gen_pal_meta.pli"
+  ],
+  "spec": "specs/pal.json"
+}

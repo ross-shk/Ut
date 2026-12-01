@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utpli.dev/spec.schema.json",
+  "title": "Ut module spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "module",
+    "version",
+    "description",
+    "types",
+    "procedures",
+    "signals",
+    "properties",
+    "constants"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "module": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "description": { "type": "string", "minLength": 1 },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+      "uniqueItems": true
+    },
+    "platforms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/platform" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linux": { "type": "array", "items": { "type": "string" } },
+        "macos": { "type": "array", "items": { "type": "string" } },
+        "windows": { "type": "array", "items": { "type": "string" } },
+        "headless": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "include": { "type": "string", "minLength": 1 },
+    "owners": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "generated": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "spec": { "type": "string", "minLength": 1 },
+    "types": { "type": "array", "items": { "$ref": "#/$defs/type" } },
+    "procedures": { "type": "array", "items": { "$ref": "#/$defs/procedure" } },
+    "signals": { "type": "array", "items": { "$ref": "#/$defs/signal" } },
+    "properties": { "type": "array", "items": { "$ref": "#/$defs/property" } },
+    "constants": { "type": "array", "items": { "$ref": "#/$defs/constant" } },
+    "events": { "type": "array", "items": { "$ref": "#/$defs/event" } }
+  },
+  "$defs": {
+    "platform": { "enum": ["linux", "macos", "windows", "headless"] },
+    "stability": { "enum": ["experimental", "stable", "deprecated", "internal"] },
+    "thread": { "enum": ["gui", "any", "worker"] },
+    "ownership": { "enum": ["owned", "borrowed", "transferred"] },
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "typeRef": {
+      "type": "string",
+      "pattern": "^(void|int32|int64|bool|float64|pointer|string|callback:U(SLOT|EVENT)|enum:[A-Za-z][A-Za-z0-9_]*|U[A-Za-z0-9_]+\\*?)$"
+    },
+    "param": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]*$" },
+        "type": { "$ref": "#/$defs/typeRef" },
+        "nullable": { "type": "boolean", "default": false },
+        "ownership": { "$ref": "#/$defs/ownership" },
+        "byvalue": { "type": "boolean", "default": false },
+        "optional": { "type": "boolean", "default": false },
+        "description": { "type": "string" }
+      }
+    },
+    "returns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/typeRef" },
+        "nullable": { "type": "boolean", "default": false },
+        "ownership": { "$ref": "#/$defs/ownership" },
+        "description": { "type": "string" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^UERR_[A-Z0-9_]+$" },
+        "description": { "type": "string" }
+      }
+    },
+    "deprecated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["since", "replacement"],
+      "properties": {
+        "since": { "$ref": "#/$defs/semver" },
+        "replacement": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string" }
+      }
+    },
+    "procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "summary",
+        "params",
+        "returns",
+        "thread",
+        "platforms",
+        "since",
+        "stability",
+        "semantics",
+        "tests"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^(U|PAL)[A-Z0-9_]+$" },
+        "summary": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
+        "returns": { "$ref": "#/$defs/returns" },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/error" } },
+        "thread": { "$ref": "#/$defs/thread" },
+        "platforms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/platform" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "since": { "$ref": "#/$defs/semver" },
+        "stability": { "$ref": "#/$defs/stability" },
+        "deprecated": { "$ref": "#/$defs/deprecated" },
+        "semantics": { "type": "string", "minLength": 1 },
+        "preconditions": { "type": "array", "items": { "type": "string" } },
+        "postconditions": { "type": "array", "items": { "type": "string" } },
+        "reentrant": { "type": "boolean", "default": true },
+        "tests": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^t_[a-z0-9_]+$" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "examples": { "type": "array", "items": { "type": "string" } },
+        "complexity": { "type": "string" }
+      }
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "id", "params", "argsStruct", "emit", "since"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]*$" },
+        "owner": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
+        "id": { "type": "integer", "minimum": 1 },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
+        "argsStruct": { "type": "string", "pattern": "^U[A-Z0-9_]+_ARGS$" },
+        "emit": { "enum": ["direct", "queued"] },
+        "description": { "type": "string" },
+        "since": { "$ref": "#/$defs/semver" },
+        "platforms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/platform" },
+          "uniqueItems": true
+        },
+        "deprecated": { "$ref": "#/$defs/deprecated" }
+      }
+    },
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "type", "getter", "readOnly", "since"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]*$" },
+        "owner": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
+        "type": { "$ref": "#/$defs/typeRef" },
+        "getter": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "setter": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "notify": { "type": ["string", "null"] },
+        "default": {},
+        "readOnly": { "type": "boolean" },
+        "description": { "type": "string" },
+        "since": { "$ref": "#/$defs/semver" },
+        "deprecated": { "$ref": "#/$defs/deprecated" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "readOnly": { "const": false } },
+            "required": ["readOnly"]
+          },
+          "then": { "required": ["setter"] }
+        }
+      ]
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
+        "kind": { "enum": ["handle", "value", "enum", "alias"] },
+        "description": { "type": "string" },
+        "tag": { "type": "integer", "minimum": 1 },
+        "destructor": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "parentOwned": { "type": "boolean", "default": false },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+        "values": { "type": "array", "items": { "$ref": "#/$defs/enumValue" } },
+        "target": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
+        "since": { "$ref": "#/$defs/semver" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "kind": { "const": "handle" } },
+            "required": ["kind"]
+          },
+          "then": { "required": ["tag", "destructor"] }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "const": "value" } },
+            "required": ["kind"]
+          },
+          "then": {
+            "required": ["fields"],
+            "properties": { "fields": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "const": "enum" } },
+            "required": ["kind"]
+          },
+          "then": {
+            "required": ["values"],
+            "properties": { "values": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "const": "alias" } },
+            "required": ["kind"]
+          },
+          "then": { "required": ["target"] }
+        }
+      ]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]*$" },
+        "type": { "$ref": "#/$defs/typeRef" },
+        "description": { "type": "string" }
+      }
+    },
+    "enumValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "value": { "type": "integer" },
+        "description": { "type": "string" }
+      }
+    },
+    "constant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "value"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "type": { "enum": ["int32", "int64", "bool"] },
+        "value": {
+          "oneOf": [
+            { "type": "integer" },
+            { "type": "boolean" }
+          ]
+        },
+        "description": { "type": "string" },
+        "since": { "$ref": "#/$defs/semver" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "id"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^UEVENT_[A-Z0-9_]+$" },
+        "id": { "type": "integer", "minimum": 1 },
+        "description": { "type": "string" },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" } }
+      }
+    }
+  }
+}

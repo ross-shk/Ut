@@ -1,0 +1,36 @@
+/* t_utcore_uobject_new.pli — first utcore exemplar test.
+   Spec: specs/utcore.json. Prints PASS t_utcore_uobject_new on success. */
+T_UTCORE_UOBJECT_NEW: PROCEDURE OPTIONS(MAIN);
+  DCL UOBJECT_NEW ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
+  DCL UOBJECT_DELETE ENTRY(POINTER) EXTERNAL;
+  DCL UOBJECT_TAG ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
+  DCL UOBJ_TAG_OBJECT FIXED BIN(31) INITIAL(1);
+  DCL H POINTER;
+  DCL CHILD POINTER;
+
+  ON ERROR BEGIN;
+    PUT SKIP LIST('FAIL t_utcore_uobject_new: unexpected condition');
+    STOP;
+  END;
+
+  H = UOBJECT_NEW(NULL());
+  IF H = NULL() THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_uobject_new: null handle');
+    STOP;
+  END;
+  IF UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_uobject_new: wrong tag');
+    STOP;
+  END;
+  CHILD = UOBJECT_NEW(H);
+  IF CHILD = NULL() THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_uobject_new: null child');
+    STOP;
+  END;
+  IF UOBJECT_TAG(CHILD) ^= UOBJ_TAG_OBJECT THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_uobject_new: wrong child tag');
+    STOP;
+  END;
+  CALL UOBJECT_DELETE(H);
+  PUT SKIP LIST('PASS t_utcore_uobject_new');
+END T_UTCORE_UOBJECT_NEW;

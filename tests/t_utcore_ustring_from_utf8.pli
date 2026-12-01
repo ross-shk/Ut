@@ -1,0 +1,32 @@
+/* t_utcore_ustring_from_utf8.pli — second utcore exemplar test.
+   Spec: specs/utcore.json. Prints PASS t_utcore_ustring_from_utf8 on success. */
+T_UTCORE_USTRING_FROM_UTF8: PROCEDURE OPTIONS(MAIN);
+  DCL USTRING_FROM_UTF8 ENTRY(CHAR(*) VARYING) RETURNS(POINTER) EXTERNAL;
+  DCL USTRING_DELETE ENTRY(POINTER) EXTERNAL;
+  DCL USTRING_LENGTH ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
+  DCL USTRING_COPY_TO ENTRY(POINTER, CHAR(*) VARYING) EXTERNAL;
+  DCL S POINTER;
+  DCL BUF CHAR(32) VARYING;
+
+  ON ERROR BEGIN;
+    PUT SKIP LIST('FAIL t_utcore_ustring_from_utf8: unexpected condition');
+    STOP;
+  END;
+
+  S = USTRING_FROM_UTF8('hello');
+  IF S = NULL() THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_ustring_from_utf8: null handle');
+    STOP;
+  END;
+  IF USTRING_LENGTH(S) ^= 5 THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_ustring_from_utf8: wrong byte length');
+    STOP;
+  END;
+  CALL USTRING_COPY_TO(S, BUF);
+  IF BUF ^= 'hello' THEN DO;
+    PUT SKIP LIST('FAIL t_utcore_ustring_from_utf8: wrong bytes');
+    STOP;
+  END;
+  CALL USTRING_DELETE(S);
+  PUT SKIP LIST('PASS t_utcore_ustring_from_utf8');
+END T_UTCORE_USTRING_FROM_UTF8;

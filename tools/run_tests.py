@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Headless-first test harness (§7.3).
+
+Discovers tests/t_*.pli, links them with module objects plus the selected backend,
+runs with a timeout and a clean environment, and checks for an exact PASS line
+and the absence of FAIL. Parallel runs are buffered and reported in sorted order.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import os
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from build import PLI, ROOT, pli_env, sources
+
+LOGDIR = ROOT / "build" / "test-logs"
+BINDIR = ROOT / "build" / "tests"
+DEFAULT_TIMEOUT = 30
+
+
+@dataclass
+class Result:
+    name: str
+    ok: bool
+    output: str
+    skipped: bool = False
+
+
+def run_command(cmd: list[str], timeout: int):
+    import subprocess
+    try:
+        return subprocess.run(cmd, env=pli_env(), capture_output=True, text=True,
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+
+
+def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool) -> Result:
+    name = test.stem
+    LOGDIR.mkdir(parents=True, exist_ok=True)
+    BINDIR.mkdir(parents=True, exist_ok=True)
+    binary = BINDIR / name
+    cmd = [PLI, str(test), *(str(p) for p in link), "-o", str(binary)]
+    compiled = run_command(cmd, timeout)
+    if compiled is None or compiled.returncode != 0:
+        detail = "" if compiled is None else compiled.stderr.strip()[:2000]
+        return Result(name, False, f"compile failed: {detail}")
+    env = pli_env()
+    env["UTPLI_BACKEND"] = backend
+    import subprocess
+    try:
+        executed = subprocess.run([str(binary)], env=env, capture_output=True,
+                                  text=True, timeout=timeout)
+        output = (executed.stdout + executed.stderr).strip()
+        ok = executed.returncode == 0 and f"PASS {name}" in output and "FAIL" not in output
+    except subprocess.TimeoutExpired:
+        output = f"timeout after {timeout}s"
+        ok = False
+    log = LOGDIR / f"{name}.log"
+    log.write_text(output + "\n", encoding="utf-8")
+    if ok and not keep:
+        log.unlink(missing_ok=True)
+    return Result(name, ok, output)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Ut test harness")
+    parser.add_argument("--backend", default="headless",
+                        choices=["headless", "wayland", "cocoa", "win32"])
+    parser.add_argument("--filter", help="substring match on test names")
+    parser.add_argument("--test", help="run exactly this test name")
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--keep", action="store_true", help="keep logs on success")
+    parser.add_argument("--stress", action="store_true", help="select t_stress_* tests")
+    parser.add_argument("--update-goldens", help="reserved for golden-image tests")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
+    args = parser.parse_args()
+
+    tests = sorted((ROOT / "tests").glob("t_*.pli"))
+    if args.stress:
+        tests = [t for t in tests if t.stem.startswith("t_stress_")]
+    if args.filter:
+        tests = [t for t in tests if args.filter in t.stem]
+    if args.test:
+        tests = [t for t in tests if t.stem == args.test]
+    if not tests:
+        print("no tests matched", file=sys.stderr)
+        return 1
+
+    link = sources(args.backend)
+    start = time.monotonic()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = {pool.submit(run_one, t, link, args.backend, args.timeout, args.keep): t
+                   for t in tests}
+        results = [future.result() for future in futures]  # completed, but report sorted below
+    by_name = {r.name: r for r in results}
+    elapsed = time.monotonic() - start
+
+    passed = failed = skipped = 0
+    for test in tests:
+        result = by_name[test.stem]
+        if result.skipped:
+            skipped += 1
+            print(f"SKIP {result.name}: {result.output}")
+        elif result.ok:
+            passed += 1
+            if args.verbose:
+                print(result.output)
+        else:
+            failed += 1
+            print(f"FAIL {result.name}: {result.output}", file=sys.stderr)
+    print(f"PASS {passed}, FAIL {failed}, SKIP {skipped}, {elapsed:.2f}s")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

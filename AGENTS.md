@@ -2,9 +2,10 @@
 
 ## What this repo is
 
-- Documentation-only workspace, not a git repo. Only `PLAN.md`, `AI-IMPLEMENTATION.md`, and `docs/` exist; no `src/`, `tests/`, `specs/`, `tools/`, `ci/`, manifests, or lockfiles.
+- Spec-driven workspace with a bootstrapped M0 infrastructure: `specs/` (schema + pal/utcore), `tools/` (generator, build, test harness, metrics), `ci/` gates, generated `include/gen_*` and `src/*/gen_*`, `src/utcore/`, `platform/pal.pli`, `tests/`, and `examples/`. The full widget/GUI modules are still future phases.
 - `PLAN.md` is the authoritative architecture/phase plan and verified compiler baseline (Appendix A, P1–P37). `AI-IMPLEMENTATION.md` owns spec schema, generator, CI, docs generation, and agent workflow. Keep both in sync via `AI-IMPLEMENTATION.md` Appendix B.
-- `docs/pl_i_zos_6_2_language_reference.txt` is PL/I semantic truth; `docs/programming.md` and `docs/builtins.md` are compiler references; `docs/qt6-modules.md` defines Qt scope.
+- Specs are the source of truth. Generated files are never hand-edited; fix the spec or generator and regenerate. `build/gen_manifest.json` is the committed drift record.
+- `docs/pl_i_zos_6_2_language_reference.txt` is PL/I semantic truth; `docs/programming.md` and `docs/builtins.md` are compiler references; `docs/qt6-modules.md` defines Qt scope; `docs/compiler-baseline.md` and `docs/design/generator.md` record the bootstrap.
 - The `examples/...` and `docs/GRAMMAR-COVERAGE.md` links inside `docs/programming.md` point to the compiler repo; they are not in this workspace. Do not chase them.
 
 ## Design facts that change the work
@@ -52,7 +53,8 @@ consistency, even though they refer to Qt features Ut does not implement.
 
 ## Compiler and tool facts
 
-- Compiler is `pli` at `/Users/yarro/.local/bin/pli`. Use `pli --fsyntax-only file.pli` for semantic checks and `pli file.pli -o bin && ./bin` to run. The `pli_rtplat.bc` target-triple warning is harmless.
+- Compiler is `pli` at `/Users/yarro/.local/bin/pli` (not on default PATH; set `PLI_BIN` or extend PATH). Use `pli --fsyntax-only file.pli` for semantic checks and `pli file.pli -o bin && ./bin` to run. The `pli_rtplat.bc` target-triple warning is harmless.
+- PAL procedures deliberately keep `PAL_*` names; the schema permits that exception only in `specs/pal.json` (see `AI-IMPLEMENTATION.md` §3.9).
 - PL/I snippets use one leading space, start in column 2, and stop before column 72; `pli` enforces this.
 - C interop: `OPTIONS(LINKAGE(SYSTEM))` plus `EXTERNAL('ExactName')`; never `OPTIONS(ASM)` or `ENTRY('name')`. C→PL/I calls with pointer parameters crash; PL/I entry variables are not C function pointers.
 
@@ -67,6 +69,7 @@ consistency, even though they refer to Qt features Ut does not implement.
 
 ## Verification here
 
-- No verification scripts exist. Commands such as `python3 tools/utpligen.py ...` and `./ci/check.sh` in `AI-IMPLEMENTATION.md` §10.1 describe future tooling and will fail today.
-- When editing the docs: keep fences balanced; parse every JSON block and validate it against the schema in `AI-IMPLEMENTATION.md` Appendix A; compile key PL/I snippets with `pli --fsyntax-only` and run them where possible.
+- Verification scripts exist and work: `python3 tools/utpligen.py lint --specs specs`, `generate`, `check`, `docs`; `python3 tools/run_tests.py --backend headless`; `python3 tools/build.py --check`; `./ci/check.sh` (full gate); `./ci/check_spec.sh` (spec subset). Set `PLI_BIN` if `pli` is not on PATH.
+- When editing the docs: keep fences balanced; parse every JSON block and validate it against `specs/spec.schema.json` (Appendix A); compile key PL/I snippets with `pli --fsyntax-only` and run them where possible.
 - In `AI-IMPLEMENTATION.md` §3.11, the `utcore` excerpt is intentionally lint-incomplete; the `utwidgets` excerpt is schema-valid and semantically coherent. Keep those notes accurate.
+- Real backends (Wayland/Cocoa/Win32) and most GUI modules are not implemented yet; the headless PAL in `platform/pal.pli` is a deterministic scaffold.

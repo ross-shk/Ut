@@ -1,0 +1,18 @@
+# Generated/transient build artifacts. The committed manifest is the exception:
+# build/gen_manifest.json is the reproducibility record, not a cache.
+build/*
+!build/gen_manifest.json
+
+# Compiler and test scratch files.
+*.o
+*.obj
+*.ll
+*.bc
+a.out
+a.exe
+build/tests/
+
+# Python bytecode and local workspace state.
+__pycache__/
+*.pyc
+.jspace/

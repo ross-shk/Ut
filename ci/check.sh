@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Local and CI gate (AI-IMPLEMENTATION.md §8.1). A red gate blocks merge.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+PLI_BIN="${PLI_BIN:-pli}"
+PYTHON="${PYTHON:-python3}"
+export PLI_BIN
+
+echo "== spec lint =="
+"$PYTHON" tools/utpligen.py lint --specs specs
+
+echo "== generated drift =="
+"$PYTHON" tools/utpligen.py check --specs specs --out build/gen-check
+
+echo "== docs drift =="
+rm -rf build/docs-check
+"$PYTHON" tools/utpligen.py docs --specs specs --out build/docs-check
+diff -ru docs/api build/docs-check
+
+echo "== forbidden tokens =="
+matches="$(grep -RInE --include='*.pli' --include='*.inc' \
+  '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|%DECLARE|%ACTIVATE' \
+  src include examples tests platform || true)"
+if [ -n "$matches" ]; then
+  printf '%s\n' "$matches" >&2
+  echo "forbidden token found" >&2
+  exit 1
+fi
+
+echo "== compile =="
+"$PYTHON" tools/build.py --target host --backend headless --config debug --check
+
+echo "== tests =="
+"$PYTHON" tools/run_tests.py --backend headless
+
+echo "== examples =="
+"$PYTHON" tools/build.py --target host --backend headless --config debug --examples
+
+echo "OK"

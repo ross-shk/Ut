@@ -594,6 +594,11 @@ empty).
 - constants: `UPAL_*` flags (window flags, present flags);
 - tests: `t_pal_*` run on the headless backend.
 
+**Naming exception:** PAL procedures keep the documented `PAL_*` prefix (§3.9), not the
+public `U*` prefix. Appendix A therefore permits `^(U|PAL)[A-Z0-9_]+$` for `procedure.name`,
+and lint rule L021 applies the exception only to the `pal` module. PAL constants and events
+still use `U*` / `UEVENT_*`.
+
 Backend-specific C shims are **not** in the PAL spec. Their C headers live in
 `platform/<os>/` and are audited separately. The shim ABI is private; the public contract is
 the PL/I PAL procedures.
@@ -954,7 +959,7 @@ pointer, and a one-line fix.
 | L018 | No generated output contains aggregate `ENTRY` members (ADR-171). | Use the slot pool. |
 | L019 | No forbidden tokens in source: `PTR`, `OPTIONS(ASM)`, `ENTRY('`, runtime `%DECLARE`/`%ACTIVATE`. | Use `POINTER`, `LINKAGE(SYSTEM)`, `EXTERNAL('`, package-scope `INITIAL` or local `VALUE`. |
 | L020 | Generated file headers/manifest hashes are current. | Regenerate. |
-| L021 | Public names match `^Q[A-Z0-9_]+$`; signals/properties lower camel. | Rename. |
+| L021 | Public names match `^U[A-Z0-9_]+$` (`PAL_*` only in `pal.json`); signals/properties lower camel. | Rename. |
 | L022 | `stability: deprecated` requires `deprecated.since` and `replacement`. | Add. |
 | L023 | No value-type params/returns in v1 public procedures. | Use out-params or handles. |
 | L024 | `errors[].code` exists as a constant in the module or a dependency. | Add the constant. |
@@ -2578,7 +2583,7 @@ the linter (L001–L033).
         "tests"
       ],
       "properties": {
-        "name": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "name": { "type": "string", "pattern": "^(U|PAL)[A-Z0-9_]+$" },
         "summary": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
         "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
@@ -2765,6 +2770,8 @@ the linter (L001–L033).
 
 - `schemaVersion` is `const: 1`. A new schema version ships a new schema file; the generator
   keeps support for the previous version during migration.
+- `procedure.name` permits `PAL_*` in addition to `U*`: the PAL module keeps its documented
+  `PAL_INIT`/`PAL_POLL_EVENT`/… names (§3.9); L021 scopes that exception to `specs/pal.json`.
 - `tests` requires at least one test and a `t_...` name. The linter additionally checks the
   file exists.
 - `property.default` uses the empty schema (`{}`) so it can hold any JSON scalar/array/object;
