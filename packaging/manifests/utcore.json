@@ -26,6 +26,7 @@
     "tests/t_utcore_emit_selfdisconnect.pli",
     "tests/t_utcore_phase1.pli",
     "tests/t_utcore_queued.pli",
+    "tests/t_utcore_queued_arg.pli",
     "tests/t_utcore_uapplication_basic.pli",
     "tests/t_utcore_uobject_new.pli",
     "tests/t_utcore_uobject_register.pli",

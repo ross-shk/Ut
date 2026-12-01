@@ -8,12 +8,16 @@ T_UTCORE_ABI: procedure options(MAIN);
     stop;
   end;
 
-  if UOBJECT_ABI_VERSION() ^= 2 then do;
+  if UOBJECT_ABI_VERSION() ^= UABI_VERSION then do;
     put skip list('FAIL t_utcore_abi: version');
     stop;
   end;
   if UOBJECT_HAS_CAPABILITY('queued-signals') ^= 1 then do;
-    put skip list('FAIL t_utcore_abi: capability');
+    put skip list('FAIL t_utcore_abi: queued capability');
+    stop;
+  end;
+  if UOBJECT_HAS_CAPABILITY('abi-versioning') ^= 1 then do;
+    put skip list('FAIL t_utcore_abi: abi capability');
     stop;
   end;
 

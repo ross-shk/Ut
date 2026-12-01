@@ -1270,7 +1270,8 @@
             "stability": "stable",
             "semantics": "Queues a signal emission for later delivery by the event loop.",
             "tests": [
-                "t_utcore_queued"
+                "t_utcore_queued",
+                "t_utcore_queued_arg"
             ]
         },
         {
@@ -1291,7 +1292,8 @@
             "stability": "stable",
             "semantics": "Delivers all queued signal emissions.",
             "tests": [
-                "t_utcore_queued"
+                "t_utcore_queued",
+                "t_utcore_queued_arg"
             ]
         },
         {
