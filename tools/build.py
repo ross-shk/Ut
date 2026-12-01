@@ -11,6 +11,7 @@ import argparse
 import os
 import subprocess
 import sys
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,13 +64,58 @@ def sqlite_link_args() -> list[str]:
             return args
     return ["-lsqlite3"]
 
+def backend_link_args(backend: str) -> list[str]:
+    args: list[str] = []
+    if backend == "x11":
+        libs = []
+        if shutil.which("pkg-config") is not None:
+            try:
+                libs = subprocess.check_output(
+                    ["pkg-config", "--libs", "x11"], text=True).split()
+            except subprocess.CalledProcessError:
+                libs = []
+        if not libs:
+            for libdir in ("/opt/homebrew/lib", "/opt/X11/lib"):
+                if Path(libdir).is_dir():
+                    libs += ["-L", libdir]
+            libs += ["-lX11"]
+        split_libs = []
+        for token in libs:
+            if token.startswith("-L") and len(token) > 2:
+                split_libs += ["-L", token[2:]]
+            else:
+                split_libs.append(token)
+        args += split_libs
+    args += sqlite_link_args()
+    return args
+
 def c_object_path(source: Path, outdir: Path) -> Path:
     return outdir / (source.stem + ".o")
 
 def compile_c(source: Path, outdir: Path) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
     obj = c_object_path(source, outdir)
-    result = subprocess.run(["cc", "-c", str(source), "-o", str(obj)], capture_output=True, text=True)
+    cmd = ["cc", "-c"]
+    cflags = []
+    if shutil.which("pkg-config") is not None:
+        try:
+            cflags = subprocess.check_output(
+                ["pkg-config", "--cflags", "x11"], text=True).split()
+        except subprocess.CalledProcessError:
+            cflags = []
+    split_cflags = []
+    for token in cflags:
+        if (token.startswith("-I") or token.startswith("-L")) and len(token) > 2:
+            split_cflags += [token[:2], token[2:]]
+        else:
+            split_cflags.append(token)
+    if not split_cflags:
+        for inc in ("/opt/homebrew/include", "/opt/X11/include", "/usr/include"):
+            if Path(inc).is_dir():
+                split_cflags += ["-I", inc]
+    cmd += split_cflags
+    cmd += [str(source), "-o", str(obj)]
+    result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         print(f"FAIL {source.relative_to(ROOT)}", file=sys.stderr)
         print(result.stderr.strip()[:2000], file=sys.stderr)
@@ -135,7 +181,7 @@ def compile_examples(backend: str, *, execute: bool = True) -> int:
     examples = sorted((ROOT / "examples").glob("*.pli"))
     for example in examples:
         binary = outdir / example.stem
-        cmd = [PLI, str(example), *(str(p) for p in link), "-o", str(binary)] + sqlite_link_args()
+        cmd = [PLI, str(example), *(str(p) for p in link), "-o", str(binary)] + backend_link_args(backend)
         result = run(cmd)
         if result.returncode != 0:
             failures += 1

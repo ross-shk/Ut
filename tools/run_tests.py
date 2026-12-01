@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from build import PLI, ROOT, pli_env, sources, ensure_c_objects, sqlite_link_args
+from build import PLI, ROOT, pli_env, sources, ensure_c_objects, backend_link_args
 
 LOGDIR = ROOT / "build" / "test-logs"
 BINDIR = ROOT / "build" / "tests"
@@ -45,7 +45,7 @@ def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool
     LOGDIR.mkdir(parents=True, exist_ok=True)
     BINDIR.mkdir(parents=True, exist_ok=True)
     binary = BINDIR / name
-    cmd = [PLI, str(test), *(str(p) for p in link), "-o", str(binary)] + sqlite_link_args()
+    cmd = [PLI, str(test), *(str(p) for p in link), "-o", str(binary)] + backend_link_args(backend)
     compiled = run_command(cmd, timeout)
     if compiled is None or compiled.returncode != 0:
         detail = "" if compiled is None else compiled.stderr.strip()[:2000]

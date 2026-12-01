@@ -37,6 +37,9 @@ fi
 
 echo "== compile =="
 "$PYTHON" tools/build.py --target host --backend headless --config debug --check
+"$PYTHON" tools/build.py --target host --backend wayland --config debug --check
+"$PYTHON" tools/build.py --target host --backend cocoa --config debug --check
+"$PYTHON" tools/build.py --target host --backend win32 --config debug --check
 "$PYTHON" tools/build.py --target host --backend x11 --config debug --check
 
 echo "== tests =="

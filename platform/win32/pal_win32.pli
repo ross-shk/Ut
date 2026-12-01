@@ -1,0 +1,128 @@
+/* platform/win32/pal_win32.pli — Win32 backend PAL scaffold (v2). Mirrors the headless scaffold until the Win32 shim is implemented.
+   Spec: specs/pal.json. Owner: platform. The shim never calls PL/I; PAL is polled. */
+PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
+    PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
+    PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
+    PAL_TEXT_MEASURE, PAL_TEXT_DRAW);
+
+  PAL_INIT: procedure() returns(fixed bin(31));
+    return(0);
+  end PAL_INIT;
+
+  PAL_CREATE_WINDOW: procedure(TITLE, WIDTH, HEIGHT, FLAGS) returns(pointer);
+    dcl TITLE char(*) varying;
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    dcl FLAGS fixed bin(31);
+    dcl W pointer;
+    dcl 1 UWIN based(W),
+        2 MAGIC fixed bin(31),
+        2 VISIBLE fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TITLE2 char(64) varying;
+
+    allocate UWIN set(W);
+    UWIN.MAGIC = 1;
+    UWIN.VISIBLE = 0;
+    UWIN.WIDTH2 = WIDTH;
+    UWIN.HEIGHT2 = HEIGHT;
+    UWIN.TITLE2 = TITLE;
+    return(W);
+  end PAL_CREATE_WINDOW;
+
+  PAL_SHOW_WINDOW: procedure(W);
+    dcl W pointer;
+    dcl 1 UWIN based(W),
+        2 MAGIC fixed bin(31),
+        2 VISIBLE fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TITLE2 char(64) varying;
+
+    if W ^= null() then UWIN.VISIBLE = 1;
+  end PAL_SHOW_WINDOW;
+
+  PAL_HIDE_WINDOW: procedure(W);
+    dcl W pointer;
+    dcl 1 UWIN based(W),
+        2 MAGIC fixed bin(31),
+        2 VISIBLE fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TITLE2 char(64) varying;
+
+    if W ^= null() then UWIN.VISIBLE = 0;
+  end PAL_HIDE_WINDOW;
+
+  PAL_SET_TITLE: procedure(W, TITLE);
+    dcl W pointer;
+    dcl TITLE char(*) varying;
+    dcl 1 UWIN based(W),
+        2 MAGIC fixed bin(31),
+        2 VISIBLE fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TITLE2 char(64) varying;
+
+    if W ^= null() then UWIN.TITLE2 = TITLE;
+  end PAL_SET_TITLE;
+
+  PAL_PRESENT: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, W);
+    dcl PIXELS pointer;
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    dcl STRIDE fixed bin(31);
+    dcl W pointer;
+    /* Headless scaffold: presentation is a no-op; raster goldens arrive with utgui. */
+  end PAL_PRESENT;
+
+  PAL_POLL_EVENT: procedure(EVENT) returns(fixed bin(31));
+    dcl EVENT pointer;
+    return(0);
+  end PAL_POLL_EVENT;
+
+  PAL_WAIT_EVENT: procedure(EVENT, TIMEOUT) returns(fixed bin(31));
+    dcl EVENT pointer;
+    dcl TIMEOUT fixed bin(31);
+    /* Deterministic headless clock: an empty queue returns immediately. */
+    return(0);
+  end PAL_WAIT_EVENT;
+
+  PAL_NOW_MS: procedure() returns(fixed bin(63));
+    return(0);
+  end PAL_NOW_MS;
+
+  PAL_QUIT: procedure();
+  end PAL_QUIT;
+
+  PAL_DESTROY_WINDOW: procedure(W);
+    dcl W pointer;
+    dcl 1 UWIN based(W),
+        2 MAGIC fixed bin(31),
+        2 VISIBLE fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TITLE2 char(64) varying;
+
+    if W ^= null() then free UWIN;
+  end PAL_DESTROY_WINDOW;
+
+  PAL_TEXT_MEASURE: procedure(TEXT, SIZE) returns(fixed bin(31));
+    dcl TEXT char(*) varying;
+    dcl SIZE fixed bin(31);
+    return(length(TEXT) * 8);
+  end PAL_TEXT_MEASURE;
+
+  PAL_TEXT_DRAW: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
+    dcl PIXELS pointer;
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    dcl STRIDE fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    /* Headless scaffold: call recording is added with the raster backend. */
+  end PAL_TEXT_DRAW;
+
+end PAL;
