@@ -53,6 +53,46 @@
       "parentOwned": false,
       "description": "Tagged value container.",
       "since": "0.1.0"
+    },
+    {
+      "name": "USize",
+      "kind": "value",
+      "fields": [
+        {
+          "name": "width",
+          "type": "int32"
+        },
+        {
+          "name": "height",
+          "type": "int32"
+        }
+      ],
+      "description": "Size template.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "URect",
+      "kind": "value",
+      "fields": [
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        },
+        {
+          "name": "width",
+          "type": "int32"
+        },
+        {
+          "name": "height",
+          "type": "int32"
+        }
+      ],
+      "description": "Rect template.",
+      "since": "0.1.0"
     }
   ],
   "procedures": [

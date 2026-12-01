@@ -18,6 +18,9 @@ rm -rf build/docs-check
 "$PYTHON" tools/utpligen.py docs --specs specs --out build/docs-check
 diff -ru docs/api build/docs-check
 
+echo "== lowercase keywords =="
+"$PYTHON" tools/check_lowercase.py
+
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \
   '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|%DECLARE|%ACTIVATE' \

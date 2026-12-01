@@ -3,17 +3,22 @@
   "schemaVersion": 1,
   "specs": {
     "pal": "sha256:9180a1996d166c9e3fba449f753de0b856e7a891973d1300a9b49bf04161ccc9",
-    "utcore": "sha256:5ac425d4b8830422d24a9119edecfedaf30268dde67c4fe6cf26646f1c94c09e"
+    "utcore": "sha256:59b81888fa8df2eed78b99645c389fae61b392cf60d7aa1b5c5266be9d58b66f",
+    "utgui": "sha256:a59b5b8a296a245c44f39a06dd2fec477d691b26dc2f3a8e356cf4e9e95893e5"
   },
   "files": {
     "include/gen_pal_api.inc": "sha256:b404c9e2d2fddaabcbd57f72b72c6ca2c22c47e969201f05f2e02498e24d1a1c",
     "include/gen_pal_ids.inc": "sha256:3ae915aad2aba2d9be6d8f47532e8db7a7b2af2992137abc6f6c5908ca3c89b5",
     "include/gen_pal_types.inc": "sha256:f8e93ba8943b5881017920ba15d6d4e0af7ee615093315c3a351c3e036c0bb3b",
-    "include/gen_utcore_api.inc": "sha256:e0b9cbe2d49d55c1f0bb4ae2ca2c8e46b37fc6cd60b5b4414156ec2b77f89cd8",
-    "include/gen_utcore_ids.inc": "sha256:a07af935884eabc438fbecc7753a4067a120c98d2e3b673572f490c521371bfd",
-    "include/gen_utcore_types.inc": "sha256:a817cbd7fd6d6bf6482bf0b0bc626392ada36dcd61c0ff9a0e9fcac5a3717635",
+    "include/gen_utcore_api.inc": "sha256:0f3a5f5bd621585418534755b7013c191abb1b61733389f46c6792a5e6867001",
+    "include/gen_utcore_ids.inc": "sha256:16930b7551acc9fcf1797fb98e18ec8cbde69adb2e1310129ab5c5353f8f29fd",
+    "include/gen_utcore_types.inc": "sha256:bdfdd56a517392fd046e136938ea5665b4180c9bac1768c73130102cac78e5a0",
+    "include/gen_utgui_api.inc": "sha256:9e2675fda52a5a848cc5cf15b505dde33c909c47f72c6eb001d6f40bf2b3e60b",
+    "include/gen_utgui_ids.inc": "sha256:e30fc3fabf933b0371db02863769f87ba9f77252fda6ee10a6e0d49c81395356",
+    "include/gen_utgui_types.inc": "sha256:005532c391d49c1d5f3fe2edfc51d10f2f21139f8c30c1f9cb312b16d0e5643e",
     "src/pal/gen_pal_meta.pli": "sha256:3e2950a8e1645a3bd4570166bf9550153bdcc6f6048546e8cc38154d16479af2",
-    "src/utcore/gen_utcore_meta.pli": "sha256:f183e03957cadacac55c99e5c392c0ae7535b70ccaf9aca6b175b9b42f5a0ef2",
-    "src/utcore/gen_utslots.pli": "sha256:95f9b9c24a877ccfd50d87c387074b2aa85a3cb3480e717ac8dcc46a7f629cd4"
+    "src/utcore/gen_utcore_meta.pli": "sha256:9b576e58a5c36220acee39fc033c714a738f4e858d7fea0b64d215f983602c36",
+    "src/utcore/gen_utslots.pli": "sha256:84d87699980dd8e832df7bcca8bebfc8bd373113e4d5231a757eb0d93f96e8c3",
+    "src/utgui/gen_utgui_meta.pli": "sha256:e5c5d72113f4db73a3240d1657d20c65a1e88b4ac414b5d3d2473c6bd097645b"
   }
 }

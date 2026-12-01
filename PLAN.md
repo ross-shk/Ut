@@ -223,6 +223,7 @@ the supported paths.
 4. Keep a `docs/compiler-issues.md` log: issue link, minimal repro, affected modules/phases,
    status, and the exact test that will unblock it.
 5. Pin the compiler version/commit used by CI; record it in `docs/compiler-baseline.md`.
+6. PL/I keywords, types, and builtins are written in lowercase in all source and generated code; identifiers and quoted strings keep their case (enforced by `tools/check_lowercase.py`).
 
 ### 2.5 Platform ABI reality: the shim is required
 

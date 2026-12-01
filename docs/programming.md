@@ -1424,6 +1424,21 @@ keeping a transcript while reading a field.
  put data(config);   /* echoes it back */
 ```
 
+### PL/I keyword case
+
+All PL/I keywords, type names, and built-in functions are written in lowercase. Identifiers,
+quoted strings, comments, and preprocessor directives keep their original case. Generated
+files follow the same rule.
+
+```pli
+ utgui: package exports(ucolor_rgb);
+   ucolor_rgb: procedure(r, g, b) returns(fixed bin(31));
+     dcl r fixed bin(31);
+     return(r * 65536 + g * 256 + b);
+   end ucolor_rgb;
+ end utgui;
+```
+
 ### Files & records
 
 A file is a scalar name, not data: `dcl f file;` declares one file, and a

@@ -4,3 +4,5 @@
 %XINCLUDE 'gen_pal_ids.inc';
 %XINCLUDE 'gen_utcore_ids.inc';
 %XINCLUDE 'gen_utcore_types.inc';
+%XINCLUDE 'gen_utgui_ids.inc';
+%XINCLUDE 'gen_utgui_types.inc';

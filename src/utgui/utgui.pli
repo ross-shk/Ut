@@ -1,0 +1,804 @@
+/* utgui/utgui.pli — Geometry, colors, fonts, painting, images. */
+UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR_BLUE, UCOLOR_ALPHA,
+    UFONT_NEW, UFONT_DELETE, UFONT_FAMILY, UFONT_SET_FAMILY, UFONT_POINT_SIZE, UFONT_SET_POINT_SIZE, UFONT_WEIGHT, UFONT_SET_WEIGHT, UFONT_ITALIC, UFONT_SET_ITALIC,
+    UPEN_NEW, UPEN_DELETE, UPEN_COLOR, UPEN_SET_COLOR, UPEN_WIDTH, UPEN_SET_WIDTH,
+    UBRUSH_NEW, UBRUSH_DELETE, UBRUSH_COLOR, UBRUSH_SET_COLOR,
+    UIMAGE_NEW, UIMAGE_DELETE, UIMAGE_WIDTH, UIMAGE_HEIGHT, UIMAGE_STRIDE, UIMAGE_BITS, UIMAGE_FILL, UIMAGE_SAVE_PPM,
+    UPAINTER_BEGIN, UPAINTER_END, UPAINTER_SET_PEN, UPAINTER_SET_BRUSH, UPAINTER_SET_FONT, UPAINTER_SET_CLIP_RECT, UPAINTER_TRANSLATE, UPAINTER_FILL_RECT, UPAINTER_DRAW_RECT, UPAINTER_DRAW_LINE, UPAINTER_DRAW_IMAGE, UPAINTER_DRAW_TEXT,
+    UTEXT_WIDTH, UTEXT_HEIGHT, UTEXT_ASCENT, UTEXT_DESCENT);
+
+  dcl PAL_TEXT_MEASURE entry(char(*) varying, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), char(*) varying, fixed bin(31), fixed bin(31)) external;
+
+  /* Color */
+  UCOLOR_RGB: procedure(R, G, B) returns(fixed bin(31));
+    dcl R fixed bin(31); dcl G fixed bin(31); dcl B fixed bin(31);
+    return(R * 65536 + G * 256 + B);
+  end UCOLOR_RGB;
+
+  UCOLOR_RGBA: procedure(R, G, B, A) returns(fixed bin(31));
+    dcl R fixed bin(31); dcl G fixed bin(31); dcl B fixed bin(31); dcl A fixed bin(31);
+    return(R * 65536 + G * 256 + B);
+  end UCOLOR_RGBA;
+
+  UCOLOR_RED: procedure(C) returns(fixed bin(31));
+    dcl C fixed bin(31);
+    dcl T fixed bin(31);
+    T = C / 65536;
+    return(mod(T, 256));
+  end UCOLOR_RED;
+
+  UCOLOR_GREEN: procedure(C) returns(fixed bin(31));
+    dcl C fixed bin(31);
+    dcl T fixed bin(31);
+    T = C / 256;
+    return(mod(T, 256));
+  end UCOLOR_GREEN;
+
+  UCOLOR_BLUE: procedure(C) returns(fixed bin(31));
+    dcl C fixed bin(31);
+    return(mod(C, 256));
+  end UCOLOR_BLUE;
+
+  UCOLOR_ALPHA: procedure(C) returns(fixed bin(31));
+    dcl C fixed bin(31);
+    return(255);
+  end UCOLOR_ALPHA;
+
+  /* Font */
+  UFONT_NEW: procedure(FAMILY, POINT_SIZE) returns(pointer);
+    dcl FAMILY char(*) varying;
+    dcl POINT_SIZE fixed bin(31);
+    dcl H pointer;
+    dcl 1 UF based(H),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    allocate UF set(H);
+    UF.TAG = 10;
+    UF.FAMILY2 = FAMILY;
+    UF.POINT_SIZE2 = POINT_SIZE;
+    UF.WEIGHT = 400;
+    UF.ITALIC = 0;
+    return(H);
+  end UFONT_NEW;
+
+  UFONT_DELETE: procedure(F);
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F ^= null() then free UF;
+  end UFONT_DELETE;
+
+  UFONT_FAMILY: procedure(F) returns(char(*) varying);
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F = null() then return('');
+    return(UF.FAMILY2);
+  end UFONT_FAMILY;
+
+  UFONT_SET_FAMILY: procedure(F, FAMILY);
+    dcl F pointer;
+    dcl FAMILY char(*) varying;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F ^= null() then UF.FAMILY2 = FAMILY;
+  end UFONT_SET_FAMILY;
+
+  UFONT_POINT_SIZE: procedure(F) returns(fixed bin(31));
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F = null() then return(0);
+    return(UF.POINT_SIZE2);
+  end UFONT_POINT_SIZE;
+
+  UFONT_SET_POINT_SIZE: procedure(F, S);
+    dcl F pointer;
+    dcl S fixed bin(31);
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F ^= null() then UF.POINT_SIZE2 = S;
+  end UFONT_SET_POINT_SIZE;
+
+  UFONT_WEIGHT: procedure(F) returns(fixed bin(31));
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F = null() then return(0);
+    return(UF.WEIGHT);
+  end UFONT_WEIGHT;
+
+  UFONT_SET_WEIGHT: procedure(F, W);
+    dcl F pointer;
+    dcl W fixed bin(31);
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F ^= null() then UF.WEIGHT = W;
+  end UFONT_SET_WEIGHT;
+
+  UFONT_ITALIC: procedure(F) returns(fixed bin(31));
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F = null() then return(0);
+    return(UF.ITALIC);
+  end UFONT_ITALIC;
+
+  UFONT_SET_ITALIC: procedure(F, I);
+    dcl F pointer;
+    dcl I fixed bin(31);
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31);
+    if F ^= null() then UF.ITALIC = I;
+  end UFONT_SET_ITALIC;
+
+  /* Pen */
+  UPEN_NEW: procedure(COLOR, WIDTH) returns(pointer);
+    dcl COLOR fixed bin(31);
+    dcl WIDTH fixed bin(31);
+    dcl H pointer;
+    dcl 1 UP based(H),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31),
+        2 WIDTH2 fixed bin(31);
+    allocate UP set(H);
+    UP.TAG = 11;
+    UP.COLOR2 = COLOR;
+    UP.WIDTH2 = WIDTH;
+    return(H);
+  end UPEN_NEW;
+
+  UPEN_DELETE: procedure(P);
+    dcl P pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31),
+        2 WIDTH2 fixed bin(31);
+    if P ^= null() then free UP;
+  end UPEN_DELETE;
+
+  UPEN_COLOR: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31),
+        2 WIDTH2 fixed bin(31);
+    if P = null() then return(0);
+    return(UP.COLOR2);
+  end UPEN_COLOR;
+
+  UPEN_SET_COLOR: procedure(P, COLOR);
+    dcl P pointer;
+    dcl COLOR fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31),
+        2 WIDTH2 fixed bin(31);
+    if P ^= null() then UP.COLOR2 = COLOR;
+  end UPEN_SET_COLOR;
+
+  UPEN_WIDTH: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31),
+        2 WIDTH2 fixed bin(31);
+    if P = null() then return(0);
+    return(UP.WIDTH2);
+  end UPEN_WIDTH;
+
+  UPEN_SET_WIDTH: procedure(P, W);
+    dcl P pointer;
+    dcl W fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31),
+        2 WIDTH2 fixed bin(31);
+    if P ^= null() then UP.WIDTH2 = W;
+  end UPEN_SET_WIDTH;
+
+  /* Brush */
+  UBRUSH_NEW: procedure(COLOR) returns(pointer);
+    dcl COLOR fixed bin(31);
+    dcl H pointer;
+    dcl 1 UB based(H),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31);
+    allocate UB set(H);
+    UB.TAG = 12;
+    UB.COLOR2 = COLOR;
+    return(H);
+  end UBRUSH_NEW;
+
+  UBRUSH_DELETE: procedure(B);
+    dcl B pointer;
+    dcl 1 UB based(B),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31);
+    if B ^= null() then free UB;
+  end UBRUSH_DELETE;
+
+  UBRUSH_COLOR: procedure(B) returns(fixed bin(31));
+    dcl B pointer;
+    dcl 1 UB based(B),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31);
+    if B = null() then return(0);
+    return(UB.COLOR2);
+  end UBRUSH_COLOR;
+
+  UBRUSH_SET_COLOR: procedure(B, COLOR);
+    dcl B pointer;
+    dcl COLOR fixed bin(31);
+    dcl 1 UB based(B),
+        2 TAG fixed bin(31),
+        2 COLOR2 fixed bin(31);
+    if B ^= null() then UB.COLOR2 = COLOR;
+  end UBRUSH_SET_COLOR;
+
+  /* Image */
+  UIMAGE_NEW: procedure(W, H) returns(pointer);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    allocate UI set(IM);
+    UI.TAG = 13;
+    UI.WIDTH2 = W;
+    UI.HEIGHT2 = H;
+    UI.STRIDE2 = W * 4;
+    UI.BITS2 = null();
+    if W > 0 & H > 0 then do;
+      DP = null();
+      allocate PIXELS(W * H) set(DP);
+      UI.BITS2 = DP;
+    end;
+    return(IM);
+  end UIMAGE_NEW;
+
+  UIMAGE_DELETE: procedure(IM);
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    if IM = null() then return;
+    DP = UI.BITS2;
+    if DP ^= null() then free PIXELS;
+    free UI;
+  end UIMAGE_DELETE;
+
+  UIMAGE_WIDTH: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    if IM = null() then return(0);
+    return(UI.WIDTH2);
+  end UIMAGE_WIDTH;
+
+  UIMAGE_HEIGHT: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    if IM = null() then return(0);
+    return(UI.HEIGHT2);
+  end UIMAGE_HEIGHT;
+
+  UIMAGE_STRIDE: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    if IM = null() then return(0);
+    return(UI.STRIDE2);
+  end UIMAGE_STRIDE;
+
+  UIMAGE_BITS: procedure(IM) returns(pointer);
+    dcl IM pointer;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    if IM = null() then return(null());
+    return(UI.BITS2);
+  end UIMAGE_BITS;
+
+  UIMAGE_FILL: procedure(IM, COLOR);
+    dcl IM pointer;
+    dcl COLOR fixed bin(31);
+    dcl DP pointer;
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl I fixed bin(31);
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    if IM = null() then return;
+    DP = UI.BITS2;
+    W = UI.WIDTH2;
+    H = UI.HEIGHT2;
+    if DP = null() then return;
+    do I = 1 to W * H;
+      PIXELS(I) = COLOR;
+    end;
+  end UIMAGE_FILL;
+
+  UIMAGE_SAVE_PPM: procedure(IM, PATH) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl PATH char(*) varying;
+    return(0);
+  end UIMAGE_SAVE_PPM;
+
+  /* Painter */
+  UPAINTER_BEGIN: procedure(IM) returns(pointer);
+    dcl IM pointer;
+    dcl H pointer;
+    dcl 1 UP based(H),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    allocate UP set(H);
+    UP.TAG = 14;
+    UP.IMAGE = IM;
+    UP.PEN = null();
+    UP.BRUSH = null();
+    UP.FONT = null();
+    UP.CLIP_X = 0;
+    UP.CLIP_Y = 0;
+    UP.CLIP_W = 0;
+    UP.CLIP_H = 0;
+    UP.TRANS_X = 0;
+    UP.TRANS_Y = 0;
+    return(H);
+  end UPAINTER_BEGIN;
+
+  UPAINTER_END: procedure(P);
+    dcl P pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    if P ^= null() then free UP;
+  end UPAINTER_END;
+
+  UPAINTER_SET_PEN: procedure(P, PEN);
+    dcl P pointer;
+    dcl PEN pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN2 pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    if P ^= null() then UP.PEN2 = PEN;
+  end UPAINTER_SET_PEN;
+
+  UPAINTER_SET_BRUSH: procedure(P, BRUSH);
+    dcl P pointer;
+    dcl BRUSH pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN pointer,
+        2 BRUSH2 pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    if P ^= null() then UP.BRUSH2 = BRUSH;
+  end UPAINTER_SET_BRUSH;
+
+  UPAINTER_SET_FONT: procedure(P, FONT);
+    dcl P pointer;
+    dcl FONT pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT2 pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    if P ^= null() then UP.FONT2 = FONT;
+  end UPAINTER_SET_FONT;
+
+  UPAINTER_SET_CLIP_RECT: procedure(P, X, Y, W, H);
+    dcl P pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31); dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X2 fixed bin(31),
+        2 CLIP_Y2 fixed bin(31),
+        2 CLIP_W2 fixed bin(31),
+        2 CLIP_H2 fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    if P ^= null() then do;
+      UP.CLIP_X2 = X; UP.CLIP_Y2 = Y; UP.CLIP_W2 = W; UP.CLIP_H2 = H;
+    end;
+  end UPAINTER_SET_CLIP_RECT;
+
+  UPAINTER_TRANSLATE: procedure(P, DX, DY);
+    dcl P pointer;
+    dcl DX fixed bin(31); dcl DY fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X2 fixed bin(31),
+        2 TRANS_Y2 fixed bin(31);
+    if P ^= null() then do;
+      UP.TRANS_X2 = UP.TRANS_X2 + DX;
+      UP.TRANS_Y2 = UP.TRANS_Y2 + DY;
+    end;
+  end UPAINTER_TRANSLATE;
+
+  /* helper to get image pointer from painter */
+  /* Fill rect */
+  UPAINTER_FILL_RECT: procedure(P, X, Y, W, H);
+    dcl P pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31); dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl IW fixed bin(31);
+    dcl IH fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl XX fixed bin(31);
+    dcl YY fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE2 pointer,
+        2 PEN pointer,
+        2 BRUSH2 pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    dcl 1 UI based(IM),
+        2 TAG2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl 1 UB based(BRUSH2),
+        2 TAGB fixed bin(31),
+        2 COLORB fixed bin(31);
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    dcl BRUSH2 pointer;
+    if P = null() then return;
+    IM = UP.IMAGE2;
+    if IM = null() then return;
+    DP = UI.BITS2;
+    if DP = null() then return;
+    IW = UI.WIDTH2;
+    IH = UI.HEIGHT2;
+    BRUSH2 = UP.BRUSH2;
+    if BRUSH2 = null() then COLOR = 0;
+    else COLOR = UB.COLORB;
+    do YY = 0 to H - 1;
+      do XX = 0 to W - 1;
+        if X + XX + UP.TRANS_X >= 0 & X + XX + UP.TRANS_X < IW &
+           Y + YY + UP.TRANS_Y >= 0 & Y + YY + UP.TRANS_Y < IH then
+          PIXELS((Y + YY + UP.TRANS_Y) * IW + (X + XX + UP.TRANS_X) + 1) = COLOR;
+      end;
+    end;
+  end UPAINTER_FILL_RECT;
+
+  UPAINTER_DRAW_RECT: procedure(P, X, Y, W, H);
+    dcl P pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31); dcl W fixed bin(31); dcl H fixed bin(31);
+    /* draw four lines using pen color */
+    call UPAINTER_DRAW_LINE(P, X, Y, X + W - 1, Y);
+    call UPAINTER_DRAW_LINE(P, X, Y, X, Y + H - 1);
+    call UPAINTER_DRAW_LINE(P, X + W - 1, Y, X + W - 1, Y + H - 1);
+    call UPAINTER_DRAW_LINE(P, X, Y + H - 1, X + W - 1, Y + H - 1);
+  end UPAINTER_DRAW_RECT;
+
+  UPAINTER_DRAW_LINE: procedure(P, X1, Y1, X2, Y2);
+    dcl P pointer;
+    dcl X1 fixed bin(31); dcl Y1 fixed bin(31); dcl X2 fixed bin(31); dcl Y2 fixed bin(31);
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl IW fixed bin(31);
+    dcl IH fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE2 pointer,
+        2 PEN2 pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    dcl 1 UI based(IM),
+        2 TAG2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl 1 UPEN based(PEN2),
+        2 TAGP fixed bin(31),
+        2 COLORP fixed bin(31),
+        2 WIDTHP fixed bin(31);
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    dcl PEN2 pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl DX fixed bin(31);
+    dcl DY fixed bin(31);
+    dcl SX fixed bin(31);
+    dcl SY fixed bin(31);
+    dcl ERR fixed bin(31);
+    dcl E2 fixed bin(31);
+    if P = null() then return;
+    IM = UP.IMAGE2;
+    if IM = null() then return;
+    DP = UI.BITS2;
+    if DP = null() then return;
+    IW = UI.WIDTH2;
+    IH = UI.HEIGHT2;
+    PEN2 = UP.PEN2;
+    if PEN2 = null() then COLOR = 0;
+    else COLOR = UPEN.COLORP;
+    /* Bresenham */
+    X = X1 + UP.TRANS_X;
+    Y = Y1 + UP.TRANS_Y;
+    DX = abs(X2 - X1);
+    DY = abs(Y2 - Y1);
+    if X1 < X2 then SX = 1; else SX = -1;
+    if Y1 < Y2 then SY = 1; else SY = -1;
+    if DX > DY then ERR = DX / 2; else ERR = -DY / 2;
+    /* simple: iterate steps */
+    /* Use DDA-ish */
+    begin;
+      dcl STEPS fixed bin(31);
+      dcl I fixed bin(31);
+      dcl CX fixed bin(31);
+      dcl CY fixed bin(31);
+      if abs(X2-X1) > abs(Y2-Y1) then STEPS = abs(X2-X1); else STEPS = abs(Y2-Y1);
+      if STEPS = 0 then STEPS = 1;
+      do I = 0 to STEPS;
+        CX = X1 + UP.TRANS_X + (X2 - X1) * I / STEPS;
+        CY = Y1 + UP.TRANS_Y + (Y2 - Y1) * I / STEPS;
+        if CX >= 0 & CX < IW & CY >= 0 & CY < IH then
+          PIXELS(CY * IW + CX + 1) = COLOR;
+      end;
+    end;
+  end UPAINTER_DRAW_LINE;
+
+  UPAINTER_DRAW_IMAGE: procedure(P, SRC, X, Y);
+    dcl P pointer;
+    dcl SRC pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl SP pointer;
+    dcl IW fixed bin(31);
+    dcl IH fixed bin(31);
+    dcl SW fixed bin(31);
+    dcl SH fixed bin(31);
+    dcl XX fixed bin(31);
+    dcl YY fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE2 pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    dcl 1 UI based(IM),
+        2 TAG2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl 1 US based(SRC),
+        2 TAGS fixed bin(31),
+        2 WIDTHS fixed bin(31),
+        2 HEIGHTS fixed bin(31),
+        2 STRIDES fixed bin(31),
+        2 BITSS pointer;
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    dcl SPIXELS(1) fixed bin(31) based(SP);
+    if P = null() then return;
+    IM = UP.IMAGE2;
+    if IM = null() | SRC = null() then return;
+    DP = UI.BITS2;
+    SP = US.BITSS;
+    if DP = null() | SP = null() then return;
+    IW = UI.WIDTH2;
+    IH = UI.HEIGHT2;
+    SW = US.WIDTHS;
+    SH = US.HEIGHTS;
+    do YY = 0 to SH - 1;
+      do XX = 0 to SW - 1;
+        if X + XX + UP.TRANS_X >= 0 & X + XX + UP.TRANS_X < IW &
+           Y + YY + UP.TRANS_Y >= 0 & Y + YY + UP.TRANS_Y < IH then
+          PIXELS((Y + YY + UP.TRANS_Y) * IW + (X + XX + UP.TRANS_X) + 1) =
+            SPIXELS(YY * SW + XX + 1);
+      end;
+    end;
+  end UPAINTER_DRAW_IMAGE;
+
+  UPAINTER_DRAW_TEXT: procedure(P, TEXT, X, Y);
+    dcl P pointer;
+    dcl TEXT char(*) varying;
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl IW fixed bin(31);
+    dcl IH fixed bin(31);
+    dcl IS fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 IMAGE2 pointer,
+        2 PEN pointer,
+        2 BRUSH pointer,
+        2 FONT pointer,
+        2 CLIP_X fixed bin(31),
+        2 CLIP_Y fixed bin(31),
+        2 CLIP_W fixed bin(31),
+        2 CLIP_H fixed bin(31),
+        2 TRANS_X fixed bin(31),
+        2 TRANS_Y fixed bin(31);
+    dcl 1 UI based(IM),
+        2 TAG2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    if P = null() then return;
+    IM = UP.IMAGE2;
+    if IM = null() then return;
+    DP = UI.BITS2;
+    IW = UI.WIDTH2;
+    IH = UI.HEIGHT2;
+    IS = UI.STRIDE2;
+    call PAL_TEXT_DRAW(DP, IW, IH, IS, TEXT, X + UP.TRANS_X, Y + UP.TRANS_Y);
+  end UPAINTER_DRAW_TEXT;
+
+  /* Text metrics */
+  UTEXT_WIDTH: procedure(TEXT, SIZE) returns(fixed bin(31));
+    dcl TEXT char(*) varying;
+    dcl SIZE fixed bin(31);
+    return(PAL_TEXT_MEASURE(TEXT, SIZE));
+  end UTEXT_WIDTH;
+
+  UTEXT_HEIGHT: procedure(TEXT, SIZE) returns(fixed bin(31));
+    dcl TEXT char(*) varying;
+    dcl SIZE fixed bin(31);
+    return(SIZE);
+  end UTEXT_HEIGHT;
+
+  UTEXT_ASCENT: procedure(TEXT, SIZE) returns(fixed bin(31));
+    dcl TEXT char(*) varying;
+    dcl SIZE fixed bin(31);
+    return(SIZE);
+  end UTEXT_ASCENT;
+
+  UTEXT_DESCENT: procedure(TEXT, SIZE) returns(fixed bin(31));
+    dcl TEXT char(*) varying;
+    dcl SIZE fixed bin(31);
+    return(0);
+  end UTEXT_DESCENT;
+
+end UTGUI;

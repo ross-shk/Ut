@@ -10,5 +10,6 @@ Modules in dependency order, then name. Generated from `specs/*.json`.
 |---|---|---|
 | [pal](pal.md) | 0.1.0 | Platform abstraction layer: windows, events, text, presentation; headless backend is deterministic for tests. |
 | [utcore](utcore.md) | 0.1.0 | Core object model, strings, value types, signals, and memory counters. |
+| [utgui](utgui.md) | 0.1.0 | Geometry, colors, fonts, painting, images. |
 
 Shared [types](types.md) and [signals](signals.md).

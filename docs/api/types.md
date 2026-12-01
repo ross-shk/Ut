@@ -6,17 +6,65 @@
 
 All spec-defined types, sorted by name.
 
+## UBrush
+
+**Module.** [utgui](utgui.md)  
+**Kind.** handle  
+Brush handle.
+
+## UColor
+
+**Module.** [utgui](utgui.md)  
+**Kind.** value  
+Color value template.
+
+## UFont
+
+**Module.** [utgui](utgui.md)  
+**Kind.** handle  
+Font handle.
+
+## UImage
+
+**Module.** [utgui](utgui.md)  
+**Kind.** handle  
+Raster image handle.
+
 ## UObject
 
 **Module.** [utcore](utcore.md)  
 **Kind.** handle  
 Base object header; every Ut object starts with this layout.
 
+## UPainter
+
+**Module.** [utgui](utgui.md)  
+**Kind.** handle  
+Painter handle.
+
+## UPen
+
+**Module.** [utgui](utgui.md)  
+**Kind.** handle  
+Pen handle.
+
 ## UPoint
 
 **Module.** [utcore](utcore.md)  
 **Kind.** value  
 Integer 2D point template.
+
+## URect
+
+**Module.** [utcore](utcore.md)  
+**Kind.** value  
+Rect template.
+
+## USize
+
+**Module.** [utcore](utcore.md)  
+**Kind.** value  
+Size template.
 
 ## UString
 
