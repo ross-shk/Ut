@@ -28,7 +28,12 @@ def pli_env() -> dict:
 def sources(backend: str) -> list[Path]:
     found = set()
     found.update(ROOT.glob("src/*/*.pli"))
-    found.update(ROOT.glob("platform/*.pli"))
+    # A backend that ships its own PAL implementation replaces the common
+    # headless platform/pal.pli instead of duplicating its symbols.
+    if list(ROOT.glob(f"platform/{backend}/pal_*.pli")):
+        pass
+    else:
+        found.update(ROOT.glob("platform/*.pli"))
     found.update(ROOT.glob(f"platform/{backend}/*.pli"))
     return sorted(path for path in found if path.is_file())
 
@@ -151,7 +156,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Ut build driver")
     parser.add_argument("--target", default="host", choices=["host"])
     parser.add_argument("--backend", default="headless",
-                        choices=["headless", "wayland", "cocoa", "win32"])
+                        choices=["headless", "wayland", "cocoa", "win32", "x11"])
     parser.add_argument("--config", default="debug", choices=["debug", "release"])
     parser.add_argument("--check", action="store_true", help="pli --fsyntax-only on every source")
     parser.add_argument("--examples", action="store_true", help="compile and run examples")

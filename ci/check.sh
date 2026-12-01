@@ -37,6 +37,7 @@ fi
 
 echo "== compile =="
 "$PYTHON" tools/build.py --target host --backend headless --config debug --check
+"$PYTHON" tools/build.py --target host --backend x11 --config debug --check
 
 echo "== tests =="
 "$PYTHON" tools/run_tests.py --backend headless

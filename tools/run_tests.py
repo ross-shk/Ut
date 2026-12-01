@@ -71,7 +71,7 @@ def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ut test harness")
     parser.add_argument("--backend", default="headless",
-                        choices=["headless", "wayland", "cocoa", "win32"])
+                        choices=["headless", "wayland", "cocoa", "win32", "x11"])
     parser.add_argument("--filter", help="substring match on test names")
     parser.add_argument("--test", help="run exactly this test name")
     parser.add_argument("--verbose", action="store_true")
