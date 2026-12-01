@@ -18,6 +18,7 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
   dcl UMEM_LIVE_BYTES fixed bin(31) static initial(0);
   dcl UQUEUED_HEAD pointer static;
   dcl UQUEUED_TAIL pointer static;
+  dcl UEMIT_DEPTH fixed bin(31) static initial(0);
 
   UOBJECT_NEW: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
@@ -101,7 +102,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 NEXT pointer,
         2 RECEIVER pointer,
         2 SIGNAL_ID2 fixed bin(31),
-        2 SLOT_INDEX fixed bin(31);
+        2 SLOT_INDEX fixed bin(31),
+        2 FLAGS fixed bin(31);
     dcl 1 UC based(CH),
         2 TAG2 fixed bin(31),
         2 PARENT3 pointer,
@@ -135,6 +137,48 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     dcl 1 UA based(AP),
         2 OBJECT pointer;
     if H = null() then return;
+
+    begin;
+      dcl QP pointer;
+      dcl PREV_QP pointer;
+      dcl NEXT_QP pointer;
+      dcl DP pointer;
+      dcl 1 QNODE based(QP),
+          2 NEXT pointer,
+          2 SENDER2 pointer,
+          2 SIGNAL_ID2 fixed bin(31),
+          2 ARGS2 pointer,
+          2 ARGS_SIZE2 fixed bin(31);
+      dcl 1 QPREV based(PREV_QP),
+          2 NEXT2 pointer,
+          2 SENDERP2 pointer,
+          2 SIGNAL_IDP2 fixed bin(31),
+          2 ARGSP2 pointer,
+          2 ARGS_SIZEP2 fixed bin(31);
+      dcl C2(*) char(1) based(DP);
+      PREV_QP = null();
+      QP = UQUEUED_HEAD;
+      do while (QP ^= null());
+        NEXT_QP = QNODE.NEXT;
+        if QNODE.SENDER2 = H then do;
+          if QNODE.ARGS_SIZE2 > 0 & QNODE.ARGS2 ^= null() then do;
+            DP = QNODE.ARGS2;
+            free DP -> C2;
+          end;
+          if PREV_QP = null() then
+            UQUEUED_HEAD = NEXT_QP;
+          else
+            QPREV.NEXT2 = NEXT_QP;
+          if UQUEUED_TAIL = QP then
+            UQUEUED_TAIL = PREV_QP;
+          free QP -> QNODE;
+        end;
+        else
+          PREV_QP = QP;
+        QP = NEXT_QP;
+      end;
+    end;
+
     allocate UA set(AP);
     UA.OBJECT = H;
     call UOBJECT_EMIT(H, 1, AP);
@@ -330,7 +374,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 NEXT pointer,
         2 RECEIVER2 pointer,
         2 SIGNAL_ID2 fixed bin(31),
-        2 SLOT_INDEX fixed bin(31);
+        2 SLOT_INDEX fixed bin(31),
+        2 FLAGS fixed bin(31);
     dcl 1 UOBJ based(SENDER),
         2 TAG fixed bin(31),
         2 PARENT pointer,
@@ -347,6 +392,7 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UCONN.RECEIVER2 = RECEIVER;
     UCONN.SIGNAL_ID2 = SIGNAL_ID;
     UCONN.SLOT_INDEX = N;
+    UCONN.FLAGS = 0;
     UOBJ.FIRST_CONN = CP;
     return(0);
   end UOBJECT_CONNECT;
@@ -362,7 +408,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 NEXT pointer,
         2 RECEIVER2 pointer,
         2 SIGNAL_ID2 fixed bin(31),
-        2 SLOT_INDEX fixed bin(31);
+        2 SLOT_INDEX fixed bin(31),
+        2 FLAGS fixed bin(31);
     dcl 1 UOBJ based(SENDER),
         2 TAG fixed bin(31),
         2 PARENT pointer,
@@ -374,7 +421,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 NEXT2 pointer,
         2 RECEIVERP pointer,
         2 SIGNAL_IDP fixed bin(31),
-        2 SLOT_INDEXP fixed bin(31);
+        2 SLOT_INDEXP fixed bin(31),
+        2 FLAGSP fixed bin(31);
 
     if SENDER = null() then return(-3);
     PREV = null();
@@ -384,11 +432,15 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       if (SIGNAL_ID = 0 | UCONN.SIGNAL_ID2 = SIGNAL_ID) &
          (RECEIVER = null() | UCONN.RECEIVER2 = RECEIVER) then do;
         call USLOT_FREE(UCONN.SLOT_INDEX);
-        if PREV = null() then
-          UOBJ.FIRST_CONN = NEXT_CP;
-        else
-          UCPREV.NEXT2 = NEXT_CP;
-        free UCONN;
+        if UEMIT_DEPTH > 0 then
+          UCONN.FLAGS = 1;
+        else do;
+          if PREV = null() then
+            UOBJ.FIRST_CONN = NEXT_CP;
+          else
+            UCPREV.NEXT2 = NEXT_CP;
+          free UCONN;
+        end;
       end;
       else
         PREV = CP;
@@ -422,11 +474,19 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     dcl ARGS pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
+    dcl PREV pointer;
+    dcl 1 UCPREV based(PREV),
+        2 NEXT2 pointer,
+        2 RECEIVERP pointer,
+        2 SIGNAL_IDP fixed bin(31),
+        2 SLOT_INDEXP fixed bin(31),
+        2 FLAGSP fixed bin(31);
     dcl 1 UCONN based(CP),
         2 NEXT pointer,
         2 RECEIVER pointer,
         2 SIGNAL_ID2 fixed bin(31),
-        2 SLOT_INDEX fixed bin(31);
+        2 SLOT_INDEX fixed bin(31),
+        2 FLAGS fixed bin(31);
     dcl 1 UOBJ based(SENDER),
         2 TAG fixed bin(31),
         2 PARENT pointer,
@@ -435,13 +495,32 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying;
 
+    UEMIT_DEPTH = UEMIT_DEPTH + 1;
     CP = UOBJ.FIRST_CONN;
     do while (CP ^= null());
       NEXT_CP = UCONN.NEXT;
-      if UCONN.SIGNAL_ID2 = SIGNAL_ID then
+      if UCONN.FLAGS = 0 & UCONN.SIGNAL_ID2 = SIGNAL_ID then
         call USLOT_INVOKE(UCONN.SLOT_INDEX, UCONN.RECEIVER, SENDER, ARGS);
       CP = NEXT_CP;
     end;
+    if UEMIT_DEPTH = 1 then do;
+      PREV = null();
+    CP = UOBJ.FIRST_CONN;
+    do while (CP ^= null());
+      NEXT_CP = UCONN.NEXT;
+      if UCONN.FLAGS = 1 then do;
+        if PREV = null() then
+          UOBJ.FIRST_CONN = NEXT_CP;
+        else
+          UCPREV.NEXT2 = NEXT_CP;
+        free CP -> UCONN;
+      end;
+      else
+        PREV = CP;
+      CP = NEXT_CP;
+    end;
+    end;
+    UEMIT_DEPTH = UEMIT_DEPTH - 1;
   end UOBJECT_EMIT;
 
   UOBJECT_OBJECT_NAME: procedure(H) returns(char(*) varying);
@@ -590,8 +669,16 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 NEXT pointer,
         2 RECEIVER pointer,
         2 SIGNAL_ID3 fixed bin(31),
-        2 SLOT_INDEX fixed bin(31);
+        2 SLOT_INDEX fixed bin(31),
+        2 FLAGS fixed bin(31);
     dcl SENDERP pointer;
+    dcl PREV pointer;
+    dcl 1 UCPREV based(PREV),
+        2 NEXT2 pointer,
+        2 RECEIVERP pointer,
+        2 SIGNAL_IDP fixed bin(31),
+        2 SLOT_INDEXP fixed bin(31),
+        2 FLAGSP fixed bin(31);
     dcl 1 UOBJ based(SENDERP),
         2 TAG fixed bin(31),
         2 PARENT pointer,
@@ -605,13 +692,32 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       UQUEUED_HEAD = QNODE.NEXT;
       if UQUEUED_HEAD = null() then UQUEUED_TAIL = null();
       SENDERP = QNODE.SENDER2;
+      UEMIT_DEPTH = UEMIT_DEPTH + 1;
       CP = UOBJ.FIRST_CONN;
       do while (CP ^= null());
         NEXT_CP = UCONN.NEXT;
-        if UCONN.SIGNAL_ID3 = QNODE.SIGNAL_ID2 then
+        if UCONN.FLAGS = 0 & UCONN.SIGNAL_ID3 = QNODE.SIGNAL_ID2 then
           call USLOT_INVOKE(UCONN.SLOT_INDEX, UCONN.RECEIVER, QNODE.SENDER2, QNODE.ARGS2);
         CP = NEXT_CP;
       end;
+      if UEMIT_DEPTH = 1 then do;
+        PREV = null();
+      CP = UOBJ.FIRST_CONN;
+      do while (CP ^= null());
+        NEXT_CP = UCONN.NEXT;
+        if UCONN.FLAGS = 1 then do;
+          if PREV = null() then
+            UOBJ.FIRST_CONN = NEXT_CP;
+          else
+            UCPREV.NEXT2 = NEXT_CP;
+          free CP -> UCONN;
+        end;
+        else
+          PREV = CP;
+        CP = NEXT_CP;
+      end;
+      end;
+      UEMIT_DEPTH = UEMIT_DEPTH - 1;
       if QNODE.ARGS_SIZE2 > 0 & QNODE.ARGS2 ^= null() then do;
         DP = QNODE.ARGS2;
         free DP -> C;
