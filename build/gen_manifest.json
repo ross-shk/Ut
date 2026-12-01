@@ -3,17 +3,17 @@
   "schemaVersion": 1,
   "specs": {
     "pal": "sha256:9180a1996d166c9e3fba449f753de0b856e7a891973d1300a9b49bf04161ccc9",
-    "utcore": "sha256:d5ea7baceb9dd5e2bb2fb5f7e591c7f6e5db568bff26cd674140f30eba70aaaf"
+    "utcore": "sha256:5ac425d4b8830422d24a9119edecfedaf30268dde67c4fe6cf26646f1c94c09e"
   },
   "files": {
     "include/gen_pal_api.inc": "sha256:b404c9e2d2fddaabcbd57f72b72c6ca2c22c47e969201f05f2e02498e24d1a1c",
     "include/gen_pal_ids.inc": "sha256:3ae915aad2aba2d9be6d8f47532e8db7a7b2af2992137abc6f6c5908ca3c89b5",
     "include/gen_pal_types.inc": "sha256:f8e93ba8943b5881017920ba15d6d4e0af7ee615093315c3a351c3e036c0bb3b",
-    "include/gen_utcore_api.inc": "sha256:ecf2cbb46d453f04f659752cdc832c648911955b6dc0b0b2a70d7b8e76d2c3fe",
-    "include/gen_utcore_ids.inc": "sha256:f15e94cb62e45e909dbc778f7a238985f1508a77032c7e942f83cd29353d8586",
-    "include/gen_utcore_types.inc": "sha256:04d07c5513ac96d1fe4e90eddbdd9b3fb5b7de72e4e79f7f6cd0999352c7aeb8",
+    "include/gen_utcore_api.inc": "sha256:e0b9cbe2d49d55c1f0bb4ae2ca2c8e46b37fc6cd60b5b4414156ec2b77f89cd8",
+    "include/gen_utcore_ids.inc": "sha256:a07af935884eabc438fbecc7753a4067a120c98d2e3b673572f490c521371bfd",
+    "include/gen_utcore_types.inc": "sha256:a817cbd7fd6d6bf6482bf0b0bc626392ada36dcd61c0ff9a0e9fcac5a3717635",
     "src/pal/gen_pal_meta.pli": "sha256:3e2950a8e1645a3bd4570166bf9550153bdcc6f6048546e8cc38154d16479af2",
-    "src/utcore/gen_utcore_meta.pli": "sha256:4dd2869a97f746556f413abbad4b19c5f13bb397d5366f386b11a33a1f91cdfc",
-    "src/utcore/gen_utslots.pli": "sha256:62c7bd9fbbda3892f2c8be6c43bfcc5f932770b92a8daa5cefd23fc95cf942e4"
+    "src/utcore/gen_utcore_meta.pli": "sha256:f183e03957cadacac55c99e5c392c0ae7535b70ccaf9aca6b175b9b42f5a0ef2",
+    "src/utcore/gen_utslots.pli": "sha256:95f9b9c24a877ccfd50d87c387074b2aa85a3cb3480e717ac8dcc46a7f629cd4"
   }
 }

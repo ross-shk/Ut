@@ -11,6 +11,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
       entry(pointer, pointer, pointer) variable) external;
   dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer, pointer) external;
 
+  dcl UOBJ_REG_HEAD pointer static;
+
   UOBJECT_NEW: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
@@ -45,6 +47,17 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
     UOBJ.CHILD_NEXT = null();
     UOBJ.FIRST_CONN = null();
     UOBJ.NAME = '';
+    /* register in global object list */
+    begin;
+      dcl REGP pointer;
+      dcl 1 UREG based(REGP),
+          2 OBJ pointer,
+          2 NEXT pointer;
+      allocate UREG set(REGP);
+      UREG.OBJ = H;
+      UREG.NEXT = UOBJ_REG_HEAD;
+      UOBJ_REG_HEAD = REGP;
+    end;
     if PARENT ^= null() then do;
       PP = PARENT;
       if UP.FIRST_CHILD2 = null() then
@@ -142,6 +155,32 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
         end;
         PREV = CUR;
         CUR = UCUR.CHILD_NEXTC;
+      end;
+    end;
+
+    /* unregister from global object list */
+    begin;
+      dcl CURP pointer;
+      dcl PREVP pointer;
+      dcl 1 UREG based(CURP),
+          2 OBJ pointer,
+          2 NEXT pointer;
+      dcl 1 UPREG based(PREVP),
+          2 OBJP pointer,
+          2 NEXTP pointer;
+      PREVP = null();
+      CURP = UOBJ_REG_HEAD;
+      do while (CURP ^= null());
+        if UREG.OBJ = H then do;
+          if PREVP = null() then
+            UOBJ_REG_HEAD = UREG.NEXT;
+          else
+            UPREG.NEXTP = UREG.NEXT;
+          free UREG;
+          leave;
+        end;
+        PREVP = CURP;
+        CURP = UREG.NEXT;
       end;
     end;
 
@@ -344,17 +383,21 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
 
   UOBJECT_DISCONNECT_ALL: procedure(OBJ);
     dcl OBJ pointer;
-    dcl 1 UOBJ based(OBJ),
-        2 TAG fixed bin(31),
-        2 PARENT pointer,
-        2 FIRST_CHILD pointer,
-        2 CHILD_NEXT pointer,
-        2 FIRST_CONN pointer,
-        2 NAME char(64) varying;
+    dcl CURP pointer;
+    dcl 1 UREG based(CURP),
+        2 O pointer,
+        2 NEXT pointer;
+    dcl SENDER pointer;
 
     if OBJ = null() then return;
-    /* free all connections where OBJ is sender */
     call UOBJECT_DISCONNECT(OBJ, 0, null());
+    CURP = UOBJ_REG_HEAD;
+    do while (CURP ^= null());
+      SENDER = UREG.O;
+      if SENDER ^= OBJ then
+        call UOBJECT_DISCONNECT(SENDER, 0, OBJ);
+      CURP = UREG.NEXT;
+    end;
   end UOBJECT_DISCONNECT_ALL;
 
   UOBJECT_EMIT: procedure(SENDER, SIGNAL_ID, ARGS);

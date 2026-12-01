@@ -477,7 +477,8 @@
       "stability": "stable",
       "semantics": "Returns the parent handle, or NULL() for a root object.",
       "tests": [
-        "t_utcore_uobject_new"
+        "t_utcore_uobject_new",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -521,7 +522,8 @@
       "stability": "stable",
       "semantics": "Removes object from its current parent's child list and appends it to the new parent's child list. Passing NULL() makes it a root object.",
       "tests": [
-        "t_utcore_uobject_new"
+        "t_utcore_uobject_new",
+        "t_utcore_phase1"
       ],
       "complexity": "O(n)"
     },
@@ -564,7 +566,8 @@
       "stability": "stable",
       "semantics": "Removes connections from sender whose signal matches and receiver matches, freeing their slots.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(n)"
     },
@@ -594,7 +597,8 @@
       "stability": "stable",
       "semantics": "Removes every connection where object is sender or receiver and frees slots.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(n)"
     },
@@ -617,7 +621,8 @@
       "stability": "stable",
       "semantics": "Returns the last error set on the GUI thread.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -645,7 +650,8 @@
       "stability": "stable",
       "semantics": "Records the error code for the current thread.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -674,7 +680,8 @@
       "stability": "stable",
       "semantics": "Returns a static UTF-8 description.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -748,7 +755,8 @@
       "stability": "stable",
       "semantics": "Allocates a variant holding an int32.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -892,7 +900,8 @@
       "stability": "stable",
       "semantics": "Returns the stored type tag.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -923,7 +932,8 @@
       "stability": "stable",
       "semantics": "Returns the stored int if type is int.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     },
@@ -953,7 +963,8 @@
       "stability": "stable",
       "semantics": "Frees the variant; does not free borrowed string.",
       "tests": [
-        "t_utcore_basic"
+        "t_utcore_basic",
+        "t_utcore_phase1"
       ],
       "complexity": "O(1)"
     }
