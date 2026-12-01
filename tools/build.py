@@ -41,7 +41,9 @@ def sources(backend: str) -> list[Path]:
 def c_sources(backend: str) -> list[Path]:
     found = set()
     found.update(ROOT.glob("src/*/*.c"))
+    found.update(ROOT.glob("src/*/*.m"))
     found.update(ROOT.glob(f"platform/{backend}/*.c"))
+    found.update(ROOT.glob(f"platform/{backend}/*.m"))
     return sorted(path for path in found if path.is_file())
 
 
@@ -86,6 +88,12 @@ def backend_link_args(backend: str) -> list[str]:
             else:
                 split_libs.append(token)
         args += split_libs
+    if backend == "cocoa":
+        dylib = ROOT / "build" / "obj" / "cocoa-debug" / "libpal_cocoa.dylib"
+        if dylib.is_file():
+            args.append(str(dylib))
+        else:
+            args += ["-framework", "Cocoa"]
     args += sqlite_link_args()
     return args
 
@@ -96,8 +104,10 @@ def compile_c(source: Path, outdir: Path) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
     obj = c_object_path(source, outdir)
     cmd = ["cc", "-c"]
+    if source.suffix == ".m":
+        cmd += ["-fobjc-arc"]
     cflags = []
-    if shutil.which("pkg-config") is not None:
+    if "platform/x11" in str(source) and shutil.which("pkg-config") is not None:
         try:
             cflags = subprocess.check_output(
                 ["pkg-config", "--cflags", "x11"], text=True).split()
@@ -109,7 +119,7 @@ def compile_c(source: Path, outdir: Path) -> int:
             split_cflags += [token[:2], token[2:]]
         else:
             split_cflags.append(token)
-    if not split_cflags:
+    if not split_cflags and source.suffix != ".m":
         for inc in ("/opt/homebrew/include", "/opt/X11/include", "/usr/include"):
             if Path(inc).is_dir():
                 split_cflags += ["-I", inc]
@@ -125,6 +135,28 @@ def compile_c(source: Path, outdir: Path) -> int:
 def ensure_c_objects(backend: str, config: str) -> list[Path]:
     outdir = ROOT / "build" / "obj" / f"{backend}-{config}"
     outdir.mkdir(parents=True, exist_ok=True)
+    if backend == "cocoa":
+        dylib = outdir / "libpal_cocoa.dylib"
+        if not dylib.is_file():
+            sources = sorted((ROOT / "platform" / "cocoa").glob("*.m"))
+            cmd = ["cc", "-shared", "-fobjc-arc"] + [str(x) for x in sources] + [
+                "-framework", "Cocoa", "-framework", "Foundation",
+                "-framework", "AppKit", "-o", str(dylib)]
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            if result.returncode != 0:
+                print(f"FAIL cocoa shim", file=sys.stderr)
+                print(result.stderr.strip()[:2000], file=sys.stderr)
+                return []
+        objects = [dylib]
+        for source in c_sources(backend):
+            if source.suffix != ".c":
+                continue
+            obj = c_object_path(source, outdir)
+            if not obj.is_file():
+                if compile_c(source, outdir):
+                    return []
+            objects.append(obj)
+        return objects
     objects = []
     for source in c_sources(backend):
         obj = c_object_path(source, outdir)

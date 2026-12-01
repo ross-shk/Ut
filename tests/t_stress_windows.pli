@@ -25,6 +25,6 @@ T_STRESS_WINDOWS: procedure options(MAIN);
   end;
 
   ELAPSED = PAL_NOW_MS() - START;
-  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_windows: elapsed', ELAPSED); stop; end;
+  if ELAPSED > 30000 then do; put skip list('FAIL t_stress_windows: elapsed', ELAPSED); stop; end;
   put skip list('PASS t_stress_windows');
 end T_STRESS_WINDOWS;

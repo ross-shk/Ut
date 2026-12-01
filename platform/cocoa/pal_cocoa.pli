@@ -1,12 +1,40 @@
-/* platform/cocoa/pal_cocoa.pli — Cocoa backend PAL scaffold (v2). Mirrors the headless scaffold until the Cocoa shim is implemented.
-   Spec: specs/pal.json. Owner: platform. The shim never calls PL/I; PAL is polled. */
+/* platform/cocoa/pal_cocoa.pli — Cocoa backend PAL (v2).
+   Spec: specs/pal.json. Owner: platform. Binds to platform/cocoa/pal_cocoa_shim.m. */
 PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
     PAL_TEXT_MEASURE, PAL_TEXT_DRAW);
 
+  dcl palc_init entry() returns(fixed bin(31))
+      options(linkage(system)) external('palc_init');
+  dcl palc_create_window entry(char(*) varying, fixed bin(31), fixed bin(31),
+      fixed bin(31)) returns(pointer)
+      options(linkage(system)) external('palc_create_window');
+  dcl palc_show_window entry(pointer)
+      options(linkage(system)) external('palc_show_window');
+  dcl palc_hide_window entry(pointer)
+      options(linkage(system)) external('palc_hide_window');
+  dcl palc_set_title entry(pointer, char(*) varying)
+      options(linkage(system)) external('palc_set_title');
+  dcl palc_present entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+      pointer) options(linkage(system)) external('palc_present');
+  dcl palc_poll_event entry(pointer) returns(fixed bin(31))
+      options(linkage(system)) external('palc_poll_event');
+  dcl palc_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31))
+      options(linkage(system)) external('palc_wait_event');
+  dcl palc_now_ms entry() returns(fixed bin(63))
+      options(linkage(system)) external('palc_now_ms');
+  dcl palc_quit entry() options(linkage(system)) external('palc_quit');
+  dcl palc_destroy_window entry(pointer)
+      options(linkage(system)) external('palc_destroy_window');
+  dcl palc_text_measure entry(char(*) varying, fixed bin(31)) returns(fixed bin(31))
+      options(linkage(system)) external('palc_text_measure');
+  dcl palc_text_draw entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+      char(*) varying, fixed bin(31), fixed bin(31))
+      options(linkage(system)) external('palc_text_draw');
+
   PAL_INIT: procedure() returns(fixed bin(31));
-    return(0);
+    return(palc_init());
   end PAL_INIT;
 
   PAL_CREATE_WINDOW: procedure(TITLE, WIDTH, HEIGHT, FLAGS) returns(pointer);
@@ -14,58 +42,23 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl WIDTH fixed bin(31);
     dcl HEIGHT fixed bin(31);
     dcl FLAGS fixed bin(31);
-    dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
-
-    allocate UWIN set(W);
-    UWIN.MAGIC = 1;
-    UWIN.VISIBLE = 0;
-    UWIN.WIDTH2 = WIDTH;
-    UWIN.HEIGHT2 = HEIGHT;
-    UWIN.TITLE2 = TITLE;
-    return(W);
+    return(palc_create_window(TITLE, WIDTH, HEIGHT, FLAGS));
   end PAL_CREATE_WINDOW;
 
   PAL_SHOW_WINDOW: procedure(W);
     dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
-
-    if W ^= null() then UWIN.VISIBLE = 1;
+    call palc_show_window(W);
   end PAL_SHOW_WINDOW;
 
   PAL_HIDE_WINDOW: procedure(W);
     dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
-
-    if W ^= null() then UWIN.VISIBLE = 0;
+    call palc_hide_window(W);
   end PAL_HIDE_WINDOW;
 
   PAL_SET_TITLE: procedure(W, TITLE);
     dcl W pointer;
     dcl TITLE char(*) varying;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
-
-    if W ^= null() then UWIN.TITLE2 = TITLE;
+    call palc_set_title(W, TITLE);
   end PAL_SET_TITLE;
 
   PAL_PRESENT: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, W);
@@ -74,44 +67,37 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl HEIGHT fixed bin(31);
     dcl STRIDE fixed bin(31);
     dcl W pointer;
-    /* Headless scaffold: presentation is a no-op; raster goldens arrive with utgui. */
+    call palc_present(PIXELS, WIDTH, HEIGHT, STRIDE, W);
   end PAL_PRESENT;
 
   PAL_POLL_EVENT: procedure(EVENT) returns(fixed bin(31));
     dcl EVENT pointer;
-    return(0);
+    return(palc_poll_event(EVENT));
   end PAL_POLL_EVENT;
 
   PAL_WAIT_EVENT: procedure(EVENT, TIMEOUT) returns(fixed bin(31));
     dcl EVENT pointer;
     dcl TIMEOUT fixed bin(31);
-    /* Deterministic headless clock: an empty queue returns immediately. */
-    return(0);
+    return(palc_wait_event(EVENT, TIMEOUT));
   end PAL_WAIT_EVENT;
 
   PAL_NOW_MS: procedure() returns(fixed bin(63));
-    return(0);
+    return(palc_now_ms());
   end PAL_NOW_MS;
 
   PAL_QUIT: procedure();
+    call palc_quit();
   end PAL_QUIT;
 
   PAL_DESTROY_WINDOW: procedure(W);
     dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
-
-    if W ^= null() then free UWIN;
+    call palc_destroy_window(W);
   end PAL_DESTROY_WINDOW;
 
   PAL_TEXT_MEASURE: procedure(TEXT, SIZE) returns(fixed bin(31));
     dcl TEXT char(*) varying;
     dcl SIZE fixed bin(31);
-    return(length(TEXT) * 8);
+    return(palc_text_measure(TEXT, SIZE));
   end PAL_TEXT_MEASURE;
 
   PAL_TEXT_DRAW: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
@@ -122,7 +108,7 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl TEXT char(*) varying;
     dcl X fixed bin(31);
     dcl Y fixed bin(31);
-    /* Headless scaffold: call recording is added with the raster backend. */
+    call palc_text_draw(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
   end PAL_TEXT_DRAW;
 
 end PAL;
