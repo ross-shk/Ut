@@ -1,316 +1,1111 @@
 {
-  "schemaVersion": 1,
-  "module": "utwidgets",
-  "version": "0.1.0",
-  "description": "Widgets, layouts, menus, and dialogs.",
-  "dependencies": ["utcore", "utgui"],
-  "platforms": ["linux", "macos", "windows", "headless"],
-  "types": [
-    {
-      "name": "UWidget",
-      "kind": "handle",
-      "tag": 20,
-      "destructor": "UWIDGET_DELETE",
-      "parentOwned": true,
-      "description": "Base widget; top-level when parent is NULL().",
-      "since": "0.1.0"
-    },
-    {
-      "name": "UPushButton",
-      "kind": "handle",
-      "tag": 21,
-      "destructor": "UWIDGET_DELETE",
-      "parentOwned": true,
-      "description": "Push button.",
-      "since": "0.1.0"
-    },
-    {
-      "name": "ULabel",
-      "kind": "handle",
-      "tag": 22,
-      "destructor": "UWIDGET_DELETE",
-      "parentOwned": true,
-      "description": "Text label.",
-      "since": "0.1.0"
-    }
-  ],
-  "procedures": [
-    {
-      "name": "UWIDGET_NEW",
-      "summary": "Create a widget.",
-      "params": [{"name": "parent", "type": "UWidget*", "nullable": true, "ownership": "borrowed"}],
-      "returns": {"type": "UWidget*", "nullable": true, "ownership": "owned"},
-      "errors": [{"code": "UERR_OUT_OF_MEMORY"}],
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Creates a widget. If parent is null, it is a top-level window; otherwise it is a child. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_DELETE",
-      "summary": "Delete a widget and its children.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "transferred"}],
-      "returns": {"type": "void"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Deletes children, disconnects signals, destroys the PAL window if top-level, and frees the widget.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_SHOW",
-      "summary": "Show a widget.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "void"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Marks the widget visible. If it has no parent, creates the PAL window on first show.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_HIDE",
-      "summary": "Hide a widget.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "void"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Marks the widget hidden.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_IS_VISIBLE",
-      "summary": "Return widget visibility.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns 1 if visible, otherwise 0.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_SET_GEOMETRY",
-      "summary": "Set widget geometry.",
-      "params": [
-        {"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"},
-        {"name": "x", "type": "int32"},
-        {"name": "y", "type": "int32"},
-        {"name": "width", "type": "int32"},
-        {"name": "height", "type": "int32"}
-      ],
-      "returns": {"type": "void"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Sets x, y, width, and height.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_X",
-      "summary": "Return widget x.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns x.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_Y",
-      "summary": "Return widget y.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns y.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_WIDTH",
-      "summary": "Return widget width.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns width.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_HEIGHT",
-      "summary": "Return widget height.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns height.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_PARENT",
-      "summary": "Return widget parent.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "UWidget*", "nullable": true, "ownership": "borrowed"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns parent or NULL().",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UWIDGET_UPDATE",
-      "summary": "Request repaint.",
-      "params": [{"name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "void"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Marks the widget dirty.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UPUSHBUTTON_NEW",
-      "summary": "Create a push button.",
-      "params": [{"name": "parent", "type": "UWidget*", "nullable": true, "ownership": "borrowed"}],
-      "returns": {"type": "UPushButton*", "nullable": true, "ownership": "owned"},
-      "errors": [{"code": "UERR_OUT_OF_MEMORY"}],
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Creates a push button with an empty label. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UPUSHBUTTON_SET_TEXT",
-      "summary": "Set the button label.",
-      "params": [
-        {"name": "button", "type": "UPushButton*", "nullable": false, "ownership": "borrowed"},
-        {"name": "text", "type": "string"}
-      ],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Copies the UTF-8 text; emits UPUSHBUTTON_SIG_TEXT_CHANGED after the change.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UPUSHBUTTON_TEXT",
-      "summary": "Return the button label.",
-      "params": [{"name": "button", "type": "UPushButton*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "string", "ownership": "borrowed"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns a borrowed UTF-8 view valid until the next UPUSHBUTTON_SET_TEXT on this button.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "UPUSHBUTTON_CLICK",
-      "summary": "Emit clicked.",
-      "params": [{"name": "button", "type": "UPushButton*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "void"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Emits UPUSHBUTTON_SIG_CLICKED with checked 0.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "ULABEL_NEW",
-      "summary": "Create a label.",
-      "params": [{"name": "parent", "type": "UWidget*", "nullable": true, "ownership": "borrowed"}],
-      "returns": {"type": "ULabel*", "nullable": true, "ownership": "owned"},
-      "errors": [{"code": "UERR_OUT_OF_MEMORY"}],
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Creates a label with empty text. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "ULABEL_SET_TEXT",
-      "summary": "Set the label text.",
-      "params": [
-        {"name": "label", "type": "ULabel*", "nullable": false, "ownership": "borrowed"},
-        {"name": "text", "type": "string"}
-      ],
-      "returns": {"type": "int32"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Copies the UTF-8 text.",
-      "tests": ["t_utwidgets_basic"]
-    },
-    {
-      "name": "ULABEL_TEXT",
-      "summary": "Return the label text.",
-      "params": [{"name": "label", "type": "ULabel*", "nullable": false, "ownership": "borrowed"}],
-      "returns": {"type": "string", "ownership": "borrowed"},
-      "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
-      "since": "0.1.0",
-      "stability": "stable",
-      "semantics": "Returns a borrowed UTF-8 view.",
-      "tests": ["t_utwidgets_basic"]
-    }
-  ],
-  "signals": [
-    {
-      "name": "clicked",
-      "owner": "UPushButton",
-      "id": 1,
-      "params": [{"name": "checked", "type": "bool"}],
-      "argsStruct": "UPUSHBUTTON_CLICKED_ARGS",
-      "emit": "direct",
-      "since": "0.1.0"
-    },
-    {
-      "name": "textChanged",
-      "owner": "UPushButton",
-      "id": 2,
-      "params": [],
-      "argsStruct": "UPUSHBUTTON_TEXT_CHANGED_ARGS",
-      "emit": "direct",
-      "since": "0.1.0"
-    }
-  ],
-  "properties": [
-    {
-      "name": "text",
-      "owner": "UPushButton",
-      "type": "string",
-      "getter": "UPUSHBUTTON_TEXT",
-      "setter": "UPUSHBUTTON_SET_TEXT",
-      "notify": "textChanged",
-      "default": "",
-      "readOnly": false,
-      "since": "0.1.0"
-    }
-  ],
-  "constants": []
+    "schemaVersion": 1,
+    "module": "utwidgets",
+    "version": "0.1.0",
+    "description": "Widgets, layouts, menus, and dialogs.",
+    "dependencies": [
+        "utcore",
+        "utgui"
+    ],
+    "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+    ],
+    "types": [
+        {
+            "name": "UWidget",
+            "kind": "handle",
+            "tag": 20,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Base widget; top-level when parent is NULL().",
+            "since": "0.1.0"
+        },
+        {
+            "name": "UPushButton",
+            "kind": "handle",
+            "tag": 21,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Push button.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "ULabel",
+            "kind": "handle",
+            "tag": 22,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Text label.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "ULayout",
+            "kind": "handle",
+            "tag": 30,
+            "destructor": "ULAYOUT_DELETE",
+            "parentOwned": true,
+            "description": "Abstract layout handle (box, grid, or form).",
+            "since": "0.1.0"
+        }
+    ],
+    "procedures": [
+        {
+            "name": "UWIDGET_NEW",
+            "summary": "Create a widget.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UWidget*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a widget. If parent is null, it is a top-level window; otherwise it is a child. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_DELETE",
+            "summary": "Delete a widget and its children.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes children, disconnects signals, destroys the PAL window if top-level, and frees the widget.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_SHOW",
+            "summary": "Show a widget.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Marks the widget visible. If it has no parent, creates the PAL window on first show.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_HIDE",
+            "summary": "Hide a widget.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Marks the widget hidden.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_IS_VISIBLE",
+            "summary": "Return widget visibility.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if visible, otherwise 0.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_SET_GEOMETRY",
+            "summary": "Set widget geometry.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "x",
+                    "type": "int32"
+                },
+                {
+                    "name": "y",
+                    "type": "int32"
+                },
+                {
+                    "name": "width",
+                    "type": "int32"
+                },
+                {
+                    "name": "height",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets x, y, width, and height.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_X",
+            "summary": "Return widget x.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns x.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_Y",
+            "summary": "Return widget y.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns y.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_WIDTH",
+            "summary": "Return widget width.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns width.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_HEIGHT",
+            "summary": "Return widget height.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns height.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_PARENT",
+            "summary": "Return widget parent.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UWidget*",
+                "nullable": true,
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns parent or NULL().",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UWIDGET_UPDATE",
+            "summary": "Request repaint.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Marks the widget dirty.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UPUSHBUTTON_NEW",
+            "summary": "Create a push button.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UPushButton*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a push button with an empty label. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UPUSHBUTTON_SET_TEXT",
+            "summary": "Set the button label.",
+            "params": [
+                {
+                    "name": "button",
+                    "type": "UPushButton*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text; emits UPUSHBUTTON_SIG_TEXT_CHANGED after the change.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UPUSHBUTTON_TEXT",
+            "summary": "Return the button label.",
+            "params": [
+                {
+                    "name": "button",
+                    "type": "UPushButton*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view valid until the next UPUSHBUTTON_SET_TEXT on this button.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "UPUSHBUTTON_CLICK",
+            "summary": "Emit clicked.",
+            "params": [
+                {
+                    "name": "button",
+                    "type": "UPushButton*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Emits UPUSHBUTTON_SIG_CLICKED with checked 0.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "ULABEL_NEW",
+            "summary": "Create a label.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "ULabel*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a label with empty text. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "ULABEL_SET_TEXT",
+            "summary": "Set the label text.",
+            "params": [
+                {
+                    "name": "label",
+                    "type": "ULabel*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "ULABEL_TEXT",
+            "summary": "Return the label text.",
+            "params": [
+                {
+                    "name": "label",
+                    "type": "ULabel*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view.",
+            "tests": [
+                "t_utwidgets_basic"
+            ]
+        },
+        {
+            "name": "ULAYOUT_DELETE",
+            "summary": "Delete a layout.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Frees the layout and its items. Widgets are not deleted.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "UBOXLAYOUT_NEW",
+            "summary": "Create a box layout.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "ULayout*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a horizontal box layout. On allocation failure returns NULL().",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "UGRIDLAYOUT_NEW",
+            "summary": "Create a grid layout.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "ULayout*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a grid layout. On allocation failure returns NULL().",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "UFORMLAYOUT_NEW",
+            "summary": "Create a form layout.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "ULayout*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a two-column form layout. On allocation failure returns NULL().",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_ADD_WIDGET",
+            "summary": "Add a widget to a layout.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "stretch",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds a widget to a box or form layout with the given stretch.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_ADD_LAYOUT",
+            "summary": "Add a child layout to a layout.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "child",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "stretch",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds a child layout with the given stretch (default 0).",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_SET_CONTENTS_MARGINS",
+            "summary": "Set layout contents margins.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "left",
+                    "type": "int32"
+                },
+                {
+                    "name": "top",
+                    "type": "int32"
+                },
+                {
+                    "name": "right",
+                    "type": "int32"
+                },
+                {
+                    "name": "bottom",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets left, top, right, and bottom margins.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_SET_SPACING",
+            "summary": "Set layout spacing.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "spacing",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets the spacing between items.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_ACTIVATE",
+            "summary": "Activate a layout and apply geometry.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Computes geometry from item size hints and available parent space, then sets child widget geometry.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_SIZE_HINT",
+            "summary": "Return layout size hint.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "width",
+                    "type": "int32"
+                },
+                {
+                    "name": "height",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Writes the preferred width and height to width and height.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "ULAYOUT_MINIMUM_SIZE",
+            "summary": "Return layout minimum size.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "width",
+                    "type": "int32"
+                },
+                {
+                    "name": "height",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Writes the minimum width and height to width and height.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        },
+        {
+            "name": "UGRIDLAYOUT_ADD_WIDGET",
+            "summary": "Add a widget to a grid layout.",
+            "params": [
+                {
+                    "name": "layout",
+                    "type": "ULayout*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "row",
+                    "type": "int32"
+                },
+                {
+                    "name": "column",
+                    "type": "int32"
+                },
+                {
+                    "name": "row_span",
+                    "type": "int32"
+                },
+                {
+                    "name": "column_span",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds a widget at the given grid cell. Spans must be at least 1.",
+            "tests": [
+                "t_utwidgets_layout"
+            ]
+        }
+    ],
+    "signals": [
+        {
+            "name": "clicked",
+            "owner": "UPushButton",
+            "id": 1,
+            "params": [
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "argsStruct": "UPUSHBUTTON_CLICKED_ARGS",
+            "emit": "direct",
+            "since": "0.1.0"
+        },
+        {
+            "name": "textChanged",
+            "owner": "UPushButton",
+            "id": 2,
+            "params": [],
+            "argsStruct": "UPUSHBUTTON_TEXT_CHANGED_ARGS",
+            "emit": "direct",
+            "since": "0.1.0"
+        }
+    ],
+    "properties": [
+        {
+            "name": "text",
+            "owner": "UPushButton",
+            "type": "string",
+            "getter": "UPUSHBUTTON_TEXT",
+            "setter": "UPUSHBUTTON_SET_TEXT",
+            "notify": "textChanged",
+            "default": "",
+            "readOnly": false,
+            "since": "0.1.0"
+        }
+    ],
+    "constants": []
 }

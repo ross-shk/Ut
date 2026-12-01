@@ -3,7 +3,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UWIDGET_IS_VISIBLE, UWIDGET_SET_GEOMETRY, UWIDGET_X, UWIDGET_Y, UWIDGET_WIDTH,
     UWIDGET_HEIGHT, UWIDGET_PARENT, UWIDGET_UPDATE, UPUSHBUTTON_NEW,
     UPUSHBUTTON_SET_TEXT, UPUSHBUTTON_TEXT, UPUSHBUTTON_CLICK, ULABEL_NEW,
-    ULABEL_SET_TEXT, ULABEL_TEXT);
+    ULABEL_SET_TEXT, ULABEL_TEXT, UBOXLAYOUT_NEW, UGRIDLAYOUT_NEW,
+    UFORMLAYOUT_NEW, ULAYOUT_DELETE, ULAYOUT_ADD_WIDGET, UGRIDLAYOUT_ADD_WIDGET,
+    ULAYOUT_ADD_LAYOUT,
+    ULAYOUT_SET_CONTENTS_MARGINS, ULAYOUT_SET_SPACING, ULAYOUT_ACTIVATE,
+    ULAYOUT_SIZE_HINT, ULAYOUT_MINIMUM_SIZE);
 
   %XINCLUDE 'gen_utwidgets_ids.inc';
 
@@ -497,5 +501,837 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if L = null() then return('');
     return(UW.TEXT2);
   end ULABEL_TEXT;
+
+
+  WIDGET_SIZE_HINT: procedure(W, WID, HEI);
+    dcl W pointer;
+    dcl WID fixed bin(31);
+    dcl HEI fixed bin(31);
+    dcl T fixed bin(31);
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+
+    if W = null() then do; WID = 0; HEI = 0; return; end;
+    T = UOBJECT_TAG(W);
+    if T = UOBJ_TAG_PUSHBUTTON | T = UOBJ_TAG_LABEL then do;
+      WID = length(UW.TEXT2) * 8 + 16;
+      if WID < 40 then WID = 40;
+      HEI = 24;
+    end;
+    else do;
+      if UW.WIDTH2 > 0 then WID = UW.WIDTH2; else WID = 100;
+      if UW.HEIGHT2 > 0 then HEI = UW.HEIGHT2; else HEI = 30;
+    end;
+  end WIDGET_SIZE_HINT;
+
+  ITEM_SIZE_HINT: procedure(IT, W, H) recursive;
+    dcl IT pointer;
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl 1 UI based(IT),
+        2 NEXT pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 ROWSPAN fixed bin(31),
+        2 COLSPAN fixed bin(31);
+
+    if IT = null() then do; W = 0; H = 0; return; end;
+    if UI.ITEM_KIND = 0 then
+      call WIDGET_SIZE_HINT(UI.WIDGET, W, H);
+    else
+      call LAYOUT_BASE_SIZE(UI.CHILD, W, H);
+  end ITEM_SIZE_HINT;
+
+  LAYOUT_BASE_SIZE: procedure(L, W, H) recursive;
+    dcl L pointer;
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    dcl ITEM pointer;
+    dcl 1 UI based(ITEM),
+        2 NEXT pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 ROWSPAN fixed bin(31),
+        2 COLSPAN fixed bin(31);
+    dcl IW fixed bin(31);
+    dcl IH fixed bin(31);
+    dcl N fixed bin(31);
+    dcl I fixed bin(31);
+    dcl BASEW fixed bin(31);
+    dcl BASEH fixed bin(31);
+    dcl CW(64) fixed bin(31);
+    dcl RH(64) fixed bin(31);
+    dcl MAXCOL fixed bin(31);
+    dcl MAXROW fixed bin(31);
+    dcl J fixed bin(31);
+
+    if L = null() then do; W = 0; H = 0; return; end;
+
+    if UL.KIND = 1 then do;
+      N = 0;
+      BASEW = 0;
+      BASEH = 0;
+      ITEM = UL.FIRST_ITEM;
+      do while (ITEM ^= null());
+        N = N + 1;
+        call ITEM_SIZE_HINT(ITEM, IW, IH);
+        if UL.ORIENT = 0 then do;
+          BASEW = BASEW + IW;
+          if IH > BASEH then BASEH = IH;
+        end;
+        else do;
+          BASEH = BASEH + IH;
+          if IW > BASEW then BASEW = IW;
+        end;
+        ITEM = UI.NEXT;
+      end;
+      if N > 1 then do;
+        if UL.ORIENT = 0 then
+          BASEW = BASEW + UL.SPACING * (N - 1);
+        else
+          BASEH = BASEH + UL.SPACING * (N - 1);
+      end;
+      W = BASEW + UL.ML + UL.MR;
+      H = BASEH + UL.MT + UL.MB;
+      return;
+    end;
+
+    do I = 1 to 64;
+      CW(I) = 0;
+      RH(I) = 0;
+    end;
+    MAXCOL = 1;
+    MAXROW = 1;
+    ITEM = UL.FIRST_ITEM;
+    do while (ITEM ^= null());
+      call ITEM_SIZE_HINT(ITEM, IW, IH);
+      if UI.ROWSPAN < 1 then UI.ROWSPAN = 1;
+      if UI.COLSPAN < 1 then UI.COLSPAN = 1;
+      if UI.ROW + UI.ROWSPAN > MAXROW then MAXROW = UI.ROW + UI.ROWSPAN;
+      if UI.COL + UI.COLSPAN > MAXCOL then MAXCOL = UI.COL + UI.COLSPAN;
+      if UI.COLSPAN = 1 then do;
+        J = UI.COL + 1;
+        if J >= 1 & J <= 64 then
+          if IW > CW(J) then CW(J) = IW;
+      end;
+      else do;
+        J = UI.COL + 1;
+        if J >= 1 & J <= 64 then
+          if IW > CW(J) then CW(J) = IW;
+      end;
+      if UI.ROWSPAN = 1 then do;
+        J = UI.ROW + 1;
+        if J >= 1 & J <= 64 then
+          if IH > RH(J) then RH(J) = IH;
+      end;
+      else do;
+        J = UI.ROW + 1;
+        if J >= 1 & J <= 64 then
+          if IH > RH(J) then RH(J) = IH;
+      end;
+      ITEM = UI.NEXT;
+    end;
+    if MAXCOL < 1 then MAXCOL = 1;
+    if MAXROW < 1 then MAXROW = 1;
+    BASEW = 0;
+    do I = 1 to MAXCOL;
+      BASEW = BASEW + CW(I);
+    end;
+    if MAXCOL > 1 then BASEW = BASEW + UL.SPACING * (MAXCOL - 1);
+    BASEH = 0;
+    do I = 1 to MAXROW;
+      BASEH = BASEH + RH(I);
+    end;
+    if MAXROW > 1 then BASEH = BASEH + UL.SPACING * (MAXROW - 1);
+    W = BASEW + UL.ML + UL.MR;
+    H = BASEH + UL.MT + UL.MB;
+  end LAYOUT_BASE_SIZE;
+
+  UBOXLAYOUT_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UL based(H),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+
+    allocate UL set(H);
+    UL.TAG = UOBJ_TAG_LAYOUT;
+    UL.KIND = 1;
+    if PARENT = null() then
+      UL.PARENTW = null();
+    else
+      UL.PARENTW = PARENT;
+    UL.ORIENT = 0;
+    UL.FIRST_ITEM = null();
+    UL.LAST_ITEM = null();
+    UL.ML = 0;
+    UL.MT = 0;
+    UL.MR = 0;
+    UL.MB = 0;
+    UL.SPACING = 0;
+    UL.ACTIVATED = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UBOXLAYOUT_NEW;
+
+  UGRIDLAYOUT_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UL based(H),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+
+    allocate UL set(H);
+    UL.TAG = UOBJ_TAG_LAYOUT;
+    UL.KIND = 2;
+    if PARENT = null() then
+      UL.PARENTW = null();
+    else
+      UL.PARENTW = PARENT;
+    UL.FIRST_ITEM = null();
+    UL.LAST_ITEM = null();
+    UL.ML = 0;
+    UL.MT = 0;
+    UL.MR = 0;
+    UL.MB = 0;
+    UL.SPACING = 0;
+    UL.ORIENT = 0;
+    UL.ACTIVATED = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UGRIDLAYOUT_NEW;
+
+  UFORMLAYOUT_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UL based(H),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+
+    allocate UL set(H);
+    UL.TAG = UOBJ_TAG_LAYOUT;
+    UL.KIND = 3;
+    if PARENT = null() then
+      UL.PARENTW = null();
+    else
+      UL.PARENTW = PARENT;
+    UL.FIRST_ITEM = null();
+    UL.LAST_ITEM = null();
+    UL.ML = 0;
+    UL.MT = 0;
+    UL.MR = 0;
+    UL.MB = 0;
+    UL.SPACING = 0;
+    UL.ORIENT = 0;
+    UL.ACTIVATED = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UFORMLAYOUT_NEW;
+
+  ULAYOUT_DELETE: procedure(L) recursive;
+    dcl L pointer;
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    dcl ITEM pointer;
+    dcl NEXT pointer;
+    dcl 1 UI based(ITEM),
+        2 NEXT2 pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 ROWSPAN fixed bin(31),
+        2 COLSPAN fixed bin(31);
+
+    if L = null() then return;
+    call UOBJECT_UNREGISTER(L);
+    ITEM = UL.FIRST_ITEM;
+    do while (ITEM ^= null());
+      NEXT = UI.NEXT2;
+      if UI.ITEM_KIND = 1 & UI.CHILD ^= null() then
+        call ULAYOUT_DELETE(UI.CHILD);
+      free UI;
+      ITEM = NEXT;
+    end;
+    free UL;
+  end ULAYOUT_DELETE;
+
+  ULAYOUT_ADD_WIDGET: procedure(L, W, STRETCH);
+    dcl L pointer;
+    dcl W pointer;
+    dcl STRETCH fixed bin(31);
+    dcl ITEM pointer;
+    dcl LAST pointer;
+    dcl 1 UP based(LAST),
+        2 NEXT pointer;
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    dcl 1 UI based(ITEM),
+        2 NEXT pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 ROWSPAN fixed bin(31),
+        2 COLSPAN fixed bin(31);
+    dcl 1 ULAST based(LAST),
+        2 TAGL fixed bin(31),
+        2 KINDL fixed bin(31),
+        2 PARENTWL pointer,
+        2 FIRST_ITEML pointer,
+        2 LAST_ITEML pointer,
+        2 MLL fixed bin(31),
+        2 MTL fixed bin(31),
+        2 MRL fixed bin(31),
+        2 MBL fixed bin(31),
+        2 SPACINGL fixed bin(31),
+        2 ORIENTL fixed bin(31),
+        2 ACTIVATEDL fixed bin(31);
+
+    if L = null() | W = null() then return;
+    allocate UI set(ITEM);
+    UI.NEXT = null();
+    UI.ITEM_KIND = 0;
+    UI.WIDGET = W;
+    UI.CHILD = null();
+    UI.STRETCH = STRETCH;
+    UI.ROW = 0;
+    UI.COL = 0;
+    UI.ROWSPAN = 1;
+    UI.COLSPAN = 1;
+
+    if UL.FIRST_ITEM = null() then do;
+      UL.FIRST_ITEM = ITEM;
+      UL.LAST_ITEM = ITEM;
+    end;
+    else do;
+      LAST = UL.LAST_ITEM;
+      UP.NEXT = ITEM;
+      UL.LAST_ITEM = ITEM;
+    end;
+  end ULAYOUT_ADD_WIDGET;
+
+  UGRIDLAYOUT_ADD_WIDGET: procedure(L, W, ROW, COL, ROWSPAN, COLSPAN);
+    dcl L pointer;
+    dcl W pointer;
+    dcl ROW fixed bin(31);
+    dcl COL fixed bin(31);
+    dcl ROWSPAN fixed bin(31);
+    dcl COLSPAN fixed bin(31);
+    dcl ITEM pointer;
+    dcl LAST pointer;
+    dcl RS fixed bin(31);
+    dcl CS fixed bin(31);
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    dcl 1 UI based(ITEM),
+        2 NEXT pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROWV fixed bin(31),
+        2 COLV fixed bin(31),
+        2 ROWSPANV fixed bin(31),
+        2 COLSPANV fixed bin(31);
+    dcl 1 UP based(LAST),
+        2 NEXTV pointer;
+
+    if L = null() | W = null() then return;
+    if ROWSPAN < 1 then RS = 1; else RS = ROWSPAN;
+    if COLSPAN < 1 then CS = 1; else CS = COLSPAN;
+
+    allocate UI set(ITEM);
+    UI.NEXT = null();
+    UI.ITEM_KIND = 0;
+    UI.WIDGET = W;
+    UI.CHILD = null();
+    UI.STRETCH = 0;
+    UI.ROWV = ROW;
+    UI.COLV = COL;
+    UI.ROWSPANV = RS;
+    UI.COLSPANV = CS;
+
+    if UL.FIRST_ITEM = null() then do;
+      UL.FIRST_ITEM = ITEM;
+      UL.LAST_ITEM = ITEM;
+    end;
+    else do;
+      LAST = UL.LAST_ITEM;
+      UP.NEXTV = ITEM;
+      UL.LAST_ITEM = ITEM;
+    end;
+  end UGRIDLAYOUT_ADD_WIDGET;
+
+  ULAYOUT_ADD_LAYOUT: procedure(L, CHILD, STRETCH);
+    dcl L pointer;
+    dcl CHILD pointer;
+    dcl STRETCH fixed bin(31);
+    dcl ITEM pointer;
+    dcl LAST pointer;
+    dcl 1 UP based(LAST),
+        2 NEXT pointer;
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    dcl 1 UI based(ITEM),
+        2 NEXT pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 ROWSPAN fixed bin(31),
+        2 COLSPAN fixed bin(31);
+
+    if L = null() | CHILD = null() then return;
+    allocate UI set(ITEM);
+    UI.NEXT = null();
+    UI.ITEM_KIND = 1;
+    UI.WIDGET = null();
+    UI.CHILD = CHILD;
+    UI.STRETCH = 0;
+    UI.ROW = 0;
+    UI.COL = 0;
+    UI.ROWSPAN = 1;
+    UI.COLSPAN = 1;
+    UI.STRETCH = STRETCH;
+
+    if UL.FIRST_ITEM = null() then do;
+      UL.FIRST_ITEM = ITEM;
+      UL.LAST_ITEM = ITEM;
+    end;
+    else do;
+      LAST = UL.LAST_ITEM;
+      UP.NEXT = ITEM;
+      UL.LAST_ITEM = ITEM;
+    end;
+  end ULAYOUT_ADD_LAYOUT;
+
+  ULAYOUT_SET_CONTENTS_MARGINS: procedure(L, LEFT, TOP, RIGHT, BOTTOM);
+    dcl L pointer;
+    dcl LEFT fixed bin(31);
+    dcl TOP fixed bin(31);
+    dcl RIGHT fixed bin(31);
+    dcl BOTTOM fixed bin(31);
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    if L = null() then return;
+    UL.ML = LEFT;
+    UL.MT = TOP;
+    UL.MR = RIGHT;
+    UL.MB = BOTTOM;
+  end ULAYOUT_SET_CONTENTS_MARGINS;
+
+  ULAYOUT_SET_SPACING: procedure(L, SPACING);
+    dcl L pointer;
+    dcl SPACING fixed bin(31);
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING2 fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    if L = null() then return;
+    UL.SPACING2 = SPACING;
+  end ULAYOUT_SET_SPACING;
+
+  ULAYOUT_ACTIVATE: procedure(L);
+    dcl L pointer;
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 KIND fixed bin(31),
+        2 PARENTW pointer,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 ML fixed bin(31),
+        2 MT fixed bin(31),
+        2 MR fixed bin(31),
+        2 MB fixed bin(31),
+        2 SPACING fixed bin(31),
+        2 ORIENT fixed bin(31),
+        2 ACTIVATED fixed bin(31);
+    dcl ITEM pointer;
+    dcl 1 UI based(ITEM),
+        2 NEXT pointer,
+        2 ITEM_KIND fixed bin(31),
+        2 WIDGET pointer,
+        2 CHILD pointer,
+        2 STRETCH fixed bin(31),
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 ROWSPAN fixed bin(31),
+        2 COLSPAN fixed bin(31);
+    dcl P pointer;
+    dcl OFFX fixed bin(31);
+    dcl OFFY fixed bin(31);
+    dcl AVAILW fixed bin(31);
+    dcl AVAILH fixed bin(31);
+    dcl BASEW fixed bin(31);
+    dcl BASEH fixed bin(31);
+    dcl N fixed bin(31);
+    dcl IW fixed bin(31);
+    dcl IH fixed bin(31);
+    dcl TOTALSTRETCH fixed bin(31);
+    dcl TOTBASEW fixed bin(31);
+    dcl TOTBASEH fixed bin(31);
+    dcl EXTRA fixed bin(31);
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl CW(64) fixed bin(31);
+    dcl RH(64) fixed bin(31);
+    dcl CX(65) fixed bin(31);
+    dcl CY(65) fixed bin(31);
+    dcl MAXCOL fixed bin(31);
+    dcl MAXROW fixed bin(31);
+    dcl ITEMW fixed bin(31);
+    dcl ITEMH fixed bin(31);
+    dcl EQUAL fixed bin(31);
+
+    if L = null() then return;
+
+    /* form layout assigns rows and columns in insertion order */
+    if UL.KIND = 3 then do;
+      I = 0;
+      J = 0;
+      ITEM = UL.FIRST_ITEM;
+      do while (ITEM ^= null());
+        UI.ROW = I;
+        UI.COL = J;
+        UI.ROWSPAN = 1;
+        UI.COLSPAN = 1;
+        J = J + 1;
+        if J >= 2 then do;
+          J = 0;
+          I = I + 1;
+        end;
+        ITEM = UI.NEXT;
+      end;
+    end;
+
+    P = UL.PARENTW;
+    call LAYOUT_BASE_SIZE(L, BASEW, BASEH);
+    if P = null() then do;
+      OFFX = 0;
+      OFFY = 0;
+      AVAILW = BASEW - UL.ML - UL.MR;
+      AVAILH = BASEH - UL.MT - UL.MB;
+    end;
+    else do;
+      OFFX = UWIDGET_X(P);
+      OFFY = UWIDGET_Y(P);
+      AVAILW = UWIDGET_WIDTH(P) - UL.ML - UL.MR;
+      AVAILH = UWIDGET_HEIGHT(P) - UL.MT - UL.MB;
+    end;
+    if AVAILW < 0 then AVAILW = 0;
+    if AVAILH < 0 then AVAILH = 0;
+    if AVAILW = 0 then AVAILW = BASEW - UL.ML - UL.MR;
+    if AVAILH = 0 then AVAILH = BASEH - UL.MT - UL.MB;
+    if AVAILW < 0 then AVAILW = 0;
+    if AVAILH < 0 then AVAILH = 0;
+
+    if UL.KIND = 1 then do;
+      N = 0;
+      TOTBASEW = 0;
+      TOTBASEH = 0;
+      TOTALSTRETCH = 0;
+      ITEM = UL.FIRST_ITEM;
+      do while (ITEM ^= null());
+        N = N + 1;
+        call ITEM_SIZE_HINT(ITEM, IW, IH);
+        if UL.ORIENT = 0 then do;
+          TOTBASEW = TOTBASEW + IW;
+          if IH > TOTBASEH then TOTBASEH = IH;
+        end;
+        else do;
+          TOTBASEH = TOTBASEH + IH;
+          if IW > TOTBASEW then TOTBASEW = IW;
+        end;
+        if UI.STRETCH < 0 then UI.STRETCH = 0;
+        TOTALSTRETCH = TOTALSTRETCH + UI.STRETCH;
+        ITEM = UI.NEXT;
+      end;
+      if N > 1 then do;
+        if UL.ORIENT = 0 then
+          TOTBASEW = TOTBASEW + UL.SPACING * (N - 1);
+        else
+          TOTBASEH = TOTBASEH + UL.SPACING * (N - 1);
+      end;
+      EQUAL = 0;
+      if TOTALSTRETCH = 0 then EQUAL = 1;
+
+      if UL.ORIENT = 0 then do;
+        EXTRA = AVAILW - TOTBASEW;
+        if EXTRA < 0 then EXTRA = 0;
+        X = OFFX + UL.ML;
+        ITEM = UL.FIRST_ITEM;
+        do while (ITEM ^= null());
+          call ITEM_SIZE_HINT(ITEM, IW, IH);
+          if TOTALSTRETCH > 0 & UI.STRETCH > 0 then
+            ITEMW = IW + EXTRA * UI.STRETCH / TOTALSTRETCH;
+          else if EQUAL = 1 & N > 0 then
+            ITEMW = IW + EXTRA / N;
+          else
+            ITEMW = IW;
+          if ITEMW < IW then ITEMW = IW;
+          if UI.ITEM_KIND = 0 & UI.WIDGET ^= null() then
+            call UWIDGET_SET_GEOMETRY(UI.WIDGET, X, OFFY + UL.MT + (AVAILH - IH) / 2, ITEMW, IH);
+          X = X + ITEMW + UL.SPACING;
+          ITEM = UI.NEXT;
+        end;
+      end;
+      else do;
+        EXTRA = AVAILH - TOTBASEH;
+        if EXTRA < 0 then EXTRA = 0;
+        Y = OFFY + UL.MT;
+        ITEM = UL.FIRST_ITEM;
+        do while (ITEM ^= null());
+          call ITEM_SIZE_HINT(ITEM, IW, IH);
+          if TOTALSTRETCH > 0 & UI.STRETCH > 0 then
+            ITEMH = IH + EXTRA * UI.STRETCH / TOTALSTRETCH;
+          else if EQUAL = 1 & N > 0 then
+            ITEMH = IH + EXTRA / N;
+          else
+            ITEMH = IH;
+          if ITEMH < IH then ITEMH = IH;
+          if UI.ITEM_KIND = 0 & UI.WIDGET ^= null() then
+            call UWIDGET_SET_GEOMETRY(UI.WIDGET, OFFX + UL.ML + (AVAILW - IW) / 2, Y, IW, ITEMH);
+          Y = Y + ITEMH + UL.SPACING;
+          ITEM = UI.NEXT;
+        end;
+      end;
+      return;
+    end;
+
+    /* grid and form */
+    do I = 1 to 64;
+      CW(I) = 0;
+      RH(I) = 0;
+    end;
+    MAXCOL = 1;
+    MAXROW = 1;
+    ITEM = UL.FIRST_ITEM;
+    do while (ITEM ^= null());
+      call ITEM_SIZE_HINT(ITEM, IW, IH);
+      if UI.ROWSPAN < 1 then UI.ROWSPAN = 1;
+      if UI.COLSPAN < 1 then UI.COLSPAN = 1;
+      if UI.ROW < 0 then UI.ROW = 0;
+      if UI.COL < 0 then UI.COL = 0;
+      if UI.ROW + UI.ROWSPAN > MAXROW then MAXROW = UI.ROW + UI.ROWSPAN;
+      if UI.COL + UI.COLSPAN > MAXCOL then MAXCOL = UI.COL + UI.COLSPAN;
+      J = UI.COL + 1;
+      if J >= 1 & J <= 64 then
+        if IW > CW(J) then CW(J) = IW;
+      J = UI.ROW + 1;
+      if J >= 1 & J <= 64 then
+        if IH > RH(J) then RH(J) = IH;
+      ITEM = UI.NEXT;
+    end;
+    if MAXCOL < 1 then MAXCOL = 1;
+    if MAXROW < 1 then MAXROW = 1;
+
+    /* distribute extra space to the last column/row */
+    TOTBASEW = 0;
+    do I = 1 to MAXCOL;
+      TOTBASEW = TOTBASEW + CW(I);
+    end;
+    if MAXCOL > 1 then TOTBASEW = TOTBASEW + UL.SPACING * (MAXCOL - 1);
+    TOTBASEH = 0;
+    do I = 1 to MAXROW;
+      TOTBASEH = TOTBASEH + RH(I);
+    end;
+    if MAXROW > 1 then TOTBASEH = TOTBASEH + UL.SPACING * (MAXROW - 1);
+    if AVAILW > TOTBASEW & MAXCOL > 0 then
+      CW(MAXCOL) = CW(MAXCOL) + (AVAILW - TOTBASEW);
+    if AVAILH > TOTBASEH & MAXROW > 0 then
+      RH(MAXROW) = RH(MAXROW) + (AVAILH - TOTBASEH);
+
+    CX(1) = OFFX + UL.ML;
+    do I = 2 to MAXCOL + 1;
+      CX(I) = CX(I - 1) + CW(I - 1) + UL.SPACING;
+    end;
+    CY(1) = OFFY + UL.MT;
+    do I = 2 to MAXROW + 1;
+      CY(I) = CY(I - 1) + RH(I - 1) + UL.SPACING;
+    end;
+
+    ITEM = UL.FIRST_ITEM;
+    do while (ITEM ^= null());
+      if UI.ITEM_KIND = 0 & UI.WIDGET ^= null() then do;
+        ITEMW = 0;
+        do I = 0 to UI.COLSPAN - 1;
+          J = UI.COL + I + 1;
+          if J >= 1 & J <= 64 then
+            ITEMW = ITEMW + CW(J);
+        end;
+        if UI.COLSPAN > 1 then
+          ITEMW = ITEMW + UL.SPACING * (UI.COLSPAN - 1);
+        ITEMH = 0;
+        do I = 0 to UI.ROWSPAN - 1;
+          J = UI.ROW + I + 1;
+          if J >= 1 & J <= 64 then
+            ITEMH = ITEMH + RH(J);
+        end;
+        if UI.ROWSPAN > 1 then
+          ITEMH = ITEMH + UL.SPACING * (UI.ROWSPAN - 1);
+        call UWIDGET_SET_GEOMETRY(UI.WIDGET, CX(UI.COL + 1), CY(UI.ROW + 1), ITEMW, ITEMH);
+      end;
+      ITEM = UI.NEXT;
+    end;
+  end ULAYOUT_ACTIVATE;
+
+  ULAYOUT_SIZE_HINT: procedure(L, WIDTH, HEIGHT);
+    dcl L pointer;
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    dcl BASEW fixed bin(31);
+    dcl BASEH fixed bin(31);
+    call LAYOUT_BASE_SIZE(L, BASEW, BASEH);
+    WIDTH = BASEW;
+    HEIGHT = BASEH;
+  end ULAYOUT_SIZE_HINT;
+
+  ULAYOUT_MINIMUM_SIZE: procedure(L, WIDTH, HEIGHT);
+    dcl L pointer;
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    dcl BASEW fixed bin(31);
+    dcl BASEH fixed bin(31);
+    call LAYOUT_BASE_SIZE(L, BASEW, BASEH);
+    WIDTH = BASEW;
+    HEIGHT = BASEH;
+  end ULAYOUT_MINIMUM_SIZE;
 
 end UTWIDGETS;

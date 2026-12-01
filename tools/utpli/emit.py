@@ -197,7 +197,12 @@ def api_inc(model: Model, module: str, gen_sha: str) -> bytes:
     lines.append("/* Callers only: do not include in the module that defines these procedures. */")
     lines.append("")
     for proc in sorted(model.procedures(module), key=lambda p: p["name"]):
-        params = [pli_type(p["type"], model, module) for p in proc.get("params", [])]
+        params = []
+        for param in proc.get("params", []):
+            decl = pli_type(param["type"], model, module)
+            if param.get("optional"):
+                decl += " OPTIONAL"
+            params.append(decl)
         returns = pli_type(proc.get("returns", {}).get("type", "void"), model, module)
         lines.extend(_wrap_decl(proc["name"], params, returns))
     return _content(lines)
