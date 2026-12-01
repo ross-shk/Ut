@@ -16,7 +16,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UMENU_ADD_ACTION, UMENU_ADD_MENU, UMENU_ADD_SEPARATOR, UMENU_ACTION_COUNT,
     UMENU_ACTION_AT, UMENU_CLEAR,
     UMENUBAR_NEW, UMENUBAR_DELETE, UMENUBAR_ADD_MENU, UMENUBAR_MENU_COUNT,
-    UMENUBAR_MENU_AT,
+    UMENUBAR_MENU_AT, UMENUBAR_SET_NATIVE, UMENUBAR_IS_NATIVE,
     UTOOLBAR_NEW, UTOOLBAR_NEW_WITH_PARENT, UTOOLBAR_DELETE, UTOOLBAR_TITLE,
     UTOOLBAR_SET_TITLE, UTOOLBAR_ADD_ACTION, UTOOLBAR_ADD_WIDGET,
     UTOOLBAR_ACTION_COUNT,
@@ -1996,7 +1996,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
         2 FIRST_MENU pointer,
-        2 LAST_MENU pointer;
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
     allocate MB set(H);
     MB.TAG = UOBJ_TAG_MENUBAR;
     MB.PARENT2 = PARENT;
@@ -2006,6 +2007,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     MB.NAME = '';
     MB.FIRST_MENU = null();
     MB.LAST_MENU = null();
+    MB.NATIVE_FLAG = 0;
     call UOBJECT_REGISTER(H);
     return(H);
   end UMENUBAR_NEW;
@@ -2020,7 +2022,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
         2 FIRST_MENU pointer,
-        2 LAST_MENU pointer;
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
     if MENUBAR = null() then return;
     call UOBJECT_UNREGISTER(MENUBAR);
     free MB;
@@ -2037,7 +2040,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
         2 FIRST_MENU pointer,
-        2 LAST_MENU pointer;
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
     dcl 1 UM based(MENU),
         2 TAG fixed bin(31),
         2 PARENT pointer,
@@ -2092,7 +2096,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
         2 FIRST_MENU pointer,
-        2 LAST_MENU pointer;
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
     dcl CUR pointer;
     dcl 1 UC based(CUR),
         2 TAG fixed bin(31),
@@ -2131,7 +2136,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
         2 FIRST_MENU pointer,
-        2 LAST_MENU pointer;
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
     dcl CUR pointer;
     dcl 1 UC based(CUR),
         2 TAG fixed bin(31),
@@ -2159,6 +2165,41 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     end;
     return(null());
   end UMENUBAR_MENU_AT;
+
+  UMENUBAR_SET_NATIVE: procedure(MENUBAR, NATIVE) returns(fixed bin(31));
+    dcl MENUBAR pointer;
+    dcl NATIVE fixed bin(31);
+    dcl 1 MB based(MENUBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
+    if MENUBAR = null() then return(-3);
+    if NATIVE ^= 0 & NATIVE ^= 1 then return(-3);
+    MB.NATIVE_FLAG = NATIVE;
+    return(0);
+  end UMENUBAR_SET_NATIVE;
+
+  UMENUBAR_IS_NATIVE: procedure(MENUBAR) returns(fixed bin(31));
+    dcl MENUBAR pointer;
+    dcl 1 MB based(MENUBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer,
+        2 NATIVE_FLAG fixed bin(31);
+    if MENUBAR = null() then return(0);
+    return(MB.NATIVE_FLAG);
+  end UMENUBAR_IS_NATIVE;
 
   UTOOLBAR_NEW: procedure(TITLE) returns(pointer);
     dcl TITLE char(*) varying;

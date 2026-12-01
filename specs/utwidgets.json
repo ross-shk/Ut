@@ -1992,6 +1992,70 @@
             ]
         },
         {
+            "name": "UMENUBAR_SET_NATIVE",
+            "summary": "UMENUBAR_SET_NATIVE",
+            "params": [
+                {
+                    "name": "menubar",
+                    "type": "UMenuBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "native",
+                    "type": "bool",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "nullable": false,
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.2.0",
+            "stability": "stable",
+            "semantics": "Enables or disables the native platform menu bar for this menu bar.",
+            "tests": [
+                "t_utwidgets_native_menu"
+            ]
+        },
+        {
+            "name": "UMENUBAR_IS_NATIVE",
+            "summary": "UMENUBAR_IS_NATIVE",
+            "params": [
+                {
+                    "name": "menubar",
+                    "type": "UMenuBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.2.0",
+            "stability": "stable",
+            "semantics": "Returns whether this menu bar uses the native platform menu bar.",
+            "tests": [
+                "t_utwidgets_native_menu"
+            ]
+        },
+        {
             "name": "UTOOLBAR_NEW",
             "summary": "UTOOLBAR_NEW",
             "params": [

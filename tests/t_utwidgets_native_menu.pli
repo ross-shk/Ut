@@ -1,0 +1,62 @@
+/* t_utwidgets_native_menu.pli — native menu bar toggle. */
+T_UTWIDGETS_NATIVE_MENU: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl MW pointer;
+  dcl MB pointer;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_native_menu: unexpected condition');
+    stop;
+  end;
+
+  MW = UMAINWINDOW_NEW();
+  if MW = null() then do;
+    put skip list('FAIL t_utwidgets_native_menu: main window');
+    stop;
+  end;
+
+  MB = UMAINWINDOW_MENU_BAR(MW);
+  if MB = null() then do;
+    put skip list('FAIL t_utwidgets_native_menu: menu bar');
+    stop;
+  end;
+  if UMENUBAR_IS_NATIVE(MB) ^= 0 then do;
+    put skip list('FAIL t_utwidgets_native_menu: default native');
+    stop;
+  end;
+  if UMENUBAR_SET_NATIVE(MB, 1) ^= 0 then do;
+    put skip list('FAIL t_utwidgets_native_menu: set native');
+    stop;
+  end;
+  if UMENUBAR_IS_NATIVE(MB) ^= 1 then do;
+    put skip list('FAIL t_utwidgets_native_menu: native flag');
+    stop;
+  end;
+  if UMENUBAR_SET_NATIVE(MB, 0) ^= 0 then do;
+    put skip list('FAIL t_utwidgets_native_menu: clear native');
+    stop;
+  end;
+  if UMENUBAR_IS_NATIVE(MB) ^= 0 then do;
+    put skip list('FAIL t_utwidgets_native_menu: cleared flag');
+    stop;
+  end;
+  if UMENUBAR_SET_NATIVE(MB, 2) ^= -3 then do;
+    put skip list('FAIL t_utwidgets_native_menu: invalid flag');
+    stop;
+  end;
+  if UMENUBAR_SET_NATIVE(null(), 1) ^= -3 then do;
+    put skip list('FAIL t_utwidgets_native_menu: null set');
+    stop;
+  end;
+  if UMENUBAR_IS_NATIVE(null()) ^= 0 then do;
+    put skip list('FAIL t_utwidgets_native_menu: null query');
+    stop;
+  end;
+
+  call UMAINWINDOW_DELETE(MW);
+  put skip list('PASS t_utwidgets_native_menu');
+end T_UTWIDGETS_NATIVE_MENU;

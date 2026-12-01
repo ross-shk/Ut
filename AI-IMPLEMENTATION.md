@@ -2361,7 +2361,7 @@ old call → new call → notes. Examples must compile before and after where po
 | **M3 Layouts + menus** | Phases 4–5 | Box/grid/form layouts, actions, menus, toolbars, dialogs. | Geometry goldens; menu/shortcut tests; in-window menu limitation documented. |
 | **M4 Model/view + optional** | Phases 6–7 | List/table views, network, SQL, XML. | 1,000-row list; 100×10 table; local TCP/HTTP/SQLite/XML tests; optional-lib skips recorded. |
 | **M5 v1.0 hardening** | Phase 8 | Fuzz, stress, performance, docs, packaging, release. | All v1 criteria; three-host matrix; no blocking compiler bug; signed artifacts. |
-| **M6 v2** | post-v1 | PL/I generator/build tool, queued connections, native menus, X11, ABI evolution. | Parity tests; migration guide; v1 apps build unchanged or via documented migration. |
+| **M6 v2** | post-v1 | PL/I generator/build tool, queued connections, native menu-bar toggling, X11, ABI evolution. | Parity tests; migration guide; v1 apps build unchanged or via documented migration. |
 
 ### 14.2 M0 — Bootstrap (first two agent cohorts)
 
@@ -2420,7 +2420,7 @@ Only after v1 ships:
 
 - PL/I-written generator/build tool (self-hosting) with output parity tests.
 - Queued signal/slot connections (copy args, post event).
-- Native menus (Cocoa/Win32/GTK? decide per platform).
+- Native menu-bar toggling is implemented; platform-native menu integration (Cocoa/Win32/GTK? decide per platform) remains deferred.
 - X11 backend alongside Wayland.
 - ABI evolution (handle versioning, capability queries).
 - Package manager and registry.

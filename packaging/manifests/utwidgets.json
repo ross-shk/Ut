@@ -16,7 +16,8 @@
     "tests/t_stress_layout.pli",
     "tests/t_utwidgets_basic.pli",
     "tests/t_utwidgets_layout.pli",
-    "tests/t_utwidgets_phase5_basic.pli"
+    "tests/t_utwidgets_phase5_basic.pli",
+    "tests/t_utwidgets_native_menu.pli"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"
