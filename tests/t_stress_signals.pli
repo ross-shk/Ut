@@ -1,0 +1,60 @@
+/* t_stress_signals.pli — 100,000 emits with 10 receivers. */
+TCB: package exports(TCB_RESET, TCB_ADD, TCB_GET);
+  dcl TCB_COUNT fixed bin(31) static initial(0);
+  TCB_RESET: procedure(); TCB_COUNT = 0; end TCB_RESET;
+  TCB_ADD: procedure(); TCB_COUNT = TCB_COUNT + 1; end TCB_ADD;
+  TCB_GET: procedure() returns(fixed bin(31)); return(TCB_COUNT); end TCB_GET;
+end TCB;
+
+ON_CB: procedure(RECEIVER, SENDER, ARGS);
+  dcl RECEIVER pointer; dcl SENDER pointer; dcl ARGS pointer;
+  dcl TCB_ADD entry() external;
+  call TCB_ADD();
+end ON_CB;
+
+T_STRESS_SIGNALS: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl TCB_RESET entry() external;
+  dcl TCB_GET entry() returns(fixed bin(31)) external;
+
+  dcl SENDER pointer;
+  dcl RECEIVERS(10) pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl I fixed bin(31);
+  dcl J fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_stress_signals: unexpected condition');
+    stop;
+  end;
+
+  SENDER = UOBJECT_NEW(null());
+  do I = 1 to 10;
+    RECEIVERS(I) = UOBJECT_NEW(null());
+  end;
+  CB = ON_CB;
+  do I = 1 to 10;
+    if UOBJECT_CONNECT(SENDER, UOBJECT_SIG_DESTROYED, RECEIVERS(I), CB) ^= UERR_NONE then do;
+      put skip list('FAIL t_stress_signals: connect');
+      stop;
+    end;
+  end;
+
+  call TCB_RESET();
+  do I = 1 to 100000;
+    call UOBJECT_EMIT(SENDER, UOBJECT_SIG_DESTROYED, null());
+  end;
+  if TCB_GET() ^= 1000000 then do;
+    put skip list('FAIL t_stress_signals: count');
+    stop;
+  end;
+
+  do I = 1 to 10;
+    call UOBJECT_DELETE(RECEIVERS(I));
+  end;
+  call UOBJECT_DELETE(SENDER);
+
+  put skip list('PASS t_stress_signals');
+end T_STRESS_SIGNALS;

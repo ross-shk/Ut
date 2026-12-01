@@ -1,0 +1,17 @@
+{
+  "name": "utsq",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore"
+  ],
+  "files": [
+    "specs/utsq.json",
+    "include/gen_utsq_api.inc",
+    "include/gen_utsq_ids.inc",
+    "include/gen_utsq_types.inc",
+    "src/utsq/gen_utsq_meta.pli",
+    "src/utsq/utsq.pli",
+    "docs/api/utsq.md",
+    "tests/t_utsq_basic.pli"
+  ]
+}

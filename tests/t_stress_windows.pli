@@ -1,0 +1,24 @@
+/* t_stress_windows.pli — headless window create/show/hide/destroy stress. */
+T_STRESS_WINDOWS: procedure options(MAIN);
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31), fixed bin(31)) returns(pointer) external;
+  dcl PAL_SHOW_WINDOW entry(pointer) external;
+  dcl PAL_HIDE_WINDOW entry(pointer) external;
+  dcl PAL_DESTROY_WINDOW entry(pointer) external;
+  dcl I fixed bin(31);
+  dcl W pointer;
+
+  on error begin;
+    put skip list('FAIL t_stress_windows: unexpected condition');
+    stop;
+  end;
+
+  do I = 1 to 1000;
+    W = PAL_CREATE_WINDOW('stress', 64, 64, 0);
+    if W = null() then do; put skip list('FAIL t_stress_windows: create'); stop; end;
+    call PAL_SHOW_WINDOW(W);
+    call PAL_HIDE_WINDOW(W);
+    call PAL_DESTROY_WINDOW(W);
+  end;
+
+  put skip list('PASS t_stress_windows');
+end T_STRESS_WINDOWS;

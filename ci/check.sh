@@ -18,6 +18,9 @@ rm -rf build/docs-check
 "$PYTHON" tools/utpligen.py docs --specs specs --out build/docs-check
 diff -ru docs/api build/docs-check
 
+echo "== packaging =="
+"$PYTHON" tools/package.py --check
+
 echo "== lowercase keywords =="
 "$PYTHON" tools/check_lowercase.py
 

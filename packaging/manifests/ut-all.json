@@ -1,0 +1,16 @@
+{
+  "name": "ut-all",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore",
+    "utgui",
+    "utwidgets",
+    "utmodelview",
+    "utnetwork",
+    "utsq",
+    "utxml",
+    "utopengl",
+    "utprint"
+  ],
+  "files": []
+}

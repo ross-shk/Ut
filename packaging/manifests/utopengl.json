@@ -1,0 +1,19 @@
+{
+  "name": "utopengl",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore",
+    "utgui",
+    "utwidgets"
+  ],
+  "files": [
+    "specs/utopengl.json",
+    "include/gen_utopengl_api.inc",
+    "include/gen_utopengl_ids.inc",
+    "include/gen_utopengl_types.inc",
+    "src/utopengl/gen_utopengl_meta.pli",
+    "src/utopengl/utopengl.pli",
+    "docs/api/utopengl.md",
+    "tests/t_utopengl_basic.pli"
+  ]
+}

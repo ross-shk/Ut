@@ -1,0 +1,23 @@
+/* t_perf_core.pli — basic performance smoke. */
+T_PERF_CORE: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl S pointer;
+  dcl I fixed bin(31);
+  dcl TEXT char(64) varying;
+
+  on error begin;
+    put skip list('FAIL t_perf_core: unexpected condition');
+    stop;
+  end;
+
+  do I = 1 to 100000;
+    TEXT = 'performance';
+    S = USTRING_FROM_UTF8(TEXT);
+    if USTRING_LENGTH(S) ^= 11 then do; put skip list('FAIL t_perf_core: length'); stop; end;
+    call USTRING_DELETE(S);
+  end;
+
+  put skip list('PASS t_perf_core');
+end T_PERF_CORE;

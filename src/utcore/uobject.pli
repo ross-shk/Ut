@@ -1,6 +1,6 @@
 /* utcore/uobject.pli — UObject core: header, parent/child, name, signals, delete.
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uobject_*.pli. */
-UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
+UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UOBJECT_CONNECT, UOBJECT_DISCONNECT, UOBJECT_DISCONNECT_ALL, UOBJECT_EMIT,
     UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
     UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER);
@@ -12,6 +12,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
   dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer, pointer) external;
 
   dcl UOBJ_REG_HEAD pointer static;
+  dcl UMEM_LIVE_OBJECTS fixed bin(31) static initial(0);
+  dcl UMEM_LIVE_BYTES fixed bin(31) static initial(0);
 
   UOBJECT_NEW: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
@@ -41,6 +43,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
         2 NAME3 char(64) varying;
 
     allocate UOBJ set(H);
+    UMEM_LIVE_OBJECTS = UMEM_LIVE_OBJECTS + 1;
+    UMEM_LIVE_BYTES = UMEM_LIVE_BYTES + 128;
     UOBJ.TAG = 1;
     UOBJ.PARENT2 = PARENT;
     UOBJ.FIRST_CHILD = null();
@@ -190,6 +194,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
       end;
     end;
 
+    UMEM_LIVE_OBJECTS = UMEM_LIVE_OBJECTS - 1;
+    UMEM_LIVE_BYTES = UMEM_LIVE_BYTES - 128;
     free UOBJ;
   end UOBJECT_DELETE;
 
@@ -504,5 +510,15 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
       CURP = UREG.NEXT;
     end;
   end UOBJECT_UNREGISTER;
+
+  UMEM_STATS: procedure(LIVE_OBJECTS, LIVE_BYTES);
+    dcl LIVE_OBJECTS pointer;
+    dcl LIVE_BYTES pointer;
+    dcl LO fixed bin(31) based(LIVE_OBJECTS);
+    dcl LB fixed bin(31) based(LIVE_BYTES);
+
+    if LIVE_OBJECTS ^= null() then LO = UMEM_LIVE_OBJECTS;
+    if LIVE_BYTES ^= null() then LB = UMEM_LIVE_BYTES;
+  end UMEM_STATS;
 
 end UOBJECT;

@@ -1,0 +1,31 @@
+/* t_fuzz_xml.pli — fuzz XML parser with malformed inputs. */
+T_FUZZ_XML: procedure options(MAIN);
+  %XINCLUDE 'gen_utxml_ids.inc';
+  %XINCLUDE 'gen_utxml_api.inc';
+
+  dcl INPUTS(6) char(256) varying;
+  dcl D pointer;
+  dcl I fixed bin(31);
+  dcl J fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_fuzz_xml: unexpected condition');
+    stop;
+  end;
+
+  INPUTS(1) = '';
+  INPUTS(2) = '<a/>';
+  INPUTS(3) = '<a><b/></a>';
+  INPUTS(4) = '<a x="1" y="2">text</a>';
+  INPUTS(5) = '<<<not xml>>>';
+  INPUTS(6) = '<a><b></a>';
+
+  do I = 1 to 100;
+    do J = 1 to 6;
+      D = UXMLDOCUMENT_PARSE(INPUTS(J));
+      if D ^= null() then call UXMLDOCUMENT_DELETE(D);
+    end;
+  end;
+
+  put skip list('PASS t_fuzz_xml');
+end T_FUZZ_XML;

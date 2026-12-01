@@ -1,0 +1,18 @@
+{
+  "name": "utmodelview",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore",
+    "utwidgets"
+  ],
+  "files": [
+    "specs/utmodelview.json",
+    "include/gen_utmodelview_api.inc",
+    "include/gen_utmodelview_ids.inc",
+    "include/gen_utmodelview_types.inc",
+    "src/utmodelview/gen_utmodelview_meta.pli",
+    "src/utmodelview/utmodelview.pli",
+    "docs/api/utmodelview.md",
+    "tests/t_utmodelview_basic.pli"
+  ]
+}

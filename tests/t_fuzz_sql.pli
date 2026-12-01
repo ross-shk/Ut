@@ -1,0 +1,38 @@
+/* t_fuzz_sql.pli — fuzz SQL execution paths. */
+T_FUZZ_SQL: procedure options(MAIN);
+  %XINCLUDE 'gen_utsq_ids.inc';
+  %XINCLUDE 'gen_utsq_api.inc';
+
+  dcl DB pointer;
+  dcl Q pointer;
+  dcl SQLS(5) char(128) varying;
+  dcl I fixed bin(31);
+  dcl J fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_fuzz_sql: unexpected condition');
+    stop;
+  end;
+
+  SQLS(1) = 'CREATE TABLE t (a INTEGER, b TEXT);';
+  SQLS(2) = 'INSERT INTO t VALUES (1, ''x'');';
+  SQLS(3) = 'SELECT * FROM t;';
+  SQLS(4) = 'SELECT * FROM nope;';
+  SQLS(5) = 'THIS IS NOT SQL;';
+
+  DB = USQLDATABASE_OPEN(':memory:');
+  if DB = null() then do; put skip list('FAIL t_fuzz_sql: open'); stop; end;
+
+  do I = 1 to 50;
+    do J = 1 to 5;
+      Q = USQLQUERY_NEW(DB);
+      if Q ^= null() then do;
+        call USQLQUERY_EXEC(Q, SQLS(J));
+        call USQLQUERY_DELETE(Q);
+      end;
+    end;
+  end;
+
+  call USQLDATABASE_DELETE(DB);
+  put skip list('PASS t_fuzz_sql');
+end T_FUZZ_SQL;

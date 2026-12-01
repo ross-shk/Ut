@@ -1,0 +1,17 @@
+{
+  "name": "utgui",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore"
+  ],
+  "files": [
+    "specs/utgui.json",
+    "include/gen_utgui_api.inc",
+    "include/gen_utgui_ids.inc",
+    "include/gen_utgui_types.inc",
+    "src/utgui/gen_utgui_meta.pli",
+    "src/utgui/utgui.pli",
+    "docs/api/utgui.md",
+    "tests/t_utgui_basic.pli"
+  ]
+}

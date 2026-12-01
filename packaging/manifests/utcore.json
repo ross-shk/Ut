@@ -1,0 +1,27 @@
+{
+  "name": "utcore",
+  "version": "0.1.0",
+  "dependencies": [],
+  "files": [
+    "docs/api/utcore.md",
+    "include/gen_utcore_api.inc",
+    "include/gen_utcore_ids.inc",
+    "include/gen_utcore_types.inc",
+    "platform/pal.pli",
+    "specs/utcore.json",
+    "src/utcore/gen_utcore_meta.pli",
+    "src/utcore/gen_utslots.pli",
+    "src/utcore/uapplication.pli",
+    "src/utcore/uerror.pli",
+    "src/utcore/uobject.pli",
+    "src/utcore/ustring.pli",
+    "src/utcore/uvariant.pli",
+    "tests/t_utcore_basic.pli",
+    "tests/t_utcore_phase1.pli",
+    "tests/t_utcore_uapplication_basic.pli",
+    "tests/t_utcore_uobject_new.pli",
+    "tests/t_utcore_uobject_register.pli",
+    "tests/t_utcore_uobject_unregister.pli",
+    "tests/t_utcore_ustring_from_utf8.pli"
+  ]
+}

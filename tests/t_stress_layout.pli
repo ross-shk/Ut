@@ -1,0 +1,40 @@
+/* t_stress_layout.pli — repeated resize/activate cycles. */
+T_STRESS_LAYOUT: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl W pointer;
+  dcl B1 pointer;
+  dcl B2 pointer;
+  dcl L pointer;
+  dcl I fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_stress_layout: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  B1 = UPUSHBUTTON_NEW(null());
+  B2 = UPUSHBUTTON_NEW(null());
+  L = UBOXLAYOUT_NEW(W);
+  call ULAYOUT_ADD_WIDGET(L, B1, 1);
+  call ULAYOUT_ADD_WIDGET(L, B2, 1);
+  call ULAYOUT_SET_CONTENTS_MARGINS(L, 5, 5, 5, 5);
+  call ULAYOUT_SET_SPACING(L, 10);
+
+  do I = 1 to 1000;
+    call UWIDGET_SET_GEOMETRY(W, 0, 0, 200 + mod(I, 5), 100);
+    call ULAYOUT_ACTIVATE(L);
+    if UWIDGET_X(B1) ^= 5 then do;
+      put skip list('FAIL t_stress_layout: drift');
+      stop;
+    end;
+  end;
+
+  call ULAYOUT_DELETE(L);
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_stress_layout');
+end T_STRESS_LAYOUT;

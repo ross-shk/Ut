@@ -1,0 +1,20 @@
+{
+  "name": "utwidgets",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore",
+    "utgui"
+  ],
+  "files": [
+    "specs/utwidgets.json",
+    "include/gen_utwidgets_api.inc",
+    "include/gen_utwidgets_ids.inc",
+    "include/gen_utwidgets_types.inc",
+    "src/utwidgets/gen_utwidgets_meta.pli",
+    "src/utwidgets/uwidget.pli",
+    "docs/api/utwidgets.md",
+    "tests/t_utwidgets_basic.pli",
+    "tests/t_utwidgets_layout.pli",
+    "tests/t_utwidgets_phase5_basic.pli"
+  ]
+}

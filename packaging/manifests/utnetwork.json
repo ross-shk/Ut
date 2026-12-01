@@ -1,0 +1,17 @@
+{
+  "name": "utnetwork",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore"
+  ],
+  "files": [
+    "specs/utnetwork.json",
+    "include/gen_utnetwork_api.inc",
+    "include/gen_utnetwork_ids.inc",
+    "include/gen_utnetwork_types.inc",
+    "src/utnetwork/gen_utnetwork_meta.pli",
+    "src/utnetwork/utnetwork.pli",
+    "docs/api/utnetwork.md",
+    "tests/t_utnetwork_basic.pli"
+  ]
+}

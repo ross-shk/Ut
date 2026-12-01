@@ -1,0 +1,18 @@
+{
+  "name": "utprint",
+  "version": "0.1.0",
+  "dependencies": [
+    "utcore",
+    "utgui"
+  ],
+  "files": [
+    "specs/utprint.json",
+    "include/gen_utprint_api.inc",
+    "include/gen_utprint_ids.inc",
+    "include/gen_utprint_types.inc",
+    "src/utprint/gen_utprint_meta.pli",
+    "src/utprint/utprint.pli",
+    "docs/api/utprint.md",
+    "tests/t_utprint_basic.pli"
+  ]
+}
