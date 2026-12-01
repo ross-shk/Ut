@@ -1,0 +1,501 @@
+/* utwidgets/uwidget.pli — Base widget, push button, and label. */
+UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HIDE,
+    UWIDGET_IS_VISIBLE, UWIDGET_SET_GEOMETRY, UWIDGET_X, UWIDGET_Y, UWIDGET_WIDTH,
+    UWIDGET_HEIGHT, UWIDGET_PARENT, UWIDGET_UPDATE, UPUSHBUTTON_NEW,
+    UPUSHBUTTON_SET_TEXT, UPUSHBUTTON_TEXT, UPUSHBUTTON_CLICK, ULABEL_NEW,
+    ULABEL_SET_TEXT, ULABEL_TEXT);
+
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+
+  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
+  dcl UOBJECT_DELETE entry(pointer) external;
+  dcl UOBJECT_TAG entry(pointer) returns(fixed bin(31)) external;
+  dcl UOBJECT_CONNECT entry(pointer, fixed bin(31), pointer,
+      entry(pointer, pointer, pointer) variable) returns(fixed bin(31)) external;
+  dcl UOBJECT_DISCONNECT entry(pointer, fixed bin(31), pointer) returns(fixed bin(31)) external;
+  dcl UOBJECT_DISCONNECT_ALL entry(pointer) external;
+  dcl UOBJECT_EMIT entry(pointer, fixed bin(31), pointer) external;
+  dcl UOBJECT_PARENT entry(pointer) returns(pointer) external;
+  dcl UOBJECT_SET_PARENT entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UOBJECT_REGISTER entry(pointer) external;
+  dcl UOBJECT_UNREGISTER entry(pointer) external;
+  dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
+  dcl USLOT_FREE entry(fixed bin(31)) external;
+  dcl USLOT_SET entry(fixed bin(31),
+      entry(pointer, pointer, pointer) variable) external;
+  dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer, pointer) external;
+
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31), fixed bin(31)) returns(pointer) external;
+  dcl PAL_SHOW_WINDOW entry(pointer) external;
+  dcl PAL_HIDE_WINDOW entry(pointer) external;
+  dcl PAL_DESTROY_WINDOW entry(pointer) external;
+  dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), pointer) external;
+
+  WIDGET_ALLOC: procedure(PARENT, TAGV) returns(pointer);
+    dcl PARENT pointer;
+    dcl TAGV fixed bin(31);
+    dcl H pointer;
+    dcl PP pointer;
+    dcl LASTP pointer;
+    dcl 1 UW based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 W fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    dcl 1 UP based(PP),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying,
+        2 VISIBLE2 fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 W2 fixed bin(31),
+        2 HEIGHT3 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY2 fixed bin(31);
+    dcl 1 UL based(LASTP),
+        2 TAGL fixed bin(31),
+        2 PARENTL pointer,
+        2 FIRST_CHILDL pointer,
+        2 CHILD_NEXTL pointer,
+        2 FIRST_CONNL pointer,
+        2 NAMEL char(64) varying,
+        2 VISIBLEL fixed bin(31),
+        2 XL fixed bin(31),
+        2 YL fixed bin(31),
+        2 WL fixed bin(31),
+        2 HEIGHTL fixed bin(31),
+        2 TEXTL char(256) varying,
+        2 PALWINL pointer,
+        2 DIRTYL fixed bin(31);
+
+    allocate UW set(H);
+    UW.TAG = TAGV;
+    UW.PARENT2 = PARENT;
+    UW.FIRST_CHILD = null();
+    UW.CHILD_NEXT = null();
+    UW.FIRST_CONN = null();
+    UW.NAME = '';
+    UW.VISIBLE = 0;
+    UW.X = 0;
+    UW.Y = 0;
+    UW.W = 0;
+    UW.HEIGHT2 = 0;
+    UW.TEXT = '';
+    UW.PALWIN = null();
+    UW.DIRTY = 0;
+
+    call UOBJECT_REGISTER(H);
+
+    if PARENT ^= null() then do;
+      PP = PARENT;
+      if UP.FIRST_CHILD2 = null() then
+        UP.FIRST_CHILD2 = H;
+      else do;
+        LASTP = UP.FIRST_CHILD2;
+        do while (UL.CHILD_NEXTL ^= null());
+          LASTP = UL.CHILD_NEXTL;
+        end;
+        UL.CHILD_NEXTL = H;
+      end;
+    end;
+    return(H);
+  end WIDGET_ALLOC;
+
+  WIDGET_FREE: procedure(H);
+    dcl H pointer;
+    dcl 1 UW based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 W fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+
+    if H = null() then return;
+    call UOBJECT_UNREGISTER(H);
+    if UW.PALWIN ^= null() then
+      call PAL_DESTROY_WINDOW(UW.PALWIN);
+    free UW;
+  end WIDGET_FREE;
+
+  UWIDGET_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    return(WIDGET_ALLOC(PARENT, UOBJ_TAG_WIDGET));
+  end UWIDGET_NEW;
+
+  UWIDGET_DELETE: procedure(W) recursive;
+    dcl W pointer;
+    dcl CH pointer;
+    dcl NEXT_CH pointer;
+    dcl PP pointer;
+    dcl PREV pointer;
+    dcl CUR pointer;
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 W2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    dcl 1 UCONN based(CP),
+        2 NEXT pointer,
+        2 RECEIVER pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 SLOT_INDEX fixed bin(31);
+    dcl 1 UC based(CH),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying,
+        2 VISIBLE2 fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 W3 fixed bin(31),
+        2 HEIGHT3 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY2 fixed bin(31);
+    dcl CP pointer;
+    dcl NEXT_CP pointer;
+    dcl 1 UP based(PP),
+        2 TAGP fixed bin(31),
+        2 PARENTP pointer,
+        2 FIRST_CHILDP pointer,
+        2 CHILD_NEXTP pointer,
+        2 FIRST_CONNP pointer,
+        2 NAMEP char(64) varying;
+    dcl 1 UCUR based(CUR),
+        2 TAGC fixed bin(31),
+        2 PARENTC pointer,
+        2 FIRST_CHILDC pointer,
+        2 CHILD_NEXTC pointer,
+        2 FIRST_CONNC pointer,
+        2 NAMEC char(64) varying;
+    dcl 1 UPREV based(PREV),
+        2 TAGPV fixed bin(31),
+        2 PARENTPV pointer,
+        2 FIRST_CHILDPV pointer,
+        2 CHILD_NEXTPV pointer,
+        2 FIRST_CONNPV pointer,
+        2 NAMEPV char(64) varying;
+
+    if W = null() then return;
+
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 OBJECT pointer;
+    allocate UA set(AP);
+    UA.OBJECT = W;
+    call UOBJECT_EMIT(W, 1, AP);
+    free UA;
+
+    call UOBJECT_DISCONNECT_ALL(W);
+
+    CH = UW.FIRST_CHILD;
+    do while (CH ^= null());
+      NEXT_CH = UC.CHILD_NEXT2;
+      if UOBJECT_TAG(CH) >= UOBJ_TAG_WIDGET then
+        call UWIDGET_DELETE(CH);
+      else
+        call UOBJECT_DELETE(CH);
+      CH = NEXT_CH;
+    end;
+
+    PP = UW.PARENT2;
+    if PP ^= null() then do;
+      PREV = null();
+      CUR = UP.FIRST_CHILDP;
+      do while (CUR ^= null());
+        if CUR = W then do;
+          if PREV = null() then
+            UP.FIRST_CHILDP = UCUR.CHILD_NEXTC;
+          else
+            UPREV.CHILD_NEXTPV = UCUR.CHILD_NEXTC;
+          leave;
+        end;
+        PREV = CUR;
+        CUR = UCUR.CHILD_NEXTC;
+      end;
+    end;
+
+    call WIDGET_FREE(W);
+  end UWIDGET_DELETE;
+
+  UWIDGET_SHOW: procedure(W);
+    dcl W pointer;
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+
+    if W = null() then return;
+    UW.VISIBLE = 1;
+    if UW.PARENT2 = null() & UW.PALWIN = null() then do;
+      if UW.WIDTH2 <= 0 then UW.WIDTH2 = 100;
+      if UW.HEIGHT2 <= 0 then UW.HEIGHT2 = 100;
+      UW.PALWIN = PAL_CREATE_WINDOW(UW.NAME, UW.WIDTH2, UW.HEIGHT2, 1);
+    end;
+    if UW.PALWIN ^= null() then
+      call PAL_SHOW_WINDOW(UW.PALWIN);
+  end UWIDGET_SHOW;
+
+  UWIDGET_HIDE: procedure(W);
+    dcl W pointer;
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+
+    if W = null() then return;
+    UW.VISIBLE = 0;
+    if UW.PALWIN ^= null() then
+      call PAL_HIDE_WINDOW(UW.PALWIN);
+  end UWIDGET_HIDE;
+
+  UWIDGET_IS_VISIBLE: procedure(W) returns(fixed bin(31));
+    dcl W pointer;
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31);
+    if W = null() then return(0);
+    return(UW.VISIBLE);
+  end UWIDGET_IS_VISIBLE;
+
+  UWIDGET_SET_GEOMETRY: procedure(W, X, Y, WIDTH, HEIGHT);
+    dcl W pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31); dcl WIDTH fixed bin(31); dcl HEIGHT fixed bin(31);
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31);
+    if W = null() then return;
+    UW.X2 = X;
+    UW.Y2 = Y;
+    UW.WIDTH2 = WIDTH;
+    UW.HEIGHT2 = HEIGHT;
+  end UWIDGET_SET_GEOMETRY;
+
+  UWIDGET_X: procedure(W) returns(fixed bin(31));
+    dcl W pointer;
+    dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31);
+    if W = null() then return(0);
+    return(UW.X2);
+  end UWIDGET_X;
+
+  UWIDGET_Y: procedure(W) returns(fixed bin(31));
+    dcl W pointer;
+    dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31), 2 Y2 fixed bin(31);
+    if W = null() then return(0);
+    return(UW.Y2);
+  end UWIDGET_Y;
+
+  UWIDGET_WIDTH: procedure(W) returns(fixed bin(31));
+    dcl W pointer;
+    dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31), 2 Y2 fixed bin(31), 2 WIDTH2 fixed bin(31);
+    if W = null() then return(0);
+    return(UW.WIDTH2);
+  end UWIDGET_WIDTH;
+
+  UWIDGET_HEIGHT: procedure(W) returns(fixed bin(31));
+    dcl W pointer;
+    dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31), 2 Y2 fixed bin(31), 2 WIDTH2 fixed bin(31), 2 HEIGHT2 fixed bin(31);
+    if W = null() then return(0);
+    return(UW.HEIGHT2);
+  end UWIDGET_HEIGHT;
+
+  UWIDGET_PARENT: procedure(W) returns(pointer);
+    dcl W pointer;
+    dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer;
+    if W = null() then return(null());
+    return(UW.PARENT2);
+  end UWIDGET_PARENT;
+
+  UWIDGET_UPDATE: procedure(W);
+    dcl W pointer;
+    if W = null() then return;
+  end UWIDGET_UPDATE;
+
+  UPUSHBUTTON_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_PUSHBUTTON);
+    return(H);
+  end UPUSHBUTTON_NEW;
+
+  UPUSHBUTTON_SET_TEXT: procedure(B, TEXT) returns(fixed bin(31));
+    dcl B pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(B),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if B = null() then return(-3);
+    UW.TEXT2 = TEXT;
+    call UOBJECT_EMIT(B, UPUSHBUTTON_SIG_TEXT_CHANGED, null());
+    return(0);
+  end UPUSHBUTTON_SET_TEXT;
+
+  UPUSHBUTTON_TEXT: procedure(B) returns(char(*) varying);
+    dcl B pointer;
+    dcl 1 UW based(B),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if B = null() then return('');
+    return(UW.TEXT2);
+  end UPUSHBUTTON_TEXT;
+
+  UPUSHBUTTON_CLICK: procedure(B);
+    dcl B pointer;
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 CHECKED fixed bin(31);
+    if B = null() then return;
+    allocate UA set(AP);
+    UA.CHECKED = 0;
+    call UOBJECT_EMIT(B, UPUSHBUTTON_SIG_CLICKED, AP);
+    free UA;
+  end UPUSHBUTTON_CLICK;
+
+  ULABEL_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_LABEL);
+    return(H);
+  end ULABEL_NEW;
+
+  ULABEL_SET_TEXT: procedure(L, TEXT) returns(fixed bin(31));
+    dcl L pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(L),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if L = null() then return(-3);
+    UW.TEXT2 = TEXT;
+    return(0);
+  end ULABEL_SET_TEXT;
+
+  ULABEL_TEXT: procedure(L) returns(char(*) varying);
+    dcl L pointer;
+    dcl 1 UW based(L),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if L = null() then return('');
+    return(UW.TEXT2);
+  end ULABEL_TEXT;
+
+end UTWIDGETS;

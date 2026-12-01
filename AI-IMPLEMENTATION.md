@@ -84,8 +84,6 @@ This document answers four questions:
 | P11 | **Ownership and errors are explicit.** | Every handle/string/args pointer has a documented owner; every fallible procedure has `UERR_*` codes. |
 | P12 | **No hidden state.** | Package-level `STATIC` data is allowed only for constants, the slot pool, the application singleton, and counters; document it. |
 | P13 | **Lowercase PL/I keywords.** | All hand-written and generated PL/I uses lowercase keywords, types, and builtins; identifiers and quoted strings keep their case. CI runs `tools/check_lowercase.py`. |
-| P13 | **Lowercase PL/I keywords.** | All hand-written and generated PL/I uses lowercase keywords, types, and builtins; identifiers and quoted strings keep their case. CI runs `tools/check_lowercase.py`. |
-| P13 | **Lowercase PL/I keywords.** | All hand-written and generated PL/I uses lowercase keywords, types, and builtins; identifiers and quoted strings keep their case. CI runs `tools/check_lowercase.py`. |
 
 ## 2. Repository contract
 

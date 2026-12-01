@@ -6,3 +6,5 @@
 %XINCLUDE 'gen_utcore_types.inc';
 %XINCLUDE 'gen_utgui_ids.inc';
 %XINCLUDE 'gen_utgui_types.inc';
+%XINCLUDE 'gen_utwidgets_ids.inc';
+%XINCLUDE 'gen_utwidgets_types.inc';

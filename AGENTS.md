@@ -58,8 +58,6 @@ consistency, even though they refer to Qt features Ut does not implement.
 - PL/I snippets use one leading space, start in column 2, and stop before column 72; `pli` enforces this.
 - C interop: `OPTIONS(LINKAGE(SYSTEM))` plus `EXTERNAL('ExactName')`; never `OPTIONS(ASM)` or `ENTRY('name')`. C→PL/I calls with pointer parameters crash; PL/I entry variables are not C function pointers.
 - PL/I keywords, types, and builtins are written in **lowercase** in all hand-written and generated code (identifiers, quoted strings, comments, and preprocessor lines keep their case). CI enforces this via `tools/check_lowercase.py`.
-- PL/I keywords, types, and builtins are written in **lowercase** in all hand-written and generated code (identifiers, quoted strings, comments, and preprocessor lines keep their case). CI enforces this via `tools/check_lowercase.py`.
-- PL/I keywords, types, and builtins are written in **lowercase** in all hand-written and generated code (identifiers, quoted strings, comments, and preprocessor lines keep their case). CI enforces this via `tools/check_lowercase.py`.
 
 ## Verified traps — do not rediscover
 

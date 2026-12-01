@@ -3,7 +3,7 @@
 UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
     UOBJECT_CONNECT, UOBJECT_DISCONNECT, UOBJECT_DISCONNECT_ALL, UOBJECT_EMIT,
     UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
-    UOBJECT_SET_OBJECT_NAME);
+    UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -123,8 +123,14 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
         2 FIRST_CONNC pointer,
         2 NAMEC char(64) varying;
 
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 OBJECT pointer;
     if H = null() then return;
-    call UOBJECT_EMIT(H, 1, null());
+    allocate UA set(AP);
+    UA.OBJECT = H;
+    call UOBJECT_EMIT(H, 1, AP);
+    free UA;
 
     CP = UOBJ.FIRST_CONN;
     do while (CP ^= null());
@@ -457,5 +463,46 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
     UOBJ.NAME2 = NAME;
     return(0);
   end UOBJECT_SET_OBJECT_NAME;
+
+  UOBJECT_REGISTER: procedure(OBJ);
+    dcl OBJ pointer;
+    dcl REGP pointer;
+    dcl 1 UREG based(REGP),
+        2 OBJ2 pointer,
+        2 NEXT pointer;
+
+    if OBJ = null() then return;
+    allocate UREG set(REGP);
+    UREG.OBJ2 = OBJ;
+    UREG.NEXT = UOBJ_REG_HEAD;
+    UOBJ_REG_HEAD = REGP;
+  end UOBJECT_REGISTER;
+
+  UOBJECT_UNREGISTER: procedure(OBJ);
+    dcl OBJ pointer;
+    dcl CURP pointer;
+    dcl PREVP pointer;
+    dcl 1 UREG based(CURP),
+        2 OBJ2 pointer,
+        2 NEXT pointer;
+    dcl 1 UPREG based(PREVP),
+        2 OBJP pointer,
+        2 NEXTP pointer;
+
+    PREVP = null();
+    CURP = UOBJ_REG_HEAD;
+    do while (CURP ^= null());
+      if UREG.OBJ2 = OBJ then do;
+        if PREVP = null() then
+          UOBJ_REG_HEAD = UREG.NEXT;
+        else
+          UPREG.NEXTP = UREG.NEXT;
+        free UREG;
+        return;
+      end;
+      PREVP = CURP;
+      CURP = UREG.NEXT;
+    end;
+  end UOBJECT_UNREGISTER;
 
 end UOBJECT;

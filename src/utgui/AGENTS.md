@@ -20,3 +20,7 @@ Owns geometry value templates, colors, fonts, pens, brushes, images, painters, a
 ```bash
 python3 tools/run_tests.py --backend headless --filter utgui
 ```
+
+## Style
+- PL/I keywords, types, and builtins are lowercase in all hand-written and generated code; identifiers, quoted strings, comments, and preprocessor lines keep their case.
+- Run `python3 tools/check_lowercase.py` (included in `ci/check.sh`) before committing.

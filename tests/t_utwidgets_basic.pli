@@ -1,0 +1,52 @@
+/* t_utwidgets_basic.pli — utwidgets smoke test. */
+T_UTWIDGETS_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl B pointer;
+  dcl L pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_basic: unexpected condition');
+    STOP;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); STOP; end;
+  if UOBJECT_TAG(W) ^= UOBJ_TAG_WIDGET then do; put skip list('FAIL widget tag'); STOP; end;
+  call UWIDGET_SET_GEOMETRY(W, 1, 2, 3, 4);
+  if UWIDGET_X(W) ^= 1 | UWIDGET_Y(W) ^= 2 | UWIDGET_WIDTH(W) ^= 3 | UWIDGET_HEIGHT(W) ^= 4 then do;
+    put skip list('FAIL geometry'); STOP;
+  end;
+  call UWIDGET_SHOW(W);
+  if UWIDGET_IS_VISIBLE(W) ^= 1 then do; put skip list('FAIL show'); STOP; end;
+  call UWIDGET_HIDE(W);
+  if UWIDGET_IS_VISIBLE(W) ^= 0 then do; put skip list('FAIL hide'); STOP; end;
+
+  B = UPUSHBUTTON_NEW(W);
+  if B = null() then do; put skip list('FAIL button new'); STOP; end;
+  if UPUSHBUTTON_SET_TEXT(B, 'Hi') ^= 0 then do; put skip list('FAIL set text'); STOP; end;
+  if UPUSHBUTTON_TEXT(B) ^= 'Hi' then do; put skip list('FAIL text'); STOP; end;
+  CB = CLICK_HANDLER;
+  call UOBJECT_CONNECT(B, UPUSHBUTTON_SIG_CLICKED, W, CB);
+  call UPUSHBUTTON_CLICK(B);
+  if UOBJECT_OBJECT_NAME(W) ^= 'clicked' then do; put skip list('FAIL click'); STOP; end;
+
+  L = ULABEL_NEW(W);
+  if L = null() then do; put skip list('FAIL label new'); STOP; end;
+  call ULABEL_SET_TEXT(L, 'Label');
+  if ULABEL_TEXT(L) ^= 'Label' then do; put skip list('FAIL label text'); STOP; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_basic');
+  return;
+end T_UTWIDGETS_BASIC;
+
+CLICK_HANDLER: procedure(R, S, A);
+  dcl R pointer; dcl S pointer; dcl A pointer;
+  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UOBJECT_SET_OBJECT_NAME(R, 'clicked');
+end CLICK_HANDLER;

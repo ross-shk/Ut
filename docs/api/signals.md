@@ -7,3 +7,5 @@
 | Module | Owner | Signal | ID | Constant | Args template |
 |---|---|---|---:|---|---|
 | [utcore](utcore.md) | UObject | destroyed | 1 | `UOBJECT_SIG_DESTROYED` | `UOBJECT_DESTROYED_ARGS` |
+| [utwidgets](utwidgets.md) | UPushButton | clicked | 1 | `UPUSHBUTTON_SIG_CLICKED` | `UPUSHBUTTON_CLICKED_ARGS` |
+| [utwidgets](utwidgets.md) | UPushButton | textChanged | 2 | `UPUSHBUTTON_SIG_TEXT_CHANGED` | `UPUSHBUTTON_TEXT_CHANGED_ARGS` |

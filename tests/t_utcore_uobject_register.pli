@@ -1,0 +1,11 @@
+/* t_utcore_uobject_register.pli */
+T: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl H pointer;
+  H = UOBJECT_NEW(null());
+  call UOBJECT_REGISTER(H);
+  call UOBJECT_UNREGISTER(H);
+  call UOBJECT_DELETE(H);
+  put skip list('PASS t_utcore_uobject_register');
+end T;

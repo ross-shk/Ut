@@ -1428,7 +1428,7 @@ keeping a transcript while reading a field.
 
 All PL/I keywords, type names, and built-in functions are written in lowercase. Identifiers,
 quoted strings, comments, and preprocessor directives keep their original case. Generated
-files follow the same rule.
+files follow the same rule. CI enforces this with `tools/check_lowercase.py`.
 
 ```pli
  utgui: package exports(ucolor_rgb);

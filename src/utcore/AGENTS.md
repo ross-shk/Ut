@@ -39,3 +39,7 @@ python3 tools/build.py --target host --backend headless --config debug
 - Allocation-failure injection (`UERR_OUT_OF_MEMORY`) is not yet tested; ALLOCATE failure
   currently raises a condition rather than returning `NULL()`.
 - The `destroyed` signal is emitted from `UOBJECT_DELETE` before children are freed.
+
+## Style
+- PL/I keywords, types, and builtins are lowercase in all hand-written and generated code; identifiers, quoted strings, comments, and preprocessor lines keep their case.
+- Run `python3 tools/check_lowercase.py` (included in `ci/check.sh`) before committing.

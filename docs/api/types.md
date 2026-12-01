@@ -30,6 +30,12 @@ Font handle.
 **Kind.** handle  
 Raster image handle.
 
+## ULabel
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Text label.
+
 ## UObject
 
 **Module.** [utcore](utcore.md)  
@@ -54,6 +60,12 @@ Pen handle.
 **Kind.** value  
 Integer 2D point template.
 
+## UPushButton
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Push button.
+
 ## URect
 
 **Module.** [utcore](utcore.md)  
@@ -77,3 +89,9 @@ UTF-8 byte string handle with an explicit byte length.
 **Module.** [utcore](utcore.md)  
 **Kind.** handle  
 Tagged value container.
+
+## UWidget
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Base widget; top-level when parent is NULL().
