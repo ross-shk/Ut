@@ -1094,7 +1094,8 @@
       "semantics": "Save image as PPM.",
       "tests": [
         "t_utgui_basic",
-        "t_utgui_ppm"
+        "t_utgui_ppm",
+        "t_utgui_golden"
       ]
     },
     {

@@ -1,0 +1,56 @@
+/* t_utmodelview_scale.pli — M4 scale smoke test. */
+T_UTMODELVIEW_SCALE: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl LV pointer;
+  dcl TV pointer;
+  dcl I fixed bin(31);
+  dcl T char(64) varying;
+  dcl FIRST char(64) varying;
+  dcl LAST char(64) varying;
+
+  on error begin; put skip list('FAIL t_utmodelview_scale'); STOP; end;
+
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl'); STOP; end;
+  do I = 1 to 1000;
+    T = 'row' || char(I);
+    if I = 1 then FIRST = T;
+    if I = 1000 then LAST = T;
+    call USTRINGLISTMODEL_APPEND(SL, T);
+  end;
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 1000 then do; put skip list('FAIL sl count'); STOP; end;
+  if USTRINGLISTMODEL_DATA(SL, 0) ^= FIRST then do; put skip list('FAIL sl first'); STOP; end;
+  if USTRINGLISTMODEL_DATA(SL, 999) ^= LAST then do; put skip list('FAIL sl last'); STOP; end;
+
+  LV = ULISTVIEW_NEW(null());
+  if LV = null() then do; put skip list('FAIL lv'); STOP; end;
+  call ULISTVIEW_SET_MODEL(LV, SL);
+  if ULISTVIEW_ROW_COUNT(LV) ^= 1000 then do; put skip list('FAIL lv count'); STOP; end;
+
+  SM = USTANDARDITEMMODEL_NEW(100, 10);
+  if SM = null() then do; put skip list('FAIL sm'); STOP; end;
+  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 100 then do; put skip list('FAIL sm rows'); STOP; end;
+  if USTANDARDITEMMODEL_COLUMN_COUNT(SM) ^= 10 then do; put skip list('FAIL sm cols'); STOP; end;
+  if USTANDARDITEMMODEL_SET_DATA(SM, 99, 9, 'cell') ^= 1 then do; put skip list('FAIL sm set'); STOP; end;
+  if USTANDARDITEMMODEL_DATA(SM, 99, 9) ^= 'cell' then do; put skip list('FAIL sm data'); STOP; end;
+
+  TV = UTABLEVIEW_NEW(null());
+  if TV = null() then do; put skip list('FAIL tv'); STOP; end;
+  call UTABLEVIEW_SET_MODEL(TV, SM);
+  if UTABLEVIEW_ROW_COUNT(TV) ^= 100 then do; put skip list('FAIL tv rows'); STOP; end;
+  if UTABLEVIEW_COLUMN_COUNT(TV) ^= 10 then do; put skip list('FAIL tv cols'); STOP; end;
+
+  call ULISTVIEW_DELETE(LV);
+  call UTABLEVIEW_DELETE(TV);
+  call USTRINGLISTMODEL_DELETE(SL);
+  call USTANDARDITEMMODEL_DELETE(SM);
+  put skip list('PASS t_utmodelview_scale');
+end T_UTMODELVIEW_SCALE;

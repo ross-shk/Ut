@@ -1,0 +1,86 @@
+/* t_utgui_golden.pli — golden PPM comparison. */
+T_UTGUI_GOLDEN: procedure options(MAIN);
+  %XINCLUDE 'gen_utgui_ids.inc';
+  %XINCLUDE 'gen_utgui_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+
+  dcl IM pointer;
+  dcl RC fixed bin(31);
+  dcl GEN_PATH char(32) varying;
+  dcl GOLD_PATH char(40) varying;
+  dcl GENP pointer;
+  dcl GOLDP pointer;
+  dcl GENBUF (1) char(1) based(GENP);
+  dcl GOLDBUF (1) char(1) based(GOLDP);
+  dcl GEN_SIZE fixed bin(31);
+  dcl GOLD_SIZE fixed bin(31);
+  dcl N fixed bin(31);
+  dcl I fixed bin(31);
+  dcl F pointer;
+  dcl PP pointer;
+  dcl PATHBUF (1) char(1) based(PP);
+  dcl MP pointer;
+  dcl MODEBUF (1) char(1) based(MP);
+  dcl fopen entry(pointer, pointer) returns(pointer) options(linkage(system)) external('fopen');
+  dcl fclose entry(pointer) returns(fixed bin(31)) options(linkage(system)) external('fclose');
+  dcl fseek entry(pointer, fixed bin(31), fixed bin(31)) returns(fixed bin(31)) options(linkage(system)) external('fseek');
+  dcl ftell entry(pointer) returns(fixed bin(31)) options(linkage(system)) external('ftell');
+  dcl fread entry(pointer, fixed bin(31), fixed bin(31), pointer) returns(fixed bin(31)) options(linkage(system)) external('fread');
+
+  on error begin; put skip list('FAIL t_utgui_golden'); STOP; end;
+
+  GEN_PATH = 'build/t_utgui_golden.ppm';
+  GOLD_PATH = 'tests/golden/utgui_basic.ppm';
+
+  IM = UIMAGE_NEW(2, 2);
+  if IM = null() then do; put skip list('FAIL image'); STOP; end;
+  call UIMAGE_FILL(IM, UCOLOR_RGB(10, 20, 30));
+  RC = UIMAGE_SAVE_PPM(IM, GEN_PATH);
+  if RC ^= 0 then do; put skip list('FAIL save'); STOP; end;
+  call UIMAGE_DELETE(IM);
+
+  /* read generated file */
+  allocate PATHBUF(length(GEN_PATH)+1) set(PP);
+  do I = 1 to length(GEN_PATH); PATHBUF(I)=substr(GEN_PATH,I,1); end;
+  PATHBUF(length(GEN_PATH)+1)='00'x;
+  allocate MODEBUF(3) set(MP);
+  MODEBUF(1)='r'; MODEBUF(2)='b'; MODEBUF(3)='00'x;
+  F = fopen(PP, MP);
+  if F = null() then do; put skip list('FAIL open gen'); STOP; end;
+  call fseek(F, 0, 2);
+  GEN_SIZE = ftell(F);
+  call fseek(F, 0, 0);
+  allocate GENBUF(GEN_SIZE) set(GENP);
+  N = fread(GENP, 1, GEN_SIZE, F);
+  call fclose(F);
+  free PATHBUF;
+  free MODEBUF;
+  if N ^= GEN_SIZE then do; put skip list('FAIL read gen'); STOP; end;
+
+  /* read golden file */
+  allocate PATHBUF(length(GOLD_PATH)+1) set(PP);
+  do I = 1 to length(GOLD_PATH); PATHBUF(I)=substr(GOLD_PATH,I,1); end;
+  PATHBUF(length(GOLD_PATH)+1)='00'x;
+  allocate MODEBUF(3) set(MP);
+  MODEBUF(1)='r'; MODEBUF(2)='b'; MODEBUF(3)='00'x;
+  F = fopen(PP, MP);
+  if F = null() then do; put skip list('FAIL open gold'); STOP; end;
+  call fseek(F, 0, 2);
+  GOLD_SIZE = ftell(F);
+  call fseek(F, 0, 0);
+  allocate GOLDBUF(GOLD_SIZE) set(GOLDP);
+  N = fread(GOLDP, 1, GOLD_SIZE, F);
+  call fclose(F);
+  free PATHBUF;
+  free MODEBUF;
+  if N ^= GOLD_SIZE then do; put skip list('FAIL read gold'); STOP; end;
+
+  if GEN_SIZE ^= GOLD_SIZE then do; put skip list('FAIL size'); STOP; end;
+  do I = 1 to GEN_SIZE;
+    if GENBUF(I) ^= GOLDBUF(I) then do; put skip list('FAIL byte'); STOP; end;
+  end;
+
+  free GENBUF;
+  free GOLDBUF;
+  put skip list('PASS t_utgui_golden');
+end T_UTGUI_GOLDEN;

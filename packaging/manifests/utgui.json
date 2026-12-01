@@ -12,6 +12,9 @@
     "src/utgui/gen_utgui_meta.pli",
     "src/utgui/utgui.pli",
     "docs/api/utgui.md",
-    "tests/t_utgui_basic.pli"
+    "tests/t_utgui_basic.pli",
+    "tests/t_utgui_golden.pli",
+    "tests/t_utgui_ppm.pli",
+    "tests/golden/utgui_basic.ppm"
   ]
 }

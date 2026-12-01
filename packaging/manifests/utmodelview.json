@@ -13,6 +13,7 @@
     "src/utmodelview/gen_utmodelview_meta.pli",
     "src/utmodelview/utmodelview.pli",
     "docs/api/utmodelview.md",
-    "tests/t_utmodelview_basic.pli"
+    "tests/t_utmodelview_basic.pli",
+    "tests/t_utmodelview_scale.pli"
   ]
 }
