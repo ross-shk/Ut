@@ -1,0 +1,46 @@
+/* examples/listview.pli — model/view list demo. */
+LISTVIEW: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  dcl APP pointer;
+  dcl W pointer;
+  dcl LV pointer;
+  dcl M pointer;
+  dcl I fixed bin(31);
+
+  on error begin; put skip list('FAIL listview'); STOP; end;
+
+  APP = UAPPLICATION_NEW();
+  W = UMAINWINDOW_NEW();
+  if APP = null() | W = null() then do; put skip list('FAIL alloc'); STOP; end;
+
+  M = USTRINGLISTMODEL_NEW();
+  do I = 0 to 4;
+    call USTRINGLISTMODEL_APPEND(M, 'item');
+  end;
+  if USTRINGLISTMODEL_ROW_COUNT(M) ^= 5 then do; put skip list('FAIL model'); STOP; end;
+
+  LV = ULISTVIEW_NEW(W);
+  call ULISTVIEW_SET_MODEL(LV, M);
+  if ULISTVIEW_ROW_COUNT(LV) ^= 5 then do; put skip list('FAIL view rows'); STOP; end;
+  call ULISTVIEW_SET_CURRENT_ROW(LV, 2);
+  if ULISTVIEW_CURRENT_ROW(LV) ^= 2 then do; put skip list('FAIL current'); STOP; end;
+  if ULISTVIEW_DATA(LV, 2) ^= 'item' then do; put skip list('FAIL data'); STOP; end;
+
+  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, LV);
+  call UMAINWINDOW_SHOW(W);
+
+  call UAPPLICATION_QUIT(APP);
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+
+  call ULISTVIEW_DELETE(LV);
+  call USTRINGLISTMODEL_DELETE(M);
+  call UMAINWINDOW_DELETE(W);
+  call UAPPLICATION_DELETE(APP);
+  put skip list('PASS listview');
+end LISTVIEW;

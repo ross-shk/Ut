@@ -1,0 +1,34 @@
+/* examples/hello.pli — minimal Ut hello-world window. */
+HELLO: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  dcl APP pointer;
+  dcl W pointer;
+  dcl L pointer;
+
+  on error begin; put skip list('FAIL hello'); STOP; end;
+
+  APP = UAPPLICATION_NEW();
+  if APP = null() then do; put skip list('FAIL app'); STOP; end;
+
+  W = UMAINWINDOW_NEW();
+  if W = null() then do; put skip list('FAIL window'); STOP; end;
+  call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Hello Ut');
+
+  L = ULABEL_NEW(W);
+  if L = null() then do; put skip list('FAIL label'); STOP; end;
+  call ULABEL_SET_TEXT(L, 'Hello, world!');
+
+  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, L);
+  call UMAINWINDOW_SHOW(W);
+
+  call UAPPLICATION_QUIT(APP);
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+
+  call UMAINWINDOW_DELETE(W);
+  call UAPPLICATION_DELETE(APP);
+  put skip list('PASS hello');
+end HELLO;

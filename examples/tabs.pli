@@ -1,0 +1,100 @@
+/* examples/tabs.pli — in-window tabbed pages demo. */
+TABS: package exports(TABS_SET_PAGES, TABS_SWITCH_CB);
+
+  dcl UWIDGET_SHOW entry(pointer) external;
+  dcl UWIDGET_HIDE entry(pointer) external;
+  dcl N fixed bin(31) static initial(0);
+  dcl PAGES(0:2) pointer static;
+  dcl TABS(0:2) pointer static;
+  dcl CURRENT fixed bin(31) static initial(0);
+
+  TABS_SET_PAGES: procedure(NP, P0, P1, P2, T0, T1, T2);
+    dcl NP fixed bin(31);
+    dcl P0 pointer; dcl P1 pointer; dcl P2 pointer;
+    dcl T0 pointer; dcl T1 pointer; dcl T2 pointer;
+    N = NP;
+    PAGES(0) = P0; PAGES(1) = P1; PAGES(2) = P2;
+    TABS(0) = T0; TABS(1) = T1; TABS(2) = T2;
+  end TABS_SET_PAGES;
+
+  TABS_SWITCH_CB: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    dcl I fixed bin(31);
+    do I = 0 to 2;
+      if S = TABS(I) then do;
+        call UWIDGET_HIDE(PAGES(CURRENT));
+        CURRENT = I;
+        call UWIDGET_SHOW(PAGES(CURRENT));
+        return;
+      end;
+    end;
+  end TABS_SWITCH_CB;
+
+end TABS;
+
+TABSDEMO: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  dcl TABS_SET_PAGES entry(fixed bin(31), pointer, pointer, pointer, pointer, pointer, pointer) external;
+  dcl TABS_SWITCH_CB entry(pointer, pointer, pointer) external;
+  dcl APP pointer;
+  dcl W pointer;
+  dcl L pointer;
+  dcl BAR pointer;
+  dcl BL pointer;
+  dcl P0 pointer; dcl P1 pointer; dcl P2 pointer;
+  dcl T0 pointer; dcl T1 pointer; dcl T2 pointer;
+  dcl I fixed bin(31);
+  dcl CB entry(pointer, pointer, pointer) variable;
+
+  on error begin; put skip list('FAIL tabs'); STOP; end;
+
+  APP = UAPPLICATION_NEW();
+  W = UMAINWINDOW_NEW();
+  if APP = null() | W = null() then do; put skip list('FAIL alloc'); STOP; end;
+
+  BL = UBOXLAYOUT_NEW(W);
+
+  BAR = UBOXLAYOUT_NEW(W);
+  T0 = UPUSHBUTTON_NEW(W); call UPUSHBUTTON_SET_TEXT(T0, 'Tab 1'); call ULAYOUT_ADD_WIDGET(BAR, T0, 1);
+  T1 = UPUSHBUTTON_NEW(W); call UPUSHBUTTON_SET_TEXT(T1, 'Tab 2'); call ULAYOUT_ADD_WIDGET(BAR, T1, 1);
+  T2 = UPUSHBUTTON_NEW(W); call UPUSHBUTTON_SET_TEXT(T2, 'Tab 3'); call ULAYOUT_ADD_WIDGET(BAR, T2, 1);
+
+  P0 = ULABEL_NEW(W); call ULABEL_SET_TEXT(P0, 'Page one');
+  P1 = ULABEL_NEW(W); call ULABEL_SET_TEXT(P1, 'Page two');
+  P2 = ULABEL_NEW(W); call ULABEL_SET_TEXT(P2, 'Page three');
+  call UWIDGET_HIDE(P1);
+  call UWIDGET_HIDE(P2);
+
+  call TABS_SET_PAGES(3, P0, P1, P2, T0, T1, T2);
+
+  call ULAYOUT_ADD_WIDGET(BL, BAR, 0);
+  call ULAYOUT_ADD_WIDGET(BL, P0, 1);
+  call ULAYOUT_ADD_WIDGET(BL, P1, 1);
+  call ULAYOUT_ADD_WIDGET(BL, P2, 1);
+  call ULAYOUT_ACTIVATE(BL);
+
+  CB = TABS_SWITCH_CB;
+  put skip list('cb assigned');
+  call UOBJECT_CONNECT(T0, UPUSHBUTTON_SIG_CLICKED, T0, CB);
+  put skip list('connected 0');
+  call UOBJECT_CONNECT(T1, UPUSHBUTTON_SIG_CLICKED, T1, CB);
+  put skip list('connected 1');
+  call UOBJECT_CONNECT(T2, UPUSHBUTTON_SIG_CLICKED, T2, CB);
+  put skip list('connected 2');
+
+  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, null());
+  call UMAINWINDOW_SHOW(W);
+
+  put skip list('before exec');
+  call UAPPLICATION_QUIT(APP);
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+  put skip list('after exec');
+
+  call UMAINWINDOW_DELETE(W);
+  call UAPPLICATION_DELETE(APP);
+  put skip list('PASS tabs');
+end TABSDEMO;

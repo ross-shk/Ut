@@ -1099,6 +1099,12 @@
             "semantics": "Creates the application. On allocation failure returns NULL().",
             "tests": [
                 "t_utcore_uapplication_basic"
+            ],
+            "examples": [
+                "examples/calculator.pli",
+                "examples/hello.pli",
+                "examples/listview.pli",
+                "examples/tabs.pli"
             ]
         },
         {

@@ -1,0 +1,42 @@
+/* t_stress_objects.pli — object create/connect/emit/delete stress. */
+T_STRESS_OBJECTS: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl H pointer;
+  dcl C pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl I fixed bin(31);
+  dcl BEFORE_O fixed bin(31);
+  dcl BEFORE_B fixed bin(31);
+  dcl AFTER_O fixed bin(31);
+  dcl AFTER_B fixed bin(31);
+
+  on error begin; put skip list('FAIL t_stress_objects'); STOP; end;
+
+  CB = HND;
+  call UMEM_STATS(addr(BEFORE_O), addr(BEFORE_B));
+  do I = 1 to 1000;
+    H = UOBJECT_NEW(null());
+    if H = null() then do; put skip list('FAIL alloc'); STOP; end;
+    C = UOBJECT_NEW(H);
+    if UOBJECT_CONNECT(H, UOBJECT_SIG_DESTROYED, C, CB) ^= 0 then do;
+      put skip list('FAIL connect'); STOP;
+    end;
+    call UOBJECT_EMIT(H, UOBJECT_SIG_DESTROYED, null());
+    call UOBJECT_DELETE(H);
+  end;
+
+  call UMEM_STATS(addr(AFTER_O), addr(AFTER_B));
+  if AFTER_O ^= BEFORE_O | AFTER_B ^= BEFORE_B then do;
+    put skip list('FAIL t_stress_objects: memory drift');
+    STOP;
+  end;
+
+  put skip list('PASS t_stress_objects');
+  return;
+end T_STRESS_OBJECTS;
+
+HND: procedure(R, S, A);
+  dcl R pointer; dcl S pointer; dcl A pointer;
+end HND;

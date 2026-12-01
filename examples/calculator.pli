@@ -1,0 +1,182 @@
+/* examples/calculator.pli — button-driven calculator demo. */
+CALC: package exports(CALC_SET_LABEL, CALC_SET_DIGIT, CALC_SET_OP, CALC_DIGIT_CB,
+    CALC_OP_CB, CALC_EQUALS_CB, CALC_CLEAR_CB);
+
+  dcl ULABEL_SET_TEXT entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+
+  dcl LABEL pointer static;
+  dcl DIGITS(0:9) pointer static;
+  dcl OPS(0:3) pointer static;
+  dcl ACC fixed bin(31) static initial(0);
+  dcl CUR fixed bin(31) static initial(0);
+  dcl OP fixed bin(31) static initial(0);
+  dcl HAS_OP fixed bin(31) static initial(0);
+
+  CALC_SET_LABEL: procedure(L);
+    dcl L pointer;
+    LABEL = L;
+  end CALC_SET_LABEL;
+
+  CALC_SET_DIGIT: procedure(I, B);
+    dcl I fixed bin(31);
+    dcl B pointer;
+    DIGITS(I) = B;
+  end CALC_SET_DIGIT;
+
+  CALC_SET_OP: procedure(I, B);
+    dcl I fixed bin(31);
+    dcl B pointer;
+    OPS(I) = B;
+  end CALC_SET_OP;
+
+  CALC_REFRESH: procedure;
+    dcl B char(64) varying;
+    dcl T char(64);
+    dcl I fixed bin(31);
+    B = '';
+    put string(B) edit(CUR)(f(10));
+    T = trim(B);
+    B = '';
+    do I = 1 to 64;
+      if substr(T, I, 1) ^= ' ' then B = B || substr(T, I, 1);
+    end;
+    if LABEL ^= null() then call ULABEL_SET_TEXT(LABEL, B);
+  end CALC_REFRESH;
+
+  CALC_DIGIT_CB: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    dcl I fixed bin(31);
+    do I = 0 to 9;
+      if S = DIGITS(I) then do;
+        CUR = CUR * 10 + I;
+        call CALC_REFRESH();
+        return;
+      end;
+    end;
+  end CALC_DIGIT_CB;
+
+  CALC_OP_CB: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    dcl I fixed bin(31);
+    do I = 0 to 3;
+      if S = OPS(I) then do;
+        ACC = CUR;
+        CUR = 0;
+        OP = I + 1;
+        HAS_OP = 1;
+        call CALC_REFRESH();
+        return;
+      end;
+    end;
+  end CALC_OP_CB;
+
+  CALC_EQUALS_CB: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    if HAS_OP = 1 then do;
+      select(OP);
+        when(1) CUR = ACC + CUR;
+        when(2) CUR = ACC - CUR;
+        when(3) CUR = ACC * CUR;
+        when(4) if CUR ^= 0 then CUR = ACC / CUR; else CUR = 0;
+      end;
+      HAS_OP = 0;
+      ACC = 0;
+      OP = 0;
+    end;
+    call CALC_REFRESH();
+  end CALC_EQUALS_CB;
+
+  CALC_CLEAR_CB: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    ACC = 0;
+    CUR = 0;
+    OP = 0;
+    HAS_OP = 0;
+    call CALC_REFRESH();
+  end CALC_CLEAR_CB;
+
+end CALC;
+
+CALCULATOR: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  dcl CALC_SET_LABEL entry(pointer) external;
+  dcl CALC_SET_DIGIT entry(fixed bin(31), pointer) external;
+  dcl CALC_SET_OP entry(fixed bin(31), pointer) external;
+  dcl CALC_DIGIT_CB entry(pointer, pointer, pointer) external;
+  dcl CALC_OP_CB entry(pointer, pointer, pointer) external;
+  dcl CALC_EQUALS_CB entry(pointer, pointer, pointer) external;
+  dcl CALC_CLEAR_CB entry(pointer, pointer, pointer) external;
+
+  dcl APP pointer;
+  dcl W pointer;
+  dcl L pointer;
+  dcl DISPLAY pointer;
+  dcl B pointer;
+  dcl I fixed bin(31);
+  dcl DIGCB entry(pointer, pointer, pointer) variable;
+  dcl OPCB entry(pointer, pointer, pointer) variable;
+  dcl EQCB entry(pointer, pointer, pointer) variable;
+  dcl CLRCB entry(pointer, pointer, pointer) variable;
+  dcl OPNAMES(0:3) char(1) static initial('+','-','*','/');
+  dcl DIGITCHAR(0:9) char(1) static initial('0','1','2','3','4','5','6','7','8','9');
+
+  on error begin; put skip list('FAIL calculator'); STOP; end;
+
+  APP = UAPPLICATION_NEW();
+  W = UMAINWINDOW_NEW();
+  if W = null() | APP = null() then do; put skip list('FAIL alloc'); STOP; end;
+  call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Calculator');
+
+  DISPLAY = ULABEL_NEW(W);
+  call ULABEL_SET_TEXT(DISPLAY, '0');
+  call CALC_SET_LABEL(DISPLAY);
+
+  L = UBOXLAYOUT_NEW(W);
+  call ULAYOUT_ADD_WIDGET(L, DISPLAY, 1);
+
+  DIGCB = CALC_DIGIT_CB;
+  do I = 0 to 9;
+    B = UPUSHBUTTON_NEW(W);
+    call UPUSHBUTTON_SET_TEXT(B, DIGITCHAR(I));
+    call CALC_SET_DIGIT(I, B);
+    call UOBJECT_CONNECT(B, UPUSHBUTTON_SIG_CLICKED, B, DIGCB);
+    call ULAYOUT_ADD_WIDGET(L, B, 1);
+  end;
+
+  OPCB = CALC_OP_CB;
+  do I = 0 to 3;
+    B = UPUSHBUTTON_NEW(W);
+    call UPUSHBUTTON_SET_TEXT(B, OPNAMES(I));
+    call CALC_SET_OP(I, B);
+    call UOBJECT_CONNECT(B, UPUSHBUTTON_SIG_CLICKED, B, OPCB);
+    call ULAYOUT_ADD_WIDGET(L, B, 1);
+  end;
+
+  B = UPUSHBUTTON_NEW(W);
+  call UPUSHBUTTON_SET_TEXT(B, '=');
+  EQCB = CALC_EQUALS_CB;
+  call UOBJECT_CONNECT(B, UPUSHBUTTON_SIG_CLICKED, B, EQCB);
+  call ULAYOUT_ADD_WIDGET(L, B, 1);
+
+  B = UPUSHBUTTON_NEW(W);
+  call UPUSHBUTTON_SET_TEXT(B, 'C');
+  CLRCB = CALC_CLEAR_CB;
+  call UOBJECT_CONNECT(B, UPUSHBUTTON_SIG_CLICKED, B, CLRCB);
+  call ULAYOUT_ADD_WIDGET(L, B, 1);
+
+  call ULAYOUT_ACTIVATE(L);
+  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, null());
+  call UMAINWINDOW_SHOW(W);
+
+  call UAPPLICATION_QUIT(APP);
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+
+  call UMAINWINDOW_DELETE(W);
+  call UAPPLICATION_DELETE(APP);
+  put skip list('PASS calculator');
+  return;
+end CALCULATOR;

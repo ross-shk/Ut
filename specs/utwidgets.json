@@ -195,6 +195,9 @@
             "semantics": "Marks the widget visible. If it has no parent, creates the PAL window on first show.",
             "tests": [
                 "t_utwidgets_basic"
+            ],
+            "examples": [
+                "examples/tabs.pli"
             ]
         },
         {
@@ -223,6 +226,9 @@
             "semantics": "Marks the widget hidden.",
             "tests": [
                 "t_utwidgets_basic"
+            ],
+            "examples": [
+                "examples/tabs.pli"
             ]
         },
         {
@@ -500,6 +506,10 @@
             "semantics": "Creates a push button with an empty label. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
             "tests": [
                 "t_utwidgets_basic"
+            ],
+            "examples": [
+                "examples/calculator.pli",
+                "examples/tabs.pli"
             ]
         },
         {
@@ -656,6 +666,11 @@
             "semantics": "Copies the UTF-8 text.",
             "tests": [
                 "t_utwidgets_basic"
+            ],
+            "examples": [
+                "examples/hello.pli",
+                "examples/listview.pli",
+                "examples/tabs.pli"
             ]
         },
         {
@@ -748,6 +763,10 @@
             "semantics": "Creates a horizontal box layout. On allocation failure returns NULL().",
             "tests": [
                 "t_utwidgets_layout"
+            ],
+            "examples": [
+                "examples/calculator.pli",
+                "examples/tabs.pli"
             ]
         },
         {
@@ -2387,6 +2406,9 @@
             "semantics": "Creates main window.",
             "tests": [
                 "t_utwidgets_phase5_basic"
+            ],
+            "examples": [
+                "examples/hello.pli"
             ]
         },
         {

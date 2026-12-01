@@ -234,6 +234,9 @@
       "semantics": "Append a string row.",
       "tests": [
         "t_utmodelview_basic"
+      ],
+      "examples": [
+        "examples/listview.pli"
       ]
     },
     {
@@ -801,6 +804,9 @@
       "semantics": "Set the model.",
       "tests": [
         "t_utmodelview_basic"
+      ],
+      "examples": [
+        "examples/listview.pli"
       ]
     },
     {
