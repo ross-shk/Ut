@@ -422,11 +422,11 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
                     add(LintIssue("L025", "error", w(f"constants[{index}].value"),
                                   f"value {value} does not fit {ctype}", "Use a smaller value."))
 
-        # L026 — queued signals are v2.
+        # L026 — emit must be a supported connection type.
         for index, signal in enumerate(data.get("signals", [])):
-            if signal.get("emit") != "direct":
+            if signal.get("emit") not in ("direct", "queued"):
                 add(LintIssue("L026", "error", w(f"signals[{index}].emit"),
-                              f"emit {signal.get('emit')!r} is deferred to v2", "Use direct."))
+                              f"emit {signal.get('emit')!r} is not supported", "Use direct or queued."))
 
         # L027 — property type support.
         allowed_properties = {"int32", "int64", "bool", "float64", "string"}

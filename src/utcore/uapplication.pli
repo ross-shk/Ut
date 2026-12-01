@@ -4,6 +4,7 @@ uapplication_pkg: package exports(uapplication_new, uapplication_delete,
 
   dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
   dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl uobject_process_queued entry() external;
 
   uapplication_new: procedure() returns(pointer);
     dcl h pointer;
@@ -51,6 +52,7 @@ uapplication_pkg: package exports(uapplication_new, uapplication_delete,
       count = count + 1;
       rc = pal_poll_event(ptr);
     end;
+    call uobject_process_queued();
     if count = 0 & timeout > 0 then do;
       rc = pal_wait_event(ptr, timeout);
       if rc = 1 then count = 1;

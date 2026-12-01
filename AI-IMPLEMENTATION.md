@@ -386,8 +386,8 @@ If a behavior cannot be stated precisely, the API is not ready.
   DCL 1 A BASED(ARGS) LIKE UPUSHBUTTON_CLICKED_ARGS;
   ```
   This pattern is verified (`PLAN.md` Appendix A, test P7/P30).
-- `emit` is `direct` in v1. `queued` is accepted by the schema but rejected by the linter
-  until v2 (queued connections require copying args and posting an event).
+- `emit` may be `direct` or `queued`. `queued` is implemented in v2 via
+  `UOBJECT_EMIT_QUEUED` and `UAPPLICATION_PROCESS_EVENTS`.
 - Signal parameters follow the same type/ownership rules as procedure parameters. Handles in
   signal args are **borrowed** and valid only during the callback.
 - A signal is emitted only by its owner (or by a procedure documented as a proxy). The

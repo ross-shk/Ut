@@ -1222,6 +1222,129 @@
             "tests": [
                 "t_utcore_uapplication_basic"
             ]
+        },
+        {
+            "name": "UOBJECT_EMIT_QUEUED",
+            "summary": "UOBJECT_EMIT_QUEUED",
+            "params": [
+                {
+                    "name": "sender",
+                    "type": "UObject*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Sender."
+                },
+                {
+                    "name": "signal_id",
+                    "type": "int32",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Signal id."
+                },
+                {
+                    "name": "args",
+                    "type": "pointer",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Args."
+                },
+                {
+                    "name": "args_size",
+                    "type": "int32",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Args size."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.2.0",
+            "stability": "stable",
+            "semantics": "Queues a signal emission for later delivery by the event loop.",
+            "tests": [
+                "t_utcore_queued"
+            ]
+        },
+        {
+            "name": "UOBJECT_PROCESS_QUEUED",
+            "summary": "UOBJECT_PROCESS_QUEUED",
+            "params": [],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.2.0",
+            "stability": "stable",
+            "semantics": "Delivers all queued signal emissions.",
+            "tests": [
+                "t_utcore_queued"
+            ]
+        },
+        {
+            "name": "UOBJECT_ABI_VERSION",
+            "summary": "UOBJECT_ABI_VERSION",
+            "params": [],
+            "returns": {
+                "type": "int32",
+                "nullable": false,
+                "description": "ABI version."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.2.0",
+            "stability": "stable",
+            "semantics": "Returns the Ut ABI version.",
+            "tests": [
+                "t_utcore_abi"
+            ]
+        },
+        {
+            "name": "UOBJECT_HAS_CAPABILITY",
+            "summary": "UOBJECT_HAS_CAPABILITY",
+            "params": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Capability name."
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.2.0",
+            "stability": "stable",
+            "semantics": "Returns whether a capability is supported.",
+            "tests": [
+                "t_utcore_abi"
+            ]
         }
     ],
     "signals": [
@@ -1281,6 +1404,12 @@
             "type": "int32",
             "value": -4,
             "description": "Slot pool exhausted."
+        },
+        {
+            "name": "UABI_VERSION",
+            "type": "int32",
+            "value": 2,
+            "description": "Ut ABI version."
         }
     ],
     "link": {

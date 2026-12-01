@@ -1,0 +1,21 @@
+/* t_utcore_abi.pli — ABI version and capability queries. */
+T_UTCORE_ABI: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  on error begin;
+    put skip list('FAIL t_utcore_abi: unexpected condition');
+    stop;
+  end;
+
+  if UOBJECT_ABI_VERSION() ^= 2 then do;
+    put skip list('FAIL t_utcore_abi: version');
+    stop;
+  end;
+  if UOBJECT_HAS_CAPABILITY('queued-signals') ^= 1 then do;
+    put skip list('FAIL t_utcore_abi: capability');
+    stop;
+  end;
+
+  put skip list('PASS t_utcore_abi');
+end T_UTCORE_ABI;

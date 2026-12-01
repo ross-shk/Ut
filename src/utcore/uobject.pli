@@ -2,8 +2,10 @@
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uobject_*.pli. */
 UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UOBJECT_CONNECT, UOBJECT_DISCONNECT, UOBJECT_DISCONNECT_ALL, UOBJECT_EMIT,
+    UOBJECT_EMIT_QUEUED, UOBJECT_PROCESS_QUEUED,
     UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
-    UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER);
+    UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER,
+    UOBJECT_ABI_VERSION, UOBJECT_HAS_CAPABILITY);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -14,6 +16,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
   dcl UOBJ_REG_HEAD pointer static;
   dcl UMEM_LIVE_OBJECTS fixed bin(31) static initial(0);
   dcl UMEM_LIVE_BYTES fixed bin(31) static initial(0);
+  dcl UQUEUED_HEAD pointer static;
+  dcl UQUEUED_TAIL pointer static;
 
   UOBJECT_NEW: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
@@ -520,5 +524,111 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     if LIVE_OBJECTS ^= null() then LO = UMEM_LIVE_OBJECTS;
     if LIVE_BYTES ^= null() then LB = UMEM_LIVE_BYTES;
   end UMEM_STATS;
+
+
+  UOBJECT_EMIT_QUEUED: procedure(SENDER, SIGNAL_ID, ARGS, ARGS_SIZE);
+    dcl SENDER pointer;
+    dcl SIGNAL_ID fixed bin(31);
+    dcl ARGS pointer;
+    dcl ARGS_SIZE fixed bin(31);
+    dcl QP pointer;
+    dcl TAILP pointer;
+    dcl 1 TN based(TAILP),
+        2 NEXTN pointer,
+        2 REST char(1);
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl 1 QNODE based(QP),
+        2 NEXT pointer,
+        2 SENDER2 pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 ARGS2 pointer,
+        2 ARGS_SIZE2 fixed bin(31);
+    dcl C(*) char(1) based(DP);
+    dcl S(*) char(1) based(ARGS);
+    dcl J fixed bin(31);
+
+    allocate QNODE set(QP);
+    QNODE.NEXT = null();
+    QNODE.SENDER2 = SENDER;
+    QNODE.SIGNAL_ID2 = SIGNAL_ID;
+    QNODE.ARGS_SIZE2 = ARGS_SIZE;
+    if ARGS_SIZE > 0 & ARGS ^= null() then do;
+      allocate C(ARGS_SIZE) set(DP);
+      QNODE.ARGS2 = DP;
+      do J = 1 to ARGS_SIZE;
+        C(J) = S(J);
+      end;
+    end;
+    else QNODE.ARGS2 = ARGS;
+
+    if UQUEUED_TAIL = null() then do;
+      UQUEUED_HEAD = QP;
+      UQUEUED_TAIL = QP;
+    end;
+    else do;
+      TAILP = UQUEUED_TAIL;
+      TN.NEXTN = QP;
+      UQUEUED_TAIL = QP;
+    end;
+  end UOBJECT_EMIT_QUEUED;
+
+  UOBJECT_PROCESS_QUEUED: procedure();
+    dcl QP pointer;
+    dcl NEXT_QP pointer;
+    dcl DP pointer;
+    dcl C(*) char(1) based(DP);
+    dcl 1 QNODE based(QP),
+        2 NEXT pointer,
+        2 SENDER2 pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 ARGS2 pointer,
+        2 ARGS_SIZE2 fixed bin(31);
+    dcl CP pointer;
+    dcl NEXT_CP pointer;
+    dcl 1 UCONN based(CP),
+        2 NEXT pointer,
+        2 RECEIVER pointer,
+        2 SIGNAL_ID3 fixed bin(31),
+        2 SLOT_INDEX fixed bin(31);
+    dcl SENDERP pointer;
+    dcl 1 UOBJ based(SENDERP),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+
+    do while (UQUEUED_HEAD ^= null());
+      QP = UQUEUED_HEAD;
+      UQUEUED_HEAD = QNODE.NEXT;
+      if UQUEUED_HEAD = null() then UQUEUED_TAIL = null();
+      SENDERP = QNODE.SENDER2;
+      CP = UOBJ.FIRST_CONN;
+      do while (CP ^= null());
+        NEXT_CP = UCONN.NEXT;
+        if UCONN.SIGNAL_ID3 = QNODE.SIGNAL_ID2 then
+          call USLOT_INVOKE(UCONN.SLOT_INDEX, UCONN.RECEIVER, QNODE.SENDER2, QNODE.ARGS2);
+        CP = NEXT_CP;
+      end;
+      if QNODE.ARGS_SIZE2 > 0 & QNODE.ARGS2 ^= null() then do;
+        DP = QNODE.ARGS2;
+        free DP -> C;
+      end;
+      free QP -> QNODE;
+    end;
+  end UOBJECT_PROCESS_QUEUED;
+
+  UOBJECT_ABI_VERSION: procedure() returns(fixed bin(31));
+    return(2);
+  end UOBJECT_ABI_VERSION;
+
+  UOBJECT_HAS_CAPABILITY: procedure(NAME) returns(fixed bin(31));
+    dcl NAME char(*) varying;
+    if NAME = 'queued-signals' then return(1);
+    if NAME = 'abi-versioning' then return(1);
+    return(0);
+  end UOBJECT_HAS_CAPABILITY;
 
 end UOBJECT;
