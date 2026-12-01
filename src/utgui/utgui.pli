@@ -394,6 +394,77 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
   UIMAGE_SAVE_PPM: procedure(IM, PATH) returns(fixed bin(31));
     dcl IM pointer;
     dcl PATH char(*) varying;
+    dcl 1 UI based(IM),
+        2 TAG fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 STRIDE2 fixed bin(31),
+        2 BITS2 pointer;
+    dcl DP pointer;
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl I fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl R fixed bin(31);
+    dcl G fixed bin(31);
+    dcl B fixed bin(31);
+    dcl TEXT char(1000000) varying;
+    dcl BUF (1) char(1) based(BP);
+    dcl BP pointer;
+    dcl PATHBUF (1) char(1) based(PP);
+    dcl PP pointer;
+    dcl MODEBUF (1) char(1) based(MP);
+    dcl MP pointer;
+    dcl F pointer;
+    dcl N fixed bin(31);
+    dcl fopen entry(pointer, pointer) returns(pointer) options(linkage(system)) external('fopen');
+    dcl fwrite entry(pointer, fixed bin(31), fixed bin(31), pointer) returns(fixed bin(31)) options(linkage(system)) external('fwrite');
+    dcl fclose entry(pointer) returns(fixed bin(31)) options(linkage(system)) external('fclose');
+
+    if IM = null() then return(-1);
+    DP = UI.BITS2;
+    W = UI.WIDTH2;
+    H = UI.HEIGHT2;
+    if DP = null() | W <= 0 | H <= 0 then return(-1);
+
+    TEXT = 'P3' || '0a'x || char(W) || ' ' || char(H) || '0a'x || '255' || '0a'x;
+    do I = 1 to W * H;
+      COLOR = PIXELS(I);
+      R = COLOR / 65536;
+      G = mod(COLOR / 256, 256);
+      B = mod(COLOR, 256);
+      TEXT = TEXT || char(R) || ' ' || char(G) || ' ' || char(B) || ' ';
+    end;
+    TEXT = TEXT || '0a'x;
+
+    allocate PATHBUF(length(PATH) + 1) set(PP);
+    do I = 1 to length(PATH);
+      PATHBUF(I) = substr(PATH, I, 1);
+    end;
+    PATHBUF(length(PATH) + 1) = '00'x;
+
+    allocate MODEBUF(2) set(MP);
+    MODEBUF(1) = 'w';
+    MODEBUF(2) = '00'x;
+
+    F = fopen(PP, MP);
+    if F = null() then do;
+      free PATHBUF;
+      free MODEBUF;
+      return(-1);
+    end;
+
+    allocate BUF(length(TEXT)) set(BP);
+    do I = 1 to length(TEXT);
+      BUF(I) = substr(TEXT, I, 1);
+    end;
+    N = fwrite(BP, 1, length(TEXT), F);
+    if fclose(F) ^= 0 then N = -1;
+    free BUF;
+    free PATHBUF;
+    free MODEBUF;
+    if N ^= length(TEXT) then return(-1);
     return(0);
   end UIMAGE_SAVE_PPM;
 

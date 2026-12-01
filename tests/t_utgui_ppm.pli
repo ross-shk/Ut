@@ -1,0 +1,46 @@
+/* t_utgui_ppm.pli — PPM golden image round trip. */
+T_UTGUI_PPM: procedure options(MAIN);
+  %XINCLUDE 'gen_utgui_ids.inc';
+  %XINCLUDE 'gen_utgui_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  dcl IM pointer;
+  dcl RC fixed bin(31);
+  dcl F file;
+  dcl PATH char(32) varying;
+  dcl MAGIC char(2) varying;
+  dcl W fixed bin(31);
+  dcl H fixed bin(31);
+  dcl MAXV fixed bin(31);
+  dcl R fixed bin(31);
+  dcl G fixed bin(31);
+  dcl B fixed bin(31);
+  dcl I fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utgui_ppm: unexpected condition');
+    STOP;
+  end;
+
+  PATH = 'build/t_utgui_ppm.ppm';
+  IM = UIMAGE_NEW(2, 2);
+  if IM = null() then do; put skip list('FAIL image'); STOP; end;
+  call UIMAGE_FILL(IM, UCOLOR_RGB(1, 2, 3));
+  RC = UIMAGE_SAVE_PPM(IM, PATH);
+  if RC ^= 0 then do; put skip list('FAIL save'); STOP; end;
+
+  open file(F) title('build/t_utgui_ppm.ppm') input stream;
+  get file(F) list(MAGIC);
+  get file(F) list(W, H);
+  get file(F) list(MAXV);
+  if MAGIC ^= 'P3' then do; put skip list('FAIL magic'); STOP; end;
+  if W ^= 2 | H ^= 2 then do; put skip list('FAIL dims'); STOP; end;
+  if MAXV ^= 255 then do; put skip list('FAIL max'); STOP; end;
+  do I = 1 to 4;
+    get file(F) list(R, G, B);
+    if R ^= 1 | G ^= 2 | B ^= 3 then do; put skip list('FAIL pixel'); STOP; end;
+  end;
+  close file(F);
+  call UIMAGE_DELETE(IM);
+
+  put skip list('PASS t_utgui_ppm');
+end T_UTGUI_PPM;

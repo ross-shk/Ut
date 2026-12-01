@@ -1093,7 +1093,8 @@
       "stability": "stable",
       "semantics": "Save image as PPM.",
       "tests": [
-        "t_utgui_basic"
+        "t_utgui_basic",
+        "t_utgui_ppm"
       ]
     },
     {
