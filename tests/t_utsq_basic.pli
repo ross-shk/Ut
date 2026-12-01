@@ -1,0 +1,30 @@
+/* t_utsq_basic.pli — sql smoke test. */
+T_UTSQ_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utsq_ids.inc';
+  %XINCLUDE 'gen_utsq_api.inc';
+
+  dcl DB pointer;
+  dcl Q pointer;
+  dcl T char(256) varying;
+
+  on error begin; put skip list('FAIL sql'); STOP; end;
+
+  DB = USQLDATABASE_OPEN(':memory:');
+  if DB = null() | USQLDATABASE_IS_OPEN(DB) ^= 1 then do; put skip list('FAIL open'); STOP; end;
+
+  Q = USQLQUERY_NEW(DB);
+  if Q = null() then do; put skip list('FAIL query new'); STOP; end;
+  if USQLQUERY_EXEC(Q, 'CREATE TABLE t (name TEXT)') ^= 1 then do; put skip list('FAIL create'); STOP; end;
+  if USQLQUERY_EXEC(Q, 'INSERT INTO t (name) VALUES (''hello'')') ^= 1 then do; put skip list('FAIL insert'); STOP; end;
+  if USQLQUERY_EXEC(Q, 'SELECT name FROM t') ^= 1 then do; put skip list('FAIL select'); STOP; end;
+  if USQLQUERY_NEXT(Q) ^= 1 then do; put skip list('FAIL next'); STOP; end;
+  if USQLQUERY_COLUMN_COUNT(Q) ^= 1 then do; put skip list('FAIL col count'); STOP; end;
+  T = USQLQUERY_COLUMN_TEXT(Q, 0);
+  if T ^= 'hello' then do; put skip list('FAIL col text', T); STOP; end;
+  if USQLQUERY_NEXT(Q) ^= 0 then do; put skip list('FAIL end'); STOP; end;
+
+  call USQLQUERY_DELETE(Q);
+  call USQLDATABASE_DELETE(DB);
+  put skip list('PASS t_utsq_basic');
+  return;
+end T_UTSQ_BASIC;

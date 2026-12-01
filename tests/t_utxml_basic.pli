@@ -1,0 +1,29 @@
+/* t_utxml_basic.pli — xml smoke test. */
+T_UTXML_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utxml_ids.inc';
+  %XINCLUDE 'gen_utxml_api.inc';
+
+  dcl D pointer;
+  dcl E pointer;
+  dcl C pointer;
+  dcl T char(256) varying;
+
+  on error begin; put skip list('FAIL xml'); STOP; end;
+
+  D = UXMLDOCUMENT_PARSE('<?xml version="1.0"?><root a="1"><child>hello</child><child2/></root>');
+  if D = null() then do; put skip list('FAIL parse'); STOP; end;
+  E = UXMLDOCUMENT_ROOT_ELEMENT(D);
+  if E = null() then do; put skip list('FAIL root'); STOP; end;
+  if UXMLELEMENT_NAME(E) ^= 'root' then do; put skip list('FAIL root name'); STOP; end;
+  if UXMLELEMENT_ATTRIBUTE(E, 'a') ^= '1' then do; put skip list('FAIL attr'); STOP; end;
+  if UXMLELEMENT_CHILD_COUNT(E) ^= 2 then do; put skip list('FAIL child count'); STOP; end;
+  C = UXMLELEMENT_FIRST_CHILD(E);
+  if C = null() | UXMLELEMENT_NAME(C) ^= 'child' then do; put skip list('FAIL first child'); STOP; end;
+  if UXMLELEMENT_TEXT(C) ^= 'hello' then do; put skip list('FAIL text'); STOP; end;
+  C = UXMLELEMENT_NEXT_SIBLING(C);
+  if C = null() | UXMLELEMENT_NAME(C) ^= 'child2' then do; put skip list('FAIL sibling'); STOP; end;
+
+  call UXMLDOCUMENT_DELETE(D);
+  put skip list('PASS t_utxml_basic');
+  return;
+end T_UTXML_BASIC;

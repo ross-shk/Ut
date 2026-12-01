@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from build import PLI, ROOT, pli_env, sources
+from build import PLI, ROOT, pli_env, sources, ensure_c_objects, sqlite_link_args
 
 LOGDIR = ROOT / "build" / "test-logs"
 BINDIR = ROOT / "build" / "tests"
@@ -45,7 +45,7 @@ def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool
     LOGDIR.mkdir(parents=True, exist_ok=True)
     BINDIR.mkdir(parents=True, exist_ok=True)
     binary = BINDIR / name
-    cmd = [PLI, str(test), *(str(p) for p in link), "-o", str(binary)]
+    cmd = [PLI, str(test), *(str(p) for p in link), "-o", str(binary)] + sqlite_link_args()
     compiled = run_command(cmd, timeout)
     if compiled is None or compiled.returncode != 0:
         detail = "" if compiled is None else compiled.stderr.strip()[:2000]
@@ -93,7 +93,7 @@ def main() -> int:
         print("no tests matched", file=sys.stderr)
         return 1
 
-    link = sources(args.backend)
+    link = sources(args.backend) + ensure_c_objects(args.backend, 'debug')
     start = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {pool.submit(run_one, t, link, args.backend, args.timeout, args.keep): t

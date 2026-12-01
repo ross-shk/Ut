@@ -1,0 +1,428 @@
+/* utxml/utxml.pli — XML document parsing and traversal. */
+UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE,
+    UXMLDOCUMENT_ROOT_ELEMENT, UXMLELEMENT_NAME, UXMLELEMENT_TEXT,
+    UXMLELEMENT_FIRST_CHILD, UXMLELEMENT_NEXT_SIBLING, UXMLELEMENT_ATTRIBUTE,
+    UXMLELEMENT_CHILD_COUNT);
+
+  %XINCLUDE 'gen_utxml_ids.inc';
+
+  UXMLDOCUMENT_NEW: procedure() returns(pointer);
+    dcl D pointer;
+    dcl 1 XD based(D),
+        2 TAG fixed bin(31),
+        2 ROOT pointer;
+    allocate XD set(D);
+    XD.TAG = UOBJ_TAG_XMLDOCUMENT;
+    XD.ROOT = null();
+    return(D);
+  end UXMLDOCUMENT_NEW;
+
+  UXMLDOCUMENT_PARSE: procedure(TEXT) returns(pointer);
+    dcl TEXT char(*) varying;
+    dcl D pointer;
+    dcl 1 XD based(D),
+        2 TAG fixed bin(31),
+        2 ROOT pointer;
+    dcl CURSOR fixed bin(31);
+    dcl ROOTP pointer;
+
+    SKIP_WS: procedure;
+      do while (CURSOR <= length(TEXT));
+        if substr(TEXT, CURSOR, 1) = ' ' | substr(TEXT, CURSOR, 1) = (1)'\t' |
+           substr(TEXT, CURSOR, 1) = (1)'\n' | substr(TEXT, CURSOR, 1) = (1)'\r' then
+          CURSOR = CURSOR + 1;
+        else
+          leave;
+      end;
+    end SKIP_WS;
+
+    PARSE_NAME: procedure returns(char(64) varying);
+      dcl R char(64) varying;
+      dcl C char(1);
+      R = '';
+      do while (CURSOR <= length(TEXT));
+        C = substr(TEXT, CURSOR, 1);
+        if C = ' ' | C = '>' | C = '/' | C = '=' | C = '<' then leave;
+        R = R || C;
+        CURSOR = CURSOR + 1;
+      end;
+      return(R);
+    end PARSE_NAME;
+
+    PARSE_ATTRS: procedure(E);
+      dcl E pointer;
+      dcl 1 UE based(E),
+          2 NAME2 char(64) varying,
+          2 TEXT2 char(256) varying,
+          2 ATTRS2 pointer,
+          2 FIRST_CHILD2 pointer,
+          2 NEXT_SIB2 pointer,
+          2 PARENT2 pointer;
+      dcl ANAME char(64) varying;
+      dcl AVAL char(256) varying;
+      dcl QUOTE char(1);
+      dcl A pointer;
+      dcl 1 XA based(A),
+          2 NAME char(64) varying,
+          2 VALUE char(256) varying,
+          2 NEXT pointer;
+      dcl C char(1);
+      do while (CURSOR <= length(TEXT));
+        call SKIP_WS;
+        if CURSOR > length(TEXT) then leave;
+        C = substr(TEXT, CURSOR, 1);
+        if C = '>' | C = '/' then leave;
+        ANAME = PARSE_NAME();
+        if ANAME = '' then leave;
+        call SKIP_WS;
+        if CURSOR > length(TEXT) | substr(TEXT, CURSOR, 1) ^= '=' then leave;
+        CURSOR = CURSOR + 1;
+        call SKIP_WS;
+        if CURSOR > length(TEXT) then leave;
+        QUOTE = substr(TEXT, CURSOR, 1);
+        if QUOTE ^= '''' then if rank(QUOTE) ^= 34 then leave;
+        CURSOR = CURSOR + 1;
+        AVAL = '';
+        do while (CURSOR <= length(TEXT) & substr(TEXT, CURSOR, 1) ^= QUOTE);
+          AVAL = AVAL || substr(TEXT, CURSOR, 1);
+          CURSOR = CURSOR + 1;
+        end;
+        if CURSOR <= length(TEXT) then CURSOR = CURSOR + 1;
+        allocate XA set(A);
+        XA.NAME = ANAME;
+        XA.VALUE = AVAL;
+        XA.NEXT = UE.ATTRS2;
+        UE.ATTRS2 = A;
+      end;
+    end PARSE_ATTRS;
+
+    PARSE_ELEMENT: procedure returns(pointer) recursive;
+      dcl E pointer;
+      dcl 1 XE based(E),
+          2 NAME char(64) varying,
+          2 TEXT char(256) varying,
+          2 ATTRS pointer,
+          2 FIRST_CHILD pointer,
+          2 NEXT_SIB pointer,
+          2 PARENT pointer;
+      dcl ENAME char(64) varying;
+      dcl CHILD pointer;
+      dcl 1 UC based(CHILD),
+          2 NAME5 char(64) varying,
+          2 TEXT5 char(256) varying,
+          2 ATTRS5 pointer,
+          2 FIRST_CHILD5 pointer,
+          2 NEXT_SIB5 pointer,
+          2 PARENT5 pointer;
+      dcl LASTP pointer;
+      dcl 1 UL based(LASTP),
+          2 NAME4 char(64) varying,
+          2 TEXT4 char(256) varying,
+          2 ATTRS4 pointer,
+          2 FIRST_CHILD4 pointer,
+          2 NEXT_SIB4 pointer,
+          2 PARENT4 pointer;
+      dcl TEXTBUF char(256) varying;
+      dcl C char(1);
+      dcl 1 UE based(E),
+          2 NAME3 char(64) varying,
+          2 TEXT3 char(256) varying,
+          2 ATTRS3 pointer,
+          2 FIRST_CHILD3 pointer,
+          2 NEXT_SIB3 pointer,
+          2 PARENT3 pointer;
+      if CURSOR > length(TEXT) then return(null());
+      if substr(TEXT, CURSOR, 1) ^= '<' then return(null());
+      CURSOR = CURSOR + 1;
+      if CURSOR > length(TEXT) then return(null());
+      if substr(TEXT, CURSOR, 1) = '/' then return(null());
+      if substr(TEXT, CURSOR, 1) = '!' then return(null());
+      ENAME = PARSE_NAME();
+      if ENAME = '' then return(null());
+      allocate XE set(E);
+      UE.NAME3 = ENAME;
+      UE.TEXT3 = '';
+      UE.ATTRS3 = null();
+      UE.FIRST_CHILD3 = null();
+      UE.NEXT_SIB3 = null();
+      UE.PARENT3 = null();
+      call SKIP_WS;
+      call PARSE_ATTRS(E);
+      call SKIP_WS;
+      if CURSOR <= length(TEXT) & substr(TEXT, CURSOR, 1) = '/' then do;
+        CURSOR = CURSOR + 1;
+        if CURSOR <= length(TEXT) & substr(TEXT, CURSOR, 1) = '>' then
+          CURSOR = CURSOR + 1;
+        return(E);
+      end;
+      if CURSOR > length(TEXT) | substr(TEXT, CURSOR, 1) ^= '>' then do;
+        free XE;
+        return(null());
+      end;
+      CURSOR = CURSOR + 1;
+      TEXTBUF = '';
+      do while (CURSOR <= length(TEXT));
+        if substr(TEXT, CURSOR, 1) = '<' then do;
+          if CURSOR + 1 <= length(TEXT) & substr(TEXT, CURSOR + 1, 1) = '/' then do;
+            CURSOR = CURSOR + 2;
+            do while (CURSOR <= length(TEXT) & substr(TEXT, CURSOR, 1) ^= '>');
+              CURSOR = CURSOR + 1;
+            end;
+            if CURSOR <= length(TEXT) then CURSOR = CURSOR + 1;
+            if UE.FIRST_CHILD3 = null() then
+              UE.TEXT3 = trim(TEXTBUF);
+            return(E);
+          end;
+          else do;
+            if UE.FIRST_CHILD3 = null() & length(trim(TEXTBUF)) > 0 then
+              UE.TEXT3 = trim(TEXTBUF);
+            TEXTBUF = '';
+            CHILD = PARSE_ELEMENT();
+            if CHILD = null() then do;
+              free XE;
+              return(null());
+            end;
+            UC.PARENT5 = E;
+            if UE.FIRST_CHILD3 = null() then
+              UE.FIRST_CHILD3 = CHILD;
+            else do;
+              LASTP = UE.FIRST_CHILD3;
+              do while (UL.NEXT_SIB4 ^= null());
+                LASTP = UL.NEXT_SIB4;
+              end;
+              UL.NEXT_SIB4 = CHILD;
+            end;
+          end;
+        end;
+        else do;
+          TEXTBUF = TEXTBUF || substr(TEXT, CURSOR, 1);
+          CURSOR = CURSOR + 1;
+        end;
+      end;
+      free XE;
+      return(null());
+    end PARSE_ELEMENT;
+
+    CURSOR = 1;
+    call SKIP_WS;
+    do while (CURSOR <= length(TEXT) & substr(TEXT, CURSOR, 1) = '<');
+      if CURSOR + 1 <= length(TEXT) & substr(TEXT, CURSOR + 1, 1) = '?' then do;
+        do while (CURSOR <= length(TEXT));
+          if CURSOR + 1 <= length(TEXT) & substr(TEXT, CURSOR, 1) = '?' & substr(TEXT, CURSOR + 1, 1) = '>' then do;
+            CURSOR = CURSOR + 2;
+            leave;
+          end;
+          CURSOR = CURSOR + 1;
+        end;
+        call SKIP_WS;
+      end;
+      else if CURSOR + 3 <= length(TEXT) & substr(TEXT, CURSOR + 1, 3) = '!--' then do;
+        do while (CURSOR <= length(TEXT));
+          if CURSOR + 2 <= length(TEXT) & substr(TEXT, CURSOR, 1) = '-' & substr(TEXT, CURSOR + 1, 1) = '-' & substr(TEXT, CURSOR + 2, 1) = '>' then do;
+            CURSOR = CURSOR + 3;
+            leave;
+          end;
+          CURSOR = CURSOR + 1;
+        end;
+        call SKIP_WS;
+      end;
+      else
+        leave;
+    end;
+    if CURSOR > length(TEXT) | substr(TEXT, CURSOR, 1) ^= '<' then
+      return(null());
+    ROOTP = PARSE_ELEMENT();
+    if ROOTP = null() then return(null());
+    allocate XD set(D);
+    XD.TAG = UOBJ_TAG_XMLDOCUMENT;
+    XD.ROOT = ROOTP;
+    return(D);
+  end UXMLDOCUMENT_PARSE;
+
+  FREE_ELEMENT: procedure(E) recursive;
+    dcl E pointer;
+    dcl 1 XE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    dcl CHILD pointer;
+    dcl NEXTC pointer;
+    dcl A pointer;
+    dcl 1 XA based(A),
+        2 NAME char(64) varying,
+        2 VALUE char(256) varying,
+        2 NEXT pointer;
+    dcl NEXTA pointer;
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    dcl 1 UA based(A),
+        2 NAMEA char(64) varying,
+        2 VALUEA char(256) varying,
+        2 NEXTA pointer;
+    if E = null() then return;
+    CHILD = UE.FIRST_CHILD;
+    do while (CHILD ^= null());
+      NEXTC = based_child_next(CHILD);
+      call FREE_ELEMENT(CHILD);
+      CHILD = NEXTC;
+    end;
+    A = UE.ATTRS;
+    do while (A ^= null());
+      NEXTA = UA.NEXTA;
+      free UA;
+      A = NEXTA;
+    end;
+    free UE;
+  end FREE_ELEMENT;
+
+  based_child_next: procedure(E) returns(pointer);
+    dcl E pointer;
+    dcl 1 XE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    return(UE.NEXT_SIB);
+  end based_child_next;
+
+  UXMLDOCUMENT_DELETE: procedure(DOC);
+    dcl DOC pointer;
+    dcl 1 XD based(DOC),
+        2 TAG fixed bin(31),
+        2 ROOT pointer;
+    if DOC = null() then return;
+    call FREE_ELEMENT(XD.ROOT);
+    free XD;
+  end UXMLDOCUMENT_DELETE;
+
+  UXMLDOCUMENT_ROOT_ELEMENT: procedure(DOC) returns(pointer);
+    dcl DOC pointer;
+    dcl 1 XD based(DOC),
+        2 TAG fixed bin(31),
+        2 ROOT pointer;
+    if DOC = null() then return(null());
+    return(XD.ROOT);
+  end UXMLDOCUMENT_ROOT_ELEMENT;
+
+  UXMLELEMENT_NAME: procedure(E) returns(char(*) varying);
+    dcl E pointer;
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    if E = null() then return('');
+    return(UE.NAME);
+  end UXMLELEMENT_NAME;
+
+  UXMLELEMENT_TEXT: procedure(E) returns(char(*) varying);
+    dcl E pointer;
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    if E = null() then return('');
+    return(UE.TEXT);
+  end UXMLELEMENT_TEXT;
+
+  UXMLELEMENT_FIRST_CHILD: procedure(E) returns(pointer);
+    dcl E pointer;
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    if E = null() then return(null());
+    return(UE.FIRST_CHILD);
+  end UXMLELEMENT_FIRST_CHILD;
+
+  UXMLELEMENT_NEXT_SIBLING: procedure(E) returns(pointer);
+    dcl E pointer;
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    if E = null() then return(null());
+    return(UE.NEXT_SIB);
+  end UXMLELEMENT_NEXT_SIBLING;
+
+  UXMLELEMENT_ATTRIBUTE: procedure(E, NAME) returns(char(*) varying);
+    dcl E pointer;
+    dcl NAME char(*) varying;
+    dcl A pointer;
+    dcl 1 UE based(E),
+        2 NAME2 char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 ATTRS2 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 NEXT_SIB2 pointer,
+        2 PARENT2 pointer;
+    dcl 1 UA based(A),
+        2 NAMEA char(64) varying,
+        2 VALUEA char(256) varying,
+        2 NEXTA pointer;
+    if E = null() then return('');
+    A = UE.ATTRS2;
+    do while (A ^= null());
+      if UA.NAMEA = NAME then return(UA.VALUEA);
+      A = UA.NEXTA;
+    end;
+    return('');
+  end UXMLELEMENT_ATTRIBUTE;
+
+  UXMLELEMENT_CHILD_COUNT: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl CHILD pointer;
+    dcl N fixed bin(31);
+    dcl 1 UE based(E),
+        2 NAME char(64) varying,
+        2 TEXT char(256) varying,
+        2 ATTRS pointer,
+        2 FIRST_CHILD pointer,
+        2 NEXT_SIB pointer,
+        2 PARENT pointer;
+    dcl 1 UC based(CHILD),
+        2 NAME2 char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 ATTRS2 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 NEXT_SIB2 pointer,
+        2 PARENT2 pointer;
+    if E = null() then return(0);
+    N = 0;
+    CHILD = UE.FIRST_CHILD;
+    do while (CHILD ^= null());
+      N = N + 1;
+      CHILD = UC.NEXT_SIB2;
+    end;
+    return(N);
+  end UXMLELEMENT_CHILD_COUNT;
+
+end UTXML;

@@ -32,6 +32,57 @@ def sources(backend: str) -> list[Path]:
     found.update(ROOT.glob(f"platform/{backend}/*.pli"))
     return sorted(path for path in found if path.is_file())
 
+def c_sources(backend: str) -> list[Path]:
+    found = set()
+    found.update(ROOT.glob("src/*/*.c"))
+    found.update(ROOT.glob(f"platform/{backend}/*.c"))
+    return sorted(path for path in found if path.is_file())
+
+
+def sqlite_link_args() -> list[str]:
+    import platform as _p
+    import os
+    import subprocess
+    if _p.system() == "Darwin":
+        sdk = None
+        try:
+            sdk = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
+        except Exception:
+            sdk = "/Library/Developer/CommandLineTools/SDKs/MacOSX26.2.sdk"
+        args = []
+        for lib in ("libsqlite3.tbd", "libSystem.tbd"):
+            path = os.path.join(sdk, "usr", "lib", lib)
+            if os.path.isfile(path):
+                args.append(path)
+        if args:
+            return args
+    return ["-lsqlite3"]
+
+def c_object_path(source: Path, outdir: Path) -> Path:
+    return outdir / (source.stem + ".o")
+
+def compile_c(source: Path, outdir: Path) -> int:
+    outdir.mkdir(parents=True, exist_ok=True)
+    obj = c_object_path(source, outdir)
+    result = subprocess.run(["cc", "-c", str(source), "-o", str(obj)], capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"FAIL {source.relative_to(ROOT)}", file=sys.stderr)
+        print(result.stderr.strip()[:2000], file=sys.stderr)
+        return 1
+    return 0
+
+def ensure_c_objects(backend: str, config: str) -> list[Path]:
+    outdir = ROOT / "build" / "obj" / f"{backend}-{config}"
+    outdir.mkdir(parents=True, exist_ok=True)
+    objects = []
+    for source in c_sources(backend):
+        obj = c_object_path(source, outdir)
+        if not obj.is_file():
+            if compile_c(source, outdir):
+                return []
+        objects.append(obj)
+    return objects
+
 
 def run(cmd: list[str], *, cwd: Path | None = None, timeout: int = 120):
     try:
@@ -64,19 +115,22 @@ def build_objects(backend: str, config: str) -> int:
             failures += 1
             print(f"FAIL {source.relative_to(ROOT)}", file=sys.stderr)
             print(result.stderr.strip()[:2000], file=sys.stderr)
-    print(f"objects: {len(sources(backend)) - failures}/{len(sources(backend))} built in {outdir}")
+    for source in c_sources(backend):
+        if compile_c(source, outdir):
+            failures += 1
+    print(f"objects: {len(sources(backend)) + len(c_sources(backend)) - failures}/{len(sources(backend)) + len(c_sources(backend))} built in {outdir}")
     return 1 if failures else 0
 
 
 def compile_examples(backend: str, *, execute: bool = True) -> int:
     outdir = ROOT / "build" / "examples"
     outdir.mkdir(parents=True, exist_ok=True)
-    link = sources(backend)
+    link = sources(backend) + ensure_c_objects(backend, "debug")
     failures = 0
     examples = sorted((ROOT / "examples").glob("*.pli"))
     for example in examples:
         binary = outdir / example.stem
-        cmd = [PLI, str(example), *(str(p) for p in link), "-o", str(binary)]
+        cmd = [PLI, str(example), *(str(p) for p in link), "-o", str(binary)] + sqlite_link_args()
         result = run(cmd)
         if result.returncode != 0:
             failures += 1

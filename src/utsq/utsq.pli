@@ -1,0 +1,153 @@
+/* utsq/utsq.pli — SQL database access via sqlite3. */
+UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE,
+    USQLDATABASE_IS_OPEN, USQLQUERY_NEW, USQLQUERY_EXEC, USQLQUERY_NEXT,
+    USQLQUERY_COLUMN_COUNT, USQLQUERY_COLUMN_TEXT, USQLQUERY_DELETE);
+
+  %XINCLUDE 'gen_utsq_ids.inc';
+
+  dcl utsq_open entry(char(*) varying) returns(pointer)
+      options(linkage(system)) external('utsq_open');
+  dcl utsq_close entry(pointer) options(linkage(system)) external('utsq_close');
+  dcl utsq_is_open entry(pointer) returns(fixed bin(31))
+      options(linkage(system)) external('utsq_is_open');
+  dcl utsq_query_new entry(pointer) returns(pointer)
+      options(linkage(system)) external('utsq_query_new');
+  dcl utsq_exec entry(pointer, char(*) varying) returns(fixed bin(31))
+      options(linkage(system)) external('utsq_exec');
+  dcl utsq_next entry(pointer) returns(fixed bin(31))
+      options(linkage(system)) external('utsq_next');
+  dcl utsq_column_count entry(pointer) returns(fixed bin(31))
+      options(linkage(system)) external('utsq_column_count');
+  dcl utsq_column_text entry(pointer, fixed bin(31)) returns(pointer)
+      options(linkage(system)) external('utsq_column_text');
+  dcl utsq_query_delete entry(pointer) options(linkage(system)) external('utsq_query_delete');
+
+  USQLDATABASE_OPEN: procedure(PATH) returns(pointer);
+    dcl PATH char(*) varying;
+    dcl D pointer;
+    dcl 1 DB based(D),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    dcl H pointer;
+    allocate DB set(D);
+    DB.TAG = UOBJ_TAG_SQLDATABASE;
+    H = utsq_open(PATH);
+    if H = null() then do;
+      free DB;
+      return(null());
+    end;
+    DB.HANDLE = H;
+    return(D);
+  end USQLDATABASE_OPEN;
+
+  USQLDATABASE_CLOSE: procedure(DATABASE);
+    dcl DATABASE pointer;
+    dcl 1 DBV based(DATABASE),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if DATABASE = null() then return;
+    call utsq_close(DBV.HANDLE);
+    DBV.HANDLE = null();
+  end USQLDATABASE_CLOSE;
+
+  USQLDATABASE_DELETE: procedure(DATABASE);
+    dcl DATABASE pointer;
+    dcl 1 DBV based(DATABASE),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if DATABASE = null() then return;
+    call utsq_close(DBV.HANDLE);
+    free DBV;
+  end USQLDATABASE_DELETE;
+
+  USQLDATABASE_IS_OPEN: procedure(DATABASE) returns(fixed bin(31));
+    dcl DATABASE pointer;
+    dcl 1 DBV based(DATABASE),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if DATABASE = null() then return(0);
+    return(utsq_is_open(DBV.HANDLE));
+  end USQLDATABASE_IS_OPEN;
+
+  USQLQUERY_NEW: procedure(DATABASE) returns(pointer);
+    dcl DATABASE pointer;
+    dcl 1 DBV based(DATABASE),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    dcl Q pointer;
+    dcl 1 QRY based(Q),
+        2 TAG2 fixed bin(31),
+        2 HANDLE2 pointer;
+    dcl H pointer;
+    if DATABASE = null() then return(null());
+    allocate QRY set(Q);
+    QRY.TAG2 = UOBJ_TAG_SQLQUERY;
+    H = utsq_query_new(DBV.HANDLE);
+    if H = null() then do;
+      free QRY;
+      return(null());
+    end;
+    QRY.HANDLE2 = H;
+    return(Q);
+  end USQLQUERY_NEW;
+
+  USQLQUERY_EXEC: procedure(QUERY, SQL) returns(fixed bin(31));
+    dcl QUERY pointer;
+    dcl SQL char(*) varying;
+    dcl 1 QV based(QUERY),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if QUERY = null() then return(0);
+    return(utsq_exec(QV.HANDLE, SQL));
+  end USQLQUERY_EXEC;
+
+  USQLQUERY_NEXT: procedure(QUERY) returns(fixed bin(31));
+    dcl QUERY pointer;
+    dcl 1 QV based(QUERY),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if QUERY = null() then return(0);
+    return(utsq_next(QV.HANDLE));
+  end USQLQUERY_NEXT;
+
+  USQLQUERY_COLUMN_COUNT: procedure(QUERY) returns(fixed bin(31));
+    dcl QUERY pointer;
+    dcl 1 QV based(QUERY),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if QUERY = null() then return(0);
+    return(utsq_column_count(QV.HANDLE));
+  end USQLQUERY_COLUMN_COUNT;
+
+  USQLQUERY_COLUMN_TEXT: procedure(QUERY, COLUMN) returns(char(*) varying);
+    dcl QUERY pointer;
+    dcl COLUMN fixed bin(31);
+    dcl 1 QV based(QUERY),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    dcl CP pointer;
+    dcl R char(256) varying;
+    dcl I fixed bin(31);
+    dcl 1 C(*) char(1) based(CP);
+    if QUERY = null() then return('');
+    CP = utsq_column_text(QV.HANDLE, COLUMN);
+    if CP = null() then return('');
+    R = '';
+    do I = 1 to 256;
+      if rank(C(I)) = 0 then leave;
+      R = R || C(I);
+    end;
+    return(R);
+  end USQLQUERY_COLUMN_TEXT;
+
+  USQLQUERY_DELETE: procedure(QUERY);
+    dcl QUERY pointer;
+    dcl 1 QV based(QUERY),
+        2 TAG fixed bin(31),
+        2 HANDLE pointer;
+    if QUERY = null() then return;
+    call utsq_query_delete(QV.HANDLE);
+    free QV;
+  end USQLQUERY_DELETE;
+
+end UTSQ;

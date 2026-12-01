@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "module": "utxml",
+  "version": "0.1.0",
+  "description": "XML document parsing and traversal.",
+  "dependencies": [
+    "utcore"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "UXmlDocument",
+      "kind": "handle",
+      "tag": 50,
+      "destructor": "UXMLDOCUMENT_DELETE",
+      "parentOwned": false,
+      "description": "XML document.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UXmlElement",
+      "kind": "handle",
+      "tag": 51,
+      "destructor": "UXMLDOCUMENT_DELETE",
+      "parentOwned": false,
+      "description": "XML element.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "UXMLDOCUMENT_NEW",
+      "summary": "Create an empty XML document.",
+      "params": [],
+      "returns": {
+        "type": "UXmlDocument*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create an empty XML document.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLDOCUMENT_PARSE",
+      "summary": "Parse an XML string.",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UXmlDocument*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Parse an XML string.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLDOCUMENT_DELETE",
+      "summary": "Delete an XML document.",
+      "params": [
+        {
+          "name": "document",
+          "type": "UXmlDocument*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete an XML document.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLDOCUMENT_ROOT_ELEMENT",
+      "summary": "Return the root element.",
+      "params": [
+        {
+          "name": "document",
+          "type": "UXmlDocument*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UXmlElement*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the root element.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLELEMENT_NAME",
+      "summary": "Return the element name.",
+      "params": [
+        {
+          "name": "element",
+          "type": "UXmlElement*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the element name.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLELEMENT_TEXT",
+      "summary": "Return the element text.",
+      "params": [
+        {
+          "name": "element",
+          "type": "UXmlElement*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the element text.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLELEMENT_FIRST_CHILD",
+      "summary": "Return the first child element.",
+      "params": [
+        {
+          "name": "element",
+          "type": "UXmlElement*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UXmlElement*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the first child element.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLELEMENT_NEXT_SIBLING",
+      "summary": "Return the next sibling element.",
+      "params": [
+        {
+          "name": "element",
+          "type": "UXmlElement*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UXmlElement*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the next sibling element.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLELEMENT_ATTRIBUTE",
+      "summary": "Return an attribute value.",
+      "params": [
+        {
+          "name": "element",
+          "type": "UXmlElement*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return an attribute value.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    },
+    {
+      "name": "UXMLELEMENT_CHILD_COUNT",
+      "summary": "Return the number of child elements.",
+      "params": [
+        {
+          "name": "element",
+          "type": "UXmlElement*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the number of child elements.",
+      "tests": [
+        "t_utxml_basic"
+      ]
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [],
+  "events": []
+}

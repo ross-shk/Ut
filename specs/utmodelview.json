@@ -1,0 +1,1552 @@
+{
+  "schemaVersion": 1,
+  "module": "utmodelview",
+  "version": "0.1.0",
+  "description": "Item models and model/view widgets.",
+  "dependencies": [
+    "utcore",
+    "utgui",
+    "utwidgets"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "UModelIndex",
+      "kind": "value",
+      "fields": [
+        {
+          "name": "row",
+          "type": "int32"
+        },
+        {
+          "name": "column",
+          "type": "int32"
+        },
+        {
+          "name": "internal",
+          "type": "pointer"
+        }
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "name": "UAbstractItemModel",
+      "kind": "handle",
+      "tag": 40,
+      "destructor": "UABSTRACTITEMMODEL_DELETE",
+      "parentOwned": false,
+      "description": "Abstract item model.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UStringListModel",
+      "kind": "handle",
+      "tag": 41,
+      "destructor": "USTRINGLISTMODEL_DELETE",
+      "parentOwned": false,
+      "description": "String list model.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UStandardItemModel",
+      "kind": "handle",
+      "tag": 42,
+      "destructor": "USTANDARDITEMMODEL_DELETE",
+      "parentOwned": false,
+      "description": "Standard item model.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UListView",
+      "kind": "handle",
+      "tag": 43,
+      "destructor": "ULISTVIEW_DELETE",
+      "parentOwned": true,
+      "description": "List view widget.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UTableView",
+      "kind": "handle",
+      "tag": 44,
+      "destructor": "UTABLEVIEW_DELETE",
+      "parentOwned": true,
+      "description": "Table view widget.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UItemSelectionModel",
+      "kind": "handle",
+      "tag": 45,
+      "destructor": "UITEMSELECTIONMODEL_DELETE",
+      "parentOwned": false,
+      "description": "Selection model.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "UABSTRACTITEMMODEL_DELETE",
+      "summary": "Delete an abstract item model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UAbstractItemModel*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete an abstract item model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_NEW",
+      "summary": "Create a string list model.",
+      "params": [],
+      "returns": {
+        "type": "UStringListModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a string list model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_DELETE",
+      "summary": "Delete a string list model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a string list model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_ROW_COUNT",
+      "summary": "Return the number of rows.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the number of rows.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_APPEND",
+      "summary": "Append a string row.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Append a string row.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_DATA",
+      "summary": "Return the data for a row.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the data for a row.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_SET_DATA",
+      "summary": "Set the data for a row; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the data for a row; return 1 on success.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_CLEAR",
+      "summary": "Remove all rows.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Remove all rows.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_REMOVE_ROW",
+      "summary": "Remove a row; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Remove a row; return 1 on success.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_NEW",
+      "summary": "Create a standard item model.",
+      "params": [
+        {
+          "name": "rows",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "columns",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UStandardItemModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a standard item model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_DELETE",
+      "summary": "Delete a standard item model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a standard item model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_ROW_COUNT",
+      "summary": "Return the number of rows.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the number of rows.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_COLUMN_COUNT",
+      "summary": "Return the number of columns.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the number of columns.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_DATA",
+      "summary": "Return the data for a cell.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the data for a cell.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_SET_DATA",
+      "summary": "Set the data for a cell; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the data for a cell; return 1 on success.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_CLEAR",
+      "summary": "Remove all data.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Remove all data.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UMODELINDEX_ROW",
+      "summary": "Return the row of a model index.",
+      "params": [
+        {
+          "name": "index",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the row of a model index.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UMODELINDEX_COLUMN",
+      "summary": "Return the column of a model index.",
+      "params": [
+        {
+          "name": "index",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the column of a model index.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UMODELINDEX_IS_VALID",
+      "summary": "Return 1 if the model index is valid.",
+      "params": [
+        {
+          "name": "index",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return 1 if the model index is valid.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_NEW",
+      "summary": "Create a list view.",
+      "params": [
+        {
+          "name": "parent",
+          "type": "UWidget*",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UWidget*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a list view.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_DELETE",
+      "summary": "Delete a list view.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a list view.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_SET_MODEL",
+      "summary": "Set the model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "model",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_MODEL",
+      "summary": "Return the model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_ROW_COUNT",
+      "summary": "Return the model row count.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the model row count.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_CURRENT_ROW",
+      "summary": "Return the current row.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the current row.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_SET_CURRENT_ROW",
+      "summary": "Set the current row and emit selectionChanged.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the current row and emit selectionChanged.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_DATA",
+      "summary": "Return the data for a row.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the data for a row.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_SELECTION_MODEL",
+      "summary": "Return the selection model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UItemSelectionModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the selection model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_NEW",
+      "summary": "Create a table view.",
+      "params": [
+        {
+          "name": "parent",
+          "type": "UWidget*",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UWidget*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a table view.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_DELETE",
+      "summary": "Delete a table view.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a table view.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_SET_MODEL",
+      "summary": "Set the model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "model",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_MODEL",
+      "summary": "Return the model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_ROW_COUNT",
+      "summary": "Return the model row count.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the model row count.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_COLUMN_COUNT",
+      "summary": "Return the model column count.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the model column count.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_CURRENT_ROW",
+      "summary": "Return the current row.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the current row.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_CURRENT_COLUMN",
+      "summary": "Return the current column.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the current column.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_SET_CURRENT_CELL",
+      "summary": "Set the current cell and emit selectionChanged.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the current cell and emit selectionChanged.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_DATA",
+      "summary": "Return the data for a cell.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the data for a cell.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_SELECTION_MODEL",
+      "summary": "Return the selection model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UItemSelectionModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the selection model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_NEW",
+      "summary": "Create a selection model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UItemSelectionModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a selection model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_DELETE",
+      "summary": "Delete a selection model.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a selection model.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_CURRENT_ROW",
+      "summary": "Return the current row.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the current row.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_CURRENT_COLUMN",
+      "summary": "Return the current column.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return the current column.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_SET_CURRENT",
+      "summary": "Set the current cell.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set the current cell.",
+      "tests": [
+        "t_utmodelview_basic"
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "name": "selectionChanged",
+      "owner": "UListView",
+      "id": 1,
+      "params": [
+        {
+          "name": "currentRow",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "ULISTVIEW_SELECTION_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "0.1.0"
+    },
+    {
+      "name": "selectionChanged",
+      "owner": "UTableView",
+      "id": 1,
+      "params": [
+        {
+          "name": "currentRow",
+          "type": "int32"
+        },
+        {
+          "name": "currentColumn",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_SELECTION_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "0.1.0"
+    }
+  ],
+  "properties": [],
+  "constants": [],
+  "events": []
+}

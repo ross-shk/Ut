@@ -1,0 +1,82 @@
+/* t_utmodelview_basic.pli — model/view smoke test. */
+T_UTMODELVIEW_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl LV pointer;
+  dcl TV pointer;
+  dcl SEL pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl I fixed bin(31);
+  dcl T char(256) varying;
+
+  on error begin; put skip list('FAIL modelview'); STOP; end;
+
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl new'); STOP; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'red');
+  call USTRINGLISTMODEL_APPEND(SL, 'green');
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 2 then do; put skip list('FAIL sl count'); STOP; end;
+  if USTRINGLISTMODEL_DATA(SL, 0) ^= 'red' then do; put skip list('FAIL sl data0'); STOP; end;
+  if USTRINGLISTMODEL_DATA(SL, 1) ^= 'green' then do; put skip list('FAIL sl data1'); STOP; end;
+  if USTRINGLISTMODEL_SET_DATA(SL, 1, 'blue') ^= 1 then do; put skip list('FAIL sl set'); STOP; end;
+  if USTRINGLISTMODEL_DATA(SL, 1) ^= 'blue' then do; put skip list('FAIL sl set data'); STOP; end;
+  call USTRINGLISTMODEL_CLEAR(SL);
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 0 then do; put skip list('FAIL sl clear'); STOP; end;
+
+  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  if SM = null() then do; put skip list('FAIL sm new'); STOP; end;
+  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 2 then do; put skip list('FAIL sm rows'); STOP; end;
+  if USTANDARDITEMMODEL_COLUMN_COUNT(SM) ^= 2 then do; put skip list('FAIL sm cols'); STOP; end;
+  if USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'a') ^= 1 then do; put skip list('FAIL sm set'); STOP; end;
+  if USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'd') ^= 1 then do; put skip list('FAIL sm set2'); STOP; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 0) ^= 'a' then do; put skip list('FAIL sm data'); STOP; end;
+  if USTANDARDITEMMODEL_DATA(SM, 1, 1) ^= 'd' then do; put skip list('FAIL sm data2'); STOP; end;
+
+  LV = ULISTVIEW_NEW(null());
+  if LV = null() then do; put skip list('FAIL lv new'); STOP; end;
+  if UOBJECT_TAG(LV) ^= UOBJ_TAG_LISTVIEW then do; put skip list('FAIL lv tag'); STOP; end;
+  call ULISTVIEW_SET_MODEL(LV, SL);
+  if ULISTVIEW_MODEL(LV) ^= SL then do; put skip list('FAIL lv model'); STOP; end;
+  if ULISTVIEW_ROW_COUNT(LV) ^= 0 then do; put skip list('FAIL lv rows'); STOP; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'x');
+  call USTRINGLISTMODEL_APPEND(SL, 'y');
+  if ULISTVIEW_ROW_COUNT(LV) ^= 2 then do; put skip list('FAIL lv rows2'); STOP; end;
+  if ULISTVIEW_DATA(LV, 1) ^= 'y' then do; put skip list('FAIL lv data'); STOP; end;
+  CB = SEL_HANDLER;
+  call UOBJECT_CONNECT(LV, ULISTVIEW_SIG_SELECTION_CHANGED, LV, CB);
+  call ULISTVIEW_SET_CURRENT_ROW(LV, 1);
+  if ULISTVIEW_CURRENT_ROW(LV) ^= 1 then do; put skip list('FAIL lv current'); STOP; end;
+  SEL = ULISTVIEW_SELECTION_MODEL(LV);
+  if SEL = null() then do; put skip list('FAIL lv sel'); STOP; end;
+  if UITEMSELECTIONMODEL_CURRENT_ROW(SEL) ^= 1 then do; put skip list('FAIL lv sel row'); STOP; end;
+
+  TV = UTABLEVIEW_NEW(null());
+  if TV = null() then do; put skip list('FAIL tv new'); STOP; end;
+  call UTABLEVIEW_SET_MODEL(TV, SM);
+  if UTABLEVIEW_ROW_COUNT(TV) ^= 2 then do; put skip list('FAIL tv rows'); STOP; end;
+  if UTABLEVIEW_COLUMN_COUNT(TV) ^= 2 then do; put skip list('FAIL tv cols'); STOP; end;
+  if UTABLEVIEW_DATA(TV, 0, 0) ^= 'a' then do; put skip list('FAIL tv data'); STOP; end;
+  call UTABLEVIEW_SET_CURRENT_CELL(TV, 1, 1);
+  if UTABLEVIEW_CURRENT_ROW(TV) ^= 1 then do; put skip list('FAIL tv cur row'); STOP; end;
+  if UTABLEVIEW_CURRENT_COLUMN(TV) ^= 1 then do; put skip list('FAIL tv cur col'); STOP; end;
+
+  call ULISTVIEW_DELETE(LV);
+  call UTABLEVIEW_DELETE(TV);
+  call USTRINGLISTMODEL_DELETE(SL);
+  call USTANDARDITEMMODEL_DELETE(SM);
+  put skip list('PASS t_utmodelview_basic');
+  return;
+end T_UTMODELVIEW_BASIC;
+
+SEL_HANDLER: procedure(R, S, A);
+  dcl R pointer; dcl S pointer; dcl A pointer;
+  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UOBJECT_SET_OBJECT_NAME(R, 'selected');
+end SEL_HANDLER;

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "module": "utopengl",
+  "version": "0.1.0",
+  "description": "OpenGL widget stub.",
+  "dependencies": [
+    "utcore",
+    "utgui",
+    "utwidgets"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "UOpenGLWidget",
+      "kind": "handle",
+      "tag": 90,
+      "destructor": "UWIDGET_DELETE",
+      "parentOwned": true,
+      "description": "OpenGL widget stub.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "UOPENGLWIDGET_NEW",
+      "summary": "Create an OpenGL widget stub.",
+      "params": [
+        {
+          "name": "parent",
+          "type": "UWidget*",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UWidget*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Creates a widget stub.",
+      "tests": [
+        "t_utopengl_basic"
+      ]
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [],
+  "events": []
+}

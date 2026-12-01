@@ -1,0 +1,23 @@
+/* t_utnetwork_basic.pli — network smoke test. */
+T_UTNETWORK_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utnetwork_ids.inc';
+  %XINCLUDE 'gen_utnetwork_api.inc';
+
+  dcl S pointer;
+  dcl M pointer;
+
+  on error begin; put skip list('FAIL network'); STOP; end;
+
+  S = UTCPSOCKET_NEW();
+  if S = null() then do; put skip list('FAIL sock new'); STOP; end;
+  if UTCPSOCKET_CONNECT(S, '127.0.0.1', 1) ^= 0 then do; put skip list('FAIL connect'); STOP; end;
+  call UTCPSOCKET_CLOSE(S);
+  call UTCPSOCKET_DELETE(S);
+
+  M = UNETWORKACCESSMANAGER_NEW();
+  if M = null() then do; put skip list('FAIL mgr new'); STOP; end;
+  call UNETWORKACCESSMANAGER_DELETE(M);
+
+  put skip list('PASS t_utnetwork_basic');
+  return;
+end T_UTNETWORK_BASIC;

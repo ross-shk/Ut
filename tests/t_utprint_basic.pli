@@ -1,0 +1,12 @@
+/* t_utprint_basic.pli — print stub smoke test. */
+T_UTPRINT_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utprint_ids.inc';
+  %XINCLUDE 'gen_utprint_api.inc';
+  dcl P pointer;
+  on error begin; put skip list('FAIL print'); STOP; end;
+  P = UPRINTER_NEW();
+  if P = null() then do; put skip list('FAIL new'); STOP; end;
+  call UPRINTER_DELETE(P);
+  put skip list('PASS t_utprint_basic');
+  return;
+end T_UTPRINT_BASIC;

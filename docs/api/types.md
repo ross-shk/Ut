@@ -6,6 +6,12 @@
 
 All spec-defined types, sorted by name.
 
+## UAbstractItemModel
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+Abstract item model.
+
 ## UAction
 
 **Module.** [utwidgets](utwidgets.md)  
@@ -42,6 +48,12 @@ Font handle.
 **Kind.** handle  
 Raster image handle.
 
+## UItemSelectionModel
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+Selection model.
+
 ## ULabel
 
 **Module.** [utwidgets](utwidgets.md)  
@@ -53,6 +65,12 @@ Text label.
 **Module.** [utwidgets](utwidgets.md)  
 **Kind.** handle  
 Abstract layout handle (box, grid, or form).
+
+## UListView
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+List view widget.
 
 ## UMainWindow
 
@@ -72,11 +90,29 @@ Menu.
 **Kind.** handle  
 Menu bar.
 
+## UModelIndex
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** value  
+
+
+## UNetworkAccessManager
+
+**Module.** [utnetwork](utnetwork.md)  
+**Kind.** handle  
+Network manager.
+
 ## UObject
 
 **Module.** [utcore](utcore.md)  
 **Kind.** handle  
 Base object header; every Ut object starts with this layout.
+
+## UOpenGLWidget
+
+**Module.** [utopengl](utopengl.md)  
+**Kind.** handle  
+OpenGL widget stub.
 
 ## UPainter
 
@@ -96,6 +132,12 @@ Pen handle.
 **Kind.** value  
 Integer 2D point template.
 
+## UPrinter
+
+**Module.** [utprint](utprint.md)  
+**Kind.** handle  
+Printer stub.
+
 ## UPushButton
 
 **Module.** [utwidgets](utwidgets.md)  
@@ -114,6 +156,24 @@ Rect template.
 **Kind.** value  
 Size template.
 
+## USqlDatabase
+
+**Module.** [utsq](utsq.md)  
+**Kind.** handle  
+SQL database.
+
+## USqlQuery
+
+**Module.** [utsq](utsq.md)  
+**Kind.** handle  
+SQL query.
+
+## UStandardItemModel
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+Standard item model.
+
 ## UStatusBar
 
 **Module.** [utwidgets](utwidgets.md)  
@@ -125,6 +185,24 @@ Status bar.
 **Module.** [utcore](utcore.md)  
 **Kind.** handle  
 UTF-8 byte string handle with an explicit byte length.
+
+## UStringListModel
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+String list model.
+
+## UTableView
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+Table view widget.
+
+## UTcpSocket
+
+**Module.** [utnetwork](utnetwork.md)  
+**Kind.** handle  
+TCP socket.
 
 ## UToolBar
 
@@ -143,3 +221,15 @@ Tagged value container.
 **Module.** [utwidgets](utwidgets.md)  
 **Kind.** handle  
 Base widget; top-level when parent is NULL().
+
+## UXmlDocument
+
+**Module.** [utxml](utxml.md)  
+**Kind.** handle  
+XML document.
+
+## UXmlElement
+
+**Module.** [utxml](utxml.md)  
+**Kind.** handle  
+XML element.

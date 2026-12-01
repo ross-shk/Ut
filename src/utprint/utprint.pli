@@ -1,0 +1,22 @@
+/* utprint/utprint.pli — Printing stub. */
+UTPRINT: package exports(UPRINTER_NEW, UPRINTER_DELETE);
+
+  %XINCLUDE 'gen_utprint_ids.inc';
+
+  UPRINTER_NEW: procedure() returns(pointer);
+    dcl P pointer;
+    dcl 1 PR based(P),
+        2 TAG fixed bin(31);
+    allocate PR set(P);
+    PR.TAG = UOBJ_TAG_PRINTER;
+    return(P);
+  end UPRINTER_NEW;
+
+  UPRINTER_DELETE: procedure(PRINTER);
+    dcl PRINTER pointer;
+    dcl 1 PRV based(PRINTER),
+        2 TAG fixed bin(31);
+    if PRINTER ^= null() then free PRV;
+  end UPRINTER_DELETE;
+
+end UTPRINT;

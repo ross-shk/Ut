@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "module": "utsq",
+  "version": "0.1.0",
+  "description": "SQL database access via sqlite3.",
+  "dependencies": [
+    "utcore"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "USqlDatabase",
+      "kind": "handle",
+      "tag": 70,
+      "destructor": "USQLDATABASE_DELETE",
+      "parentOwned": false,
+      "description": "SQL database.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "USqlQuery",
+      "kind": "handle",
+      "tag": 71,
+      "destructor": "USQLQUERY_DELETE",
+      "parentOwned": false,
+      "description": "SQL query.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "USQLDATABASE_OPEN",
+      "summary": "Open a database.",
+      "params": [
+        {
+          "name": "path",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "USqlDatabase*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Open a database.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLDATABASE_CLOSE",
+      "summary": "Close a database.",
+      "params": [
+        {
+          "name": "database",
+          "type": "USqlDatabase*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Close a database.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLDATABASE_DELETE",
+      "summary": "Delete a database.",
+      "params": [
+        {
+          "name": "database",
+          "type": "USqlDatabase*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a database.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLDATABASE_IS_OPEN",
+      "summary": "Return 1 if open.",
+      "params": [
+        {
+          "name": "database",
+          "type": "USqlDatabase*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return 1 if open.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLQUERY_NEW",
+      "summary": "Create a query.",
+      "params": [
+        {
+          "name": "database",
+          "type": "USqlDatabase*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "USqlQuery*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a query.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLQUERY_EXEC",
+      "summary": "Execute SQL; return 1 on success.",
+      "params": [
+        {
+          "name": "query",
+          "type": "USqlQuery*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "sql",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Execute SQL; return 1 on success.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLQUERY_NEXT",
+      "summary": "Advance to next row; return 1 if row.",
+      "params": [
+        {
+          "name": "query",
+          "type": "USqlQuery*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Advance to next row; return 1 if row.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLQUERY_COLUMN_COUNT",
+      "summary": "Return column count.",
+      "params": [
+        {
+          "name": "query",
+          "type": "USqlQuery*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return column count.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLQUERY_COLUMN_TEXT",
+      "summary": "Return column text.",
+      "params": [
+        {
+          "name": "query",
+          "type": "USqlQuery*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Return column text.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    },
+    {
+      "name": "USQLQUERY_DELETE",
+      "summary": "Delete a query.",
+      "params": [
+        {
+          "name": "query",
+          "type": "USqlQuery*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete a query.",
+      "tests": [
+        "t_utsq_basic"
+      ]
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [],
+  "events": []
+}

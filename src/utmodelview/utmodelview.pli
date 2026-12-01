@@ -1,0 +1,947 @@
+/* utmodelview/utmodelview.pli — Item models and model/view widgets. */
+UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
+    USTRINGLISTMODEL_NEW, USTRINGLISTMODEL_DELETE, USTRINGLISTMODEL_ROW_COUNT,
+    USTRINGLISTMODEL_APPEND, USTRINGLISTMODEL_DATA, USTRINGLISTMODEL_SET_DATA,
+    USTRINGLISTMODEL_CLEAR, USTRINGLISTMODEL_REMOVE_ROW,
+    USTANDARDITEMMODEL_NEW, USTANDARDITEMMODEL_DELETE, USTANDARDITEMMODEL_ROW_COUNT,
+    USTANDARDITEMMODEL_COLUMN_COUNT, USTANDARDITEMMODEL_DATA,
+    USTANDARDITEMMODEL_SET_DATA, USTANDARDITEMMODEL_CLEAR,
+    UMODELINDEX_ROW, UMODELINDEX_COLUMN, UMODELINDEX_IS_VALID,
+    ULISTVIEW_NEW, ULISTVIEW_DELETE, ULISTVIEW_SET_MODEL, ULISTVIEW_MODEL,
+    ULISTVIEW_ROW_COUNT, ULISTVIEW_CURRENT_ROW, ULISTVIEW_SET_CURRENT_ROW,
+    ULISTVIEW_DATA, ULISTVIEW_SELECTION_MODEL,
+    UTABLEVIEW_NEW, UTABLEVIEW_DELETE, UTABLEVIEW_SET_MODEL, UTABLEVIEW_MODEL,
+    UTABLEVIEW_ROW_COUNT, UTABLEVIEW_COLUMN_COUNT, UTABLEVIEW_CURRENT_ROW,
+    UTABLEVIEW_CURRENT_COLUMN, UTABLEVIEW_SET_CURRENT_CELL, UTABLEVIEW_DATA,
+    UTABLEVIEW_SELECTION_MODEL,
+    UITEMSELECTIONMODEL_NEW, UITEMSELECTIONMODEL_DELETE,
+    UITEMSELECTIONMODEL_CURRENT_ROW, UITEMSELECTIONMODEL_CURRENT_COLUMN,
+    UITEMSELECTIONMODEL_SET_CURRENT);
+
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_types.inc';
+
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utgui_api.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  dcl VIEW_REG_HEAD pointer static;
+
+  /* ---------- helpers ---------- */
+
+  FIND_VIEW: procedure(W) returns(pointer);
+    dcl W pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = VIEW_REG_HEAD;
+    do while (VP ^= null());
+      if VR.WIDGET = W then return(VP);
+      VP = VR.NEXT;
+    end;
+    return(null());
+  end FIND_VIEW;
+
+  REMOVE_VIEW: procedure(W);
+    dcl W pointer;
+    dcl VP pointer;
+    dcl PREV pointer;
+    dcl 1 VRC based(VP),
+        2 WIDGETV pointer,
+        2 MODELV pointer,
+        2 SELECTIONV pointer,
+        2 CURRENT_ROWV fixed bin(31),
+        2 CURRENT_COLV fixed bin(31),
+        2 NEXTV pointer;
+    dcl 1 VPREV based(PREV),
+        2 WIDGETP pointer,
+        2 MODELP pointer,
+        2 SELECTIONP pointer,
+        2 CURRENT_ROWP fixed bin(31),
+        2 CURRENT_COLP fixed bin(31),
+        2 NEXTP pointer;
+    PREV = null();
+    VP = VIEW_REG_HEAD;
+    do while (VP ^= null());
+      if VRC.WIDGETV = W then do;
+        if PREV = null() then
+          VIEW_REG_HEAD = VRC.NEXTV;
+        else
+          VPREV.NEXTP = VRC.NEXTV;
+        free VRC;
+        return;
+      end;
+      PREV = VP;
+      VP = VRC.NEXTV;
+    end;
+  end REMOVE_VIEW;
+
+  SL_FREE_ITEMS: procedure(M);
+    dcl M pointer;
+    dcl 1 SL based(M),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    if M = null() then return;
+    DP = SL.ITEMS;
+    if DP ^= null() then do;
+      free DP -> A;
+      SL.ITEMS = null();
+      SL.CAPACITY = 0;
+    end;
+  end SL_FREE_ITEMS;
+
+  SM_FREE_ITEMS: procedure(M);
+    dcl M pointer;
+    dcl 1 SM based(M),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    if M = null() then return;
+    DP = SM.ITEMS;
+    if DP ^= null() then do;
+      free DP -> A;
+      SM.ITEMS = null();
+      SM.ROWS = 0;
+      SM.COLS = 0;
+    end;
+  end SM_FREE_ITEMS;
+
+  /* ---------- abstract model ---------- */
+
+  UABSTRACTITEMMODEL_DELETE: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 AM based(MODEL), 2 TAG fixed bin(31);
+    if MODEL ^= null() then free AM;
+  end UABSTRACTITEMMODEL_DELETE;
+
+  /* ---------- string list model ---------- */
+
+  USTRINGLISTMODEL_NEW: procedure() returns(pointer);
+    dcl H pointer;
+    dcl 1 SL based(H),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    allocate SL set(H);
+    SL.TAG = UOBJ_TAG_STRINGLISTMODEL;
+    SL.COUNT = 0;
+    SL.CAPACITY = 0;
+    SL.ITEMS = null();
+    return(H);
+  end USTRINGLISTMODEL_NEW;
+
+  USTRINGLISTMODEL_DELETE: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return;
+    call SL_FREE_ITEMS(MODEL);
+    free SL;
+  end USTRINGLISTMODEL_DELETE;
+
+  USTRINGLISTMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return(0);
+    return(SL.COUNT);
+  end USTRINGLISTMODEL_ROW_COUNT;
+
+  USTRINGLISTMODEL_APPEND: procedure(MODEL, TEXT);
+    dcl MODEL pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl NEWCAP fixed bin(31);
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl I fixed bin(31);
+    dcl 1 NEWA(*) char(256) varying based(NEWDP);
+    dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    if MODEL = null() then return;
+    if SL.CAPACITY = 0 then
+      NEWCAP = 4;
+    else if SL.COUNT = SL.CAPACITY then
+      NEWCAP = SL.CAPACITY * 2;
+    else
+      NEWCAP = 0;
+    if NEWCAP > 0 then do;
+      allocate NEWA(NEWCAP) set(NEWDP);
+      OLDDP = SL.ITEMS;
+      do I = 1 to SL.COUNT;
+        NEWA(I) = OLDA(I);
+      end;
+      if OLDDP ^= null() then
+        free OLDDP -> OLDA;
+      SL.ITEMS = NEWDP;
+      SL.CAPACITY = NEWCAP;
+    end;
+    SL.COUNT = SL.COUNT + 1;
+    OLDDP = SL.ITEMS;
+    OLDA(SL.COUNT) = TEXT;
+  end USTRINGLISTMODEL_APPEND;
+
+  USTRINGLISTMODEL_DATA: procedure(MODEL, ROW) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    if MODEL = null() then return('');
+    if ROW < 0 | ROW >= SL.COUNT then return('');
+    DP = SL.ITEMS;
+    return(A(ROW + 1));
+  end USTRINGLISTMODEL_DATA;
+
+  USTRINGLISTMODEL_SET_DATA: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    if MODEL = null() then return(0);
+    if ROW < 0 | ROW >= SL.COUNT then return(0);
+    DP = SL.ITEMS;
+    A(ROW + 1) = TEXT;
+    return(1);
+  end USTRINGLISTMODEL_SET_DATA;
+
+  USTRINGLISTMODEL_CLEAR: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return;
+    call SL_FREE_ITEMS(MODEL);
+    SL.COUNT = 0;
+  end USTRINGLISTMODEL_CLEAR;
+
+  USTRINGLISTMODEL_REMOVE_ROW: procedure(MODEL, ROW) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl 1 A(*) char(256) varying based(DP);
+    if MODEL = null() then return(0);
+    if ROW < 0 | ROW >= SL.COUNT then return(0);
+    DP = SL.ITEMS;
+    do I = ROW + 1 to SL.COUNT - 1;
+      A(I + 1) = A(I + 2);
+    end;
+    SL.COUNT = SL.COUNT - 1;
+    return(1);
+  end USTRINGLISTMODEL_REMOVE_ROW;
+
+  /* ---------- standard item model ---------- */
+
+  USTANDARDITEMMODEL_NEW: procedure(ROWS, COLUMNS) returns(pointer);
+    dcl ROWS fixed bin(31);
+    dcl COLUMNS fixed bin(31);
+    dcl H pointer;
+    dcl 1 SM based(H),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    dcl R fixed bin(31);
+    dcl C fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    if ROWS < 0 then ROWS = 0;
+    if COLUMNS < 0 then COLUMNS = 0;
+    allocate SM set(H);
+    SM.TAG = UOBJ_TAG_STANDARDITEMMODEL;
+    SM.ROWS = ROWS;
+    SM.COLS = COLUMNS;
+    SM.ITEMS = null();
+    if ROWS * COLUMNS > 0 then do;
+      allocate A(ROWS * COLUMNS) set(DP);
+      do R = 1 to ROWS * COLUMNS;
+        A(R) = '';
+      end;
+      SM.ITEMS = DP;
+    end;
+    return(H);
+  end USTANDARDITEMMODEL_NEW;
+
+  USTANDARDITEMMODEL_DELETE: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return;
+    call SM_FREE_ITEMS(MODEL);
+    free SM;
+  end USTANDARDITEMMODEL_DELETE;
+
+  USTANDARDITEMMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return(0);
+    return(SM.ROWS);
+  end USTANDARDITEMMODEL_ROW_COUNT;
+
+  USTANDARDITEMMODEL_COLUMN_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return(0);
+    return(SM.COLS);
+  end USTANDARDITEMMODEL_COLUMN_COUNT;
+
+  USTANDARDITEMMODEL_DATA: procedure(MODEL, ROW, COLUMN) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl IDX fixed bin(31);
+    dcl 1 A(*) char(256) varying based(DP);
+    if MODEL = null() then return('');
+    if ROW < 0 | ROW >= SM.ROWS then return('');
+    if COLUMN < 0 | COLUMN >= SM.COLS then return('');
+    if SM.ITEMS = null() then return('');
+    IDX = ROW * SM.COLS + COLUMN + 1;
+    DP = SM.ITEMS;
+    return(A(IDX));
+  end USTANDARDITEMMODEL_DATA;
+
+  USTANDARDITEMMODEL_SET_DATA: procedure(MODEL, ROW, COLUMN, TEXT) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    dcl NEWROWS fixed bin(31);
+    dcl NEWCOLS fixed bin(31);
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl R fixed bin(31);
+    dcl C fixed bin(31);
+    dcl IDX fixed bin(31);
+    dcl 1 NEWA(*) char(256) varying based(NEWDP);
+    dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    if MODEL = null() then return(0);
+    if ROW < 0 | COLUMN < 0 then return(0);
+    if ROW >= SM.ROWS | COLUMN >= SM.COLS then do;
+      if ROW >= SM.ROWS then NEWROWS = ROW + 1; else NEWROWS = SM.ROWS;
+      if COLUMN >= SM.COLS then NEWCOLS = COLUMN + 1; else NEWCOLS = SM.COLS;
+      if NEWROWS * NEWCOLS = 0 then return(0);
+      allocate NEWA(NEWROWS * NEWCOLS) set(NEWDP);
+      do R = 1 to NEWROWS * NEWCOLS;
+        NEWA(R) = '';
+      end;
+      OLDDP = SM.ITEMS;
+      if OLDDP ^= null() then do;
+        do R = 1 to SM.ROWS;
+          do C = 1 to SM.COLS;
+            IDX = (R - 1) * NEWCOLS + C;
+            NEWA(IDX) = OLDA((R - 1) * SM.COLS + C);
+          end;
+        end;
+        free OLDDP -> OLDA;
+      end;
+      SM.ITEMS = NEWDP;
+      SM.ROWS = NEWROWS;
+      SM.COLS = NEWCOLS;
+    end;
+    OLDDP = SM.ITEMS;
+    IDX = ROW * SM.COLS + COLUMN + 1;
+    OLDA(IDX) = TEXT;
+    return(1);
+  end USTANDARDITEMMODEL_SET_DATA;
+
+  USTANDARDITEMMODEL_CLEAR: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    if MODEL = null() then return;
+    call SM_FREE_ITEMS(MODEL);
+    SM.ROWS = 0;
+    SM.COLS = 0;
+  end USTANDARDITEMMODEL_CLEAR;
+
+  /* ---------- model index helpers ---------- */
+
+  UMODELINDEX_ROW: procedure(INDEXP) returns(fixed bin(31));
+    dcl INDEXP pointer;
+    dcl 1 I based(INDEXP) like UMODELINDEX;
+    if INDEXP = null() then return(-1);
+    return(I.ROW);
+  end UMODELINDEX_ROW;
+
+  UMODELINDEX_COLUMN: procedure(INDEXP) returns(fixed bin(31));
+    dcl INDEXP pointer;
+    dcl 1 I based(INDEXP) like UMODELINDEX;
+    if INDEXP = null() then return(-1);
+    return(I.COLUMN);
+  end UMODELINDEX_COLUMN;
+
+  UMODELINDEX_IS_VALID: procedure(INDEXP) returns(fixed bin(31));
+    dcl INDEXP pointer;
+    dcl 1 I based(INDEXP) like UMODELINDEX;
+    if INDEXP = null() then return(0);
+    if I.ROW < 0 then return(0);
+    if I.COLUMN < 0 then return(0);
+    return(1);
+  end UMODELINDEX_IS_VALID;
+
+  /* ---------- list view ---------- */
+
+  ULISTVIEW_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl W pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    W = UWIDGET_NEW(PARENT);
+    if W = null() then return(null());
+    begin;
+      dcl 1 UW based(W), 2 TAG fixed bin(31);
+      UW.TAG = UOBJ_TAG_LISTVIEW;
+    end;
+    allocate VR set(VP);
+    VR.WIDGET = W;
+    VR.MODEL = null();
+    VR.SELECTION = null();
+    VR.CURRENT_ROW = -1;
+    VR.CURRENT_COL = -1;
+    VR.NEXT = VIEW_REG_HEAD;
+    VIEW_REG_HEAD = VP;
+    return(W);
+  end ULISTVIEW_NEW;
+
+  ULISTVIEW_DELETE: procedure(VIEW);
+    dcl VIEW pointer;
+    call REMOVE_VIEW(VIEW);
+    call UWIDGET_DELETE(VIEW);
+  end ULISTVIEW_DELETE;
+
+  ULISTVIEW_SET_MODEL: procedure(VIEW, MODEL);
+    dcl VIEW pointer;
+    dcl MODEL pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return;
+    VR.MODEL = MODEL;
+    VR.CURRENT_ROW = -1;
+    if VR.SELECTION ^= null() then
+      call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+  end ULISTVIEW_SET_MODEL;
+
+  ULISTVIEW_MODEL: procedure(VIEW) returns(pointer);
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(null());
+    return(VR.MODEL);
+  end ULISTVIEW_MODEL;
+
+  ULISTVIEW_ROW_COUNT: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
+      return(USTRINGLISTMODEL_ROW_COUNT(M));
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_ROW_COUNT(M));
+    return(0);
+  end ULISTVIEW_ROW_COUNT;
+
+  ULISTVIEW_CURRENT_ROW: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(-1);
+    return(VR.CURRENT_ROW);
+  end ULISTVIEW_CURRENT_ROW;
+
+  ULISTVIEW_SET_CURRENT_ROW: procedure(VIEW, ROW);
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    dcl AP pointer;
+    dcl 1 A based(AP) like ULISTVIEW_SELECTION_CHANGED_ARGS;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return;
+    RC = ULISTVIEW_ROW_COUNT(VIEW);
+    if ROW < 0 | ROW >= RC then
+      VR.CURRENT_ROW = -1;
+    else
+      VR.CURRENT_ROW = ROW;
+    if VR.SELECTION = null() then
+      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, VR.CURRENT_ROW, -1);
+    allocate A set(AP);
+    A.CURRENTROW = VR.CURRENT_ROW;
+    call UOBJECT_EMIT(VIEW, ULISTVIEW_SIG_SELECTION_CHANGED, AP);
+    free A;
+  end ULISTVIEW_SET_CURRENT_ROW;
+
+  ULISTVIEW_DATA: procedure(VIEW, ROW) returns(char(*) varying);
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl T char(256) varying;
+    dcl 1 SL based(M),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return('');
+    M = VR.MODEL;
+    if M = null() then return('');
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      if ROW < 0 | ROW >= SL.COUNT then return('');
+      DP = SL.ITEMS;
+      return(A(ROW + 1));
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_DATA(M, ROW, 0));
+    return('');
+  end ULISTVIEW_DATA;
+
+  ULISTVIEW_SELECTION_MODEL: procedure(VIEW) returns(pointer);
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(null());
+    if VR.SELECTION = null() then
+      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+    return(VR.SELECTION);
+  end ULISTVIEW_SELECTION_MODEL;
+
+  /* ---------- table view ---------- */
+
+  UTABLEVIEW_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl W pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    W = UWIDGET_NEW(PARENT);
+    if W = null() then return(null());
+    begin;
+      dcl 1 UW based(W), 2 TAG fixed bin(31);
+      UW.TAG = UOBJ_TAG_TABLEVIEW;
+    end;
+    allocate VR set(VP);
+    VR.WIDGET = W;
+    VR.MODEL = null();
+    VR.SELECTION = null();
+    VR.CURRENT_ROW = -1;
+    VR.CURRENT_COL = -1;
+    VR.NEXT = VIEW_REG_HEAD;
+    VIEW_REG_HEAD = VP;
+    return(W);
+  end UTABLEVIEW_NEW;
+
+  UTABLEVIEW_DELETE: procedure(VIEW);
+    dcl VIEW pointer;
+    call REMOVE_VIEW(VIEW);
+    call UWIDGET_DELETE(VIEW);
+  end UTABLEVIEW_DELETE;
+
+  UTABLEVIEW_SET_MODEL: procedure(VIEW, MODEL);
+    dcl VIEW pointer;
+    dcl MODEL pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return;
+    VR.MODEL = MODEL;
+    VR.CURRENT_ROW = -1;
+    VR.CURRENT_COL = -1;
+    if VR.SELECTION ^= null() then
+      call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+  end UTABLEVIEW_SET_MODEL;
+
+  UTABLEVIEW_MODEL: procedure(VIEW) returns(pointer);
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(null());
+    return(VR.MODEL);
+  end UTABLEVIEW_MODEL;
+
+  UTABLEVIEW_ROW_COUNT: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_ROW_COUNT(M));
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
+      return(USTRINGLISTMODEL_ROW_COUNT(M));
+    return(0);
+  end UTABLEVIEW_ROW_COUNT;
+
+  UTABLEVIEW_COLUMN_COUNT: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_COLUMN_COUNT(M));
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
+      return(1);
+    return(0);
+  end UTABLEVIEW_COLUMN_COUNT;
+
+  UTABLEVIEW_CURRENT_ROW: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(-1);
+    return(VR.CURRENT_ROW);
+  end UTABLEVIEW_CURRENT_ROW;
+
+  UTABLEVIEW_CURRENT_COLUMN: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(-1);
+    return(VR.CURRENT_COL);
+  end UTABLEVIEW_CURRENT_COLUMN;
+
+  UTABLEVIEW_SET_CURRENT_CELL: procedure(VIEW, ROW, COLUMN);
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl RC fixed bin(31);
+    dcl CC fixed bin(31);
+    dcl AP pointer;
+    dcl 1 A based(AP) like UTABLEVIEW_SELECTION_CHANGED_ARGS;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return;
+    RC = UTABLEVIEW_ROW_COUNT(VIEW);
+    CC = UTABLEVIEW_COLUMN_COUNT(VIEW);
+    if ROW < 0 | ROW >= RC then
+      VR.CURRENT_ROW = -1;
+    else
+      VR.CURRENT_ROW = ROW;
+    if COLUMN < 0 | COLUMN >= CC then
+      VR.CURRENT_COL = -1;
+    else
+      VR.CURRENT_COL = COLUMN;
+    if VR.SELECTION = null() then
+      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, VR.CURRENT_ROW, VR.CURRENT_COL);
+    allocate A set(AP);
+    A.CURRENTROW = VR.CURRENT_ROW;
+    A.CURRENTCOLUMN = VR.CURRENT_COL;
+    call UOBJECT_EMIT(VIEW, UTABLEVIEW_SIG_SELECTION_CHANGED, AP);
+    free A;
+  end UTABLEVIEW_SET_CURRENT_CELL;
+
+  UTABLEVIEW_DATA: procedure(VIEW, ROW, COLUMN) returns(char(*) varying);
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl 1 SM based(M),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer;
+    dcl 1 SL based(M),
+        2 TAG2 fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS2 pointer;
+    dcl DP pointer;
+    dcl IDX fixed bin(31);
+    dcl 1 A(*) char(256) varying based(DP);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return('');
+    M = VR.MODEL;
+    if M = null() then return('');
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      if ROW < 0 | ROW >= SM.ROWS then return('');
+      if COLUMN < 0 | COLUMN >= SM.COLS then return('');
+      if SM.ITEMS = null() then return('');
+      IDX = ROW * SM.COLS + COLUMN + 1;
+      DP = SM.ITEMS;
+      return(A(IDX));
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      if COLUMN ^= 0 then return('');
+      if ROW < 0 | ROW >= SL.COUNT then return('');
+      DP = SL.ITEMS2;
+      return(A(ROW + 1));
+    end;
+    return('');
+  end UTABLEVIEW_DATA;
+
+  UTABLEVIEW_SELECTION_MODEL: procedure(VIEW) returns(pointer);
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(null());
+    if VR.SELECTION = null() then
+      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+    return(VR.SELECTION);
+  end UTABLEVIEW_SELECTION_MODEL;
+
+  /* ---------- selection model ---------- */
+
+  UITEMSELECTIONMODEL_NEW: procedure(MODEL) returns(pointer);
+    dcl MODEL pointer;
+    dcl S pointer;
+    dcl 1 SEL based(S),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31);
+    allocate SEL set(S);
+    SEL.TAG = UOBJ_TAG_ITEMSELECTIONMODEL;
+    SEL.MODEL = MODEL;
+    SEL.ROW = -1;
+    SEL.COL = -1;
+    return(S);
+  end UITEMSELECTIONMODEL_NEW;
+
+  UITEMSELECTIONMODEL_DELETE: procedure(SELECTION);
+    dcl SELECTION pointer;
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31);
+    if SELECTION ^= null() then free SEL;
+  end UITEMSELECTIONMODEL_DELETE;
+
+  UITEMSELECTIONMODEL_CURRENT_ROW: procedure(SELECTION) returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31);
+    if SELECTION = null() then return(-1);
+    return(SEL.ROW);
+  end UITEMSELECTIONMODEL_CURRENT_ROW;
+
+  UITEMSELECTIONMODEL_CURRENT_COLUMN: procedure(SELECTION) returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31);
+    if SELECTION = null() then return(-1);
+    return(SEL.COL);
+  end UITEMSELECTIONMODEL_CURRENT_COLUMN;
+
+  UITEMSELECTIONMODEL_SET_CURRENT: procedure(SELECTION, ROW, COLUMN);
+    dcl SELECTION pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31);
+    if SELECTION = null() then return;
+    SEL.ROW = ROW;
+    SEL.COL = COLUMN;
+  end UITEMSELECTIONMODEL_SET_CURRENT;
+
+end UTMODELVIEW;

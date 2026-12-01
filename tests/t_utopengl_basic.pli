@@ -1,0 +1,13 @@
+/* t_utopengl_basic.pli — opengl stub smoke test. */
+T_UTOPENGL_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utopengl_ids.inc';
+  %XINCLUDE 'gen_utopengl_api.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  dcl W pointer;
+  on error begin; put skip list('FAIL opengl'); STOP; end;
+  W = UOPENGLWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL new'); STOP; end;
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utopengl_basic');
+  return;
+end T_UTOPENGL_BASIC;

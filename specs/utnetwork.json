@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "module": "utnetwork",
+  "version": "0.1.0",
+  "description": "TCP sockets and HTTP GET.",
+  "dependencies": [
+    "utcore"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "UTcpSocket",
+      "kind": "handle",
+      "tag": 80,
+      "destructor": "UTCPSOCKET_DELETE",
+      "parentOwned": false,
+      "description": "TCP socket.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UNetworkAccessManager",
+      "kind": "handle",
+      "tag": 81,
+      "destructor": "UNETWORKACCESSMANAGER_DELETE",
+      "parentOwned": false,
+      "description": "Network manager.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "UTCPSOCKET_NEW",
+      "summary": "Create a TCP socket.",
+      "params": [],
+      "returns": {
+        "type": "UTcpSocket*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a TCP socket.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UTCPSOCKET_CONNECT",
+      "summary": "Connect to host/port; return 1 on success.",
+      "params": [
+        {
+          "name": "socket",
+          "type": "UTcpSocket*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "host",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "port",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Connect to host/port; return 1 on success.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UTCPSOCKET_WRITE",
+      "summary": "Write data; return bytes written.",
+      "params": [
+        {
+          "name": "socket",
+          "type": "UTcpSocket*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Write data; return bytes written.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UTCPSOCKET_READ",
+      "summary": "Read up to max bytes.",
+      "params": [
+        {
+          "name": "socket",
+          "type": "UTcpSocket*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "max",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Read up to max bytes.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UTCPSOCKET_CLOSE",
+      "summary": "Close the socket.",
+      "params": [
+        {
+          "name": "socket",
+          "type": "UTcpSocket*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Close the socket.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UTCPSOCKET_DELETE",
+      "summary": "Delete the socket.",
+      "params": [
+        {
+          "name": "socket",
+          "type": "UTcpSocket*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete the socket.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UNETWORKACCESSMANAGER_NEW",
+      "summary": "Create a network manager.",
+      "params": [],
+      "returns": {
+        "type": "UNetworkAccessManager*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create a network manager.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UNETWORKACCESSMANAGER_GET",
+      "summary": "Perform HTTP GET and return body.",
+      "params": [
+        {
+          "name": "manager",
+          "type": "UNetworkAccessManager*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Perform HTTP GET and return body.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    },
+    {
+      "name": "UNETWORKACCESSMANAGER_DELETE",
+      "summary": "Delete the manager.",
+      "params": [
+        {
+          "name": "manager",
+          "type": "UNetworkAccessManager*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete the manager.",
+      "tests": [
+        "t_utnetwork_basic"
+      ]
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [],
+  "events": []
+}

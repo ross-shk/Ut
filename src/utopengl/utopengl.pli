@@ -1,0 +1,19 @@
+/* utopengl/utopengl.pli — OpenGL widget stub. */
+UTOPENGL: package exports(UOPENGLWIDGET_NEW);
+
+  %XINCLUDE 'gen_utopengl_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  UOPENGLWIDGET_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl W pointer;
+    W = UWIDGET_NEW(PARENT);
+    if W = null() then return(null());
+    begin;
+      dcl 1 UW based(W), 2 TAG fixed bin(31);
+      UW.TAG = UOBJ_TAG_OPENGLWIDGET;
+    end;
+    return(W);
+  end UOPENGLWIDGET_NEW;
+
+end UTOPENGL;

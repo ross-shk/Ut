@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "module": "utprint",
+  "version": "0.1.0",
+  "description": "Printing stub.",
+  "dependencies": [
+    "utcore",
+    "utgui"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "UPrinter",
+      "kind": "handle",
+      "tag": 91,
+      "destructor": "UPRINTER_DELETE",
+      "parentOwned": false,
+      "description": "Printer stub.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "UPRINTER_NEW",
+      "summary": "Create a printer stub.",
+      "params": [],
+      "returns": {
+        "type": "UPrinter*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Creates a printer stub.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_DELETE",
+      "summary": "Delete a printer.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Deletes a printer.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [],
+  "events": []
+}
