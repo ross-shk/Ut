@@ -7,9 +7,29 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UFORMLAYOUT_NEW, ULAYOUT_DELETE, ULAYOUT_ADD_WIDGET, UGRIDLAYOUT_ADD_WIDGET,
     ULAYOUT_ADD_LAYOUT,
     ULAYOUT_SET_CONTENTS_MARGINS, ULAYOUT_SET_SPACING, ULAYOUT_ACTIVATE,
-    ULAYOUT_SIZE_HINT, ULAYOUT_MINIMUM_SIZE);
+    ULAYOUT_SIZE_HINT, ULAYOUT_MINIMUM_SIZE,
+    UACTION_NEW, UACTION_NEW_WITH_PARENT, UACTION_DELETE, UACTION_TEXT,
+    UACTION_SET_TEXT, UACTION_SET_CHECKABLE, UACTION_IS_CHECKABLE,
+    UACTION_SET_CHECKED, UACTION_IS_CHECKED, UACTION_SET_ENABLED,
+    UACTION_IS_ENABLED, UACTION_TRIGGER,
+    UMENU_NEW, UMENU_NEW_WITH_PARENT, UMENU_DELETE, UMENU_TITLE, UMENU_SET_TITLE,
+    UMENU_ADD_ACTION, UMENU_ADD_MENU, UMENU_ADD_SEPARATOR, UMENU_ACTION_COUNT,
+    UMENU_ACTION_AT, UMENU_CLEAR,
+    UMENUBAR_NEW, UMENUBAR_DELETE, UMENUBAR_ADD_MENU, UMENUBAR_MENU_COUNT,
+    UMENUBAR_MENU_AT,
+    UTOOLBAR_NEW, UTOOLBAR_NEW_WITH_PARENT, UTOOLBAR_DELETE, UTOOLBAR_TITLE,
+    UTOOLBAR_SET_TITLE, UTOOLBAR_ADD_ACTION, UTOOLBAR_ADD_WIDGET,
+    UTOOLBAR_ACTION_COUNT,
+    USTATUSBAR_NEW, USTATUSBAR_DELETE, USTATUSBAR_SHOW_MESSAGE,
+    USTATUSBAR_CURRENT_MESSAGE, USTATUSBAR_CLEAR_MESSAGE,
+    UMAINWINDOW_NEW, UMAINWINDOW_DELETE, UMAINWINDOW_SET_CENTRAL_WIDGET,
+    UMAINWINDOW_CENTRAL_WIDGET, UMAINWINDOW_MENU_BAR, UMAINWINDOW_STATUS_BAR,
+    UMAINWINDOW_ADD_TOOL_BAR, UMAINWINDOW_SET_WINDOW_TITLE,
+    UMAINWINDOW_WINDOW_TITLE, UMAINWINDOW_SHOW);
 
   %XINCLUDE 'gen_utwidgets_ids.inc';
+
+  dcl MW_REG_HEAD pointer static;
 
   dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
   dcl UOBJECT_DELETE entry(pointer) external;
@@ -192,6 +212,38 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 TEXT2 char(256) varying,
         2 PALWIN2 pointer,
         2 DIRTY2 fixed bin(31);
+    dcl R pointer;
+    dcl CURTB pointer;
+    dcl NEXTTB pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    dcl 1 MWP based(PREV),
+        2 WIDGETP pointer,
+        2 MENUBARP pointer,
+        2 STATUSBARP pointer,
+        2 FIRST_TOOLBARP pointer,
+        2 LAST_TOOLBARP pointer,
+        2 CENTRALP pointer,
+        2 TITLEP char(256) varying,
+        2 NEXTP pointer;
+    dcl 1 UTB based(CURTB),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
     dcl 1 UP based(PP),
@@ -227,6 +279,29 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     free UA;
 
     call UOBJECT_DISCONNECT_ALL(W);
+
+    if UOBJECT_TAG(W) = UOBJ_TAG_MAINWINDOW then do;
+      PREV = null();
+      R = MW_REG_HEAD;
+      do while (R ^= null());
+        if MWREG.WIDGET = W then do;
+          CURTB = MWREG.FIRST_TOOLBAR;
+          do while (CURTB ^= null());
+            NEXTTB = UTB.NEXT_TOOLBAR;
+            call UTOOLBAR_DELETE(CURTB);
+            CURTB = NEXTTB;
+          end;
+          if MWREG.MENUBAR ^= null() then call UMENUBAR_DELETE(MWREG.MENUBAR);
+          if MWREG.STATUSBAR ^= null() then call USTATUSBAR_DELETE(MWREG.STATUSBAR);
+          if PREV = null() then MW_REG_HEAD = MWREG.NEXT;
+          else MWP.NEXTP = MWREG.NEXT;
+          free MWREG;
+          leave;
+        end;
+        PREV = R;
+        R = MWREG.NEXT;
+      end;
+    end;
 
     CH = UW.FIRST_CHILD;
     do while (CH ^= null());
@@ -1333,5 +1408,1276 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     WIDTH = BASEW;
     HEIGHT = BASEH;
   end ULAYOUT_MINIMUM_SIZE;
+
+  /* Phase 5: actions, menus, toolbars, status bars, main windows. */
+
+  UACTION_NEW: procedure(TEXT) returns(pointer);
+    dcl TEXT char(*) varying;
+    dcl H pointer;
+    dcl 1 UA based(H),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31),
+        2 NEXT_ACTION pointer;
+    allocate UA set(H);
+    UA.TAG = UOBJ_TAG_ACTION;
+    UA.PARENT = null();
+    UA.FIRST_CHILD = null();
+    UA.CHILD_NEXT = null();
+    UA.FIRST_CONN = null();
+    UA.NAME = '';
+    UA.TEXT2 = TEXT;
+    UA.CHECKABLE = 0;
+    UA.CHECKED = 0;
+    UA.ENABLED = 1;
+    UA.NEXT_ACTION = null();
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UACTION_NEW;
+
+  UACTION_NEW_WITH_PARENT: procedure(PARENT, TEXT) returns(pointer);
+    dcl PARENT pointer;
+    dcl TEXT char(*) varying;
+    dcl H pointer;
+    dcl 1 UAA based(H), 2 TAG fixed bin(31), 2 PARENT2 pointer;
+    H = UACTION_NEW(TEXT);
+    if H ^= null() & PARENT ^= null() then
+      UAA.PARENT2 = PARENT;
+    return(H);
+  end UACTION_NEW_WITH_PARENT;
+
+  UACTION_DELETE: procedure(ACTION);
+    dcl ACTION pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31),
+        2 NEXT_ACTION pointer;
+    if ACTION = null() then return;
+    call UOBJECT_UNREGISTER(ACTION);
+    free UA;
+  end UACTION_DELETE;
+
+  UACTION_TEXT: procedure(ACTION) returns(char(256) varying);
+    dcl ACTION pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    if ACTION = null() then return('');
+    return(UA.TEXT2);
+  end UACTION_TEXT;
+
+  UACTION_SET_TEXT: procedure(ACTION, TEXT) returns(fixed bin(31));
+    dcl ACTION pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    if ACTION = null() then return(-3);
+    UA.TEXT2 = TEXT;
+    return(0);
+  end UACTION_SET_TEXT;
+
+  UACTION_SET_CHECKABLE: procedure(ACTION, CHECKABLE);
+    dcl ACTION pointer;
+    dcl CHECKABLE fixed bin(31);
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE2 fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    if ACTION = null() then return;
+    UA.CHECKABLE2 = CHECKABLE;
+  end UACTION_SET_CHECKABLE;
+
+  UACTION_IS_CHECKABLE: procedure(ACTION) returns(fixed bin(31));
+    dcl ACTION pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    if ACTION = null() then return(0);
+    return(UA.CHECKABLE);
+  end UACTION_IS_CHECKABLE;
+
+  UACTION_SET_CHECKED: procedure(ACTION, CHECKED);
+    dcl ACTION pointer;
+    dcl CHECKED fixed bin(31);
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED2 fixed bin(31),
+        2 ENABLED fixed bin(31);
+    dcl ARGS pointer;
+    dcl 1 A based(ARGS),
+        2 CHECKEDV fixed bin(31);
+    if ACTION = null() then return;
+    UA.CHECKED2 = CHECKED;
+    if UA.CHECKABLE = 1 then do;
+      allocate A set(ARGS);
+      A.CHECKEDV = CHECKED;
+      call UOBJECT_EMIT(ACTION, UACTION_SIG_TOGGLED, ARGS);
+      free A;
+    end;
+  end UACTION_SET_CHECKED;
+
+  UACTION_IS_CHECKED: procedure(ACTION) returns(fixed bin(31));
+    dcl ACTION pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    if ACTION = null() then return(0);
+    return(UA.CHECKED);
+  end UACTION_IS_CHECKED;
+
+  UACTION_SET_ENABLED: procedure(ACTION, ENABLED);
+    dcl ACTION pointer;
+    dcl ENABLED fixed bin(31);
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED2 fixed bin(31);
+    if ACTION = null() then return;
+    UA.ENABLED2 = ENABLED;
+  end UACTION_SET_ENABLED;
+
+  UACTION_IS_ENABLED: procedure(ACTION) returns(fixed bin(31));
+    dcl ACTION pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    if ACTION = null() then return(0);
+    return(UA.ENABLED);
+  end UACTION_IS_ENABLED;
+
+  UACTION_TRIGGER: procedure(ACTION);
+    dcl ACTION pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31);
+    dcl ARGS pointer;
+    dcl 1 A based(ARGS),
+        2 CHECKEDV fixed bin(31);
+    if ACTION = null() then return;
+    allocate A set(ARGS);
+    A.CHECKEDV = UA.CHECKED;
+    call UOBJECT_EMIT(ACTION, UACTION_SIG_TRIGGERED, ARGS);
+    free A;
+  end UACTION_TRIGGER;
+
+  UMENU_NEW: procedure(TITLE) returns(pointer);
+    dcl TITLE char(*) varying;
+    dcl H pointer;
+    dcl 1 UM based(H),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    allocate UM set(H);
+    UM.TAG = UOBJ_TAG_MENU;
+    UM.PARENT = null();
+    UM.FIRST_CHILD = null();
+    UM.CHILD_NEXT = null();
+    UM.FIRST_CONN = null();
+    UM.NAME = '';
+    UM.TITLE2 = TITLE;
+    UM.FIRST_ACTION = null();
+    UM.LAST_ACTION = null();
+    UM.FIRST_SUBMENU = null();
+    UM.LAST_SUBMENU = null();
+    UM.NEXT_ACTION = null();
+    UM.NEXT_SUBMENU = null();
+    UM.NEXT_MENUBAR = null();
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UMENU_NEW;
+
+  UMENU_NEW_WITH_PARENT: procedure(PARENT, TITLE) returns(pointer);
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl H pointer;
+    dcl 1 UMA based(H), 2 TAG fixed bin(31), 2 PARENT2 pointer;
+    H = UMENU_NEW(TITLE);
+    if H ^= null() & PARENT ^= null() then
+      UMA.PARENT2 = PARENT;
+    return(H);
+  end UMENU_NEW_WITH_PARENT;
+
+  UMENU_DELETE: procedure(MENU);
+    dcl MENU pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    if MENU = null() then return;
+    call UOBJECT_UNREGISTER(MENU);
+    free UM;
+  end UMENU_DELETE;
+
+  UMENU_TITLE: procedure(MENU) returns(char(256) varying);
+    dcl MENU pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    if MENU = null() then return('');
+    return(UM.TITLE2);
+  end UMENU_TITLE;
+
+  UMENU_SET_TITLE: procedure(MENU, TITLE);
+    dcl MENU pointer;
+    dcl TITLE char(*) varying;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    if MENU = null() then return;
+    UM.TITLE2 = TITLE;
+  end UMENU_SET_TITLE;
+
+  UMENU_ADD_ACTION: procedure(MENU, ACTION);
+    dcl MENU pointer;
+    dcl ACTION pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl 1 UA based(ACTION),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31),
+        2 NEXT_ACTION pointer;
+    dcl LAST pointer;
+    dcl 1 UL based(LAST),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31),
+        2 NEXT_ACTION pointer;
+    if MENU = null() | ACTION = null() then return;
+    if UM.FIRST_ACTION = null() then do;
+      UM.FIRST_ACTION = ACTION;
+      UM.LAST_ACTION = ACTION;
+    end;
+    else do;
+      LAST = UM.LAST_ACTION;
+      UL.NEXT_ACTION = ACTION;
+      UM.LAST_ACTION = ACTION;
+    end;
+    UA.NEXT_ACTION = null();
+  end UMENU_ADD_ACTION;
+
+  UMENU_ADD_MENU: procedure(MENU, SUBMENU);
+    dcl MENU pointer;
+    dcl SUBMENU pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl 1 US based(SUBMENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl LAST pointer;
+    dcl 1 UL based(LAST),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    if MENU = null() | SUBMENU = null() then return;
+    if UM.FIRST_SUBMENU = null() then do;
+      UM.FIRST_SUBMENU = SUBMENU;
+      UM.LAST_SUBMENU = SUBMENU;
+    end;
+    else do;
+      LAST = UM.LAST_SUBMENU;
+      UL.NEXT_SUBMENU = SUBMENU;
+      UM.LAST_SUBMENU = SUBMENU;
+    end;
+    US.NEXT_SUBMENU = null();
+  end UMENU_ADD_MENU;
+
+  UMENU_ADD_SEPARATOR: procedure(MENU);
+    dcl MENU pointer;
+  end UMENU_ADD_SEPARATOR;
+
+  UMENU_ACTION_COUNT: procedure(MENU) returns(fixed bin(31));
+    dcl MENU pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl CUR pointer;
+    dcl 1 UC based(CUR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31),
+        2 NEXT_ACTION pointer;
+    dcl COUNT fixed bin(31);
+    if MENU = null() then return(0);
+    COUNT = 0;
+    CUR = UM.FIRST_ACTION;
+    do while (CUR ^= null());
+      COUNT = COUNT + 1;
+      CUR = UC.NEXT_ACTION;
+    end;
+    return(COUNT);
+  end UMENU_ACTION_COUNT;
+
+  UMENU_ACTION_AT: procedure(MENU, INDEX) returns(pointer);
+    dcl MENU pointer;
+    dcl INDEX fixed bin(31);
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl CUR pointer;
+    dcl 1 UC based(CUR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CHECKABLE fixed bin(31),
+        2 CHECKED fixed bin(31),
+        2 ENABLED fixed bin(31),
+        2 NEXT_ACTION pointer;
+    dcl I fixed bin(31);
+    if MENU = null() then return(null());
+    CUR = UM.FIRST_ACTION;
+    I = 0;
+    do while (CUR ^= null());
+      if I = INDEX then return(CUR);
+      I = I + 1;
+      CUR = UC.NEXT_ACTION;
+    end;
+    return(null());
+  end UMENU_ACTION_AT;
+
+  UMENU_CLEAR: procedure(MENU);
+    dcl MENU pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer;
+    if MENU = null() then return;
+    UM.FIRST_ACTION = null();
+    UM.LAST_ACTION = null();
+    UM.FIRST_SUBMENU = null();
+    UM.LAST_SUBMENU = null();
+  end UMENU_CLEAR;
+
+  UMENUBAR_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 MB based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer;
+    allocate MB set(H);
+    MB.TAG = UOBJ_TAG_MENUBAR;
+    MB.PARENT2 = PARENT;
+    MB.FIRST_CHILD = null();
+    MB.CHILD_NEXT = null();
+    MB.FIRST_CONN = null();
+    MB.NAME = '';
+    MB.FIRST_MENU = null();
+    MB.LAST_MENU = null();
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UMENUBAR_NEW;
+
+  UMENUBAR_DELETE: procedure(MENUBAR);
+    dcl MENUBAR pointer;
+    dcl 1 MB based(MENUBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer;
+    if MENUBAR = null() then return;
+    call UOBJECT_UNREGISTER(MENUBAR);
+    free MB;
+  end UMENUBAR_DELETE;
+
+  UMENUBAR_ADD_MENU: procedure(MENUBAR, MENU);
+    dcl MENUBAR pointer;
+    dcl MENU pointer;
+    dcl 1 MB based(MENUBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer;
+    dcl 1 UM based(MENU),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl LAST pointer;
+    dcl 1 UL based(LAST),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    if MENUBAR = null() | MENU = null() then return;
+    if MB.FIRST_MENU = null() then do;
+      MB.FIRST_MENU = MENU;
+      MB.LAST_MENU = MENU;
+    end;
+    else do;
+      LAST = MB.LAST_MENU;
+      UL.NEXT_MENUBAR = MENU;
+      MB.LAST_MENU = MENU;
+    end;
+    UM.NEXT_MENUBAR = null();
+  end UMENUBAR_ADD_MENU;
+
+  UMENUBAR_MENU_COUNT: procedure(MENUBAR) returns(fixed bin(31));
+    dcl MENUBAR pointer;
+    dcl 1 MB based(MENUBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer;
+    dcl CUR pointer;
+    dcl 1 UC based(CUR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl COUNT fixed bin(31);
+    if MENUBAR = null() then return(0);
+    COUNT = 0;
+    CUR = MB.FIRST_MENU;
+    do while (CUR ^= null());
+      COUNT = COUNT + 1;
+      CUR = UC.NEXT_MENUBAR;
+    end;
+    return(COUNT);
+  end UMENUBAR_MENU_COUNT;
+
+  UMENUBAR_MENU_AT: procedure(MENUBAR, INDEX) returns(pointer);
+    dcl MENUBAR pointer;
+    dcl INDEX fixed bin(31);
+    dcl 1 MB based(MENUBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 FIRST_MENU pointer,
+        2 LAST_MENU pointer;
+    dcl CUR pointer;
+    dcl 1 UC based(CUR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ACTION pointer,
+        2 LAST_ACTION pointer,
+        2 FIRST_SUBMENU pointer,
+        2 LAST_SUBMENU pointer,
+        2 NEXT_ACTION pointer,
+        2 NEXT_SUBMENU pointer,
+        2 NEXT_MENUBAR pointer;
+    dcl I fixed bin(31);
+    if MENUBAR = null() then return(null());
+    CUR = MB.FIRST_MENU;
+    I = 0;
+    do while (CUR ^= null());
+      if I = INDEX then return(CUR);
+      I = I + 1;
+      CUR = UC.NEXT_MENUBAR;
+    end;
+    return(null());
+  end UMENUBAR_MENU_AT;
+
+  UTOOLBAR_NEW: procedure(TITLE) returns(pointer);
+    dcl TITLE char(*) varying;
+    dcl H pointer;
+    dcl 1 UT based(H),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    allocate UT set(H);
+    UT.TAG = UOBJ_TAG_TOOLBAR;
+    UT.PARENT = null();
+    UT.FIRST_CHILD = null();
+    UT.CHILD_NEXT = null();
+    UT.FIRST_CONN = null();
+    UT.NAME = '';
+    UT.TITLE2 = TITLE;
+    UT.FIRST_ITEM = null();
+    UT.LAST_ITEM = null();
+    UT.NEXT_TOOLBAR = null();
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UTOOLBAR_NEW;
+
+  UTOOLBAR_NEW_WITH_PARENT: procedure(PARENT, TITLE) returns(pointer);
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl H pointer;
+    dcl 1 UTA based(H), 2 TAG fixed bin(31), 2 PARENT2 pointer;
+    H = UTOOLBAR_NEW(TITLE);
+    if H ^= null() & PARENT ^= null() then
+      UTA.PARENT2 = PARENT;
+    return(H);
+  end UTOOLBAR_NEW_WITH_PARENT;
+
+  UTOOLBAR_DELETE: procedure(TOOLBAR);
+    dcl TOOLBAR pointer;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    if TOOLBAR = null() then return;
+    call UOBJECT_UNREGISTER(TOOLBAR);
+    free UT;
+  end UTOOLBAR_DELETE;
+
+  UTOOLBAR_TITLE: procedure(TOOLBAR) returns(char(256) varying);
+    dcl TOOLBAR pointer;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    if TOOLBAR = null() then return('');
+    return(UT.TITLE2);
+  end UTOOLBAR_TITLE;
+
+  UTOOLBAR_SET_TITLE: procedure(TOOLBAR, TITLE);
+    dcl TOOLBAR pointer;
+    dcl TITLE char(*) varying;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    if TOOLBAR = null() then return;
+    UT.TITLE2 = TITLE;
+  end UTOOLBAR_SET_TITLE;
+
+  UTOOLBAR_ADD_ACTION: procedure(TOOLBAR, ACTION);
+    dcl TOOLBAR pointer;
+    dcl ACTION pointer;
+    dcl ITEM pointer;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    dcl 1 TI based(ITEM),
+        2 KIND fixed bin(31),
+        2 ACTION2 pointer,
+        2 WIDGET2 pointer,
+        2 NEXT pointer;
+    dcl LAST pointer;
+    dcl 1 TL based(LAST),
+        2 KIND fixed bin(31),
+        2 ACTION2 pointer,
+        2 WIDGET2 pointer,
+        2 NEXT2 pointer;
+    if TOOLBAR = null() | ACTION = null() then return;
+    allocate TI set(ITEM);
+    TI.KIND = 0;
+    TI.ACTION2 = ACTION;
+    TI.WIDGET2 = null();
+    TI.NEXT = null();
+    if UT.FIRST_ITEM = null() then do;
+      UT.FIRST_ITEM = ITEM;
+      UT.LAST_ITEM = ITEM;
+    end;
+    else do;
+      LAST = UT.LAST_ITEM;
+      TL.NEXT2 = ITEM;
+      UT.LAST_ITEM = ITEM;
+    end;
+  end UTOOLBAR_ADD_ACTION;
+
+  UTOOLBAR_ADD_WIDGET: procedure(TOOLBAR, WIDGET);
+    dcl TOOLBAR pointer;
+    dcl WIDGET pointer;
+    dcl ITEM pointer;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    dcl 1 TI based(ITEM),
+        2 KIND fixed bin(31),
+        2 ACTION2 pointer,
+        2 WIDGET2 pointer,
+        2 NEXT pointer;
+    dcl LAST pointer;
+    dcl 1 TL based(LAST),
+        2 KIND fixed bin(31),
+        2 ACTION2 pointer,
+        2 WIDGET2 pointer,
+        2 NEXT2 pointer;
+    if TOOLBAR = null() | WIDGET = null() then return;
+    allocate TI set(ITEM);
+    TI.KIND = 1;
+    TI.ACTION2 = null();
+    TI.WIDGET2 = WIDGET;
+    TI.NEXT = null();
+    if UT.FIRST_ITEM = null() then do;
+      UT.FIRST_ITEM = ITEM;
+      UT.LAST_ITEM = ITEM;
+    end;
+    else do;
+      LAST = UT.LAST_ITEM;
+      TL.NEXT2 = ITEM;
+      UT.LAST_ITEM = ITEM;
+    end;
+  end UTOOLBAR_ADD_WIDGET;
+
+  UTOOLBAR_ACTION_COUNT: procedure(TOOLBAR) returns(fixed bin(31));
+    dcl TOOLBAR pointer;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    dcl CUR pointer;
+    dcl 1 TI based(CUR),
+        2 KIND fixed bin(31),
+        2 ACTION2 pointer,
+        2 WIDGET2 pointer,
+        2 NEXT pointer;
+    dcl COUNT fixed bin(31);
+    if TOOLBAR = null() then return(0);
+    COUNT = 0;
+    CUR = UT.FIRST_ITEM;
+    do while (CUR ^= null());
+      if TI.KIND = 0 then COUNT = COUNT + 1;
+      CUR = TI.NEXT;
+    end;
+    return(COUNT);
+  end UTOOLBAR_ACTION_COUNT;
+
+  USTATUSBAR_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 US based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 MESSAGE char(256) varying;
+    allocate US set(H);
+    US.TAG = UOBJ_TAG_STATUSBAR;
+    US.PARENT2 = PARENT;
+    US.FIRST_CHILD = null();
+    US.CHILD_NEXT = null();
+    US.FIRST_CONN = null();
+    US.NAME = '';
+    US.MESSAGE = '';
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end USTATUSBAR_NEW;
+
+  USTATUSBAR_DELETE: procedure(STATUSBAR);
+    dcl STATUSBAR pointer;
+    dcl 1 US based(STATUSBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 MESSAGE char(256) varying;
+    if STATUSBAR = null() then return;
+    call UOBJECT_UNREGISTER(STATUSBAR);
+    free US;
+  end USTATUSBAR_DELETE;
+
+  USTATUSBAR_SHOW_MESSAGE: procedure(STATUSBAR, MESSAGE);
+    dcl STATUSBAR pointer;
+    dcl MESSAGE char(*) varying;
+    dcl 1 US based(STATUSBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 MESSAGE2 char(256) varying;
+    if STATUSBAR = null() then return;
+    US.MESSAGE2 = MESSAGE;
+  end USTATUSBAR_SHOW_MESSAGE;
+
+  USTATUSBAR_CURRENT_MESSAGE: procedure(STATUSBAR) returns(char(256) varying);
+    dcl STATUSBAR pointer;
+    dcl 1 US based(STATUSBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 MESSAGE char(256) varying;
+    if STATUSBAR = null() then return('');
+    return(US.MESSAGE);
+  end USTATUSBAR_CURRENT_MESSAGE;
+
+  USTATUSBAR_CLEAR_MESSAGE: procedure(STATUSBAR);
+    dcl STATUSBAR pointer;
+    dcl 1 US based(STATUSBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 MESSAGE char(256) varying;
+    if STATUSBAR = null() then return;
+    US.MESSAGE = '';
+  end USTATUSBAR_CLEAR_MESSAGE;
+
+  /* Main window registry helpers. */
+  UMAINWINDOW_NEW: procedure() returns(pointer);
+    dcl H pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    dcl 1 UWT based(H), 2 TAG fixed bin(31);
+    H = UWIDGET_NEW(null());
+    if H = null() then return(null());
+    UWT.TAG = UOBJ_TAG_MAINWINDOW;
+    allocate MWREG set(R);
+    MWREG.WIDGET = H;
+    MWREG.MENUBAR = null();
+    MWREG.STATUSBAR = null();
+    MWREG.FIRST_TOOLBAR = null();
+    MWREG.LAST_TOOLBAR = null();
+    MWREG.CENTRAL = null();
+    MWREG.TITLE = '';
+    MWREG.NEXT = MW_REG_HEAD;
+    MW_REG_HEAD = R;
+    return(H);
+  end UMAINWINDOW_NEW;
+
+  UMAINWINDOW_DELETE: procedure(WINDOW);
+    dcl WINDOW pointer;
+    call UWIDGET_DELETE(WINDOW);
+  end UMAINWINDOW_DELETE;
+
+  UMAINWINDOW_SET_CENTRAL_WIDGET: procedure(WINDOW, WIDGET);
+    dcl WINDOW pointer;
+    dcl WIDGET pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then do;
+        MWREG.CENTRAL = WIDGET;
+        if WIDGET ^= null() then call UOBJECT_SET_PARENT(WIDGET, WINDOW);
+        return;
+      end;
+      R = MWREG.NEXT;
+    end;
+  end UMAINWINDOW_SET_CENTRAL_WIDGET;
+
+  UMAINWINDOW_CENTRAL_WIDGET: procedure(WINDOW) returns(pointer);
+    dcl WINDOW pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then return(MWREG.CENTRAL);
+      R = MWREG.NEXT;
+    end;
+    return(null());
+  end UMAINWINDOW_CENTRAL_WIDGET;
+
+  UMAINWINDOW_MENU_BAR: procedure(WINDOW) returns(pointer);
+    dcl WINDOW pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then do;
+        if MWREG.MENUBAR = null() then
+          MWREG.MENUBAR = UMENUBAR_NEW(null());
+        return(MWREG.MENUBAR);
+      end;
+      R = MWREG.NEXT;
+    end;
+    return(null());
+  end UMAINWINDOW_MENU_BAR;
+
+  UMAINWINDOW_STATUS_BAR: procedure(WINDOW) returns(pointer);
+    dcl WINDOW pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then do;
+        if MWREG.STATUSBAR = null() then
+          MWREG.STATUSBAR = USTATUSBAR_NEW(null());
+        return(MWREG.STATUSBAR);
+      end;
+      R = MWREG.NEXT;
+    end;
+    return(null());
+  end UMAINWINDOW_STATUS_BAR;
+
+  UMAINWINDOW_ADD_TOOL_BAR: procedure(WINDOW, TOOLBAR);
+    dcl WINDOW pointer;
+    dcl TOOLBAR pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    dcl LAST pointer;
+    dcl 1 UL based(LAST),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    dcl 1 UT based(TOOLBAR),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TITLE2 char(256) varying,
+        2 FIRST_ITEM pointer,
+        2 LAST_ITEM pointer,
+        2 NEXT_TOOLBAR pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then do;
+        if MWREG.FIRST_TOOLBAR = null() then do;
+          MWREG.FIRST_TOOLBAR = TOOLBAR;
+          MWREG.LAST_TOOLBAR = TOOLBAR;
+        end;
+        else do;
+          LAST = MWREG.LAST_TOOLBAR;
+          UL.NEXT_TOOLBAR = TOOLBAR;
+          MWREG.LAST_TOOLBAR = TOOLBAR;
+        end;
+        UT.NEXT_TOOLBAR = null();
+        return;
+      end;
+      R = MWREG.NEXT;
+    end;
+  end UMAINWINDOW_ADD_TOOL_BAR;
+
+  UMAINWINDOW_SET_WINDOW_TITLE: procedure(WINDOW, TITLE);
+    dcl WINDOW pointer;
+    dcl TITLE char(*) varying;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE2 char(256) varying,
+        2 NEXT pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then do;
+        MWREG.TITLE2 = TITLE;
+        return;
+      end;
+      R = MWREG.NEXT;
+    end;
+  end UMAINWINDOW_SET_WINDOW_TITLE;
+
+  UMAINWINDOW_WINDOW_TITLE: procedure(WINDOW) returns(char(256) varying);
+    dcl WINDOW pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then return(MWREG.TITLE);
+      R = MWREG.NEXT;
+    end;
+    return('');
+  end UMAINWINDOW_WINDOW_TITLE;
+
+  UMAINWINDOW_SHOW: procedure(WINDOW);
+    dcl WINDOW pointer;
+    call UWIDGET_SHOW(WINDOW);
+  end UMAINWINDOW_SHOW;
 
 end UTWIDGETS;

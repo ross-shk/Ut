@@ -1,0 +1,17 @@
+/* t_utcore_uapplication_basic.pli — application smoke test. */
+T_UTCORE_UAPPLICATION_BASIC: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl APP pointer;
+  dcl RC fixed bin(31);
+  on error begin; put skip list('FAIL app'); STOP; end;
+  APP = UAPPLICATION_NEW();
+  if APP = null() then do; put skip list('FAIL new'); STOP; end;
+  if UOBJECT_TAG(APP) ^= UOBJ_TAG_APPLICATION then do; put skip list('FAIL tag'); STOP; end;
+  if UAPPLICATION_PROCESS_EVENTS(APP, 0) < 0 then do; put skip list('FAIL process'); STOP; end;
+  call UAPPLICATION_QUIT(APP);
+  RC = UAPPLICATION_EXEC(APP);
+  if RC ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+  call UAPPLICATION_DELETE(APP);
+  put skip list('PASS t_utcore_uapplication_basic');
+end T_UTCORE_UAPPLICATION_BASIC;

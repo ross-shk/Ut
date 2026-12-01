@@ -49,6 +49,60 @@
             "parentOwned": true,
             "description": "Abstract layout handle (box, grid, or form).",
             "since": "0.1.0"
+        },
+        {
+            "name": "UAction",
+            "kind": "handle",
+            "tag": 31,
+            "destructor": "UACTION_DELETE",
+            "parentOwned": false,
+            "description": "Menu/toolbar action.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "UMenu",
+            "kind": "handle",
+            "tag": 32,
+            "destructor": "UMENU_DELETE",
+            "parentOwned": false,
+            "description": "Menu.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "UMenuBar",
+            "kind": "handle",
+            "tag": 33,
+            "destructor": "UMENUBAR_DELETE",
+            "parentOwned": false,
+            "description": "Menu bar.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "UToolBar",
+            "kind": "handle",
+            "tag": 34,
+            "destructor": "UTOOLBAR_DELETE",
+            "parentOwned": false,
+            "description": "Tool bar.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "UStatusBar",
+            "kind": "handle",
+            "tag": 35,
+            "destructor": "USTATUSBAR_DELETE",
+            "parentOwned": false,
+            "description": "Status bar.",
+            "since": "0.1.0"
+        },
+        {
+            "name": "UMainWindow",
+            "kind": "handle",
+            "tag": 36,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Main window.",
+            "since": "0.1.0"
         }
     ],
     "procedures": [
@@ -1067,6 +1121,1548 @@
             "tests": [
                 "t_utwidgets_layout"
             ]
+        },
+        {
+            "name": "UACTION_NEW",
+            "summary": "UACTION_NEW",
+            "params": [
+                {
+                    "name": "text",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "UAction*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates an action.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_NEW_WITH_PARENT",
+            "summary": "UACTION_NEW_WITH_PARENT",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "UAction*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates an action.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_DELETE",
+            "summary": "UACTION_DELETE",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes an action.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_TEXT",
+            "summary": "UACTION_TEXT",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns action text.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_SET_TEXT",
+            "summary": "UACTION_SET_TEXT",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets action text.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_SET_CHECKABLE",
+            "summary": "UACTION_SET_CHECKABLE",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "checkable",
+                    "type": "bool"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets checkable.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_IS_CHECKABLE",
+            "summary": "UACTION_IS_CHECKABLE",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns checkable.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_SET_CHECKED",
+            "summary": "UACTION_SET_CHECKED",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets checked.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_IS_CHECKED",
+            "summary": "UACTION_IS_CHECKED",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns checked.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_SET_ENABLED",
+            "summary": "UACTION_SET_ENABLED",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "enabled",
+                    "type": "bool"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets enabled.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_IS_ENABLED",
+            "summary": "UACTION_IS_ENABLED",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns enabled.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UACTION_TRIGGER",
+            "summary": "UACTION_TRIGGER",
+            "params": [
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Triggers action.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_NEW",
+            "summary": "UMENU_NEW",
+            "params": [
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "UMenu*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a menu.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_NEW_WITH_PARENT",
+            "summary": "UMENU_NEW_WITH_PARENT",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "UMenu*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates a menu.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_DELETE",
+            "summary": "UMENU_DELETE",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes a menu.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_TITLE",
+            "summary": "UMENU_TITLE",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns menu title.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_SET_TITLE",
+            "summary": "UMENU_SET_TITLE",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets menu title.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_ADD_ACTION",
+            "summary": "UMENU_ADD_ACTION",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds action.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_ADD_MENU",
+            "summary": "UMENU_ADD_MENU",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "submenu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds submenu.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_ADD_SEPARATOR",
+            "summary": "UMENU_ADD_SEPARATOR",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds separator.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_ACTION_COUNT",
+            "summary": "UMENU_ACTION_COUNT",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns action count.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_ACTION_AT",
+            "summary": "UMENU_ACTION_AT",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "index",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "UAction*",
+                "nullable": true,
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns action at index.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENU_CLEAR",
+            "summary": "UMENU_CLEAR",
+            "params": [
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Clears menu.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENUBAR_NEW",
+            "summary": "UMENUBAR_NEW",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UMenuBar*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates menu bar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENUBAR_DELETE",
+            "summary": "UMENUBAR_DELETE",
+            "params": [
+                {
+                    "name": "menubar",
+                    "type": "UMenuBar*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes menu bar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENUBAR_ADD_MENU",
+            "summary": "UMENUBAR_ADD_MENU",
+            "params": [
+                {
+                    "name": "menubar",
+                    "type": "UMenuBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "menu",
+                    "type": "UMenu*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds menu.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENUBAR_MENU_COUNT",
+            "summary": "UMENUBAR_MENU_COUNT",
+            "params": [
+                {
+                    "name": "menubar",
+                    "type": "UMenuBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns menu count.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMENUBAR_MENU_AT",
+            "summary": "UMENUBAR_MENU_AT",
+            "params": [
+                {
+                    "name": "menubar",
+                    "type": "UMenuBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "index",
+                    "type": "int32"
+                }
+            ],
+            "returns": {
+                "type": "UMenu*",
+                "nullable": true,
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns menu at index.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_NEW",
+            "summary": "UTOOLBAR_NEW",
+            "params": [
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "UToolBar*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates toolbar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_NEW_WITH_PARENT",
+            "summary": "UTOOLBAR_NEW_WITH_PARENT",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "UToolBar*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates toolbar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_DELETE",
+            "summary": "UTOOLBAR_DELETE",
+            "params": [
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes toolbar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_TITLE",
+            "summary": "UTOOLBAR_TITLE",
+            "params": [
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns title.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_SET_TITLE",
+            "summary": "UTOOLBAR_SET_TITLE",
+            "params": [
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets title.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_ADD_ACTION",
+            "summary": "UTOOLBAR_ADD_ACTION",
+            "params": [
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "action",
+                    "type": "UAction*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds action.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_ADD_WIDGET",
+            "summary": "UTOOLBAR_ADD_WIDGET",
+            "params": [
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds widget.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UTOOLBAR_ACTION_COUNT",
+            "summary": "UTOOLBAR_ACTION_COUNT",
+            "params": [
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns action count.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "USTATUSBAR_NEW",
+            "summary": "USTATUSBAR_NEW",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UStatusBar*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates status bar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "USTATUSBAR_DELETE",
+            "summary": "USTATUSBAR_DELETE",
+            "params": [
+                {
+                    "name": "statusbar",
+                    "type": "UStatusBar*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes status bar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "USTATUSBAR_SHOW_MESSAGE",
+            "summary": "USTATUSBAR_SHOW_MESSAGE",
+            "params": [
+                {
+                    "name": "statusbar",
+                    "type": "UStatusBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "message",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Shows message.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "USTATUSBAR_CURRENT_MESSAGE",
+            "summary": "USTATUSBAR_CURRENT_MESSAGE",
+            "params": [
+                {
+                    "name": "statusbar",
+                    "type": "UStatusBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns current message.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "USTATUSBAR_CLEAR_MESSAGE",
+            "summary": "USTATUSBAR_CLEAR_MESSAGE",
+            "params": [
+                {
+                    "name": "statusbar",
+                    "type": "UStatusBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Clears message.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_NEW",
+            "summary": "UMAINWINDOW_NEW",
+            "params": [],
+            "returns": {
+                "type": "UMainWindow*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Creates main window.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_DELETE",
+            "summary": "UMAINWINDOW_DELETE",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "transferred"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Deletes main window.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_SET_CENTRAL_WIDGET",
+            "summary": "UMAINWINDOW_SET_CENTRAL_WIDGET",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets central widget.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_CENTRAL_WIDGET",
+            "summary": "UMAINWINDOW_CENTRAL_WIDGET",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UWidget*",
+                "nullable": true,
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns central widget.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_MENU_BAR",
+            "summary": "UMAINWINDOW_MENU_BAR",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UMenuBar*",
+                "nullable": true,
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns menu bar, creating if needed.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_STATUS_BAR",
+            "summary": "UMAINWINDOW_STATUS_BAR",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UStatusBar*",
+                "nullable": true,
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns status bar, creating if needed.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_ADD_TOOL_BAR",
+            "summary": "UMAINWINDOW_ADD_TOOL_BAR",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "toolbar",
+                    "type": "UToolBar*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Adds toolbar.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_SET_WINDOW_TITLE",
+            "summary": "UMAINWINDOW_SET_WINDOW_TITLE",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Sets window title.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_WINDOW_TITLE",
+            "summary": "UMAINWINDOW_WINDOW_TITLE",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Returns window title.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
+        },
+        {
+            "name": "UMAINWINDOW_SHOW",
+            "summary": "UMAINWINDOW_SHOW",
+            "params": [
+                {
+                    "name": "window",
+                    "type": "UMainWindow*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "0.1.0",
+            "stability": "stable",
+            "semantics": "Shows main window.",
+            "tests": [
+                "t_utwidgets_phase5_basic"
+            ]
         }
     ],
     "signals": [
@@ -1090,6 +2686,36 @@
             "id": 2,
             "params": [],
             "argsStruct": "UPUSHBUTTON_TEXT_CHANGED_ARGS",
+            "emit": "direct",
+            "since": "0.1.0"
+        },
+        {
+            "name": "triggered",
+            "owner": "UAction",
+            "id": 1,
+            "params": [
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "argsStruct": "UACTION_TRIGGERED_ARGS",
+            "description": "Action triggered.",
+            "emit": "direct",
+            "since": "0.1.0"
+        },
+        {
+            "name": "toggled",
+            "owner": "UAction",
+            "id": 2,
+            "params": [
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "argsStruct": "UACTION_TOGGLED_ARGS",
+            "description": "Checkable action toggled.",
             "emit": "direct",
             "since": "0.1.0"
         }

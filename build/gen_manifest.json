@@ -3,27 +3,27 @@
   "schemaVersion": 1,
   "specs": {
     "pal": "sha256:9180a1996d166c9e3fba449f753de0b856e7a891973d1300a9b49bf04161ccc9",
-    "utcore": "sha256:0c5fe0a4f83415196211d2b33f7dbdb0075c45c5510f2db49c3f3622493042c9",
+    "utcore": "sha256:1c2d06c06de3c1a02ec53cffffe44286749191975e79ee763c030ed8e23ec146",
     "utgui": "sha256:a59b5b8a296a245c44f39a06dd2fec477d691b26dc2f3a8e356cf4e9e95893e5",
-    "utwidgets": "sha256:229704948e2a0f5fee8488606b270f305c0d084f9e6a59ee9805110d0dbc64bc"
+    "utwidgets": "sha256:3445f57b403e38dd74029dffb0489d838de80b784adf9b41260991236c654759"
   },
   "files": {
     "include/gen_pal_api.inc": "sha256:37b412e9fd041a86dc488363752ac84d2e7d89239ec911ae342996fc79e8e02a",
     "include/gen_pal_ids.inc": "sha256:ef27eef3561f427767842274ec949d369e12a301c7d6afcd668b5b3019f11ac8",
     "include/gen_pal_types.inc": "sha256:600caafe4102cd19faec15430ad152e934e716c0bb8eed09aaa472a8b1ee7bcf",
-    "include/gen_utcore_api.inc": "sha256:fb1b949ca3182d3ac4eec69e0ef9316c6a3ade29609c8de829d9cd262341890a",
-    "include/gen_utcore_ids.inc": "sha256:60c9fb2495df0e1d43d945f83df44be08f53dae617b3d0c4450c64b71048808d",
-    "include/gen_utcore_types.inc": "sha256:575234ab9e6eb323a01d47bc038a1da67b0e60c498cd8a9df5f89359e8e61229",
+    "include/gen_utcore_api.inc": "sha256:85b38b11812250e8838b2d17758d9c9e4b5bf788406f865127ef6e8194b42c77",
+    "include/gen_utcore_ids.inc": "sha256:cb43af2d7d172f70de9ae7da1d41dd7717262bf17f9072984dc5c883b43005d7",
+    "include/gen_utcore_types.inc": "sha256:0a0c6463ffacc045ede4fd6dc628556e74640c63eb8d3196eceaf0e63c11674a",
     "include/gen_utgui_api.inc": "sha256:45edd22f7db04bbbe5f26400d24b5ce5a4cccf5b7abb6ef24bcfa6989eb140cc",
     "include/gen_utgui_ids.inc": "sha256:d5958b129ec3022a1c23b6483ca7a7260dd16c6f11c496375862aaa61f13f6d1",
     "include/gen_utgui_types.inc": "sha256:f02824c6503bc8dea81d2327040bf94f4f7c76f83771d419262d9b09140ae3e6",
-    "include/gen_utwidgets_api.inc": "sha256:ef45183c6f5a7f9b9e965abbc1703e0841271094d189f2c774393c916d93dd73",
-    "include/gen_utwidgets_ids.inc": "sha256:a2ee3341908d98cfb7a4c515ea55436c4ac101d506c620b72862950d30d91224",
-    "include/gen_utwidgets_types.inc": "sha256:fbf0534aa29b899c895bd670f5afcd0927f12da1c521cfe03df06238ac25ff0c",
+    "include/gen_utwidgets_api.inc": "sha256:093a9c08905b367811d5eabae6030b7093b5b0d16b28a38e2ba7816335448c5e",
+    "include/gen_utwidgets_ids.inc": "sha256:5bbae5182cd2c86cb9e04040c5433e361f219f7ad57183b1684392eda0938433",
+    "include/gen_utwidgets_types.inc": "sha256:74ad43f984f0309724a7f9101e478ebced89aca779d1252a2e008fa3951a47e1",
     "src/pal/gen_pal_meta.pli": "sha256:a69e997fa580b5eb123d9c35b289ea92a50fe868b656d1e95b78354ad7db372b",
-    "src/utcore/gen_utcore_meta.pli": "sha256:92013ba1339b22478cfd9de41430b6a9a70a9fcf4800be04bcb68cf4775445b7",
-    "src/utcore/gen_utslots.pli": "sha256:1d1945fe100d87cc35e47b261c3a9185f4a0aea1a070590a8af756dcdd6919bb",
+    "src/utcore/gen_utcore_meta.pli": "sha256:921853b9f6dc31a48c76c714db36ebf265032b358a6a297b0518e449fd9b8afa",
+    "src/utcore/gen_utslots.pli": "sha256:375f84be060f8782996053c0c8ca5eede2333d4138353b817973f044a807da3d",
     "src/utgui/gen_utgui_meta.pli": "sha256:f12d70b34c5ac0f026806272ff4222ee7a5a24c92c1fa1f5bfe1113a8dec2ba5",
-    "src/utwidgets/gen_utwidgets_meta.pli": "sha256:0a77d81d143efac7869021a0e62d1ae377aa8a4e42fd8397d63fab680b21b078"
+    "src/utwidgets/gen_utwidgets_meta.pli": "sha256:8f1d06e7c3202a5f369430053328f3e98d35f8ef1206d60005fa3c626f612467"
   }
 }

@@ -6,6 +6,18 @@
 
 All spec-defined types, sorted by name.
 
+## UAction
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Menu/toolbar action.
+
+## UApplication
+
+**Module.** [utcore](utcore.md)  
+**Kind.** handle  
+Application and event loop.
+
 ## UBrush
 
 **Module.** [utgui](utgui.md)  
@@ -41,6 +53,24 @@ Text label.
 **Module.** [utwidgets](utwidgets.md)  
 **Kind.** handle  
 Abstract layout handle (box, grid, or form).
+
+## UMainWindow
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Main window.
+
+## UMenu
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Menu.
+
+## UMenuBar
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Menu bar.
 
 ## UObject
 
@@ -84,11 +114,23 @@ Rect template.
 **Kind.** value  
 Size template.
 
+## UStatusBar
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Status bar.
+
 ## UString
 
 **Module.** [utcore](utcore.md)  
 **Kind.** handle  
 UTF-8 byte string handle with an explicit byte length.
+
+## UToolBar
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Tool bar.
 
 ## UVariant
 

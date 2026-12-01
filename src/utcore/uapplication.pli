@@ -1,0 +1,75 @@
+/* utcore/uapplication.pli — Application and event loop. */
+uapplication_pkg: package exports(uapplication_new, uapplication_delete,
+    uapplication_exec, uapplication_quit, uapplication_process_events);
+
+  dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
+  dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+
+  uapplication_new: procedure() returns(pointer);
+    dcl h pointer;
+    dcl 1 ua based(h),
+        2 tag fixed bin(31),
+        2 quit fixed bin(31);
+    allocate ua set(h);
+    ua.tag = 4;
+    ua.quit = 0;
+    return(h);
+  end uapplication_new;
+
+  uapplication_delete: procedure(app);
+    dcl app pointer;
+    dcl 1 ua based(app),
+        2 tag fixed bin(31),
+        2 quit fixed bin(31);
+    if app ^= null() then free ua;
+  end uapplication_delete;
+
+  uapplication_quit: procedure(app);
+    dcl app pointer;
+    dcl 1 ua based(app),
+        2 tag fixed bin(31),
+        2 quit fixed bin(31);
+    if app ^= null() then ua.quit = 1;
+  end uapplication_quit;
+
+  uapplication_process_events: procedure(app, timeout) returns(fixed bin(31));
+    dcl app pointer;
+    dcl timeout fixed bin(31);
+    dcl 1 ua based(app),
+        2 tag fixed bin(31),
+        2 quit fixed bin(31);
+    dcl buf char(64);
+    dcl ptr pointer;
+    dcl rc fixed bin(31);
+    dcl count fixed bin(31);
+
+    if app = null() then return(0);
+    ptr = addr(buf);
+    count = 0;
+    rc = pal_poll_event(ptr);
+    do while (rc = 1);
+      count = count + 1;
+      rc = pal_poll_event(ptr);
+    end;
+    if count = 0 & timeout > 0 then do;
+      rc = pal_wait_event(ptr, timeout);
+      if rc = 1 then count = 1;
+    end;
+    return(count);
+  end uapplication_process_events;
+
+  uapplication_exec: procedure(app) returns(fixed bin(31));
+    dcl app pointer;
+    dcl 1 ua based(app),
+        2 tag fixed bin(31),
+        2 quit fixed bin(31);
+    if app = null() then return(-1);
+    if ua.quit = 1 then return(0);
+    ua.quit = 0;
+    do while (ua.quit = 0);
+      call uapplication_process_events(app, 0);
+    end;
+    return(0);
+  end uapplication_exec;
+
+end uapplication_pkg;

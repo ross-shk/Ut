@@ -16,3 +16,7 @@ Owns base widget, push buttons, and labels. Depends on utcore and utgui.
 ## Phase 4
 - Layouts are implemented in `uwidget.pli`: `UBOXLAYOUT_NEW`, `UGRIDLAYOUT_NEW`, `UFORMLAYOUT_NEW`, `ULAYOUT_*`, and `UGRIDLAYOUT_ADD_WIDGET`.
 - External entry declarations do not support optional parameters in this compiler; layout constructors and add-widget calls use the required signatures documented in the spec.
+
+## Phase 5
+- Application, actions, menus, menu bars, toolbars, status bars, and main windows implemented in `uwidget.pli`/`uapplication.pli`.
+- Main-window owned menus, status bars, and toolbars are cleaned up by `UWIDGET_DELETE`.
