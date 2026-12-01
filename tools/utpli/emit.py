@@ -58,11 +58,60 @@ def md_header(spec_rel: str, spec_sha: str, gen_sha: str) -> list[str]:
     ]
 
 
+
+KEYWORDS = set("package exports procedure returns dcl declare static initial based external options linkage system entry pointer ptr fixed bin float char varying bit decimal picture pic recursive reorder if then else do end while to by select when otherwise begin on error revert return null addr substr length max min allocate free like unaligned aligned controlled automatic variable call set leave iterate goto put list skip get read write open close oncode onfile onkey".split())
+
+def _lower_line(line: str) -> str:
+    # preserve preprocessor directives
+    if line.lstrip().startswith("%"):
+        return line
+    out = []
+    i = 0
+    L = len(line)
+    in_str = False
+    in_cmt = False
+    while i < L:
+        if in_cmt:
+            idx = line.find("*/", i)
+            if idx == -1:
+                out.append(line[i:]); i = L
+            else:
+                out.append(line[i:idx+2]); i = idx+2; in_cmt = False
+            continue
+        if in_str:
+            j = i
+            while j < L:
+                if line[j] == "'":
+                    if j+1 < L and line[j+1] == "'":
+                        j += 2; continue
+                    break
+                j += 1
+            out.append(line[i:j+1] if j < L else line[i:])
+            i = j+1 if j < L else L
+            in_str = False
+            continue
+        if i+1 < L and line[i:i+2] == "/*":
+            in_cmt = True
+            out.append("/*"); i += 2; continue
+        if line[i] == "'":
+            in_str = True
+            out.append("'"); i += 1; continue
+        if line[i].isalpha() or line[i] == "_":
+            j = i
+            while j < L and (line[j].isalnum() or line[j] == "_"):
+                j += 1
+            tok = line[i:j]
+            out.append(tok.lower() if tok.lower() in KEYWORDS else tok)
+            i = j
+            continue
+        out.append(line[i]); i += 1
+    return "".join(out)
+
 def _content(lines: list[str]) -> bytes:
     """Render lines with the mandatory leading space (PL/I column 2), LF endings."""
     out = []
     for line in lines:
-        out.append(" " + line if line else "")
+        out.append(" " + _lower_line(line) if line else "")
     return ("\n".join(out) + "\n").encode("utf-8")
 
 

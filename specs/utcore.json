@@ -4,7 +4,12 @@
   "version": "0.1.0",
   "description": "Core object model, strings, value types, signals, and memory counters.",
   "dependencies": [],
-  "platforms": ["linux", "macos", "windows", "headless"],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
   "types": [
     {
       "name": "UObject",
@@ -28,10 +33,25 @@
       "name": "UPoint",
       "kind": "value",
       "fields": [
-        { "name": "x", "type": "int32" },
-        { "name": "y", "type": "int32" }
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        }
       ],
       "description": "Integer 2D point template.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UVariant",
+      "kind": "handle",
+      "tag": 3,
+      "destructor": "UVARIANT_DELETE",
+      "parentOwned": false,
+      "description": "Tagged value container.",
       "since": "0.1.0"
     }
   ],
@@ -41,173 +61,901 @@
       "summary": "Create a UObject.",
       "description": "The first utcore exemplar: spec, generated declarations, implementation, and test.",
       "params": [
-        { "name": "parent", "type": "UObject*", "nullable": true, "ownership": "borrowed", "description": "Parent object, or NULL() for a root object." }
+        {
+          "name": "parent",
+          "type": "UObject*",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "Parent object, or NULL() for a root object."
+        }
       ],
-      "returns": { "type": "UObject*", "nullable": true, "ownership": "owned", "description": "New object, or NULL() on allocation failure; delete a non-null result with UOBJECT_DELETE." },
-      "errors": [{ "code": "UERR_OUT_OF_MEMORY", "description": "Allocation failed; returns NULL()." }],
+      "returns": {
+        "type": "UObject*",
+        "nullable": true,
+        "ownership": "owned",
+        "description": "New object, or NULL() on allocation failure; delete a non-null result with UOBJECT_DELETE."
+      },
+      "errors": [
+        {
+          "code": "UERR_OUT_OF_MEMORY",
+          "description": "Allocation failed; returns NULL()."
+        }
+      ],
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Allocates a UObject with tag UOBJ_TAG_OBJECT and an empty objectName. If parent is non-null, appends the object to the parent's child list; the parent owns it. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
-      "preconditions": ["parent is NULL() or a valid UObject handle."],
-      "postconditions": ["If non-null, UOBJECT_TAG(result) = UOBJ_TAG_OBJECT.", "If parent is non-null, the result is linked as a child of parent."],
+      "preconditions": [
+        "parent is NULL() or a valid UObject handle."
+      ],
+      "postconditions": [
+        "If non-null, UOBJECT_TAG(result) = UOBJ_TAG_OBJECT.",
+        "If parent is non-null, the result is linked as a child of parent."
+      ],
       "reentrant": true,
-      "tests": ["t_utcore_uobject_new"],
-      "examples": ["examples/uobject_basic.pli"],
+      "tests": [
+        "t_utcore_uobject_new"
+      ],
+      "examples": [
+        "examples/uobject_basic.pli"
+      ],
       "complexity": "O(n) in the parent's child count."
     },
     {
       "name": "UOBJECT_DELETE",
       "summary": "Delete an object and its children.",
       "params": [
-        { "name": "object", "type": "UObject*", "nullable": false, "ownership": "transferred", "description": "Object to delete." }
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "transferred",
+          "description": "Object to delete."
+        }
       ],
-      "returns": { "type": "void" },
+      "returns": {
+        "type": "void"
+      },
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Deletes children first, frees every connection and its slot, detaches the object from its parent, and frees the block. NULL() is a no-op in the v1 scaffold. After this call every borrowed pointer into the object is invalid.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "UOBJECT_TAG",
       "summary": "Return the object's type tag.",
       "params": [
-        { "name": "object", "type": "UObject*", "nullable": false, "ownership": "borrowed" }
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
       ],
-      "returns": { "type": "int32" },
+      "returns": {
+        "type": "int32"
+      },
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Returns UOBJ_TAG_OBJECT for a UObject and subclass tags for derived handles. Returns 0 if object is NULL().",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "UOBJECT_CONNECT",
       "summary": "Connect a signal to a callback.",
       "params": [
-        { "name": "sender", "type": "UObject*", "nullable": false, "ownership": "borrowed" },
-        { "name": "signal_id", "type": "int32" },
-        { "name": "receiver", "type": "UObject*", "nullable": false, "ownership": "borrowed" },
-        { "name": "callback", "type": "callback:USLOT", "description": "ENTRY(receiver, sender, args) callback; must be a package-level or external procedure." }
+        {
+          "name": "sender",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "signal_id",
+          "type": "int32"
+        },
+        {
+          "name": "receiver",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "callback",
+          "type": "callback:USLOT",
+          "description": "ENTRY(receiver, sender, args) callback; must be a package-level or external procedure."
+        }
       ],
-      "returns": { "type": "int32" },
-      "errors": [{ "code": "UERR_NO_SLOT", "description": "The global slot pool is exhausted." }],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [
+        {
+          "code": "UERR_NO_SLOT",
+          "description": "The global slot pool is exhausted."
+        }
+      ],
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Allocates a slot from the generated scalar slot pool, stores the callback, and prepends a connection node to sender. Returns UERR_NONE or UERR_NO_SLOT. The callback may re-enter the API; emit saves the next connection pointer before invoking it.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "UOBJECT_EMIT",
       "summary": "Emit a signal to connected receivers.",
       "params": [
-        { "name": "sender", "type": "UObject*", "nullable": false, "ownership": "borrowed" },
-        { "name": "signal_id", "type": "int32" },
-        { "name": "args", "type": "pointer", "nullable": true, "ownership": "borrowed", "description": "Borrowed args-template overlay, valid for the duration of the call." }
+        {
+          "name": "sender",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "signal_id",
+          "type": "int32"
+        },
+        {
+          "name": "args",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "Borrowed args-template overlay, valid for the duration of the call."
+        }
       ],
-      "returns": { "type": "void" },
+      "returns": {
+        "type": "void"
+      },
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Invokes every connection whose signal ID matches, in reverse insertion order. The saved-next rule makes self-disconnect during a callback safe. Receivers are borrowed and must not be deleted by the callback.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "UOBJECT_OBJECT_NAME",
       "summary": "Return the object name.",
       "params": [
-        { "name": "object", "type": "UObject*", "nullable": false, "ownership": "borrowed" }
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
       ],
-      "returns": { "type": "string", "ownership": "borrowed", "description": "UTF-8 object name, valid until the next mutation." },
+      "returns": {
+        "type": "string",
+        "ownership": "borrowed",
+        "description": "UTF-8 object name, valid until the next mutation."
+      },
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Returns a borrowed UTF-8 view of objectName. The caller must copy it to retain it after UOBJECT_SET_OBJECT_NAME or UOBJECT_DELETE.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "UOBJECT_SET_OBJECT_NAME",
       "summary": "Set the object name.",
       "params": [
-        { "name": "object", "type": "UObject*", "nullable": false, "ownership": "borrowed" },
-        { "name": "name", "type": "string", "ownership": "borrowed", "description": "UTF-8 name; copied by the callee." }
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "ownership": "borrowed",
+          "description": "UTF-8 name; copied by the callee."
+        }
       ],
-      "returns": { "type": "int32" },
+      "returns": {
+        "type": "int32"
+      },
       "thread": "gui",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Copies name into the object's fixed-size field (truncated at 63 bytes) and returns UERR_NONE. No notify signal is defined for objectName in v1.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "USTRING_FROM_UTF8",
       "summary": "Create a string from UTF-8 bytes.",
       "description": "The second utcore exemplar: byte-counted strings, ownership, and a nullable constructor.",
       "params": [
-        { "name": "text", "type": "string", "ownership": "borrowed", "description": "UTF-8 bytes, including embedded NULs." }
+        {
+          "name": "text",
+          "type": "string",
+          "ownership": "borrowed",
+          "description": "UTF-8 bytes, including embedded NULs."
+        }
       ],
-      "returns": { "type": "UString*", "nullable": true, "ownership": "owned", "description": "New string, or NULL() on allocation failure; delete with USTRING_DELETE." },
-      "errors": [{ "code": "UERR_OUT_OF_MEMORY", "description": "Allocation failed; returns NULL()." }],
+      "returns": {
+        "type": "UString*",
+        "nullable": true,
+        "ownership": "owned",
+        "description": "New string, or NULL() on allocation failure; delete with USTRING_DELETE."
+      },
+      "errors": [
+        {
+          "code": "UERR_OUT_OF_MEMORY",
+          "description": "Allocation failed; returns NULL()."
+        }
+      ],
       "thread": "any",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Copies the bytes into a heap handle and records the byte count. USTRING_LENGTH returns that byte count. Returns NULL() on allocation failure. The caller owns a non-null result and must delete it with USTRING_DELETE.",
-      "tests": ["t_utcore_ustring_from_utf8"],
-      "examples": ["examples/ustring_basic.pli"],
+      "tests": [
+        "t_utcore_ustring_from_utf8"
+      ],
+      "examples": [
+        "examples/ustring_basic.pli"
+      ],
       "complexity": "O(n) in the byte length."
     },
     {
       "name": "USTRING_DELETE",
       "summary": "Delete a string handle.",
       "params": [
-        { "name": "string", "type": "UString*", "nullable": false, "ownership": "transferred" }
+        {
+          "name": "string",
+          "type": "UString*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
       ],
-      "returns": { "type": "void" },
+      "returns": {
+        "type": "void"
+      },
       "thread": "any",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Frees the string handle. All borrowed views of its bytes become invalid.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "USTRING_LENGTH",
       "summary": "Return the byte length of a string.",
       "params": [
-        { "name": "string", "type": "UString*", "nullable": false, "ownership": "borrowed" }
+        {
+          "name": "string",
+          "type": "UString*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
       ],
-      "returns": { "type": "int32" },
+      "returns": {
+        "type": "int32"
+      },
       "thread": "any",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Returns the recorded UTF-8 byte count, not the character count. Returns 0 for NULL().",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
     },
     {
       "name": "USTRING_COPY_TO",
       "summary": "Copy string bytes into a caller buffer.",
       "params": [
-        { "name": "string", "type": "UString*", "nullable": false, "ownership": "borrowed" },
-        { "name": "buffer", "type": "string", "ownership": "borrowed", "description": "Caller-owned varying character buffer; receives the bytes." }
+        {
+          "name": "string",
+          "type": "UString*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "buffer",
+          "type": "string",
+          "ownership": "borrowed",
+          "description": "Caller-owned varying character buffer; receives the bytes."
+        }
       ],
-      "returns": { "type": "void" },
+      "returns": {
+        "type": "void"
+      },
       "thread": "any",
-      "platforms": ["linux", "macos", "windows", "headless"],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Copies all recorded bytes into buffer, truncating at the buffer's declared maximum length. Embedded NULs are preserved.",
-      "tests": ["t_utcore_basic"]
+      "tests": [
+        "t_utcore_basic"
+      ]
+    },
+    {
+      "name": "UOBJECT_PARENT",
+      "summary": "Return the parent of an object.",
+      "params": [
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Object."
+        }
+      ],
+      "returns": {
+        "type": "UObject*",
+        "nullable": true,
+        "ownership": "borrowed",
+        "description": "Parent or NULL()."
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns the parent handle, or NULL() for a root object.",
+      "tests": [
+        "t_utcore_uobject_new"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UOBJECT_SET_PARENT",
+      "summary": "Reparent an object.",
+      "params": [
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Object."
+        },
+        {
+          "name": "parent",
+          "type": "UObject*",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "New parent or NULL()."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UERR_NONE on success."
+      },
+      "errors": [
+        {
+          "code": "UERR_INVALID_ARGUMENT",
+          "description": "object is NULL()."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Removes object from its current parent's child list and appends it to the new parent's child list. Passing NULL() makes it a root object.",
+      "tests": [
+        "t_utcore_uobject_new"
+      ],
+      "complexity": "O(n)"
+    },
+    {
+      "name": "UOBJECT_DISCONNECT",
+      "summary": "Disconnect matching connections.",
+      "params": [
+        {
+          "name": "sender",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Sender."
+        },
+        {
+          "name": "signal_id",
+          "type": "int32",
+          "description": "Signal id; 0 means any."
+        },
+        {
+          "name": "receiver",
+          "type": "UObject*",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "Receiver or NULL() for any."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UERR_NONE."
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Removes connections from sender whose signal matches and receiver matches, freeing their slots.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(n)"
+    },
+    {
+      "name": "UOBJECT_DISCONNECT_ALL",
+      "summary": "Disconnect all connections involving an object.",
+      "params": [
+        {
+          "name": "object",
+          "type": "UObject*",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Object."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Removes every connection where object is sender or receiver and frees slots.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(n)"
+    },
+    {
+      "name": "UERROR_LAST",
+      "summary": "Return last error code for current thread.",
+      "params": [],
+      "returns": {
+        "type": "int32",
+        "description": "Last error code."
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns the last error set on the GUI thread.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UERROR_SET",
+      "summary": "Set last error code.",
+      "params": [
+        {
+          "name": "code",
+          "type": "int32",
+          "description": "Error code."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Records the error code for the current thread.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UERROR_TEXT",
+      "summary": "Human-readable text for an error code.",
+      "params": [
+        {
+          "name": "code",
+          "type": "int32",
+          "description": "Error code."
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Static text."
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns a static UTF-8 description.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UMEM_STATS",
+      "summary": "Return live object/byte counters.",
+      "params": [
+        {
+          "name": "live_objects",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "Out: live objects."
+        },
+        {
+          "name": "live_bytes",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "Out: live bytes."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Writes current counters to out-params if non-null.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_NEW_INT",
+      "summary": "Create an int variant.",
+      "params": [
+        {
+          "name": "value",
+          "type": "int32",
+          "description": "Value."
+        }
+      ],
+      "returns": {
+        "type": "UVariant*",
+        "nullable": true,
+        "ownership": "owned",
+        "description": "Variant or NULL()."
+      },
+      "errors": [
+        {
+          "code": "UERR_OUT_OF_MEMORY",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Allocates a variant holding an int32.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_NEW_FLOAT",
+      "summary": "Create a float variant.",
+      "params": [
+        {
+          "name": "value",
+          "type": "float64",
+          "description": "Value."
+        }
+      ],
+      "returns": {
+        "type": "UVariant*",
+        "nullable": true,
+        "ownership": "owned",
+        "description": "Variant or NULL()."
+      },
+      "errors": [
+        {
+          "code": "UERR_OUT_OF_MEMORY",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Allocates a variant holding a float64.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_NEW_BOOL",
+      "summary": "Create a bool variant.",
+      "params": [
+        {
+          "name": "value",
+          "type": "bool",
+          "description": "Value."
+        }
+      ],
+      "returns": {
+        "type": "UVariant*",
+        "nullable": true,
+        "ownership": "owned",
+        "description": "Variant or NULL()."
+      },
+      "errors": [
+        {
+          "code": "UERR_OUT_OF_MEMORY",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Allocates a variant holding a bool.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_NEW_STRING",
+      "summary": "Create a string variant.",
+      "params": [
+        {
+          "name": "value",
+          "type": "UString*",
+          "nullable": true,
+          "ownership": "borrowed",
+          "description": "String handle."
+        }
+      ],
+      "returns": {
+        "type": "UVariant*",
+        "nullable": true,
+        "ownership": "owned",
+        "description": "Variant or NULL()."
+      },
+      "errors": [
+        {
+          "code": "UERR_OUT_OF_MEMORY",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Allocates a variant holding a borrowed string handle.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_TYPE",
+      "summary": "Return variant type tag.",
+      "params": [
+        {
+          "name": "variant",
+          "type": "UVariant*",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Variant."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "0=none,1=int,2=float,3=bool,4=string,5=pointer."
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns the stored type tag.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_INT",
+      "summary": "Return int value.",
+      "params": [
+        {
+          "name": "variant",
+          "type": "UVariant*",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Variant."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "Stored int or 0."
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Returns the stored int if type is int.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UVARIANT_DELETE",
+      "summary": "Delete a variant.",
+      "params": [
+        {
+          "name": "variant",
+          "type": "UVariant*",
+          "nullable": false,
+          "ownership": "transferred",
+          "description": "Variant."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Frees the variant; does not free borrowed string.",
+      "tests": [
+        "t_utcore_basic"
+      ],
+      "complexity": "O(1)"
     }
   ],
   "signals": [
@@ -216,7 +964,12 @@
       "owner": "UObject",
       "id": 1,
       "params": [
-        { "name": "object", "type": "UObject*", "ownership": "borrowed", "description": "Object being destroyed; valid only during the callback." }
+        {
+          "name": "object",
+          "type": "UObject*",
+          "ownership": "borrowed",
+          "description": "Object being destroyed; valid only during the callback."
+        }
       ],
       "argsStruct": "UOBJECT_DESTROYED_ARGS",
       "emit": "direct",
@@ -239,14 +992,41 @@
     }
   ],
   "constants": [
-    { "name": "UERR_NONE", "type": "int32", "value": 0, "description": "No error." },
-    { "name": "UERR_OUT_OF_MEMORY", "type": "int32", "value": -1, "description": "Allocation failed." },
-    { "name": "UERR_INVALID_ARGUMENT", "type": "int32", "value": -3, "description": "Invalid handle or argument." },
-    { "name": "UERR_NO_SLOT", "type": "int32", "value": -4, "description": "Slot pool exhausted." }
+    {
+      "name": "UERR_NONE",
+      "type": "int32",
+      "value": 0,
+      "description": "No error."
+    },
+    {
+      "name": "UERR_OUT_OF_MEMORY",
+      "type": "int32",
+      "value": -1,
+      "description": "Allocation failed."
+    },
+    {
+      "name": "UERR_INVALID_ARGUMENT",
+      "type": "int32",
+      "value": -3,
+      "description": "Invalid handle or argument."
+    },
+    {
+      "name": "UERR_NO_SLOT",
+      "type": "int32",
+      "value": -4,
+      "description": "Slot pool exhausted."
+    }
   ],
-  "link": { "linux": [], "macos": [], "windows": [], "headless": [] },
+  "link": {
+    "linux": [],
+    "macos": [],
+    "windows": [],
+    "headless": []
+  },
   "include": "include/utpli.inc",
-  "owners": ["utcore"],
+  "owners": [
+    "utcore"
+  ],
   "generated": [
     "include/gen_utcore_ids.inc",
     "include/gen_utcore_api.inc",

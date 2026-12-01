@@ -1,0 +1,17 @@
+/* utcore/umem.pli — memory counters. Owner: utcore. */
+UMEM: package exports(UMEM_STATS);
+
+  dcl UMEM_LIVE_OBJECTS fixed bin(31) static initial(0);
+  dcl UMEM_LIVE_BYTES fixed bin(31) static initial(0);
+
+  UMEM_STATS: procedure(LIVE_OBJECTS, LIVE_BYTES);
+    dcl LIVE_OBJECTS pointer;
+    dcl LIVE_BYTES pointer;
+    dcl LO fixed bin(31) based(LIVE_OBJECTS);
+    dcl LB fixed bin(31) based(LIVE_BYTES);
+
+    if LIVE_OBJECTS ^= null() then LO = UMEM_LIVE_OBJECTS;
+    if LIVE_BYTES ^= null() then LB = UMEM_LIVE_BYTES;
+  end UMEM_STATS;
+
+end UMEM;

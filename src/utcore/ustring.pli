@@ -1,53 +1,53 @@
 /* utcore/ustring.pli — UTF-8 byte strings with explicit byte counts.
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ustring_*.pli. */
-USTRING: PACKAGE EXPORTS(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
+USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
     USTRING_COPY_TO);
 
-  USTRING_FROM_UTF8: PROCEDURE(TEXT) RETURNS(POINTER);
-    DCL TEXT CHAR(*) VARYING;
-    DCL H POINTER;
-    DCL 1 USTR BASED(H),
-        2 TAG FIXED BIN(31),
-        2 BYTE_COUNT FIXED BIN(31),
-        2 DATA CHAR(1024) VARYING;
+  USTRING_FROM_UTF8: procedure(TEXT) returns(pointer);
+    dcl TEXT char(*) varying;
+    dcl H pointer;
+    dcl 1 USTR based(H),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
 
-    ALLOCATE USTR SET(H);
+    allocate USTR set(H);
     USTR.TAG = 2;
     USTR.DATA = TEXT;
-    USTR.BYTE_COUNT = LENGTH(TEXT);
-    RETURN(H);
-  END USTRING_FROM_UTF8;
+    USTR.BYTE_COUNT = length(TEXT);
+    return(H);
+  end USTRING_FROM_UTF8;
 
-  USTRING_DELETE: PROCEDURE(S);
-    DCL S POINTER;
-    DCL 1 USTR BASED(S),
-        2 TAG FIXED BIN(31),
-        2 BYTE_COUNT FIXED BIN(31),
-        2 DATA CHAR(1024) VARYING;
+  USTRING_DELETE: procedure(S);
+    dcl S pointer;
+    dcl 1 USTR based(S),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
 
-    IF S ^= NULL() THEN FREE USTR;
-  END USTRING_DELETE;
+    if S ^= null() then free USTR;
+  end USTRING_DELETE;
 
-  USTRING_LENGTH: PROCEDURE(S) RETURNS(FIXED BIN(31));
-    DCL S POINTER;
-    DCL 1 USTR BASED(S),
-        2 TAG FIXED BIN(31),
-        2 BYTE_COUNT FIXED BIN(31),
-        2 DATA CHAR(1024) VARYING;
+  USTRING_LENGTH: procedure(S) returns(fixed bin(31));
+    dcl S pointer;
+    dcl 1 USTR based(S),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
 
-    IF S = NULL() THEN RETURN(0);
-    RETURN(USTR.BYTE_COUNT);
-  END USTRING_LENGTH;
+    if S = null() then return(0);
+    return(USTR.BYTE_COUNT);
+  end USTRING_LENGTH;
 
-  USTRING_COPY_TO: PROCEDURE(S, BUFFER);
-    DCL S POINTER;
-    DCL BUFFER CHAR(*) VARYING;
-    DCL 1 USTR BASED(S),
-        2 TAG FIXED BIN(31),
-        2 BYTE_COUNT FIXED BIN(31),
-        2 DATA CHAR(1024) VARYING;
+  USTRING_COPY_TO: procedure(S, BUFFER);
+    dcl S pointer;
+    dcl BUFFER char(*) varying;
+    dcl 1 USTR based(S),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
 
-    IF S ^= NULL() THEN BUFFER = USTR.DATA;
-  END USTRING_COPY_TO;
+    if S ^= null() then BUFFER = USTR.DATA;
+  end USTRING_COPY_TO;
 
-END USTRING;
+end USTRING;

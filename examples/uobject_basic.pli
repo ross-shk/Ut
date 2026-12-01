@@ -1,19 +1,19 @@
 /* uobject_basic.pli — generated-IDs/API consumer example.
    Build: python3 tools/build.py --examples, or see ci/check.sh. */
-UOBJECT_BASIC: PROCEDURE OPTIONS(MAIN);
+UOBJECT_BASIC: procedure options(MAIN);
   %XINCLUDE 'gen_utcore_ids.inc';
   %XINCLUDE 'gen_utcore_api.inc';
-  DCL H POINTER;
+  dcl H pointer;
 
-  H = UOBJECT_NEW(NULL());
-  IF H = NULL() THEN DO;
-    PUT SKIP LIST('FAIL uobject_basic: allocation');
+  H = UOBJECT_NEW(null());
+  if H = null() then do;
+    put skip list('FAIL uobject_basic: allocation');
     STOP;
-  END;
-  IF UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT THEN DO;
-    PUT SKIP LIST('FAIL uobject_basic: tag');
+  end;
+  if UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT then do;
+    put skip list('FAIL uobject_basic: tag');
     STOP;
-  END;
-  CALL UOBJECT_DELETE(H);
-  PUT SKIP LIST('PASS uobject_basic');
-END UOBJECT_BASIC;
+  end;
+  call UOBJECT_DELETE(H);
+  put skip list('PASS uobject_basic');
+end UOBJECT_BASIC;

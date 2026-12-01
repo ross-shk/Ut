@@ -1,64 +1,64 @@
 /* t_pal_basic.pli — headless PAL contract smoke test.
    Spec: specs/pal.json. Prints PASS t_pal_basic on success. */
-T_PAL_BASIC: PROCEDURE OPTIONS(MAIN);
-  DCL PAL_INIT ENTRY() RETURNS(FIXED BIN(31)) EXTERNAL;
-  DCL PAL_CREATE_WINDOW ENTRY(CHAR(*) VARYING, FIXED BIN(31), FIXED BIN(31),
-      FIXED BIN(31)) RETURNS(POINTER) EXTERNAL;
-  DCL PAL_SHOW_WINDOW ENTRY(POINTER) EXTERNAL;
-  DCL PAL_HIDE_WINDOW ENTRY(POINTER) EXTERNAL;
-  DCL PAL_SET_TITLE ENTRY(POINTER, CHAR(*) VARYING) EXTERNAL;
-  DCL PAL_PRESENT ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31),
-      POINTER) EXTERNAL;
-  DCL PAL_POLL_EVENT ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
-  DCL PAL_WAIT_EVENT ENTRY(POINTER, FIXED BIN(31)) RETURNS(FIXED BIN(31)) EXTERNAL;
-  DCL PAL_NOW_MS ENTRY() RETURNS(FIXED BIN(63)) EXTERNAL;
-  DCL PAL_QUIT ENTRY() EXTERNAL;
-  DCL PAL_DESTROY_WINDOW ENTRY(POINTER) EXTERNAL;
-  DCL PAL_TEXT_MEASURE ENTRY(CHAR(*) VARYING, FIXED BIN(31))
-      RETURNS(FIXED BIN(31)) EXTERNAL;
-  DCL PAL_TEXT_DRAW ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31),
-      CHAR(*) VARYING, FIXED BIN(31), FIXED BIN(31)) EXTERNAL;
-  DCL W POINTER;
-  DCL EV POINTER;
-  DCL RC FIXED BIN(31);
-  DCL PIXELS CHAR(16);
+T_PAL_BASIC: procedure options(MAIN);
+  dcl PAL_INIT entry() returns(fixed bin(31)) external;
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31),
+      fixed bin(31)) returns(pointer) external;
+  dcl PAL_SHOW_WINDOW entry(pointer) external;
+  dcl PAL_HIDE_WINDOW entry(pointer) external;
+  dcl PAL_SET_TITLE entry(pointer, char(*) varying) external;
+  dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+      pointer) external;
+  dcl PAL_POLL_EVENT entry(pointer) returns(fixed bin(31)) external;
+  dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl PAL_QUIT entry() external;
+  dcl PAL_DESTROY_WINDOW entry(pointer) external;
+  dcl PAL_TEXT_MEASURE entry(char(*) varying, fixed bin(31))
+      returns(fixed bin(31)) external;
+  dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+      char(*) varying, fixed bin(31), fixed bin(31)) external;
+  dcl W pointer;
+  dcl EV pointer;
+  dcl RC fixed bin(31);
+  dcl PIXELS char(16);
 
-  ON ERROR BEGIN;
-    PUT SKIP LIST('FAIL t_pal_basic: unexpected condition');
+  on error begin;
+    put skip list('FAIL t_pal_basic: unexpected condition');
     STOP;
-  END;
+  end;
 
-  IF PAL_INIT() ^= 0 THEN DO;
-    PUT SKIP LIST('FAIL t_pal_basic: init');
+  if PAL_INIT() ^= 0 then do;
+    put skip list('FAIL t_pal_basic: init');
     STOP;
-  END;
+  end;
   W = PAL_CREATE_WINDOW('hello', 64, 32, 1);
-  IF W = NULL() THEN DO;
-    PUT SKIP LIST('FAIL t_pal_basic: create window');
+  if W = null() then do;
+    put skip list('FAIL t_pal_basic: create window');
     STOP;
-  END;
-  CALL PAL_SHOW_WINDOW(W);
-  CALL PAL_SET_TITLE(W, 'ut');
-  CALL PAL_PRESENT(ADDR(PIXELS), 2, 2, 2, W);
-  IF PAL_POLL_EVENT(EV) ^= 0 THEN DO;
-    PUT SKIP LIST('FAIL t_pal_basic: poll');
+  end;
+  call PAL_SHOW_WINDOW(W);
+  call PAL_SET_TITLE(W, 'ut');
+  call PAL_PRESENT(addr(PIXELS), 2, 2, 2, W);
+  if PAL_POLL_EVENT(EV) ^= 0 then do;
+    put skip list('FAIL t_pal_basic: poll');
     STOP;
-  END;
-  IF PAL_WAIT_EVENT(EV, 0) ^= 0 THEN DO;
-    PUT SKIP LIST('FAIL t_pal_basic: wait');
+  end;
+  if PAL_WAIT_EVENT(EV, 0) ^= 0 then do;
+    put skip list('FAIL t_pal_basic: wait');
     STOP;
-  END;
-  IF PAL_NOW_MS() < 0 THEN DO;
-    PUT SKIP LIST('FAIL t_pal_basic: clock');
+  end;
+  if PAL_NOW_MS() < 0 then do;
+    put skip list('FAIL t_pal_basic: clock');
     STOP;
-  END;
-  IF PAL_TEXT_MEASURE('abc', 10) <= 0 THEN DO;
-    PUT SKIP LIST('FAIL t_pal_basic: measure');
+  end;
+  if PAL_TEXT_MEASURE('abc', 10) <= 0 then do;
+    put skip list('FAIL t_pal_basic: measure');
     STOP;
-  END;
-  CALL PAL_TEXT_DRAW(ADDR(PIXELS), 2, 2, 2, 'a', 0, 0);
-  CALL PAL_HIDE_WINDOW(W);
-  CALL PAL_DESTROY_WINDOW(W);
-  CALL PAL_QUIT();
-  PUT SKIP LIST('PASS t_pal_basic');
-END T_PAL_BASIC;
+  end;
+  call PAL_TEXT_DRAW(addr(PIXELS), 2, 2, 2, 'a', 0, 0);
+  call PAL_HIDE_WINDOW(W);
+  call PAL_DESTROY_WINDOW(W);
+  call PAL_QUIT();
+  put skip list('PASS t_pal_basic');
+end T_PAL_BASIC;

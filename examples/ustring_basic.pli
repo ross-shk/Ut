@@ -1,16 +1,16 @@
 /* ustring_basic.pli — byte-counted UTF-8 string example using generated declarations. */
-USTRING_BASIC: PROCEDURE OPTIONS(MAIN);
+USTRING_BASIC: procedure options(MAIN);
   %XINCLUDE 'gen_utcore_ids.inc';
   %XINCLUDE 'gen_utcore_api.inc';
-  DCL S POINTER;
-  DCL BUF CHAR(64) VARYING;
+  dcl S pointer;
+  dcl BUF char(64) varying;
 
   S = USTRING_FROM_UTF8('hello ut');
-  IF S = NULL() OR USTRING_LENGTH(S) ^= 8 THEN DO;
-    PUT SKIP LIST('FAIL ustring_basic');
+  if S = null() OR USTRING_LENGTH(S) ^= 8 then do;
+    put skip list('FAIL ustring_basic');
     STOP;
-  END;
-  CALL USTRING_COPY_TO(S, BUF);
-  PUT SKIP LIST(BUF);
-  CALL USTRING_DELETE(S);
-END USTRING_BASIC;
+  end;
+  call USTRING_COPY_TO(S, BUF);
+  put skip list(BUF);
+  call USTRING_DELETE(S);
+end USTRING_BASIC;

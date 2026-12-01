@@ -1,222 +1,418 @@
 /* utcore/uobject.pli — UObject core: header, parent/child, name, signals, delete.
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uobject_*.pli. */
-UOBJECT: PACKAGE EXPORTS(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
-    UOBJECT_CONNECT, UOBJECT_EMIT, UOBJECT_OBJECT_NAME,
+UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG,
+    UOBJECT_CONNECT, UOBJECT_DISCONNECT, UOBJECT_DISCONNECT_ALL, UOBJECT_EMIT,
+    UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
     UOBJECT_SET_OBJECT_NAME);
 
-  DCL USLOT_ALLOC ENTRY() RETURNS(FIXED BIN(31)) EXTERNAL;
-  DCL USLOT_FREE ENTRY(FIXED BIN(31)) EXTERNAL;
-  DCL USLOT_SET ENTRY(FIXED BIN(31),
-      ENTRY(POINTER, POINTER, POINTER) VARIABLE) EXTERNAL;
-  DCL USLOT_INVOKE ENTRY(FIXED BIN(31), POINTER, POINTER, POINTER) EXTERNAL;
+  dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
+  dcl USLOT_FREE entry(fixed bin(31)) external;
+  dcl USLOT_SET entry(fixed bin(31),
+      entry(pointer, pointer, pointer) variable) external;
+  dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer, pointer) external;
 
-  UOBJECT_NEW: PROCEDURE(PARENT) RETURNS(POINTER);
-    DCL PARENT POINTER;
-    DCL H POINTER;
-    DCL PP POINTER;
-    DCL 1 UOBJ BASED(H),
-        2 TAG FIXED BIN(31),
-        2 PARENT2 POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME CHAR(64) VARYING;
-    DCL 1 UP BASED(PP),
-        2 TAG2 FIXED BIN(31),
-        2 PARENT3 POINTER,
-        2 FIRST_CHILD2 POINTER,
-        2 CHILD_NEXT2 POINTER,
-        2 FIRST_CONN2 POINTER,
-        2 NAME2 CHAR(64) VARYING;
+  UOBJECT_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl PP pointer;
+    dcl LASTP pointer;
+    dcl 1 UOBJ based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+    dcl 1 UP based(PP),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying;
+    dcl 1 UL based(LASTP),
+        2 TAG3 fixed bin(31),
+        2 PARENT4 pointer,
+        2 FIRST_CHILD3 pointer,
+        2 CHILD_NEXT3 pointer,
+        2 FIRST_CONN3 pointer,
+        2 NAME3 char(64) varying;
 
-    ALLOCATE UOBJ SET(H);
+    allocate UOBJ set(H);
     UOBJ.TAG = 1;
     UOBJ.PARENT2 = PARENT;
-    UOBJ.FIRST_CHILD = NULL();
-    UOBJ.CHILD_NEXT = NULL();
-    UOBJ.FIRST_CONN = NULL();
+    UOBJ.FIRST_CHILD = null();
+    UOBJ.CHILD_NEXT = null();
+    UOBJ.FIRST_CONN = null();
     UOBJ.NAME = '';
-    IF PARENT ^= NULL() THEN DO;
+    if PARENT ^= null() then do;
       PP = PARENT;
-      DO WHILE (UP.FIRST_CHILD2 ^= NULL());
-        PP = UP.FIRST_CHILD2;
-      END;
-      UP.FIRST_CHILD2 = H;
-    END;
-    RETURN(H);
-  END UOBJECT_NEW;
+      if UP.FIRST_CHILD2 = null() then
+        UP.FIRST_CHILD2 = H;
+      else do;
+        LASTP = UP.FIRST_CHILD2;
+        do while (UL.CHILD_NEXT3 ^= null());
+          LASTP = UL.CHILD_NEXT3;
+        end;
+        UL.CHILD_NEXT3 = H;
+      end;
+    end;
+    return(H);
+  end UOBJECT_NEW;
 
-  UOBJECT_DELETE: PROCEDURE(H) RECURSIVE;
-    DCL H POINTER;
-    DCL CP POINTER;
-    DCL NEXT_CP POINTER;
-    DCL CH POINTER;
-    DCL NEXT_CH POINTER;
-    DCL PP POINTER;
-    DCL 1 UOBJ BASED(H),
-        2 TAG FIXED BIN(31),
-        2 PARENT2 POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME CHAR(64) VARYING;
-    DCL 1 UCONN BASED(CP),
-        2 NEXT POINTER,
-        2 RECEIVER POINTER,
-        2 SIGNAL_ID2 FIXED BIN(31),
-        2 SLOT_INDEX FIXED BIN(31);
-    DCL 1 UC BASED(CH),
-        2 TAG2 FIXED BIN(31),
-        2 PARENT3 POINTER,
-        2 FIRST_CHILD2 POINTER,
-        2 CHILD_NEXT2 POINTER,
-        2 FIRST_CONN2 POINTER,
-        2 NAME2 CHAR(64) VARYING;
-    DCL 1 UP BASED(PP),
-        2 TAG3 FIXED BIN(31),
-        2 PARENT4 POINTER,
-        2 FIRST_CHILD3 POINTER,
-        2 CHILD_NEXT3 POINTER,
-        2 FIRST_CONN3 POINTER,
-        2 NAME3 CHAR(64) VARYING;
+  UOBJECT_DELETE: procedure(H) recursive;
+    dcl H pointer;
+    dcl CP pointer;
+    dcl NEXT_CP pointer;
+    dcl CH pointer;
+    dcl NEXT_CH pointer;
+    dcl PP pointer;
+    dcl PREV pointer;
+    dcl CUR pointer;
+    dcl 1 UOBJ based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+    dcl 1 UCONN based(CP),
+        2 NEXT pointer,
+        2 RECEIVER pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 SLOT_INDEX fixed bin(31);
+    dcl 1 UC based(CH),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying;
+    dcl 1 UP based(PP),
+        2 TAG3 fixed bin(31),
+        2 PARENT4 pointer,
+        2 FIRST_CHILD3 pointer,
+        2 CHILD_NEXT3 pointer,
+        2 FIRST_CONN3 pointer,
+        2 NAME3 char(64) varying;
+    dcl 1 UPREV based(PREV),
+        2 TAGP fixed bin(31),
+        2 PARENTP pointer,
+        2 FIRST_CHILDP pointer,
+        2 CHILD_NEXTP pointer,
+        2 FIRST_CONNP pointer,
+        2 NAMEP char(64) varying;
+    dcl 1 UCUR based(CUR),
+        2 TAGC fixed bin(31),
+        2 PARENTC pointer,
+        2 FIRST_CHILDC pointer,
+        2 CHILD_NEXTC pointer,
+        2 FIRST_CONNC pointer,
+        2 NAMEC char(64) varying;
 
-    IF H = NULL() THEN RETURN;
-    CALL UOBJECT_EMIT(H, 1, NULL());
+    if H = null() then return;
+    call UOBJECT_EMIT(H, 1, null());
 
     CP = UOBJ.FIRST_CONN;
-    DO WHILE (CP ^= NULL());
+    do while (CP ^= null());
       NEXT_CP = UCONN.NEXT;
-      CALL USLOT_FREE(UCONN.SLOT_INDEX);
-      FREE UCONN;
+      call USLOT_FREE(UCONN.SLOT_INDEX);
+      free UCONN;
       CP = NEXT_CP;
-    END;
+    end;
 
     CH = UOBJ.FIRST_CHILD;
-    DO WHILE (CH ^= NULL());
+    do while (CH ^= null());
       NEXT_CH = UC.CHILD_NEXT2;
-      CALL UOBJECT_DELETE(CH);
+      call UOBJECT_DELETE(CH);
       CH = NEXT_CH;
-    END;
+    end;
 
     PP = UOBJ.PARENT2;
-    IF PP ^= NULL() THEN DO;
-      CH = UP.FIRST_CHILD3;
-      DO WHILE (CH ^= NULL());
-        IF CH = H THEN DO;
-          NEXT_CH = UC.CHILD_NEXT2;
-          UP.FIRST_CHILD3 = NEXT_CH;
-          LEAVE;
-        END;
-        CH = UC.CHILD_NEXT2;
-      END;
-    END;
+    if PP ^= null() then do;
+      PREV = null();
+      CUR = UP.FIRST_CHILD3;
+      do while (CUR ^= null());
+        if CUR = H then do;
+          if PREV = null() then
+            UP.FIRST_CHILD3 = UCUR.CHILD_NEXTC;
+          else
+            UPREV.CHILD_NEXTP = UCUR.CHILD_NEXTC;
+          leave;
+        end;
+        PREV = CUR;
+        CUR = UCUR.CHILD_NEXTC;
+      end;
+    end;
 
-    FREE UOBJ;
-  END UOBJECT_DELETE;
+    free UOBJ;
+  end UOBJECT_DELETE;
 
-  UOBJECT_TAG: PROCEDURE(H) RETURNS(FIXED BIN(31));
-    DCL H POINTER;
-    DCL 1 UOBJ BASED(H),
-        2 TAG FIXED BIN(31),
-        2 PARENT POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME CHAR(64) VARYING;
+  UOBJECT_TAG: procedure(H) returns(fixed bin(31));
+    dcl H pointer;
+    dcl 1 UOBJ based(H),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
 
-    IF H = NULL() THEN RETURN(0);
-    RETURN(UOBJ.TAG);
-  END UOBJECT_TAG;
+    if H = null() then return(0);
+    return(UOBJ.TAG);
+  end UOBJECT_TAG;
 
-  UOBJECT_CONNECT: PROCEDURE(SENDER, SIGNAL_ID, RECEIVER, CB)
-      RETURNS(FIXED BIN(31));
-    DCL SENDER POINTER;
-    DCL SIGNAL_ID FIXED BIN(31);
-    DCL RECEIVER POINTER;
-    DCL CB ENTRY(POINTER, POINTER, POINTER) VARIABLE;
-    DCL CP POINTER;
-    DCL N FIXED BIN(31);
-    DCL 1 UCONN BASED(CP),
-        2 NEXT POINTER,
-        2 RECEIVER2 POINTER,
-        2 SIGNAL_ID2 FIXED BIN(31),
-        2 SLOT_INDEX FIXED BIN(31);
-    DCL 1 UOBJ BASED(SENDER),
-        2 TAG FIXED BIN(31),
-        2 PARENT POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME CHAR(64) VARYING;
+  UOBJECT_PARENT: procedure(H) returns(pointer);
+    dcl H pointer;
+    dcl 1 UOBJ based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+
+    if H = null() then return(null());
+    return(UOBJ.PARENT2);
+  end UOBJECT_PARENT;
+
+  UOBJECT_SET_PARENT: procedure(OBJ, PARENT) returns(fixed bin(31));
+    dcl OBJ pointer;
+    dcl PARENT pointer;
+    dcl OLD pointer;
+    dcl PP pointer;
+    dcl CUR pointer;
+    dcl PREV pointer;
+    dcl LASTP pointer;
+    dcl 1 UO based(OBJ),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+    dcl 1 UP based(PP),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying;
+    dcl 1 UCUR based(CUR),
+        2 TAGC fixed bin(31),
+        2 PARENTC pointer,
+        2 FIRST_CHILDC pointer,
+        2 CHILD_NEXTC pointer,
+        2 FIRST_CONNC pointer,
+        2 NAMEC char(64) varying;
+    dcl 1 UPREV based(PREV),
+        2 TAGP fixed bin(31),
+        2 PARENTP pointer,
+        2 FIRST_CHILDP pointer,
+        2 CHILD_NEXTP pointer,
+        2 FIRST_CONNP pointer,
+        2 NAMEP char(64) varying;
+    dcl 1 UL based(LASTP),
+        2 TAGL fixed bin(31),
+        2 PARENTL pointer,
+        2 FIRST_CHILDL pointer,
+        2 CHILD_NEXTL pointer,
+        2 FIRST_CONNL pointer,
+        2 NAMEL char(64) varying;
+
+    if OBJ = null() then return(-3);
+    OLD = UO.PARENT2;
+    if OLD = PARENT then do;
+      UO.CHILD_NEXT = null();
+      return(0);
+    end;
+
+    /* remove from old parent */
+    if OLD ^= null() then do;
+      PP = OLD;
+      PREV = null();
+      CUR = UP.FIRST_CHILD2;
+      do while (CUR ^= null());
+        if CUR = OBJ then do;
+          if PREV = null() then
+            UP.FIRST_CHILD2 = UCUR.CHILD_NEXTC;
+          else
+            UPREV.CHILD_NEXTP = UCUR.CHILD_NEXTC;
+          leave;
+        end;
+        PREV = CUR;
+        CUR = UCUR.CHILD_NEXTC;
+      end;
+    end;
+
+    UO.PARENT2 = PARENT;
+    /* append to new parent */
+    if PARENT ^= null() then do;
+      PP = PARENT;
+      if UP.FIRST_CHILD2 = null() then
+        UP.FIRST_CHILD2 = OBJ;
+      else do;
+        LASTP = UP.FIRST_CHILD2;
+        do while (UL.CHILD_NEXTL ^= null());
+          LASTP = UL.CHILD_NEXTL;
+        end;
+        UL.CHILD_NEXTL = OBJ;
+      end;
+    end;
+    UO.CHILD_NEXT = null();
+    return(0);
+  end UOBJECT_SET_PARENT;
+
+  UOBJECT_CONNECT: procedure(SENDER, SIGNAL_ID, RECEIVER, CB)
+      returns(fixed bin(31));
+    dcl SENDER pointer;
+    dcl SIGNAL_ID fixed bin(31);
+    dcl RECEIVER pointer;
+    dcl CB entry(pointer, pointer, pointer) variable;
+    dcl CP pointer;
+    dcl N fixed bin(31);
+    dcl 1 UCONN based(CP),
+        2 NEXT pointer,
+        2 RECEIVER2 pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 SLOT_INDEX fixed bin(31);
+    dcl 1 UOBJ based(SENDER),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
 
     N = USLOT_ALLOC();
-    IF N = 0 THEN RETURN(-4);
-    CALL USLOT_SET(N, CB);
-    ALLOCATE UCONN SET(CP);
+    if N = 0 then return(-4);
+    call USLOT_SET(N, CB);
+    allocate UCONN set(CP);
     UCONN.NEXT = UOBJ.FIRST_CONN;
     UCONN.RECEIVER2 = RECEIVER;
     UCONN.SIGNAL_ID2 = SIGNAL_ID;
     UCONN.SLOT_INDEX = N;
     UOBJ.FIRST_CONN = CP;
-    RETURN(0);
-  END UOBJECT_CONNECT;
+    return(0);
+  end UOBJECT_CONNECT;
 
-  UOBJECT_EMIT: PROCEDURE(SENDER, SIGNAL_ID, ARGS);
-    DCL SENDER POINTER;
-    DCL SIGNAL_ID FIXED BIN(31);
-    DCL ARGS POINTER;
-    DCL CP POINTER;
-    DCL NEXT_CP POINTER;
-    DCL 1 UCONN BASED(CP),
-        2 NEXT POINTER,
-        2 RECEIVER POINTER,
-        2 SIGNAL_ID2 FIXED BIN(31),
-        2 SLOT_INDEX FIXED BIN(31);
-    DCL 1 UOBJ BASED(SENDER),
-        2 TAG FIXED BIN(31),
-        2 PARENT POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME CHAR(64) VARYING;
+  UOBJECT_DISCONNECT: procedure(SENDER, SIGNAL_ID, RECEIVER) returns(fixed bin(31));
+    dcl SENDER pointer;
+    dcl SIGNAL_ID fixed bin(31);
+    dcl RECEIVER pointer;
+    dcl CP pointer;
+    dcl PREV pointer;
+    dcl NEXT_CP pointer;
+    dcl 1 UCONN based(CP),
+        2 NEXT pointer,
+        2 RECEIVER2 pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 SLOT_INDEX fixed bin(31);
+    dcl 1 UOBJ based(SENDER),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+    dcl 1 UCPREV based(PREV),
+        2 NEXT2 pointer,
+        2 RECEIVERP pointer,
+        2 SIGNAL_IDP fixed bin(31),
+        2 SLOT_INDEXP fixed bin(31);
+
+    if SENDER = null() then return(-3);
+    PREV = null();
+    CP = UOBJ.FIRST_CONN;
+    do while (CP ^= null());
+      NEXT_CP = UCONN.NEXT;
+      if (SIGNAL_ID = 0 | UCONN.SIGNAL_ID2 = SIGNAL_ID) &
+         (RECEIVER = null() | UCONN.RECEIVER2 = RECEIVER) then do;
+        call USLOT_FREE(UCONN.SLOT_INDEX);
+        if PREV = null() then
+          UOBJ.FIRST_CONN = NEXT_CP;
+        else
+          UCPREV.NEXT2 = NEXT_CP;
+        free UCONN;
+      end;
+      else
+        PREV = CP;
+      CP = NEXT_CP;
+    end;
+    return(0);
+  end UOBJECT_DISCONNECT;
+
+  UOBJECT_DISCONNECT_ALL: procedure(OBJ);
+    dcl OBJ pointer;
+    dcl 1 UOBJ based(OBJ),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
+
+    if OBJ = null() then return;
+    /* free all connections where OBJ is sender */
+    call UOBJECT_DISCONNECT(OBJ, 0, null());
+  end UOBJECT_DISCONNECT_ALL;
+
+  UOBJECT_EMIT: procedure(SENDER, SIGNAL_ID, ARGS);
+    dcl SENDER pointer;
+    dcl SIGNAL_ID fixed bin(31);
+    dcl ARGS pointer;
+    dcl CP pointer;
+    dcl NEXT_CP pointer;
+    dcl 1 UCONN based(CP),
+        2 NEXT pointer,
+        2 RECEIVER pointer,
+        2 SIGNAL_ID2 fixed bin(31),
+        2 SLOT_INDEX fixed bin(31);
+    dcl 1 UOBJ based(SENDER),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
 
     CP = UOBJ.FIRST_CONN;
-    DO WHILE (CP ^= NULL());
+    do while (CP ^= null());
       NEXT_CP = UCONN.NEXT;
-      IF UCONN.SIGNAL_ID2 = SIGNAL_ID THEN
-        CALL USLOT_INVOKE(UCONN.SLOT_INDEX, UCONN.RECEIVER, SENDER, ARGS);
+      if UCONN.SIGNAL_ID2 = SIGNAL_ID then
+        call USLOT_INVOKE(UCONN.SLOT_INDEX, UCONN.RECEIVER, SENDER, ARGS);
       CP = NEXT_CP;
-    END;
-  END UOBJECT_EMIT;
+    end;
+  end UOBJECT_EMIT;
 
-  UOBJECT_OBJECT_NAME: PROCEDURE(H) RETURNS(CHAR(*) VARYING);
-    DCL H POINTER;
-    DCL 1 UOBJ BASED(H),
-        2 TAG FIXED BIN(31),
-        2 PARENT POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME CHAR(64) VARYING;
+  UOBJECT_OBJECT_NAME: procedure(H) returns(char(*) varying);
+    dcl H pointer;
+    dcl 1 UOBJ based(H),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying;
 
-    IF H = NULL() THEN RETURN('');
-    RETURN(UOBJ.NAME);
-  END UOBJECT_OBJECT_NAME;
+    if H = null() then return('');
+    return(UOBJ.NAME);
+  end UOBJECT_OBJECT_NAME;
 
-  UOBJECT_SET_OBJECT_NAME: PROCEDURE(H, NAME) RETURNS(FIXED BIN(31));
-    DCL H POINTER;
-    DCL NAME CHAR(*) VARYING;
-    DCL 1 UOBJ BASED(H),
-        2 TAG FIXED BIN(31),
-        2 PARENT POINTER,
-        2 FIRST_CHILD POINTER,
-        2 CHILD_NEXT POINTER,
-        2 FIRST_CONN POINTER,
-        2 NAME2 CHAR(64) VARYING;
+  UOBJECT_SET_OBJECT_NAME: procedure(H, NAME) returns(fixed bin(31));
+    dcl H pointer;
+    dcl NAME char(*) varying;
+    dcl 1 UOBJ based(H),
+        2 TAG fixed bin(31),
+        2 PARENT pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME2 char(64) varying;
 
-    IF H = NULL() THEN RETURN(-3);
+    if H = null() then return(-3);
     UOBJ.NAME2 = NAME;
-    RETURN(0);
-  END UOBJECT_SET_OBJECT_NAME;
+    return(0);
+  end UOBJECT_SET_OBJECT_NAME;
 
-END UOBJECT;
+end UOBJECT;
