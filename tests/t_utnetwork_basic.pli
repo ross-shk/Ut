@@ -6,16 +6,16 @@ T_UTNETWORK_BASIC: procedure options(MAIN);
   dcl S pointer;
   dcl M pointer;
 
-  on error begin; put skip list('FAIL network'); STOP; end;
+  on error begin; put skip list('FAIL network'); stop; end;
 
   S = UTCPSOCKET_NEW();
-  if S = null() then do; put skip list('FAIL sock new'); STOP; end;
-  if UTCPSOCKET_CONNECT(S, '127.0.0.1', 1) ^= 0 then do; put skip list('FAIL connect'); STOP; end;
+  if S = null() then do; put skip list('FAIL sock new'); stop; end;
+  if UTCPSOCKET_CONNECT(S, '127.0.0.1', 1) ^= 0 then do; put skip list('FAIL connect'); stop; end;
   call UTCPSOCKET_CLOSE(S);
   call UTCPSOCKET_DELETE(S);
 
   M = UNETWORKACCESSMANAGER_NEW();
-  if M = null() then do; put skip list('FAIL mgr new'); STOP; end;
+  if M = null() then do; put skip list('FAIL mgr new'); stop; end;
   call UNETWORKACCESSMANAGER_DELETE(M);
 
   put skip list('PASS t_utnetwork_basic');

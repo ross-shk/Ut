@@ -50,11 +50,11 @@ TABSDEMO: procedure options(MAIN);
   dcl I fixed bin(31);
   dcl CB entry(pointer, pointer, pointer) variable;
 
-  on error begin; put skip list('FAIL tabs'); STOP; end;
+  on error begin; put skip list('FAIL tabs'); stop; end;
 
   APP = UAPPLICATION_NEW();
   W = UMAINWINDOW_NEW();
-  if APP = null() | W = null() then do; put skip list('FAIL alloc'); STOP; end;
+  if APP = null() | W = null() then do; put skip list('FAIL alloc'); stop; end;
 
   BL = UBOXLAYOUT_NEW(W);
 
@@ -91,7 +91,7 @@ TABSDEMO: procedure options(MAIN);
 
   put skip list('before exec');
   call UAPPLICATION_QUIT(APP);
-  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
   put skip list('after exec');
 
   call UMAINWINDOW_DELETE(W);

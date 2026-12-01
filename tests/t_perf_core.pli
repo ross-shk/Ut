@@ -6,12 +6,16 @@ T_PERF_CORE: procedure options(MAIN);
   dcl S pointer;
   dcl I fixed bin(31);
   dcl TEXT char(64) varying;
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl START fixed bin(63);
+  dcl ELAPSED fixed bin(63);
 
   on error begin;
     put skip list('FAIL t_perf_core: unexpected condition');
     stop;
   end;
 
+  START = PAL_NOW_MS();
   do I = 1 to 100000;
     TEXT = 'performance';
     S = USTRING_FROM_UTF8(TEXT);
@@ -19,5 +23,7 @@ T_PERF_CORE: procedure options(MAIN);
     call USTRING_DELETE(S);
   end;
 
+  ELAPSED = PAL_NOW_MS() - START;
+  if ELAPSED > 5000 then do; put skip list('FAIL t_perf_core: elapsed', ELAPSED); stop; end;
   put skip list('PASS t_perf_core');
 end T_PERF_CORE;

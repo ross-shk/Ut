@@ -15,60 +15,60 @@ T_UTWIDGETS_PHASE5_BASIC: procedure options(MAIN);
   dcl N fixed bin(31);
   dcl T char(256) varying;
 
-  on error begin; put skip list('FAIL phase5'); STOP; end;
+  on error begin; put skip list('FAIL phase5'); stop; end;
 
   MW = UMAINWINDOW_NEW();
-  if MW = null() then do; put skip list('FAIL mw'); STOP; end;
-  if UOBJECT_TAG(MW) ^= UOBJ_TAG_MAINWINDOW then do; put skip list('FAIL mw tag'); STOP; end;
+  if MW = null() then do; put skip list('FAIL mw'); stop; end;
+  if UOBJECT_TAG(MW) ^= UOBJ_TAG_MAINWINDOW then do; put skip list('FAIL mw tag'); stop; end;
 
   A = UACTION_NEW('Open');
-  if A = null() then do; put skip list('FAIL action'); STOP; end;
-  if UACTION_TEXT(A) ^= 'Open' then do; put skip list('FAIL action text'); STOP; end;
+  if A = null() then do; put skip list('FAIL action'); stop; end;
+  if UACTION_TEXT(A) ^= 'Open' then do; put skip list('FAIL action text'); stop; end;
   call UACTION_SET_CHECKABLE(A, 1);
   call UACTION_SET_CHECKED(A, 1);
-  if UACTION_IS_CHECKED(A) ^= 1 then do; put skip list('FAIL checked'); STOP; end;
+  if UACTION_IS_CHECKED(A) ^= 1 then do; put skip list('FAIL checked'); stop; end;
   CB = TRIG_HANDLER;
   call UOBJECT_CONNECT(A, UACTION_SIG_TRIGGERED, MW, CB);
   call UACTION_TRIGGER(A);
-  if UOBJECT_OBJECT_NAME(MW) ^= 'triggered' then do; put skip list('FAIL trigger'); STOP; end;
+  if UOBJECT_OBJECT_NAME(MW) ^= 'triggered' then do; put skip list('FAIL trigger'); stop; end;
 
   M = UMENU_NEW('File');
-  if M = null() | UMENU_TITLE(M) ^= 'File' then do; put skip list('FAIL menu'); STOP; end;
+  if M = null() | UMENU_TITLE(M) ^= 'File' then do; put skip list('FAIL menu'); stop; end;
   dcl A2 pointer;
   A2 = UACTION_NEW('Save');
   call UMENU_ADD_ACTION(M, A);
   call UMENU_ADD_ACTION(M, A2);
-  if UMENU_ACTION_COUNT(M) ^= 2 then do; put skip list('FAIL menu count'); STOP; end;
-  if UMENU_ACTION_AT(M, 1) ^= A2 then do; put skip list('FAIL menu at'); STOP; end;
+  if UMENU_ACTION_COUNT(M) ^= 2 then do; put skip list('FAIL menu count'); stop; end;
+  if UMENU_ACTION_AT(M, 1) ^= A2 then do; put skip list('FAIL menu at'); stop; end;
 
   MB = UMAINWINDOW_MENU_BAR(MW);
-  if MB = null() then do; put skip list('FAIL menubar'); STOP; end;
+  if MB = null() then do; put skip list('FAIL menubar'); stop; end;
   dcl M2 pointer;
   M2 = UMENU_NEW('Edit');
   call UMENUBAR_ADD_MENU(MB, M);
   call UMENUBAR_ADD_MENU(MB, M2);
-  if UMENUBAR_MENU_COUNT(MB) ^= 2 then do; put skip list('FAIL menubar count'); STOP; end;
-  if UMENUBAR_MENU_AT(MB, 1) ^= M2 then do; put skip list('FAIL menubar at'); STOP; end;
+  if UMENUBAR_MENU_COUNT(MB) ^= 2 then do; put skip list('FAIL menubar count'); stop; end;
+  if UMENUBAR_MENU_AT(MB, 1) ^= M2 then do; put skip list('FAIL menubar at'); stop; end;
 
   TB = UTOOLBAR_NEW('Main');
-  if TB = null() | UTOOLBAR_TITLE(TB) ^= 'Main' then do; put skip list('FAIL toolbar'); STOP; end;
+  if TB = null() | UTOOLBAR_TITLE(TB) ^= 'Main' then do; put skip list('FAIL toolbar'); stop; end;
   call UTOOLBAR_ADD_ACTION(TB, A);
   call UTOOLBAR_ADD_ACTION(TB, A2);
-  if UTOOLBAR_ACTION_COUNT(TB) ^= 2 then do; put skip list('FAIL toolbar count'); STOP; end;
+  if UTOOLBAR_ACTION_COUNT(TB) ^= 2 then do; put skip list('FAIL toolbar count'); stop; end;
   call UMAINWINDOW_ADD_TOOL_BAR(MW, TB);
 
   SB = UMAINWINDOW_STATUS_BAR(MW);
-  if SB = null() then do; put skip list('FAIL statusbar'); STOP; end;
+  if SB = null() then do; put skip list('FAIL statusbar'); stop; end;
   call USTATUSBAR_SHOW_MESSAGE(SB, 'Ready');
-  if USTATUSBAR_CURRENT_MESSAGE(SB) ^= 'Ready' then do; put skip list('FAIL status msg'); STOP; end;
+  if USTATUSBAR_CURRENT_MESSAGE(SB) ^= 'Ready' then do; put skip list('FAIL status msg'); stop; end;
   call USTATUSBAR_CLEAR_MESSAGE(SB);
-  if USTATUSBAR_CURRENT_MESSAGE(SB) ^= '' then do; put skip list('FAIL status clear'); STOP; end;
+  if USTATUSBAR_CURRENT_MESSAGE(SB) ^= '' then do; put skip list('FAIL status clear'); stop; end;
 
   call UMAINWINDOW_SET_CENTRAL_WIDGET(MW, null());
-  if UMAINWINDOW_CENTRAL_WIDGET(MW) ^= null() then do; put skip list('FAIL central'); STOP; end;
+  if UMAINWINDOW_CENTRAL_WIDGET(MW) ^= null() then do; put skip list('FAIL central'); stop; end;
   call UMAINWINDOW_SET_WINDOW_TITLE(MW, 'Main');
   T = UMAINWINDOW_WINDOW_TITLE(MW);
-  if T ^= 'Main' then do; put skip list('FAIL title'); STOP; end;
+  if T ^= 'Main' then do; put skip list('FAIL title'); stop; end;
   call UMAINWINDOW_SHOW(MW);
 
   call UMAINWINDOW_DELETE(MW);

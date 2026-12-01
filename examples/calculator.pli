@@ -124,11 +124,11 @@ CALCULATOR: procedure options(MAIN);
   dcl OPNAMES(0:3) char(1) static initial('+','-','*','/');
   dcl DIGITCHAR(0:9) char(1) static initial('0','1','2','3','4','5','6','7','8','9');
 
-  on error begin; put skip list('FAIL calculator'); STOP; end;
+  on error begin; put skip list('FAIL calculator'); stop; end;
 
   APP = UAPPLICATION_NEW();
   W = UMAINWINDOW_NEW();
-  if W = null() | APP = null() then do; put skip list('FAIL alloc'); STOP; end;
+  if W = null() | APP = null() then do; put skip list('FAIL alloc'); stop; end;
   call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Calculator');
 
   DISPLAY = ULABEL_NEW(W);
@@ -173,7 +173,7 @@ CALCULATOR: procedure options(MAIN);
   call UMAINWINDOW_SHOW(W);
 
   call UAPPLICATION_QUIT(APP);
-  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
 
   call UMAINWINDOW_DELETE(W);
   call UAPPLICATION_DELETE(APP);

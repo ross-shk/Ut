@@ -21,6 +21,9 @@ T_STRESS_SIGNALS: procedure options(MAIN);
 
   dcl SENDER pointer;
   dcl RECEIVERS(10) pointer;
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl START fixed bin(63);
+  dcl ELAPSED fixed bin(63);
   dcl CB entry(pointer, pointer, pointer) variable;
   dcl I fixed bin(31);
   dcl J fixed bin(31);
@@ -43,9 +46,12 @@ T_STRESS_SIGNALS: procedure options(MAIN);
   end;
 
   call TCB_RESET();
+  START = PAL_NOW_MS();
   do I = 1 to 100000;
     call UOBJECT_EMIT(SENDER, UOBJECT_SIG_DESTROYED, null());
   end;
+  ELAPSED = PAL_NOW_MS() - START;
+  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_signals: elapsed', ELAPSED); stop; end;
   if TCB_GET() ^= 1000000 then do;
     put skip list('FAIL t_stress_signals: count');
     stop;

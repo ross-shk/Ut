@@ -13,30 +13,30 @@ LISTVIEW: procedure options(MAIN);
   dcl M pointer;
   dcl I fixed bin(31);
 
-  on error begin; put skip list('FAIL listview'); STOP; end;
+  on error begin; put skip list('FAIL listview'); stop; end;
 
   APP = UAPPLICATION_NEW();
   W = UMAINWINDOW_NEW();
-  if APP = null() | W = null() then do; put skip list('FAIL alloc'); STOP; end;
+  if APP = null() | W = null() then do; put skip list('FAIL alloc'); stop; end;
 
   M = USTRINGLISTMODEL_NEW();
   do I = 0 to 4;
     call USTRINGLISTMODEL_APPEND(M, 'item');
   end;
-  if USTRINGLISTMODEL_ROW_COUNT(M) ^= 5 then do; put skip list('FAIL model'); STOP; end;
+  if USTRINGLISTMODEL_ROW_COUNT(M) ^= 5 then do; put skip list('FAIL model'); stop; end;
 
   LV = ULISTVIEW_NEW(W);
   call ULISTVIEW_SET_MODEL(LV, M);
-  if ULISTVIEW_ROW_COUNT(LV) ^= 5 then do; put skip list('FAIL view rows'); STOP; end;
+  if ULISTVIEW_ROW_COUNT(LV) ^= 5 then do; put skip list('FAIL view rows'); stop; end;
   call ULISTVIEW_SET_CURRENT_ROW(LV, 2);
-  if ULISTVIEW_CURRENT_ROW(LV) ^= 2 then do; put skip list('FAIL current'); STOP; end;
-  if ULISTVIEW_DATA(LV, 2) ^= 'item' then do; put skip list('FAIL data'); STOP; end;
+  if ULISTVIEW_CURRENT_ROW(LV) ^= 2 then do; put skip list('FAIL current'); stop; end;
+  if ULISTVIEW_DATA(LV, 2) ^= 'item' then do; put skip list('FAIL data'); stop; end;
 
   call UMAINWINDOW_SET_CENTRAL_WIDGET(W, LV);
   call UMAINWINDOW_SHOW(W);
 
   call UAPPLICATION_QUIT(APP);
-  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); STOP; end;
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
 
   call ULISTVIEW_DELETE(LV);
   call USTRINGLISTMODEL_DELETE(M);

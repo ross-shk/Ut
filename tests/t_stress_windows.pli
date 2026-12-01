@@ -6,12 +6,16 @@ T_STRESS_WINDOWS: procedure options(MAIN);
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
   dcl I fixed bin(31);
   dcl W pointer;
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl START fixed bin(63);
+  dcl ELAPSED fixed bin(63);
 
   on error begin;
     put skip list('FAIL t_stress_windows: unexpected condition');
     stop;
   end;
 
+  START = PAL_NOW_MS();
   do I = 1 to 1000;
     W = PAL_CREATE_WINDOW('stress', 64, 64, 0);
     if W = null() then do; put skip list('FAIL t_stress_windows: create'); stop; end;
@@ -20,5 +24,7 @@ T_STRESS_WINDOWS: procedure options(MAIN);
     call PAL_DESTROY_WINDOW(W);
   end;
 
+  ELAPSED = PAL_NOW_MS() - START;
+  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_windows: elapsed', ELAPSED); stop; end;
   put skip list('PASS t_stress_windows');
 end T_STRESS_WINDOWS;

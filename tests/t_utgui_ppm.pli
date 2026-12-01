@@ -18,26 +18,26 @@ T_UTGUI_PPM: procedure options(MAIN);
 
   on error begin;
     put skip list('FAIL t_utgui_ppm: unexpected condition');
-    STOP;
+    stop;
   end;
 
   PATH = 'build/t_utgui_ppm.ppm';
   IM = UIMAGE_NEW(2, 2);
-  if IM = null() then do; put skip list('FAIL image'); STOP; end;
+  if IM = null() then do; put skip list('FAIL image'); stop; end;
   call UIMAGE_FILL(IM, UCOLOR_RGB(1, 2, 3));
   RC = UIMAGE_SAVE_PPM(IM, PATH);
-  if RC ^= 0 then do; put skip list('FAIL save'); STOP; end;
+  if RC ^= 0 then do; put skip list('FAIL save'); stop; end;
 
   open file(F) title('build/t_utgui_ppm.ppm') input stream;
   get file(F) list(MAGIC);
   get file(F) list(W, H);
   get file(F) list(MAXV);
-  if MAGIC ^= 'P3' then do; put skip list('FAIL magic'); STOP; end;
-  if W ^= 2 | H ^= 2 then do; put skip list('FAIL dims'); STOP; end;
-  if MAXV ^= 255 then do; put skip list('FAIL max'); STOP; end;
+  if MAGIC ^= 'P3' then do; put skip list('FAIL magic'); stop; end;
+  if W ^= 2 | H ^= 2 then do; put skip list('FAIL dims'); stop; end;
+  if MAXV ^= 255 then do; put skip list('FAIL max'); stop; end;
   do I = 1 to 4;
     get file(F) list(R, G, B);
-    if R ^= 1 | G ^= 2 | B ^= 3 then do; put skip list('FAIL pixel'); STOP; end;
+    if R ^= 1 | G ^= 2 | B ^= 3 then do; put skip list('FAIL pixel'); stop; end;
   end;
   close file(F);
   call UIMAGE_DELETE(IM);

@@ -10,22 +10,22 @@ T_UTCORE_USTRING_FROM_UTF8: procedure options(MAIN);
 
   on error begin;
     put skip list('FAIL t_utcore_ustring_from_utf8: unexpected condition');
-    STOP;
+    stop;
   end;
 
   S = USTRING_FROM_UTF8('hello');
   if S = null() then do;
     put skip list('FAIL t_utcore_ustring_from_utf8: null handle');
-    STOP;
+    stop;
   end;
   if USTRING_LENGTH(S) ^= 5 then do;
     put skip list('FAIL t_utcore_ustring_from_utf8: wrong byte length');
-    STOP;
+    stop;
   end;
   call USTRING_COPY_TO(S, BUF);
   if BUF ^= 'hello' then do;
     put skip list('FAIL t_utcore_ustring_from_utf8: wrong bytes');
-    STOP;
+    stop;
   end;
   call USTRING_DELETE(S);
   put skip list('PASS t_utcore_ustring_from_utf8');

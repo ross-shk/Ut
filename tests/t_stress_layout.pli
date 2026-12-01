@@ -7,6 +7,9 @@ T_STRESS_LAYOUT: procedure options(MAIN);
 
   dcl W pointer;
   dcl B1 pointer;
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl START fixed bin(63);
+  dcl ELAPSED fixed bin(63);
   dcl B2 pointer;
   dcl L pointer;
   dcl I fixed bin(31);
@@ -25,6 +28,7 @@ T_STRESS_LAYOUT: procedure options(MAIN);
   call ULAYOUT_SET_CONTENTS_MARGINS(L, 5, 5, 5, 5);
   call ULAYOUT_SET_SPACING(L, 10);
 
+  START = PAL_NOW_MS();
   do I = 1 to 1000;
     call UWIDGET_SET_GEOMETRY(W, 0, 0, 200 + mod(I, 5), 100);
     call ULAYOUT_ACTIVATE(L);
@@ -34,6 +38,8 @@ T_STRESS_LAYOUT: procedure options(MAIN);
     end;
   end;
 
+  ELAPSED = PAL_NOW_MS() - START;
+  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_layout: elapsed', ELAPSED); stop; end;
   call ULAYOUT_DELETE(L);
   call UWIDGET_DELETE(W);
   put skip list('PASS t_stress_layout');

@@ -20,45 +20,45 @@ T_UTWIDGETS_LAYOUT: procedure options(MAIN);
 
   on error begin;
     put skip list('FAIL t_utwidgets_layout: unexpected condition');
-    STOP;
+    stop;
   end;
 
   W = UWIDGET_NEW(null());
-  if W = null() then do; put skip list('FAIL widget new'); STOP; end;
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
   call UWIDGET_SET_GEOMETRY(W, 0, 0, 200, 100);
 
   B1 = UPUSHBUTTON_NEW(null());
   B2 = UPUSHBUTTON_NEW(null());
-  if B1 = null() | B2 = null() then do; put skip list('FAIL button new'); STOP; end;
-  if UPUSHBUTTON_SET_TEXT(B1, 'Hi') ^= 0 then do; put skip list('FAIL text'); STOP; end;
+  if B1 = null() | B2 = null() then do; put skip list('FAIL button new'); stop; end;
+  if UPUSHBUTTON_SET_TEXT(B1, 'Hi') ^= 0 then do; put skip list('FAIL text'); stop; end;
 
   L = UBOXLAYOUT_NEW(W);
-  if L = null() then do; put skip list('FAIL box new'); STOP; end;
-  if UOBJECT_TAG(L) ^= UOBJ_TAG_LAYOUT then do; put skip list('FAIL layout tag'); STOP; end;
+  if L = null() then do; put skip list('FAIL box new'); stop; end;
+  if UOBJECT_TAG(L) ^= UOBJ_TAG_LAYOUT then do; put skip list('FAIL layout tag'); stop; end;
   call ULAYOUT_SET_CONTENTS_MARGINS(L, 5, 5, 5, 5);
   call ULAYOUT_SET_SPACING(L, 10);
   call ULAYOUT_ADD_WIDGET(L, B1, 1);
   call ULAYOUT_ADD_WIDGET(L, B2, 1);
   call ULAYOUT_SIZE_HINT(L, WID, HEI);
-  if WID <= 0 | HEI <= 0 then do; put skip list('FAIL size hint'); STOP; end;
+  if WID <= 0 | HEI <= 0 then do; put skip list('FAIL size hint'); stop; end;
   call ULAYOUT_ACTIVATE(L);
-  if UWIDGET_X(B1) ^= 5 then do; put skip list('FAIL box x1'); STOP; end;
-  if UWIDGET_X(B2) <= UWIDGET_X(B1) then do; put skip list('FAIL box x2'); STOP; end;
-  if UWIDGET_Y(B1) < 5 then do; put skip list('FAIL box y'); STOP; end;
+  if UWIDGET_X(B1) ^= 5 then do; put skip list('FAIL box x1'); stop; end;
+  if UWIDGET_X(B2) <= UWIDGET_X(B1) then do; put skip list('FAIL box x2'); stop; end;
+  if UWIDGET_Y(B1) < 5 then do; put skip list('FAIL box y'); stop; end;
 
   G = UGRIDLAYOUT_NEW(null());
   B3 = UPUSHBUTTON_NEW(null());
   B4 = UPUSHBUTTON_NEW(null());
-  if G = null() | B3 = null() | B4 = null() then do; put skip list('FAIL grid new'); STOP; end;
+  if G = null() | B3 = null() | B4 = null() then do; put skip list('FAIL grid new'); stop; end;
   call UGRIDLAYOUT_ADD_WIDGET(G, B3, 0, 0, 1, 1);
   call UGRIDLAYOUT_ADD_WIDGET(G, B4, 0, 1, 1, 1);
   call ULAYOUT_ACTIVATE(G);
-  if UWIDGET_X(B4) <= UWIDGET_X(B3) then do; put skip list('FAIL grid x'); STOP; end;
+  if UWIDGET_X(B4) <= UWIDGET_X(B3) then do; put skip list('FAIL grid x'); stop; end;
 
   F = UFORMLAYOUT_NEW(null());
   LAB = ULABEL_NEW(null());
   BTN = UPUSHBUTTON_NEW(null());
-  if F = null() | LAB = null() | BTN = null() then do; put skip list('FAIL form new'); STOP; end;
+  if F = null() | LAB = null() | BTN = null() then do; put skip list('FAIL form new'); stop; end;
   call ULAYOUT_ADD_WIDGET(F, LAB, 0);
   call ULAYOUT_ADD_WIDGET(F, BTN, 0);
   call ULAYOUT_ACTIVATE(F);

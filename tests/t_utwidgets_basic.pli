@@ -11,34 +11,34 @@ T_UTWIDGETS_BASIC: procedure options(MAIN);
 
   on error begin;
     put skip list('FAIL t_utwidgets_basic: unexpected condition');
-    STOP;
+    stop;
   end;
 
   W = UWIDGET_NEW(null());
-  if W = null() then do; put skip list('FAIL widget new'); STOP; end;
-  if UOBJECT_TAG(W) ^= UOBJ_TAG_WIDGET then do; put skip list('FAIL widget tag'); STOP; end;
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  if UOBJECT_TAG(W) ^= UOBJ_TAG_WIDGET then do; put skip list('FAIL widget tag'); stop; end;
   call UWIDGET_SET_GEOMETRY(W, 1, 2, 3, 4);
   if UWIDGET_X(W) ^= 1 | UWIDGET_Y(W) ^= 2 | UWIDGET_WIDTH(W) ^= 3 | UWIDGET_HEIGHT(W) ^= 4 then do;
-    put skip list('FAIL geometry'); STOP;
+    put skip list('FAIL geometry'); stop;
   end;
   call UWIDGET_SHOW(W);
-  if UWIDGET_IS_VISIBLE(W) ^= 1 then do; put skip list('FAIL show'); STOP; end;
+  if UWIDGET_IS_VISIBLE(W) ^= 1 then do; put skip list('FAIL show'); stop; end;
   call UWIDGET_HIDE(W);
-  if UWIDGET_IS_VISIBLE(W) ^= 0 then do; put skip list('FAIL hide'); STOP; end;
+  if UWIDGET_IS_VISIBLE(W) ^= 0 then do; put skip list('FAIL hide'); stop; end;
 
   B = UPUSHBUTTON_NEW(W);
-  if B = null() then do; put skip list('FAIL button new'); STOP; end;
-  if UPUSHBUTTON_SET_TEXT(B, 'Hi') ^= 0 then do; put skip list('FAIL set text'); STOP; end;
-  if UPUSHBUTTON_TEXT(B) ^= 'Hi' then do; put skip list('FAIL text'); STOP; end;
+  if B = null() then do; put skip list('FAIL button new'); stop; end;
+  if UPUSHBUTTON_SET_TEXT(B, 'Hi') ^= 0 then do; put skip list('FAIL set text'); stop; end;
+  if UPUSHBUTTON_TEXT(B) ^= 'Hi' then do; put skip list('FAIL text'); stop; end;
   CB = CLICK_HANDLER;
   call UOBJECT_CONNECT(B, UPUSHBUTTON_SIG_CLICKED, W, CB);
   call UPUSHBUTTON_CLICK(B);
-  if UOBJECT_OBJECT_NAME(W) ^= 'clicked' then do; put skip list('FAIL click'); STOP; end;
+  if UOBJECT_OBJECT_NAME(W) ^= 'clicked' then do; put skip list('FAIL click'); stop; end;
 
   L = ULABEL_NEW(W);
-  if L = null() then do; put skip list('FAIL label new'); STOP; end;
+  if L = null() then do; put skip list('FAIL label new'); stop; end;
   call ULABEL_SET_TEXT(L, 'Label');
-  if ULABEL_TEXT(L) ^= 'Label' then do; put skip list('FAIL label text'); STOP; end;
+  if ULABEL_TEXT(L) ^= 'Label' then do; put skip list('FAIL label text'); stop; end;
 
   call UWIDGET_DELETE(W);
   put skip list('PASS t_utwidgets_basic');

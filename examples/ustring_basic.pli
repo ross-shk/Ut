@@ -8,7 +8,7 @@ USTRING_BASIC: procedure options(MAIN);
   S = USTRING_FROM_UTF8('hello ut');
   if S = null() OR USTRING_LENGTH(S) ^= 8 then do;
     put skip list('FAIL ustring_basic');
-    STOP;
+    stop;
   end;
   call USTRING_COPY_TO(S, BUF);
   put skip list(BUF);

@@ -11,26 +11,32 @@ T_STRESS_OBJECTS: procedure options(MAIN);
   dcl BEFORE_B fixed bin(31);
   dcl AFTER_O fixed bin(31);
   dcl AFTER_B fixed bin(31);
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl START fixed bin(63);
+  dcl ELAPSED fixed bin(63);
 
-  on error begin; put skip list('FAIL t_stress_objects'); STOP; end;
+  on error begin; put skip list('FAIL t_stress_objects'); stop; end;
 
   CB = HND;
   call UMEM_STATS(addr(BEFORE_O), addr(BEFORE_B));
+  START = PAL_NOW_MS();
   do I = 1 to 1000;
     H = UOBJECT_NEW(null());
-    if H = null() then do; put skip list('FAIL alloc'); STOP; end;
+    if H = null() then do; put skip list('FAIL alloc'); stop; end;
     C = UOBJECT_NEW(H);
     if UOBJECT_CONNECT(H, UOBJECT_SIG_DESTROYED, C, CB) ^= 0 then do;
-      put skip list('FAIL connect'); STOP;
+      put skip list('FAIL connect'); stop;
     end;
     call UOBJECT_EMIT(H, UOBJECT_SIG_DESTROYED, null());
     call UOBJECT_DELETE(H);
   end;
 
   call UMEM_STATS(addr(AFTER_O), addr(AFTER_B));
+  ELAPSED = PAL_NOW_MS() - START;
+  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_objects: elapsed', ELAPSED); stop; end;
   if AFTER_O ^= BEFORE_O | AFTER_B ^= BEFORE_B then do;
     put skip list('FAIL t_stress_objects: memory drift');
-    STOP;
+    stop;
   end;
 
   put skip list('PASS t_stress_objects');

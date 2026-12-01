@@ -59,7 +59,7 @@ def md_header(spec_rel: str, spec_sha: str, gen_sha: str) -> list[str]:
 
 
 
-KEYWORDS = set("package exports procedure returns dcl declare static initial based external options linkage system entry pointer ptr fixed bin float char varying bit decimal picture pic recursive reorder if then else do end while to by select when otherwise begin on error revert return null addr substr length max min allocate free like unaligned aligned controlled automatic variable call set leave iterate goto put list skip get read write open close oncode onfile onkey".split())
+KEYWORDS = set("package exports procedure returns dcl declare static initial based external options linkage system entry pointer ptr fixed bin float char varying bit decimal picture pic recursive reorder if then else do end while to by select when otherwise begin on error revert return null addr substr length max min allocate free like unaligned aligned controlled automatic variable call set leave iterate goto put list skip get read write open close oncode onfile onkey stop".split())
 
 def _lower_line(line: str) -> str:
     # preserve preprocessor directives

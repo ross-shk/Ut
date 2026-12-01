@@ -13,7 +13,7 @@ SPEC_INSPECTOR: procedure options(MAIN);
   dcl I fixed bin(31);
   dcl N fixed bin(31);
 
-  on error begin; put skip list('FAIL spec_inspector'); STOP; end;
+  on error begin; put skip list('FAIL spec_inspector'); stop; end;
 
   N = UTCORE_PROC_COUNT();
   put skip list('utcore procedures:', N);
