@@ -1,17 +1,20 @@
 {
   "name": "utsq",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore"
   ],
   "files": [
-    "specs/utsq.json",
+    "docs/api/utsq.md",
     "include/gen_utsq_api.inc",
     "include/gen_utsq_ids.inc",
     "include/gen_utsq_types.inc",
+    "specs/utsq.json",
     "src/utsq/gen_utsq_meta.pli",
     "src/utsq/utsq.pli",
-    "docs/api/utsq.md",
+    "tests/t_fuzz_sql.pli",
     "tests/t_utsq_basic.pli"
-  ]
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

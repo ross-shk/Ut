@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "utnetwork",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "TCP sockets and HTTP GET.",
   "dependencies": [
     "utcore"

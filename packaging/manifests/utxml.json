@@ -1,17 +1,20 @@
 {
   "name": "utxml",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore"
   ],
   "files": [
-    "specs/utxml.json",
+    "docs/api/utxml.md",
     "include/gen_utxml_api.inc",
     "include/gen_utxml_ids.inc",
     "include/gen_utxml_types.inc",
+    "specs/utxml.json",
     "src/utxml/gen_utxml_meta.pli",
     "src/utxml/utxml.pli",
-    "docs/api/utxml.md",
+    "tests/t_fuzz_xml.pli",
     "tests/t_utxml_basic.pli"
-  ]
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

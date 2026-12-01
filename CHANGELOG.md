@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 1.0.0 (release candidate)
 
 - Bootstrap M0 infrastructure, CI, generator, PAL headless.
 - Implement utcore, utgui, utwidgets, layouts, menus, model/view, network, SQL, XML.

@@ -1,6 +1,6 @@
 {
   "name": "utnetwork",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore"
   ],
@@ -13,5 +13,7 @@
     "src/utnetwork/utnetwork.pli",
     "docs/api/utnetwork.md",
     "tests/t_utnetwork_basic.pli"
-  ]
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

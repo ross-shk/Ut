@@ -1,20 +1,23 @@
 {
   "name": "utgui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore"
   ],
   "files": [
-    "specs/utgui.json",
+    "docs/api/utgui.md",
     "include/gen_utgui_api.inc",
     "include/gen_utgui_ids.inc",
     "include/gen_utgui_types.inc",
+    "specs/utgui.json",
     "src/utgui/gen_utgui_meta.pli",
     "src/utgui/utgui.pli",
-    "docs/api/utgui.md",
+    "tests/golden/utgui_basic.ppm",
+    "tests/t_stress_windows.pli",
     "tests/t_utgui_basic.pli",
     "tests/t_utgui_golden.pli",
-    "tests/t_utgui_ppm.pli",
-    "tests/golden/utgui_basic.ppm"
-  ]
+    "tests/t_utgui_ppm.pli"
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

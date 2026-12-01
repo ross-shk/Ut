@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "pal",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Platform abstraction layer: windows, events, text, presentation; headless backend is deterministic for tests.",
   "dependencies": [],
   "platforms": ["linux", "macos", "windows", "headless"],

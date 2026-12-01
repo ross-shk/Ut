@@ -1,6 +1,6 @@
 {
   "name": "utprint",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore",
     "utgui"
@@ -14,5 +14,7 @@
     "src/utprint/utprint.pli",
     "docs/api/utprint.md",
     "tests/t_utprint_basic.pli"
-  ]
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

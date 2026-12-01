@@ -1,6 +1,6 @@
 {
   "name": "utopengl",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore",
     "utgui",
@@ -15,5 +15,7 @@
     "src/utopengl/utopengl.pli",
     "docs/api/utopengl.md",
     "tests/t_utopengl_basic.pli"
-  ]
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

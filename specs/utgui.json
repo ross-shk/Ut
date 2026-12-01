@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "utgui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Geometry, colors, fonts, painting, images.",
   "dependencies": [
     "utcore"

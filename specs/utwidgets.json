@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "module": "utwidgets",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "Widgets, layouts, menus, and dialogs.",
     "dependencies": [
         "utcore",

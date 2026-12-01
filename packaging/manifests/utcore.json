@@ -1,6 +1,6 @@
 {
   "name": "utcore",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [],
   "files": [
     "docs/api/utcore.md",
@@ -16,15 +16,22 @@
     "src/utcore/uobject.pli",
     "src/utcore/ustring.pli",
     "src/utcore/uvariant.pli",
+    "tests/t_fuzz_strings.pli",
+    "tests/t_pal_basic.pli",
+    "tests/t_perf_core.pli",
+    "tests/t_stress_objects.pli",
+    "tests/t_stress_signals.pli",
+    "tests/t_utcore_abi.pli",
     "tests/t_utcore_basic.pli",
+    "tests/t_utcore_emit_selfdisconnect.pli",
     "tests/t_utcore_phase1.pli",
+    "tests/t_utcore_queued.pli",
     "tests/t_utcore_uapplication_basic.pli",
     "tests/t_utcore_uobject_new.pli",
     "tests/t_utcore_uobject_register.pli",
     "tests/t_utcore_uobject_unregister.pli",
-    "tests/t_utcore_ustring_from_utf8.pli",
-    "tests/t_utcore_abi.pli",
-    "tests/t_utcore_emit_selfdisconnect.pli",
-    "tests/t_utcore_queued.pli"
-  ]
+    "tests/t_utcore_ustring_from_utf8.pli"
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

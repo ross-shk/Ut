@@ -20,6 +20,7 @@ diff -ru docs/api build/docs-check
 
 echo "== packaging =="
 "$PYTHON" tools/package.py --check
+"$PYTHON" tools/package.py --verify-checksums
 
 echo "== lowercase keywords =="
 "$PYTHON" tools/check_lowercase.py

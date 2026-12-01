@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "module": "utcore",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "Core object model, strings, value types, signals, and memory counters.",
     "dependencies": [],
     "platforms": [

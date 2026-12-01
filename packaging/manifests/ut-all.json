@@ -1,6 +1,6 @@
 {
   "name": "ut-all",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore",
     "utgui",
@@ -12,5 +12,7 @@
     "utopengl",
     "utprint"
   ],
-  "files": []
+  "files": [],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

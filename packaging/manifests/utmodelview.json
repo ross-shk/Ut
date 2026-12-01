@@ -1,6 +1,6 @@
 {
   "name": "utmodelview",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "dependencies": [
     "utcore",
     "utwidgets"
@@ -15,5 +15,7 @@
     "docs/api/utmodelview.md",
     "tests/t_utmodelview_basic.pli",
     "tests/t_utmodelview_scale.pli"
-  ]
+  ],
+  "schemaVersion": 1,
+  "generatorVersion": "0.1.0"
 }

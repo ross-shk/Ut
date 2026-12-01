@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "utxml",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "XML document parsing and traversal.",
   "dependencies": [
     "utcore"
