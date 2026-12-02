@@ -1,0 +1,36 @@
+/* t_utwidgets_frame.pli — utwidgets frame test. */
+T_UTWIDGETS_FRAME: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl F pointer;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_frame: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  F = UFRAME_NEW(W);
+  if F = null() then do; put skip list('FAIL frame new'); stop; end;
+  if UOBJECT_TAG(F) ^= UOBJ_TAG_FRAME then do; put skip list('FAIL frame tag'); stop; end;
+  if UFRAME_TEXT(F) ^= '' then do; put skip list('FAIL default text'); stop; end;
+  if UFRAME_LINE_WIDTH(F) ^= 1 then do; put skip list('FAIL default line width'); stop; end;
+
+  call UFRAME_SET_TEXT(F, 'Frame Title');
+  if UFRAME_TEXT(F) ^= 'Frame Title' then do; put skip list('FAIL frame text'); stop; end;
+
+  call UFRAME_SET_LINE_WIDTH(F, 3);
+  if UFRAME_LINE_WIDTH(F) ^= 3 then do; put skip list('FAIL frame line width'); stop; end;
+
+  call UFRAME_SET_LINE_WIDTH(F, -5);
+  if UFRAME_LINE_WIDTH(F) ^= 0 then do; put skip list('FAIL frame line width clamp'); stop; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_frame');
+  return;
+end T_UTWIDGETS_FRAME;

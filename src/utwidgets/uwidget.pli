@@ -35,7 +35,20 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UCOMBOBOX_CURRENT_INDEX, UCOMBOBOX_SET_CURRENT_INDEX,
     USPINBOX_NEW, USPINBOX_SET_VALUE, USPINBOX_VALUE, USPINBOX_SET_RANGE,
     USLIDER_NEW, USLIDER_SET_VALUE, USLIDER_VALUE, USLIDER_SET_RANGE,
-    UPROGRESSBAR_NEW, UPROGRESSBAR_SET_VALUE, UPROGRESSBAR_VALUE, UPROGRESSBAR_SET_RANGE);
+    UPROGRESSBAR_NEW, UPROGRESSBAR_SET_VALUE, UPROGRESSBAR_VALUE, UPROGRESSBAR_SET_RANGE,
+    UFRAME_NEW, UFRAME_SET_TEXT, UFRAME_TEXT, UFRAME_SET_LINE_WIDTH, UFRAME_LINE_WIDTH,
+    UGROUPBOX_NEW, UGROUPBOX_SET_TEXT, UGROUPBOX_TEXT, UGROUPBOX_SET_FLAT, UGROUPBOX_IS_FLAT,
+    UTABWIDGET_NEW, UTABWIDGET_ADD_TAB, UTABWIDGET_COUNT, UTABWIDGET_CURRENT_INDEX,
+    UTABWIDGET_SET_CURRENT_INDEX, UTABWIDGET_TAB_TEXT, UTABWIDGET_SET_TAB_TEXT,
+    USPLITTER_NEW, USPLITTER_ADD_WIDGET, USPLITTER_COUNT, USPLITTER_SET_ORIENTATION, USPLITTER_ORIENTATION,
+    USCROLLAREA_NEW, USCROLLAREA_SET_WIDGET, USCROLLAREA_WIDGET, USCROLLAREA_SET_WIDGET_RESIZABLE, USCROLLAREA_WIDGET_RESIZABLE,
+    UDIALOG_NEW, UDIALOG_EXEC, UDIALOG_ACCEPT, UDIALOG_REJECT, UDIALOG_RESULT,
+    UMESSAGEBOX_NEW, UMESSAGEBOX_SET_TEXT, UMESSAGEBOX_TEXT, UMESSAGEBOX_SET_INFORMATIVE_TEXT,
+    UMESSAGEBOX_INFORMATIVE_TEXT, UMESSAGEBOX_SET_STANDARD_BUTTONS, UMESSAGEBOX_STANDARD_BUTTONS,
+    UMESSAGEBOX_EXEC, UMESSAGEBOX_RESULT, UMESSAGEBOX_QUESTION, UMESSAGEBOX_INFORMATION,
+    UMESSAGEBOX_WARNING, UMESSAGEBOX_CRITICAL,
+    UFILEDIALOG_NEW, UFILEDIALOG_GET_OPEN_FILE_NAME, UFILEDIALOG_GET_SAVE_FILE_NAME,
+    UFILEDIALOG_EXEC, UFILEDIALOG_SELECTED_FILES);
 
   %XINCLUDE 'gen_utwidgets_ids.inc';
 
@@ -3504,5 +3517,921 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if UP.VALUE < UP.MINV then UP.VALUE = UP.MINV;
     if UP.VALUE > UP.MAXV then UP.VALUE = UP.MAXV;
   end UPROGRESSBAR_SET_RANGE;
+
+  UFRAME_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UF based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 LINE_WIDTH fixed bin(31);
+    allocate UF set(H);
+    UF.TAG = UOBJ_TAG_FRAME;
+    UF.PARENT2 = PARENT;
+    UF.FIRST_CHILD = null();
+    UF.CHILD_NEXT = null();
+    UF.FIRST_CONN = null();
+    UF.NAME = '';
+    UF.TEXT2 = '';
+    UF.LINE_WIDTH = 1;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UFRAME_NEW;
+
+  UFRAME_SET_TEXT: procedure(F, TEXT) returns(fixed bin(31));
+    dcl F pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 LINE_WIDTH fixed bin(31);
+    if F = null() then return(-3);
+    UF.TEXT2 = TEXT;
+    return(0);
+  end UFRAME_SET_TEXT;
+
+  UFRAME_TEXT: procedure(F) returns(char(*) varying);
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 LINE_WIDTH fixed bin(31);
+    if F = null() then return('');
+    return(UF.TEXT2);
+  end UFRAME_TEXT;
+
+  UFRAME_SET_LINE_WIDTH: procedure(F, WIDTH) returns(fixed bin(31));
+    dcl F pointer;
+    dcl WIDTH fixed bin(31);
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 LINE_WIDTH fixed bin(31);
+    if F = null() then return(-3);
+    if WIDTH < 0 then WIDTH = 0;
+    UF.LINE_WIDTH = WIDTH;
+    return(0);
+  end UFRAME_SET_LINE_WIDTH;
+
+  UFRAME_LINE_WIDTH: procedure(F) returns(fixed bin(31));
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 LINE_WIDTH fixed bin(31);
+    if F = null() then return(0);
+    return(UF.LINE_WIDTH);
+  end UFRAME_LINE_WIDTH;
+
+  UGROUPBOX_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UG based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 FLAT fixed bin(31);
+    allocate UG set(H);
+    UG.TAG = UOBJ_TAG_GROUPBOX;
+    UG.PARENT2 = PARENT;
+    UG.FIRST_CHILD = null();
+    UG.CHILD_NEXT = null();
+    UG.FIRST_CONN = null();
+    UG.NAME = '';
+    UG.TEXT2 = '';
+    UG.FLAT = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UGROUPBOX_NEW;
+
+  UGROUPBOX_SET_TEXT: procedure(G, TEXT) returns(fixed bin(31));
+    dcl G pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UG based(G),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 FLAT fixed bin(31);
+    if G = null() then return(-3);
+    UG.TEXT2 = TEXT;
+    return(0);
+  end UGROUPBOX_SET_TEXT;
+
+  UGROUPBOX_TEXT: procedure(G) returns(char(*) varying);
+    dcl G pointer;
+    dcl 1 UG based(G),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 FLAT fixed bin(31);
+    if G = null() then return('');
+    return(UG.TEXT2);
+  end UGROUPBOX_TEXT;
+
+  UGROUPBOX_SET_FLAT: procedure(G, FLAT) returns(fixed bin(31));
+    dcl G pointer;
+    dcl FLAT fixed bin(31);
+    dcl 1 UG based(G),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 FLAT2 fixed bin(31);
+    if G = null() then return(-3);
+    UG.FLAT2 = FLAT;
+    return(0);
+  end UGROUPBOX_SET_FLAT;
+
+  UGROUPBOX_IS_FLAT: procedure(G) returns(fixed bin(31));
+    dcl G pointer;
+    dcl 1 UG based(G),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 FLAT fixed bin(31);
+    if G = null() then return(0);
+    return(UG.FLAT);
+  end UGROUPBOX_IS_FLAT;
+
+  UTABWIDGET_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UT based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    allocate UT set(H);
+    UT.TAG = UOBJ_TAG_TABWIDGET;
+    UT.PARENT2 = PARENT;
+    UT.FIRST_CHILD = null();
+    UT.CHILD_NEXT = null();
+    UT.FIRST_CONN = null();
+    UT.NAME = '';
+    UT.CURRENT_INDEX = -1;
+    UT.TAB_COUNT = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UTABWIDGET_NEW;
+
+  UTABWIDGET_ADD_TAB: procedure(T, PAGE, LABEL) returns(fixed bin(31));
+    dcl T pointer;
+    dcl PAGE pointer;
+    dcl LABEL char(*) varying;
+    dcl 1 UT based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 INDEXV fixed bin(31);
+    if T = null() then return(-3);
+    if PAGE = null() then return(-3);
+    UT.TAB_COUNT = UT.TAB_COUNT + 1;
+    if UT.CURRENT_INDEX = -1 then
+      UT.CURRENT_INDEX = 0;
+    allocate UA set(AP);
+    UA.INDEXV = UT.CURRENT_INDEX;
+    call UOBJECT_EMIT(T, UTABWIDGET_SIG_CURRENT_CHANGED, AP);
+    free UA;
+    return(UT.TAB_COUNT - 1);
+  end UTABWIDGET_ADD_TAB;
+
+  UTABWIDGET_COUNT: procedure(T) returns(fixed bin(31));
+    dcl T pointer;
+    dcl 1 UT based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    if T = null() then return(0);
+    return(UT.TAB_COUNT);
+  end UTABWIDGET_COUNT;
+
+  UTABWIDGET_CURRENT_INDEX: procedure(T) returns(fixed bin(31));
+    dcl T pointer;
+    dcl 1 UT based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    if T = null() then return(-1);
+    return(UT.CURRENT_INDEX);
+  end UTABWIDGET_CURRENT_INDEX;
+
+  UTABWIDGET_SET_CURRENT_INDEX: procedure(T, INDEX);
+    dcl T pointer;
+    dcl INDEX fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 INDEXV fixed bin(31);
+    dcl 1 UT based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    if T = null() then return;
+    if INDEX < 0 then INDEX = 0;
+    if INDEX >= UT.TAB_COUNT then INDEX = UT.TAB_COUNT - 1;
+    if UT.TAB_COUNT = 0 then INDEX = -1;
+    UT.CURRENT_INDEX = INDEX;
+    allocate UA set(AP);
+    UA.INDEXV = INDEX;
+    call UOBJECT_EMIT(T, UTABWIDGET_SIG_CURRENT_CHANGED, AP);
+    free UA;
+  end UTABWIDGET_SET_CURRENT_INDEX;
+
+  UTABWIDGET_TAB_TEXT: procedure(T, INDEX) returns(char(*) varying);
+    dcl T pointer;
+    dcl INDEX fixed bin(31);
+    dcl 1 UT based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    if T = null() then return('');
+    if INDEX < 0 | INDEX >= UT.TAB_COUNT then return('');
+    return(UT.NAME);
+  end UTABWIDGET_TAB_TEXT;
+
+  UTABWIDGET_SET_TAB_TEXT: procedure(T, INDEX, LABEL) returns(fixed bin(31));
+    dcl T pointer;
+    dcl INDEX fixed bin(31);
+    dcl LABEL char(*) varying;
+    dcl 1 UT based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 TAB_COUNT fixed bin(31);
+    if T = null() then return(-3);
+    if INDEX < 0 | INDEX >= UT.TAB_COUNT then return(-3);
+    UT.NAME = LABEL;
+    return(0);
+  end UTABWIDGET_SET_TAB_TEXT;
+
+  USPLITTER_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 US based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 ORIENTATION fixed bin(31),
+        2 CHILD_COUNT fixed bin(31);
+    allocate US set(H);
+    US.TAG = UOBJ_TAG_SPLITTER;
+    US.PARENT2 = PARENT;
+    US.FIRST_CHILD = null();
+    US.CHILD_NEXT = null();
+    US.FIRST_CONN = null();
+    US.NAME = '';
+    US.ORIENTATION = 0;
+    US.CHILD_COUNT = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end USPLITTER_NEW;
+
+  USPLITTER_ADD_WIDGET: procedure(S, WIDGET) returns(fixed bin(31));
+    dcl S pointer;
+    dcl WIDGET pointer;
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 ORIENTATION fixed bin(31),
+        2 CHILD_COUNT fixed bin(31);
+    if S = null() then return(-3);
+    if WIDGET = null() then return(-3);
+    US.CHILD_COUNT = US.CHILD_COUNT + 1;
+    return(0);
+  end USPLITTER_ADD_WIDGET;
+
+  USPLITTER_COUNT: procedure(S) returns(fixed bin(31));
+    dcl S pointer;
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 ORIENTATION fixed bin(31),
+        2 CHILD_COUNT fixed bin(31);
+    if S = null() then return(0);
+    return(US.CHILD_COUNT);
+  end USPLITTER_COUNT;
+
+  USPLITTER_SET_ORIENTATION: procedure(S, ORIENTATION) returns(fixed bin(31));
+    dcl S pointer;
+    dcl ORIENTATION fixed bin(31);
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 ORIENTATION2 fixed bin(31),
+        2 CHILD_COUNT fixed bin(31);
+    if S = null() then return(-3);
+    US.ORIENTATION2 = ORIENTATION;
+    return(0);
+  end USPLITTER_SET_ORIENTATION;
+
+  USPLITTER_ORIENTATION: procedure(S) returns(fixed bin(31));
+    dcl S pointer;
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 ORIENTATION fixed bin(31),
+        2 CHILD_COUNT fixed bin(31);
+    if S = null() then return(0);
+    return(US.ORIENTATION);
+  end USPLITTER_ORIENTATION;
+
+  USCROLLAREA_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UA based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 WIDGET_PTR pointer,
+        2 WIDGET_RESIZABLE fixed bin(31);
+    allocate UA set(H);
+    UA.TAG = UOBJ_TAG_SCROLLAREA;
+    UA.PARENT2 = PARENT;
+    UA.FIRST_CHILD = null();
+    UA.CHILD_NEXT = null();
+    UA.FIRST_CONN = null();
+    UA.NAME = '';
+    UA.WIDGET_PTR = null();
+    UA.WIDGET_RESIZABLE = 1;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end USCROLLAREA_NEW;
+
+  USCROLLAREA_SET_WIDGET: procedure(SA, WIDGET) returns(fixed bin(31));
+    dcl SA pointer;
+    dcl WIDGET pointer;
+    dcl 1 UA based(SA),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 WIDGET_PTR pointer,
+        2 WIDGET_RESIZABLE fixed bin(31);
+    if SA = null() then return(-3);
+    UA.WIDGET_PTR = WIDGET;
+    return(0);
+  end USCROLLAREA_SET_WIDGET;
+
+  USCROLLAREA_WIDGET: procedure(SA) returns(pointer);
+    dcl SA pointer;
+    dcl 1 UA based(SA),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 WIDGET_PTR pointer,
+        2 WIDGET_RESIZABLE fixed bin(31);
+    if SA = null() then return(null());
+    return(UA.WIDGET_PTR);
+  end USCROLLAREA_WIDGET;
+
+  USCROLLAREA_SET_WIDGET_RESIZABLE: procedure(SA, RESIZABLE) returns(fixed bin(31));
+    dcl SA pointer;
+    dcl RESIZABLE fixed bin(31);
+    dcl 1 UA based(SA),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 WIDGET_PTR pointer,
+        2 WIDGET_RESIZABLE fixed bin(31);
+    if SA = null() then return(-3);
+    UA.WIDGET_RESIZABLE = RESIZABLE;
+    return(0);
+  end USCROLLAREA_SET_WIDGET_RESIZABLE;
+
+  USCROLLAREA_WIDGET_RESIZABLE: procedure(SA) returns(fixed bin(31));
+    dcl SA pointer;
+    dcl 1 UA based(SA),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 WIDGET_PTR pointer,
+        2 WIDGET_RESIZABLE fixed bin(31);
+    if SA = null() then return(1);
+    return(UA.WIDGET_RESIZABLE);
+  end USCROLLAREA_WIDGET_RESIZABLE;
+
+  UDIALOG_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UD based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 RESULT fixed bin(31);
+    allocate UD set(H);
+    UD.TAG = UOBJ_TAG_DIALOG;
+    UD.PARENT2 = PARENT;
+    UD.FIRST_CHILD = null();
+    UD.CHILD_NEXT = null();
+    UD.FIRST_CONN = null();
+    UD.NAME = '';
+    UD.RESULT = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UDIALOG_NEW;
+
+  UDIALOG_EXEC: procedure(D) returns(fixed bin(31));
+    dcl D pointer;
+    dcl 1 UD based(D),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 RESULT fixed bin(31);
+    if D = null() then return(-3);
+    return(UD.RESULT);
+  end UDIALOG_EXEC;
+
+  UDIALOG_ACCEPT: procedure(D) returns(fixed bin(31));
+    dcl D pointer;
+    dcl 1 UD based(D),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 RESULT fixed bin(31);
+    if D = null() then return(-3);
+    UD.RESULT = 1;
+    return(0);
+  end UDIALOG_ACCEPT;
+
+  UDIALOG_REJECT: procedure(D) returns(fixed bin(31));
+    dcl D pointer;
+    dcl 1 UD based(D),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 RESULT fixed bin(31);
+    if D = null() then return(-3);
+    UD.RESULT = 0;
+    return(0);
+  end UDIALOG_REJECT;
+
+  UDIALOG_RESULT: procedure(D) returns(fixed bin(31));
+    dcl D pointer;
+    dcl 1 UD based(D),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 RESULT fixed bin(31);
+    if D = null() then return(-3);
+    return(UD.RESULT);
+  end UDIALOG_RESULT;
+
+  UMESSAGEBOX_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UM based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    allocate UM set(H);
+    UM.TAG = UOBJ_TAG_MESSAGEBOX;
+    UM.PARENT2 = PARENT;
+    UM.FIRST_CHILD = null();
+    UM.CHILD_NEXT = null();
+    UM.FIRST_CONN = null();
+    UM.NAME = '';
+    UM.TEXT2 = '';
+    UM.INFO_TEXT = '';
+    UM.STD_BUTTONS = 1;
+    UM.RESULT = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UMESSAGEBOX_NEW;
+
+  UMESSAGEBOX_SET_TEXT: procedure(M, TEXT) returns(fixed bin(31));
+    dcl M pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return(-3);
+    UM.TEXT2 = TEXT;
+    return(0);
+  end UMESSAGEBOX_SET_TEXT;
+
+  UMESSAGEBOX_TEXT: procedure(M) returns(char(*) varying);
+    dcl M pointer;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return('');
+    return(UM.TEXT2);
+  end UMESSAGEBOX_TEXT;
+
+  UMESSAGEBOX_SET_INFORMATIVE_TEXT: procedure(M, TEXT) returns(fixed bin(31));
+    dcl M pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return(-3);
+    UM.INFO_TEXT = TEXT;
+    return(0);
+  end UMESSAGEBOX_SET_INFORMATIVE_TEXT;
+
+  UMESSAGEBOX_INFORMATIVE_TEXT: procedure(M) returns(char(*) varying);
+    dcl M pointer;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return('');
+    return(UM.INFO_TEXT);
+  end UMESSAGEBOX_INFORMATIVE_TEXT;
+
+  UMESSAGEBOX_SET_STANDARD_BUTTONS: procedure(M, BUTTONS) returns(fixed bin(31));
+    dcl M pointer;
+    dcl BUTTONS fixed bin(31);
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return(-3);
+    UM.STD_BUTTONS = BUTTONS;
+    return(0);
+  end UMESSAGEBOX_SET_STANDARD_BUTTONS;
+
+  UMESSAGEBOX_STANDARD_BUTTONS: procedure(M) returns(fixed bin(31));
+    dcl M pointer;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return(0);
+    return(UM.STD_BUTTONS);
+  end UMESSAGEBOX_STANDARD_BUTTONS;
+
+  UMESSAGEBOX_EXEC: procedure(M) returns(fixed bin(31));
+    dcl M pointer;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return(-3);
+    return(UM.RESULT);
+  end UMESSAGEBOX_EXEC;
+
+  UMESSAGEBOX_RESULT: procedure(M) returns(fixed bin(31));
+    dcl M pointer;
+    dcl 1 UM based(M),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 INFO_TEXT char(256) varying,
+        2 STD_BUTTONS fixed bin(31),
+        2 RESULT fixed bin(31);
+    if M = null() then return(0);
+    return(UM.RESULT);
+  end UMESSAGEBOX_RESULT;
+
+  UMESSAGEBOX_QUESTION: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl TEXT char(*) varying;
+    dcl BUTTONS fixed bin(31);
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    M = UMESSAGEBOX_NEW(PARENT);
+    if M = null() then return(-3);
+    call UMESSAGEBOX_SET_TEXT(M, TEXT);
+    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
+    RC = UMESSAGEBOX_EXEC(M);
+    call UWIDGET_DELETE(M);
+    return(RC);
+  end UMESSAGEBOX_QUESTION;
+
+  UMESSAGEBOX_INFORMATION: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl TEXT char(*) varying;
+    dcl BUTTONS fixed bin(31);
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    M = UMESSAGEBOX_NEW(PARENT);
+    if M = null() then return(-3);
+    call UMESSAGEBOX_SET_TEXT(M, TEXT);
+    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
+    RC = UMESSAGEBOX_EXEC(M);
+    call UWIDGET_DELETE(M);
+    return(RC);
+  end UMESSAGEBOX_INFORMATION;
+
+  UMESSAGEBOX_WARNING: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl TEXT char(*) varying;
+    dcl BUTTONS fixed bin(31);
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    M = UMESSAGEBOX_NEW(PARENT);
+    if M = null() then return(-3);
+    call UMESSAGEBOX_SET_TEXT(M, TEXT);
+    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
+    RC = UMESSAGEBOX_EXEC(M);
+    call UWIDGET_DELETE(M);
+    return(RC);
+  end UMESSAGEBOX_WARNING;
+
+  UMESSAGEBOX_CRITICAL: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl TEXT char(*) varying;
+    dcl BUTTONS fixed bin(31);
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    M = UMESSAGEBOX_NEW(PARENT);
+    if M = null() then return(-3);
+    call UMESSAGEBOX_SET_TEXT(M, TEXT);
+    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
+    RC = UMESSAGEBOX_EXEC(M);
+    call UWIDGET_DELETE(M);
+    return(RC);
+  end UMESSAGEBOX_CRITICAL;
+
+  UFILEDIALOG_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UF based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SELECTED_FILE char(256) varying,
+        2 MODE fixed bin(31);
+    allocate UF set(H);
+    UF.TAG = UOBJ_TAG_FILEDIALOG;
+    UF.PARENT2 = PARENT;
+    UF.FIRST_CHILD = null();
+    UF.CHILD_NEXT = null();
+    UF.FIRST_CONN = null();
+    UF.NAME = '';
+    UF.SELECTED_FILE = '';
+    UF.MODE = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UFILEDIALOG_NEW;
+
+  UFILEDIALOG_GET_OPEN_FILE_NAME: procedure(PARENT, TITLE, DIR, FILTER) returns(char(*) varying);
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl DIR char(*) varying;
+    dcl FILTER char(*) varying;
+    dcl FD pointer;
+    dcl RC fixed bin(31);
+    dcl PATH char(256) varying;
+    FD = UFILEDIALOG_NEW(PARENT);
+    if FD = null() then return('');
+    RC = UFILEDIALOG_EXEC(FD);
+    if RC = 1 then do;
+      PATH = UFILEDIALOG_SELECTED_FILES(FD);
+    end;
+    else do;
+      PATH = '';
+    end;
+    call UWIDGET_DELETE(FD);
+    return(PATH);
+  end UFILEDIALOG_GET_OPEN_FILE_NAME;
+
+  UFILEDIALOG_GET_SAVE_FILE_NAME: procedure(PARENT, TITLE, DIR, FILTER) returns(char(*) varying);
+    dcl PARENT pointer;
+    dcl TITLE char(*) varying;
+    dcl DIR char(*) varying;
+    dcl FILTER char(*) varying;
+    dcl FD pointer;
+    dcl RC fixed bin(31);
+    dcl PATH char(256) varying;
+    FD = UFILEDIALOG_NEW(PARENT);
+    if FD = null() then return('');
+    RC = UFILEDIALOG_EXEC(FD);
+    if RC = 1 then do;
+      PATH = UFILEDIALOG_SELECTED_FILES(FD);
+    end;
+    else do;
+      PATH = '';
+    end;
+    call UWIDGET_DELETE(FD);
+    return(PATH);
+  end UFILEDIALOG_GET_SAVE_FILE_NAME;
+
+  UFILEDIALOG_EXEC: procedure(FD) returns(fixed bin(31));
+    dcl FD pointer;
+    dcl 1 UF based(FD),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SELECTED_FILE char(256) varying,
+        2 MODE fixed bin(31);
+    if FD = null() then return(-3);
+    return(0);
+  end UFILEDIALOG_EXEC;
+
+  UFILEDIALOG_SELECTED_FILES: procedure(FD) returns(char(*) varying);
+    dcl FD pointer;
+    dcl 1 UF based(FD),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SELECTED_FILE char(256) varying,
+        2 MODE fixed bin(31);
+    if FD = null() then return('');
+    return(UF.SELECTED_FILE);
+  end UFILEDIALOG_SELECTED_FILES;
 
 end UTWIDGETS;

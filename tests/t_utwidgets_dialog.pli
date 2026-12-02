@@ -1,0 +1,33 @@
+/* t_utwidgets_dialog.pli — utwidgets dialog test. */
+T_UTWIDGETS_DIALOG: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl D1 pointer;
+  dcl D2 pointer;
+  dcl RC fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_dialog: unexpected condition');
+    stop;
+  end;
+
+  D1 = UDIALOG_NEW(null());
+  if D1 = null() then do; put skip list('FAIL dialog1 new'); stop; end;
+  if UOBJECT_TAG(D1) ^= UOBJ_TAG_DIALOG then do; put skip list('FAIL dialog tag'); stop; end;
+  if UDIALOG_RESULT(D1) ^= 0 then do; put skip list('FAIL default result'); stop; end;
+
+  call UDIALOG_ACCEPT(D1);
+  if UDIALOG_RESULT(D1) ^= 1 then do; put skip list('FAIL accept result'); stop; end;
+
+  D2 = UDIALOG_NEW(null());
+  if D2 = null() then do; put skip list('FAIL dialog2 new'); stop; end;
+  call UDIALOG_REJECT(D2);
+  if UDIALOG_RESULT(D2) ^= 0 then do; put skip list('FAIL reject result'); stop; end;
+
+  call UWIDGET_DELETE(D1);
+  call UWIDGET_DELETE(D2);
+  put skip list('PASS t_utwidgets_dialog');
+  return;
+end T_UTWIDGETS_DIALOG;

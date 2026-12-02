@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utwidgets",
-    "version": "1.3.0",
-    "description": "Widgets, layouts, menus, dialogs, and input widgets. v1.3 adds UComboBox, USpinBox, USlider, and UProgressBar.",
+    "version": "1.4.0",
+    "description": "Widgets, layouts, menus, dialogs, and input widgets. v1.4 adds container widgets (UFrame, UGroupBox, UTabWidget, USplitter, UScrollArea) and dialogs (UDialog, UMessageBox, UFileDialog).",
     "dependencies": [
         "utcore",
         "utgui"
@@ -175,6 +175,78 @@
             "parentOwned": true,
             "description": "Progress bar showing progress within a range.",
             "since": "1.3.0"
+        },
+        {
+            "name": "UFrame",
+            "kind": "handle",
+            "tag": 45,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Simple frame widget with a border.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "UGroupBox",
+            "kind": "handle",
+            "tag": 46,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Frame with a title, used to group related widgets.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "UTabWidget",
+            "kind": "handle",
+            "tag": 47,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Tab container that switches between child pages.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "USplitter",
+            "kind": "handle",
+            "tag": 48,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Divider that lets the user resize adjacent widgets.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "UScrollArea",
+            "kind": "handle",
+            "tag": 49,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Scrollable viewing area for a single child widget.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "UDialog",
+            "kind": "handle",
+            "tag": 50,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Modal or modeless dialog window.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "UMessageBox",
+            "kind": "handle",
+            "tag": 51,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Modal dialog showing a message with standard buttons.",
+            "since": "1.4.0"
+        },
+        {
+            "name": "UFileDialog",
+            "kind": "handle",
+            "tag": 52,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Modal dialog for opening or saving files.",
+            "since": "1.4.0"
         }
     ],
     "procedures": [
@@ -4115,6 +4187,1797 @@
                 "t_utwidgets_progressbar"
             ],
             "complexity": "O(1)"
+        },
+        {
+            "name": "UFRAME_NEW",
+            "summary": "Create a frame widget.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level frame."
+                }
+            ],
+            "returns": {
+                "type": "UFrame*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New frame, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a simple frame widget with a border. The frame displays its text as a title if set. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_frame"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFRAME_SET_TEXT",
+            "summary": "Set the frame title text.",
+            "params": [
+                {
+                    "name": "frame",
+                    "type": "UFrame*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Frame widget."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Frame title, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text as the frame title. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if frame is NULL().",
+            "tests": [
+                "t_utwidgets_frame"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFRAME_TEXT",
+            "summary": "Return the frame title text.",
+            "params": [
+                {
+                    "name": "frame",
+                    "type": "UFrame*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Frame widget."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed frame title, valid until the next UFRAME_SET_TEXT."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the frame title. Returns an empty string if frame is NULL().",
+            "tests": [
+                "t_utwidgets_frame"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFRAME_SET_LINE_WIDTH",
+            "summary": "Set the frame border line width.",
+            "params": [
+                {
+                    "name": "frame",
+                    "type": "UFrame*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Frame widget."
+                },
+                {
+                    "name": "width",
+                    "type": "int32",
+                    "description": "Border line width in pixels."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets the frame border line width. Negative values are clamped to 0. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if frame is NULL().",
+            "tests": [
+                "t_utwidgets_frame"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFRAME_LINE_WIDTH",
+            "summary": "Return the frame border line width.",
+            "params": [
+                {
+                    "name": "frame",
+                    "type": "UFrame*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Frame widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the frame border line width in pixels. Returns 0 if frame is NULL().",
+            "tests": [
+                "t_utwidgets_frame"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UGROUPBOX_NEW",
+            "summary": "Create a group box with a title.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level group box."
+                }
+            ],
+            "returns": {
+                "type": "UGroupBox*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New group box, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a group box (frame with a title). The title is displayed at the top of the frame. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_groupbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UGROUPBOX_SET_TEXT",
+            "summary": "Set the group box title.",
+            "params": [
+                {
+                    "name": "groupBox",
+                    "type": "UGroupBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Group box widget."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Group box title, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text as the group box title. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if groupBox is NULL().",
+            "tests": [
+                "t_utwidgets_groupbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UGROUPBOX_TEXT",
+            "summary": "Return the group box title.",
+            "params": [
+                {
+                    "name": "groupBox",
+                    "type": "UGroupBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Group box widget."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed group box title, valid until the next UGROUPBOX_SET_TEXT."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the group box title. Returns an empty string if groupBox is NULL().",
+            "tests": [
+                "t_utwidgets_groupbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UGROUPBOX_SET_FLAT",
+            "summary": "Set the group box flat flag.",
+            "params": [
+                {
+                    "name": "groupBox",
+                    "type": "UGroupBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Group box widget."
+                },
+                {
+                    "name": "flat",
+                    "type": "bool",
+                    "description": "1 for a flat (borderless) group box, 0 for a framed one."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets whether the group box is flat (no frame border). Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if groupBox is NULL().",
+            "tests": [
+                "t_utwidgets_groupbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UGROUPBOX_IS_FLAT",
+            "summary": "Return the group box flat flag.",
+            "params": [
+                {
+                    "name": "groupBox",
+                    "type": "UGroupBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Group box widget."
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if the group box is flat, otherwise 0. Returns 0 if groupBox is NULL().",
+            "tests": [
+                "t_utwidgets_groupbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_NEW",
+            "summary": "Create a tab widget.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level tab widget."
+                }
+            ],
+            "returns": {
+                "type": "UTabWidget*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New tab widget, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a tab widget that switches between child pages. Starts with zero tabs and current index -1. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_ADD_TAB",
+            "summary": "Add a tab page to the tab widget.",
+            "params": [
+                {
+                    "name": "tabWidget",
+                    "type": "UTabWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Tab widget."
+                },
+                {
+                    "name": "page",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "transferred",
+                    "description": "Page widget to add as a tab. Ownership transfers to the tab widget."
+                },
+                {
+                    "name": "label",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Tab label text, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Adds a page widget as a new tab with the given label. Returns the index of the new tab (0-based), or UERR_INVALID_ARGUMENT (-3) if tabWidget or page is NULL(). If this is the first tab, it becomes the current tab and currentChanged is emitted with index 0.",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_COUNT",
+            "summary": "Return the number of tabs.",
+            "params": [
+                {
+                    "name": "tabWidget",
+                    "type": "UTabWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Tab widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the number of tabs. Returns 0 if tabWidget is NULL().",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_CURRENT_INDEX",
+            "summary": "Return the index of the current tab.",
+            "params": [
+                {
+                    "name": "tabWidget",
+                    "type": "UTabWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Tab widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the 0-based index of the current tab, or -1 if there are no tabs or tabWidget is NULL().",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_SET_CURRENT_INDEX",
+            "summary": "Set the current tab by index.",
+            "params": [
+                {
+                    "name": "tabWidget",
+                    "type": "UTabWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Tab widget."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "0-based index of the tab to make current."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Makes the tab at the given index current. Clamps index to [0, count-1]. Emits currentChanged with the new index. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if tabWidget is NULL().",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_TAB_TEXT",
+            "summary": "Return the label of a tab.",
+            "params": [
+                {
+                    "name": "tabWidget",
+                    "type": "UTabWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Tab widget."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "0-based index of the tab."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed tab label, valid until the next mutation."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the tab label at the given index. Returns an empty string if tabWidget is NULL() or index is out of range.",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTABWIDGET_SET_TAB_TEXT",
+            "summary": "Set the label of a tab.",
+            "params": [
+                {
+                    "name": "tabWidget",
+                    "type": "UTabWidget*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Tab widget."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "0-based index of the tab."
+                },
+                {
+                    "name": "label",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "New tab label, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets the tab label at the given index. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if tabWidget is NULL() or index is out of range.",
+            "tests": [
+                "t_utwidgets_tabwidget"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPLITTER_NEW",
+            "summary": "Create a splitter widget.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level splitter."
+                }
+            ],
+            "returns": {
+                "type": "USplitter*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New splitter, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a splitter that divides space between adjacent child widgets. Default orientation is horizontal. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_splitter"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPLITTER_ADD_WIDGET",
+            "summary": "Add a widget to the splitter.",
+            "params": [
+                {
+                    "name": "splitter",
+                    "type": "USplitter*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Splitter widget."
+                },
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": false,
+                    "ownership": "transferred",
+                    "description": "Child widget to add. Ownership transfers to the splitter."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Adds a child widget to the splitter. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if splitter or widget is NULL().",
+            "tests": [
+                "t_utwidgets_splitter"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPLITTER_COUNT",
+            "summary": "Return the number of widgets in the splitter.",
+            "params": [
+                {
+                    "name": "splitter",
+                    "type": "USplitter*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Splitter widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the number of child widgets managed by the splitter. Returns 0 if splitter is NULL().",
+            "tests": [
+                "t_utwidgets_splitter"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPLITTER_SET_ORIENTATION",
+            "summary": "Set the splitter orientation.",
+            "params": [
+                {
+                    "name": "splitter",
+                    "type": "USplitter*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Splitter widget."
+                },
+                {
+                    "name": "orientation",
+                    "type": "int32",
+                    "description": "0 for horizontal, 1 for vertical."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets whether the splitter arranges children horizontally (0) or vertically (1). Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if splitter is NULL().",
+            "tests": [
+                "t_utwidgets_splitter"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPLITTER_ORIENTATION",
+            "summary": "Return the splitter orientation.",
+            "params": [
+                {
+                    "name": "splitter",
+                    "type": "USplitter*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Splitter widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns 0 for horizontal, 1 for vertical. Returns 0 (horizontal) if splitter is NULL().",
+            "tests": [
+                "t_utwidgets_splitter"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USCROLLAREA_NEW",
+            "summary": "Create a scroll area.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level scroll area."
+                }
+            ],
+            "returns": {
+                "type": "UScrollArea*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New scroll area, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a scrollable viewing area for a single child widget. widgetResizable defaults to 1 (true). On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_scrollarea"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USCROLLAREA_SET_WIDGET",
+            "summary": "Set the child widget of the scroll area.",
+            "params": [
+                {
+                    "name": "scrollArea",
+                    "type": "UScrollArea*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Scroll area widget."
+                },
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "transferred",
+                    "description": "Child widget to display, or NULL() to clear."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets the child widget displayed inside the scroll area. Ownership transfers to the scroll area. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if scrollArea is NULL().",
+            "tests": [
+                "t_utwidgets_scrollarea"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USCROLLAREA_WIDGET",
+            "summary": "Return the child widget of the scroll area.",
+            "params": [
+                {
+                    "name": "scrollArea",
+                    "type": "UScrollArea*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Scroll area widget."
+                }
+            ],
+            "returns": {
+                "type": "UWidget*",
+                "ownership": "borrowed",
+                "description": "Borrowed child widget handle, or NULL() if none is set."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed handle to the child widget, or NULL() if no widget is set or scrollArea is NULL().",
+            "tests": [
+                "t_utwidgets_scrollarea"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USCROLLAREA_SET_WIDGET_RESIZABLE",
+            "summary": "Set whether the child widget is resized to fit the viewport.",
+            "params": [
+                {
+                    "name": "scrollArea",
+                    "type": "UScrollArea*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Scroll area widget."
+                },
+                {
+                    "name": "resizable",
+                    "type": "bool",
+                    "description": "1 if the child should be resized to fit, 0 otherwise."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets whether the scroll area resizes its child to fit the viewport. Defaults to 1 (true). Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if scrollArea is NULL().",
+            "tests": [
+                "t_utwidgets_scrollarea"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USCROLLAREA_WIDGET_RESIZABLE",
+            "summary": "Return whether the child widget is resized to fit the viewport.",
+            "params": [
+                {
+                    "name": "scrollArea",
+                    "type": "UScrollArea*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Scroll area widget."
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if the child is resized to fit, otherwise 0. Returns 1 (true) if scrollArea is NULL().",
+            "tests": [
+                "t_utwidgets_scrollarea"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UDIALOG_NEW",
+            "summary": "Create a dialog window.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level dialog."
+                }
+            ],
+            "returns": {
+                "type": "UDialog*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New dialog, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a modal or modeless dialog window. The dialog result starts as 0 (rejected). On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_dialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UDIALOG_EXEC",
+            "summary": "Run the dialog modally and return its result.",
+            "params": [
+                {
+                    "name": "dialog",
+                    "type": "UDialog*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Dialog widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Runs the dialog modally: blocks until UDIALOG_ACCEPT or UDIALOG_REJECT is called, then returns the dialog result. Returns the result code set by accept (1) or reject (0), or UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "tests": [
+                "t_utwidgets_dialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UDIALOG_ACCEPT",
+            "summary": "Accept the dialog and close it with result 1.",
+            "params": [
+                {
+                    "name": "dialog",
+                    "type": "UDialog*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Dialog widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Closes the dialog with result 1 (accepted), causing UDIALOG_EXEC to return. Emits the accepted signal. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "tests": [
+                "t_utwidgets_dialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UDIALOG_REJECT",
+            "summary": "Reject the dialog and close it with result 0.",
+            "params": [
+                {
+                    "name": "dialog",
+                    "type": "UDialog*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Dialog widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Closes the dialog with result 0 (rejected), causing UDIALOG_EXEC to return. Emits the rejected signal. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "tests": [
+                "t_utwidgets_dialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UDIALOG_RESULT",
+            "summary": "Return the dialog result code.",
+            "params": [
+                {
+                    "name": "dialog",
+                    "type": "UDialog*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Dialog widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the dialog result: 1 if accepted, 0 if rejected, or UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "tests": [
+                "t_utwidgets_dialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_NEW",
+            "summary": "Create a message box dialog.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level message box."
+                }
+            ],
+            "returns": {
+                "type": "UMessageBox*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New message box, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a message box dialog with a message, optional informative text, and standard buttons. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_SET_TEXT",
+            "summary": "Set the message box main text.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Main message text, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text as the main message. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_TEXT",
+            "summary": "Return the message box main text.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed main message text, valid until the next UMESSAGEBOX_SET_TEXT."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the main message text. Returns an empty string if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_SET_INFORMATIVE_TEXT",
+            "summary": "Set the message box informative text.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Informative text, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text as the informative (secondary) message. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_INFORMATIVE_TEXT",
+            "summary": "Return the message box informative text.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed informative text, valid until the next UMESSAGEBOX_SET_INFORMATIVE_TEXT."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the informative text. Returns an empty string if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_SET_STANDARD_BUTTONS",
+            "summary": "Set the standard buttons of the message box.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                },
+                {
+                    "name": "buttons",
+                    "type": "int32",
+                    "description": "Bitmask of standard button flags (Ok=1, Cancel=2, Yes=4, No=8)."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Sets which standard buttons are displayed. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_STANDARD_BUTTONS",
+            "summary": "Return the standard buttons bitmask.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the standard buttons bitmask. Returns 0 if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_EXEC",
+            "summary": "Run the message box modally and return the clicked button.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Runs the message box modally and returns the standard button that was clicked (Ok=1, Cancel=2, Yes=4, No=8), or 0 if closed without a button. Emits buttonClicked with the clicked button. Returns UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_RESULT",
+            "summary": "Return the last clicked standard button.",
+            "params": [
+                {
+                    "name": "messageBox",
+                    "type": "UMessageBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Message box widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns the standard button that was last clicked, or 0 if none. Returns 0 if messageBox is NULL().",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_QUESTION",
+            "summary": "Show a question message box and return the clicked button.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL()."
+                },
+                {
+                    "name": "title",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Dialog title, UTF-8."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Question text, UTF-8."
+                },
+                {
+                    "name": "buttons",
+                    "type": "int32",
+                    "description": "Bitmask of standard button flags."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Convenience: creates a question message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_INFORMATION",
+            "summary": "Show an information message box and return the clicked button.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL()."
+                },
+                {
+                    "name": "title",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Dialog title, UTF-8."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Information text, UTF-8."
+                },
+                {
+                    "name": "buttons",
+                    "type": "int32",
+                    "description": "Bitmask of standard button flags."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Convenience: creates an information message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_WARNING",
+            "summary": "Show a warning message box and return the clicked button.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL()."
+                },
+                {
+                    "name": "title",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Dialog title, UTF-8."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Warning text, UTF-8."
+                },
+                {
+                    "name": "buttons",
+                    "type": "int32",
+                    "description": "Bitmask of standard button flags."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Convenience: creates a warning message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMESSAGEBOX_CRITICAL",
+            "summary": "Show a critical message box and return the clicked button.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL()."
+                },
+                {
+                    "name": "title",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Dialog title, UTF-8."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Critical text, UTF-8."
+                },
+                {
+                    "name": "buttons",
+                    "type": "int32",
+                    "description": "Bitmask of standard button flags."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Convenience: creates a critical message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "tests": [
+                "t_utwidgets_messagebox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFILEDIALOG_NEW",
+            "summary": "Create a file dialog.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level file dialog."
+                }
+            ],
+            "returns": {
+                "type": "UFileDialog*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New file dialog, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed; returns NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Creates a file dialog for opening or saving files. Mode defaults to open. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_filedialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFILEDIALOG_GET_OPEN_FILE_NAME",
+            "summary": "Show an open-file dialog and return the selected file path.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL()."
+                },
+                {
+                    "name": "title",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Dialog title, UTF-8."
+                },
+                {
+                    "name": "dir",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Starting directory, UTF-8."
+                },
+                {
+                    "name": "filter",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "File filter, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Selected file path, or empty string if cancelled."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Convenience: creates an open file dialog, runs it modally, deletes it, and returns the selected file path. Returns an empty string if cancelled or on error.",
+            "tests": [
+                "t_utwidgets_filedialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFILEDIALOG_GET_SAVE_FILE_NAME",
+            "summary": "Show a save-file dialog and return the selected file path.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL()."
+                },
+                {
+                    "name": "title",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Dialog title, UTF-8."
+                },
+                {
+                    "name": "dir",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "Starting directory, UTF-8."
+                },
+                {
+                    "name": "filter",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "File filter, UTF-8."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Selected file path, or empty string if cancelled."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Convenience: creates a save file dialog, runs it modally, deletes it, and returns the selected file path. Returns an empty string if cancelled or on error.",
+            "tests": [
+                "t_utwidgets_filedialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFILEDIALOG_EXEC",
+            "summary": "Run the file dialog modally.",
+            "params": [
+                {
+                    "name": "fileDialog",
+                    "type": "UFileDialog*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "File dialog widget."
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Runs the file dialog modally and returns 1 if a file was accepted, 0 if cancelled. Returns UERR_INVALID_ARGUMENT (-3) if fileDialog is NULL().",
+            "tests": [
+                "t_utwidgets_filedialog"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UFILEDIALOG_SELECTED_FILES",
+            "summary": "Return the list of selected file paths.",
+            "params": [
+                {
+                    "name": "fileDialog",
+                    "type": "UFileDialog*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "File dialog widget."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed selected file path (first selection), or empty string if none."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the first selected file path. Returns an empty string if fileDialog is NULL() or no file is selected.",
+            "tests": [
+                "t_utwidgets_filedialog"
+            ],
+            "complexity": "O(1)"
         }
     ],
     "signals": [
@@ -4275,6 +6138,56 @@
             "description": "Slider value changed.",
             "emit": "direct",
             "since": "1.3.0"
+        },
+        {
+            "name": "currentChanged",
+            "owner": "UTabWidget",
+            "id": 1,
+            "params": [
+                {
+                    "name": "index",
+                    "type": "int32"
+                }
+            ],
+            "argsStruct": "UTABWIDGET_CURRENT_CHANGED_ARGS",
+            "description": "Current tab changed.",
+            "emit": "direct",
+            "since": "1.4.0"
+        },
+        {
+            "name": "accepted",
+            "owner": "UDialog",
+            "id": 1,
+            "params": [],
+            "argsStruct": "UDIALOG_ACCEPTED_ARGS",
+            "description": "Dialog accepted.",
+            "emit": "direct",
+            "since": "1.4.0"
+        },
+        {
+            "name": "rejected",
+            "owner": "UDialog",
+            "id": 2,
+            "params": [],
+            "argsStruct": "UDIALOG_REJECTED_ARGS",
+            "description": "Dialog rejected.",
+            "emit": "direct",
+            "since": "1.4.0"
+        },
+        {
+            "name": "buttonClicked",
+            "owner": "UMessageBox",
+            "id": 1,
+            "params": [
+                {
+                    "name": "button",
+                    "type": "int32"
+                }
+            ],
+            "argsStruct": "UMESSAGEBOX_BUTTON_CLICKED_ARGS",
+            "description": "A standard button was clicked.",
+            "emit": "direct",
+            "since": "1.4.0"
         }
     ],
     "properties": [
@@ -4374,6 +6287,116 @@
             "default": 0,
             "readOnly": false,
             "since": "1.3.0"
+        },
+        {
+            "name": "text",
+            "owner": "UFrame",
+            "type": "string",
+            "getter": "UFRAME_TEXT",
+            "setter": "UFRAME_SET_TEXT",
+            "default": "",
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "lineWidth",
+            "owner": "UFrame",
+            "type": "int32",
+            "getter": "UFRAME_LINE_WIDTH",
+            "setter": "UFRAME_SET_LINE_WIDTH",
+            "default": 1,
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "text",
+            "owner": "UGroupBox",
+            "type": "string",
+            "getter": "UGROUPBOX_TEXT",
+            "setter": "UGROUPBOX_SET_TEXT",
+            "default": "",
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "flat",
+            "owner": "UGroupBox",
+            "type": "bool",
+            "getter": "UGROUPBOX_IS_FLAT",
+            "setter": "UGROUPBOX_SET_FLAT",
+            "default": false,
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "currentIndex",
+            "owner": "UTabWidget",
+            "type": "int32",
+            "getter": "UTABWIDGET_CURRENT_INDEX",
+            "setter": "UTABWIDGET_SET_CURRENT_INDEX",
+            "notify": "currentChanged",
+            "default": -1,
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "orientation",
+            "owner": "USplitter",
+            "type": "int32",
+            "getter": "USPLITTER_ORIENTATION",
+            "setter": "USPLITTER_SET_ORIENTATION",
+            "default": 0,
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "widgetResizable",
+            "owner": "UScrollArea",
+            "type": "bool",
+            "getter": "USCROLLAREA_WIDGET_RESIZABLE",
+            "setter": "USCROLLAREA_SET_WIDGET_RESIZABLE",
+            "default": true,
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "result",
+            "owner": "UDialog",
+            "type": "int32",
+            "getter": "UDIALOG_RESULT",
+            "default": 0,
+            "readOnly": true,
+            "since": "1.4.0"
+        },
+        {
+            "name": "text",
+            "owner": "UMessageBox",
+            "type": "string",
+            "getter": "UMESSAGEBOX_TEXT",
+            "setter": "UMESSAGEBOX_SET_TEXT",
+            "default": "",
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "informativeText",
+            "owner": "UMessageBox",
+            "type": "string",
+            "getter": "UMESSAGEBOX_INFORMATIVE_TEXT",
+            "setter": "UMESSAGEBOX_SET_INFORMATIVE_TEXT",
+            "default": "",
+            "readOnly": false,
+            "since": "1.4.0"
+        },
+        {
+            "name": "standardButtons",
+            "owner": "UMessageBox",
+            "type": "int32",
+            "getter": "UMESSAGEBOX_STANDARD_BUTTONS",
+            "setter": "UMESSAGEBOX_SET_STANDARD_BUTTONS",
+            "default": 1,
+            "readOnly": false,
+            "since": "1.4.0"
         }
     ],
     "constants": []

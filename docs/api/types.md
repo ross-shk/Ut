@@ -48,11 +48,35 @@ Color value template.
 **Kind.** handle  
 Combo box with editable text and item list.
 
+## UDialog
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Modal or modeless dialog window.
+
+## UFileDialog
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Modal dialog for opening or saving files.
+
 ## UFont
 
 **Module.** [utgui](utgui.md)  
 **Kind.** handle  
 Font handle.
+
+## UFrame
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Simple frame widget with a border.
+
+## UGroupBox
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Frame with a title, used to group related widgets.
 
 ## UImage
 
@@ -119,6 +143,12 @@ Menu.
 **Module.** [utwidgets](utwidgets.md)  
 **Kind.** handle  
 Menu bar.
+
+## UMessageBox
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Modal dialog showing a message with standard buttons.
 
 ## UModelIndex
 
@@ -192,6 +222,12 @@ Radio button with toggled signal.
 **Kind.** value  
 Rect template.
 
+## UScrollArea
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Scrollable viewing area for a single child widget.
+
 ## USize
 
 **Module.** [utcore](utcore.md)  
@@ -209,6 +245,12 @@ Slider for integer values within a range.
 **Module.** [utwidgets](utwidgets.md)  
 **Kind.** handle  
 Spin box for integer values within a range.
+
+## USplitter
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Divider that lets the user resize adjacent widgets.
 
 ## USqlDatabase
 
@@ -245,6 +287,12 @@ UTF-8 byte string handle with an explicit byte length.
 **Module.** [utmodelview](utmodelview.md)  
 **Kind.** handle  
 String list model.
+
+## UTabWidget
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Tab container that switches between child pages.
 
 ## UTableView
 

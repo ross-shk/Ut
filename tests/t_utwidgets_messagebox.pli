@@ -1,0 +1,41 @@
+/* t_utwidgets_messagebox.pli — utwidgets message box test. */
+T_UTWIDGETS_MESSAGEBOX: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl M pointer;
+  dcl RC fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_messagebox: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  M = UMESSAGEBOX_NEW(W);
+  if M = null() then do; put skip list('FAIL messagebox new'); stop; end;
+  if UOBJECT_TAG(M) ^= UOBJ_TAG_MESSAGEBOX then do; put skip list('FAIL messagebox tag'); stop; end;
+  if UMESSAGEBOX_TEXT(M) ^= '' then do; put skip list('FAIL default text'); stop; end;
+  if UMESSAGEBOX_INFORMATIVE_TEXT(M) ^= '' then do; put skip list('FAIL default informative text'); stop; end;
+  if UMESSAGEBOX_STANDARD_BUTTONS(M) ^= 1 then do; put skip list('FAIL default standard buttons'); stop; end;
+
+  call UMESSAGEBOX_SET_TEXT(M, 'Hello');
+  if UMESSAGEBOX_TEXT(M) ^= 'Hello' then do; put skip list('FAIL messagebox text'); stop; end;
+
+  call UMESSAGEBOX_SET_INFORMATIVE_TEXT(M, 'Details');
+  if UMESSAGEBOX_INFORMATIVE_TEXT(M) ^= 'Details' then do; put skip list('FAIL informative text'); stop; end;
+
+  call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, 3);
+  if UMESSAGEBOX_STANDARD_BUTTONS(M) ^= 3 then do; put skip list('FAIL standard buttons'); stop; end;
+
+  call UMESSAGEBOX_EXEC(M);
+  RC = UMESSAGEBOX_RESULT(M);
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_messagebox');
+  return;
+end T_UTWIDGETS_MESSAGEBOX;
