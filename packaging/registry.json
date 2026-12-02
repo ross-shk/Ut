@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "utcore": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utcore.json"
+    },
+    "utgui": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utgui.json"
+    },
+    "utwidgets": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utwidgets.json"
+    },
+    "utmodelview": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utmodelview.json"
+    },
+    "utnetwork": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utnetwork.json"
+    },
+    "utsq": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utsq.json"
+    },
+    "utxml": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utxml.json"
+    },
+    "utopengl": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utopengl.json"
+    },
+    "utprint": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/utprint.json"
+    },
+    "ut-all": {
+      "version": "1.0.0",
+      "manifest": "packaging/manifests/ut-all.json"
+    }
+  }
+}

@@ -22,6 +22,15 @@ echo "== packaging =="
 "$PYTHON" tools/package.py --check
 "$PYTHON" tools/package.py --verify-checksums
 
+echo "== package manager resolve =="
+for m in utcore utgui utwidgets utmodelview utnetwork utsq utxml utopengl utprint ut-all; do
+  "$PYTHON" tools/utpkg.py resolve "$m" > /dev/null
+done
+
+echo "== package manager install =="
+rm -rf /tmp/utpkg_install
+"$PYTHON" tools/utpkg.py install ut-all /tmp/utpkg_install > /dev/null
+
 echo "== lowercase keywords =="
 "$PYTHON" tools/check_lowercase.py
 
