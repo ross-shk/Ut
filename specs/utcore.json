@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utcore",
-    "version": "1.1.0",
-    "description": "Core object model, strings, value types, signals, properties, timers, and memory counters.",
+    "version": "1.2.0",
+    "description": "Core object model, strings, value types, signals, properties, timers, memory counters, and ordered maps.",
     "dependencies": [],
     "platforms": [
         "linux",
@@ -102,6 +102,15 @@
             "parentOwned": false,
             "description": "Application and event loop.",
             "since": "0.1.0"
+        },
+        {
+            "name": "UMap",
+            "kind": "handle",
+            "tag": 8,
+            "destructor": "UMAP_DELETE",
+            "parentOwned": false,
+            "description": "Ordered string-to-string map, O(n) lookup.",
+            "since": "1.2.0"
         }
     ],
     "procedures": [
@@ -1881,6 +1890,261 @@
             "semantics": "Updates the single-shot flag. A repeating timer fires on every interval; a single-shot timer fires once.",
             "tests": [
                 "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMAP_NEW",
+            "summary": "Create an empty ordered string-to-string map.",
+            "params": [],
+            "returns": {
+                "type": "UMap*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New map, or NULL() on allocation failure; delete with UMAP_DELETE."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Allocates a UMap with no entries. Returns NULL() and sets UERR_OUT_OF_MEMORY on allocation failure.",
+            "tests": [
+                "t_utcore_umap"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UMAP_DELETE",
+            "summary": "Delete a map and all its entries.",
+            "params": [
+                {
+                    "name": "map",
+                    "type": "UMap*",
+                    "nullable": false,
+                    "ownership": "transferred",
+                    "description": "Map to delete."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Frees every entry node (keys and values are borrowed UString handles, not freed here), then frees the map block. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_umap"
+            ]
+        },
+        {
+            "name": "UMAP_SET",
+            "summary": "Set a key-value pair in the map.",
+            "params": [
+                {
+                    "name": "map",
+                    "type": "UMap*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Map."
+                },
+                {
+                    "name": "key",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "UTF-8 key; copied into a new UString handle."
+                },
+                {
+                    "name": "value",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "UTF-8 value; copied into a new UString handle."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "If key exists, replaces its value (old value handle is freed via USTRING_DELETE). Otherwise appends a new entry at the end. Keys are compared byte-by-byte; duplicates are not allowed.",
+            "tests": [
+                "t_utcore_umap"
+            ],
+            "complexity": "O(n) in entry count."
+        },
+        {
+            "name": "UMAP_GET",
+            "summary": "Get the value for a key.",
+            "params": [
+                {
+                    "name": "map",
+                    "type": "UMap*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Map."
+                },
+                {
+                    "name": "key",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "UTF-8 key."
+                }
+            ],
+            "returns": {
+                "type": "UString*",
+                "nullable": true,
+                "ownership": "borrowed",
+                "description": "Borrowed value handle, or NULL() if key not found."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UString handle for the value, valid until the next UMAP_SET or UMAP_DELETE on this map. Returns NULL() if the key is not present.",
+            "tests": [
+                "t_utcore_umap"
+            ],
+            "complexity": "O(n) in entry count."
+        },
+        {
+            "name": "UMAP_REMOVE",
+            "summary": "Remove a key-value pair by key.",
+            "params": [
+                {
+                    "name": "map",
+                    "type": "UMap*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Map."
+                },
+                {
+                    "name": "key",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "UTF-8 key."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE if removed, UERR_INVALID_ARGUMENT if key not found."
+            },
+            "errors": [
+                {
+                    "code": "UERR_INVALID_ARGUMENT",
+                    "description": "Key not found."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Removes the entry matching key and frees its node. The value's UString handle is freed via USTRING_DELETE. Returns UERR_NONE on success, UERR_INVALID_ARGUMENT if key not found.",
+            "tests": [
+                "t_utcore_umap"
+            ],
+            "complexity": "O(n) in entry count."
+        },
+        {
+            "name": "UMAP_CLEAR",
+            "summary": "Remove all entries from the map.",
+            "params": [
+                {
+                    "name": "map",
+                    "type": "UMap*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Map."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Frees every entry node and its value handles, then resets the count to 0. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_umap"
+            ]
+        },
+        {
+            "name": "UMAP_COUNT",
+            "summary": "Return the number of entries.",
+            "params": [
+                {
+                    "name": "map",
+                    "type": "UMap*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Map."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Entry count, or 0 if map is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns the recorded entry count.",
+            "tests": [
+                "t_utcore_umap"
             ],
             "complexity": "O(1)"
         }

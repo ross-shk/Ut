@@ -84,6 +84,12 @@ List view widget.
 **Kind.** handle  
 Main window.
 
+## UMap
+
+**Module.** [utcore](utcore.md)  
+**Kind.** handle  
+Ordered string-to-string map, O(n) lookup.
+
 ## UMenu
 
 **Module.** [utwidgets](utwidgets.md)  
