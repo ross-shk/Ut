@@ -112,7 +112,7 @@ Base object header; every Ut object starts with this layout.
 
 **Module.** [utopengl](utopengl.md)  
 **Kind.** handle  
-OpenGL widget stub.
+OpenGL widget with an associated rendering context.
 
 ## UPainter
 
@@ -136,7 +136,7 @@ Integer 2D point template.
 
 **Module.** [utprint](utprint.md)  
 **Kind.** handle  
-Printer stub.
+Printer handle with page size and resolution settings.
 
 ## UPushButton
 

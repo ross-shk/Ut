@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utprint",
-  "version": "1.0.0",
-  "description": "Printing stub.",
+  "version": "1.1.0",
+  "description": "Printing support: printer handles, page size, resolution, and print execution.",
   "dependencies": [
     "utcore",
     "utgui"
@@ -20,14 +20,14 @@
       "tag": 91,
       "destructor": "UPRINTER_DELETE",
       "parentOwned": false,
-      "description": "Printer stub.",
+      "description": "Printer handle with page size and resolution settings.",
       "since": "0.1.0"
     }
   ],
   "procedures": [
     {
       "name": "UPRINTER_NEW",
-      "summary": "Create a printer stub.",
+      "summary": "Create a printer.",
       "params": [],
       "returns": {
         "type": "UPrinter*",
@@ -43,7 +43,7 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Creates a printer stub.",
+      "semantics": "Creates a printer with default page size and resolution. Returns NULL() on allocation failure.",
       "tests": [
         "t_utprint_basic"
       ]
@@ -72,6 +72,194 @@
       "since": "0.1.0",
       "stability": "stable",
       "semantics": "Deletes a printer.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_SET_PAGE_SIZE",
+      "summary": "Set the printer page size.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "width",
+          "type": "int32"
+        },
+        {
+          "name": "height",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sets the page size in 1/1000th of an inch.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_PAGE_SIZE",
+      "summary": "Return the printer page size.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "width",
+          "type": "int32"
+        },
+        {
+          "name": "height",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Writes the page width and height (in 1/1000th of an inch) to the out-parameters.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_SET_RESOLUTION",
+      "summary": "Set the printer resolution.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "dpi",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sets the printer resolution in dots per inch.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_RESOLUTION",
+      "summary": "Return the printer resolution.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns the printer resolution in dots per inch.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_PRINT",
+      "summary": "Execute a print job.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sends the current print job to the printer. Returns 1 on success, 0 on failure.",
+      "tests": [
+        "t_utprint_basic"
+      ]
+    },
+    {
+      "name": "UPRINTER_ABORT",
+      "summary": "Abort the current print job.",
+      "params": [
+        {
+          "name": "printer",
+          "type": "UPrinter*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Aborts the current print job and releases any spooled output.",
       "tests": [
         "t_utprint_basic"
       ]

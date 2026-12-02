@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utopengl",
-  "version": "1.0.0",
-  "description": "OpenGL widget stub.",
+  "version": "1.1.0",
+  "description": "OpenGL widget and context management.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -21,14 +21,14 @@
       "tag": 90,
       "destructor": "UWIDGET_DELETE",
       "parentOwned": true,
-      "description": "OpenGL widget stub.",
+      "description": "OpenGL widget with an associated rendering context.",
       "since": "0.1.0"
     }
   ],
   "procedures": [
     {
       "name": "UOPENGLWIDGET_NEW",
-      "summary": "Create an OpenGL widget stub.",
+      "summary": "Create an OpenGL widget.",
       "params": [
         {
           "name": "parent",
@@ -51,7 +51,121 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Creates a widget stub.",
+      "semantics": "Creates a widget with an OpenGL rendering context. On allocation failure, returns NULL().",
+      "tests": [
+        "t_utopengl_basic"
+      ]
+    },
+    {
+      "name": "UOPENGL_MAKE_CURRENT",
+      "summary": "Make the OpenGL context current.",
+      "params": [
+        {
+          "name": "widget",
+          "type": "UOpenGLWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Makes the widget's OpenGL context current on the calling thread. Returns 1 on success, 0 on failure.",
+      "tests": [
+        "t_utopengl_basic"
+      ]
+    },
+    {
+      "name": "UOPENGL_SWAP_BUFFERS",
+      "summary": "Swap the front and back buffers.",
+      "params": [
+        {
+          "name": "widget",
+          "type": "UOpenGLWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Swaps the front and back buffers of the widget's OpenGL context.",
+      "tests": [
+        "t_utopengl_basic"
+      ]
+    },
+    {
+      "name": "UOPENGL_CONTEXT_CURRENT",
+      "summary": "Return 1 if the context is current.",
+      "params": [
+        {
+          "name": "widget",
+          "type": "UOpenGLWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns 1 if the widget's OpenGL context is current on the calling thread, 0 otherwise.",
+      "tests": [
+        "t_utopengl_basic"
+      ]
+    },
+    {
+      "name": "UOPENGL_GET_PROC_ADDRESS",
+      "summary": "Return the address of an OpenGL function.",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "nullable": true,
+        "ownership": "borrowed"
+      },
+      "thread": "any",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns the address of the named OpenGL function, or NULL() if the function is not available.",
       "tests": [
         "t_utopengl_basic"
       ]

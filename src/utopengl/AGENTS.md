@@ -1,7 +1,10 @@
 # Module: utopengl
 
 ## Scope
-Stub module.
+OpenGL widget and context management: context creation, make-current, buffer swapping, and GL function address lookup.
+
+## Spec
+specs/utopengl.json.
 
 ## Spec
 specs/utopengl.json.

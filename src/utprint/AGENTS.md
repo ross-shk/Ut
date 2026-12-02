@@ -1,7 +1,7 @@
 # Module: utprint
 
 ## Scope
-Stub module.
+Printing support: printer handles, page size, resolution, print execution, and abort.
 
 ## Spec
 specs/utprint.json.
