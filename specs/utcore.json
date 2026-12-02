@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utcore",
-    "version": "1.2.0",
-    "description": "Core object model, strings, value types, signals, properties, timers, memory counters, and ordered maps.",
+    "version": "1.3.0",
+    "description": "Core object model, strings, value types, signals, properties, timers, memory counters, ordered maps, and growable lists/vectors.",
     "dependencies": [],
     "platforms": [
         "linux",
@@ -111,6 +111,24 @@
             "parentOwned": false,
             "description": "Ordered string-to-string map, O(n) lookup.",
             "since": "1.2.0"
+        },
+        {
+            "name": "UList",
+            "kind": "handle",
+            "tag": 9,
+            "destructor": "ULIST_DELETE",
+            "parentOwned": false,
+            "description": "Ordered list of opaque item pointers, O(1) append, O(n) indexed access.",
+            "since": "1.3.0"
+        },
+        {
+            "name": "UVector",
+            "kind": "handle",
+            "tag": 10,
+            "destructor": "UVECTOR_DELETE",
+            "parentOwned": false,
+            "description": "Growable array of opaque item pointers, O(1) random access, amortized O(1) append.",
+            "since": "1.3.0"
         }
     ],
     "procedures": [
@@ -2145,6 +2163,567 @@
             "semantics": "Returns the recorded entry count.",
             "tests": [
                 "t_utcore_umap"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULIST_NEW",
+            "summary": "Create an empty ordered list.",
+            "params": [],
+            "returns": {
+                "type": "UList*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New list, or NULL() on allocation failure; delete with ULIST_DELETE."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Allocates a UList with count 0, no head, no tail. Returns NULL() and sets UERR_OUT_OF_MEMORY on allocation failure.",
+            "tests": [
+                "t_utcore_ulist"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULIST_DELETE",
+            "summary": "Delete a list and all its nodes.",
+            "params": [
+                {
+                    "name": "list",
+                    "type": "UList*",
+                    "nullable": false,
+                    "ownership": "transferred",
+                    "description": "List to delete."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Frees every list node (items are borrowed pointers, not freed), then frees the list header. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_ulist"
+            ]
+        },
+        {
+            "name": "ULIST_COUNT",
+            "summary": "Return the number of items in the list.",
+            "params": [
+                {
+                    "name": "list",
+                    "type": "UList*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "List."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Item count, or 0 if list is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the recorded item count.",
+            "tests": [
+                "t_utcore_ulist"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULIST_AT",
+            "summary": "Return the item at a zero-based index.",
+            "params": [
+                {
+                    "name": "list",
+                    "type": "UList*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "List."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Zero-based index."
+                }
+            ],
+            "returns": {
+                "type": "pointer",
+                "nullable": true,
+                "ownership": "borrowed",
+                "description": "Item pointer, or NULL() if index is out of bounds or list is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Walks from head to the requested index and returns the item pointer. Returns NULL() for NULL() list or out-of-bounds index.",
+            "tests": [
+                "t_utcore_ulist"
+            ],
+            "complexity": "O(n) in index."
+        },
+        {
+            "name": "ULIST_APPEND",
+            "summary": "Append an item to the end of the list.",
+            "params": [
+                {
+                    "name": "list",
+                    "type": "UList*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "List."
+                },
+                {
+                    "name": "item",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Item pointer; stored as a borrowed handle."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Allocates a node, links it after the tail, and increments the count. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if list is NULL().",
+            "tests": [
+                "t_utcore_ulist"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULIST_REMOVE",
+            "summary": "Remove the item at a zero-based index.",
+            "params": [
+                {
+                    "name": "list",
+                    "type": "UList*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "List."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Zero-based index."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE if removed, UERR_INVALID_ARGUMENT if index out of bounds."
+            },
+            "errors": [
+                {
+                    "code": "UERR_INVALID_ARGUMENT",
+                    "description": "Index out of bounds or list is NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Walks to the requested index, unlinks the node, frees it, and decrements the count. The item pointer itself is not freed (borrowed).",
+            "tests": [
+                "t_utcore_ulist"
+            ],
+            "complexity": "O(n) in index."
+        },
+        {
+            "name": "ULIST_CLEAR",
+            "summary": "Remove all items from the list.",
+            "params": [
+                {
+                    "name": "list",
+                    "type": "UList*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "List."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Frees every list node and resets the count to 0. Item pointers are borrowed and not freed. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_ulist"
+            ]
+        },
+        {
+            "name": "UVECTOR_NEW",
+            "summary": "Create an empty growable vector.",
+            "params": [],
+            "returns": {
+                "type": "UVector*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New vector, or NULL() on allocation failure; delete with UVECTOR_DELETE."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Allocates a UVector with count 0, capacity 0, and a null data pointer. Returns NULL() and sets UERR_OUT_OF_MEMORY on allocation failure.",
+            "tests": [
+                "t_utcore_uvector"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UVECTOR_DELETE",
+            "summary": "Delete a vector and its data array.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "transferred",
+                    "description": "Vector to delete."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Frees the data array (items are borrowed pointers, not freed), then frees the vector header. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_uvector"
+            ]
+        },
+        {
+            "name": "UVECTOR_COUNT",
+            "summary": "Return the number of items in the vector.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Item count, or 0 if vector is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the recorded item count.",
+            "tests": [
+                "t_utcore_uvector"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UVECTOR_AT",
+            "summary": "Return the item at a zero-based index.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Zero-based index."
+                }
+            ],
+            "returns": {
+                "type": "pointer",
+                "nullable": true,
+                "ownership": "borrowed",
+                "description": "Item pointer, or NULL() if index is out of bounds or vector is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the item pointer at DATA[index] if in bounds. Returns NULL() for NULL() vector or out-of-bounds index.",
+            "tests": [
+                "t_utcore_uvector"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UVECTOR_APPEND",
+            "summary": "Append an item to the end of the vector.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                },
+                {
+                    "name": "item",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Item pointer; stored as a borrowed handle."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Grows the data array if needed (doubling capacity), stores the item at DATA[count], and increments the count. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if vector is NULL().",
+            "tests": [
+                "t_utcore_uvector"
+            ],
+            "complexity": "Amortized O(1)"
+        },
+        {
+            "name": "UVECTOR_REMOVE",
+            "summary": "Remove the item at a zero-based index.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Zero-based index."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE if removed, UERR_INVALID_ARGUMENT if index out of bounds."
+            },
+            "errors": [
+                {
+                    "code": "UERR_INVALID_ARGUMENT",
+                    "description": "Index out of bounds or vector is NULL()."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Shifts items after the removed index down by one, decrements the count. The item pointer itself is not freed (borrowed).",
+            "tests": [
+                "t_utcore_uvector"
+            ],
+            "complexity": "O(n) in count minus index."
+        },
+        {
+            "name": "UVECTOR_CLEAR",
+            "summary": "Remove all items from the vector.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Resets the count to 0. The data array and item pointers are retained; capacity is unchanged. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_uvector"
+            ]
+        },
+        {
+            "name": "UVECTOR_RESERVE",
+            "summary": "Ensure the vector can hold at least a given number of items.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                },
+                {
+                    "name": "capacity",
+                    "type": "int32",
+                    "description": "Minimum capacity."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "If capacity is greater than the current capacity, allocates a new data array and copies existing items. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if vector is NULL().",
+            "tests": [
+                "t_utcore_uvector"
+            ],
+            "complexity": "O(n) in count."
+        },
+        {
+            "name": "UVECTOR_CAPACITY",
+            "summary": "Return the current capacity of the vector.",
+            "params": [
+                {
+                    "name": "vector",
+                    "type": "UVector*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Vector."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Item capacity, or 0 if vector is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the recorded capacity.",
+            "tests": [
+                "t_utcore_uvector"
             ],
             "complexity": "O(1)"
         }

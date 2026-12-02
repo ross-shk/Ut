@@ -9,7 +9,7 @@ Modules in dependency order, then name. Generated from `specs/*.json`.
 | Module | Version | Description |
 |---|---|---|
 | [pal](pal.md) | 1.1.0 | Platform abstraction layer: windows, events, text, presentation; headless backend has a deterministic event queue and clock. |
-| [utcore](utcore.md) | 1.2.0 | Core object model, strings, value types, signals, properties, timers, memory counters, and ordered maps. |
+| [utcore](utcore.md) | 1.3.0 | Core object model, strings, value types, signals, properties, timers, memory counters, ordered maps, and growable lists/vectors. |
 | [utgui](utgui.md) | 1.1.0 | Geometry, colors, fonts, painting, images. v1.1 adds font style attributes (underline, strikeout). |
 | [utwidgets](utwidgets.md) | 1.1.0 | Widgets, layouts, menus, dialogs, and checkboxes. v1.1 adds the UCheckbox widget with toggled signal. |
 | [utmodelview](utmodelview.md) | 1.1.0 | Item models and model/view widgets. |

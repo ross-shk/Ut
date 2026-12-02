@@ -1,0 +1,182 @@
+/* utcore/ulist.pli — UList ordered list of item pointers. Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ulist.pli. */
+ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APPEND, ULIST_REMOVE, ULIST_CLEAR);
+
+  ULIST_NEW: procedure() returns(pointer);
+    dcl LH pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    allocate HDR set(LH);
+    HDR.COUNT = 0;
+    HDR.HEAD = null();
+    HDR.TAIL = null();
+    return(LH);
+  end ULIST_NEW;
+
+  ULIST_DELETE: procedure(LH);
+    dcl LH pointer;
+    dcl CP pointer;
+    dcl NEXT_CP pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(CP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    if LH = null() then return;
+    CP = HDR.HEAD;
+    do while (CP ^= null());
+      NEXT_CP = N.NEXT;
+      free N;
+      CP = NEXT_CP;
+    end;
+    free HDR;
+  end ULIST_DELETE;
+
+  ULIST_COUNT: procedure(LH) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    if LH = null() then return(0);
+    return(HDR.COUNT);
+  end ULIST_COUNT;
+
+  ULIST_AT: procedure(LH, INDEX) returns(pointer);
+    dcl LH pointer;
+    dcl INDEX fixed bin(31);
+    dcl CP pointer;
+    dcl I fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(CP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    if LH = null() then return(null());
+    if INDEX < 0 | INDEX >= HDR.COUNT then return(null());
+    CP = HDR.HEAD;
+    I = 0;
+    do while (CP ^= null());
+      if I = INDEX then return(N.ITEM);
+      I = I + 1;
+      CP = N.NEXT;
+    end;
+    return(null());
+  end ULIST_AT;
+
+  ULIST_APPEND: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl NP pointer;
+    dcl TP pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(NP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    dcl 1 P based(TP),
+        2 NEXT2 pointer,
+        2 PREV2 pointer,
+        2 ITEM2 pointer;
+    if LH = null() then return(-3);
+    allocate N set(NP);
+    N.NEXT = null();
+    N.PREV = HDR.TAIL;
+    N.ITEM = ITEM;
+    if HDR.TAIL = null() then
+      HDR.HEAD = NP;
+    else do;
+      TP = HDR.TAIL;
+      P.NEXT2 = NP;
+    end;
+    HDR.TAIL = NP;
+    HDR.COUNT = HDR.COUNT + 1;
+    return(0);
+  end ULIST_APPEND;
+
+  ULIST_REMOVE: procedure(LH, INDEX) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl INDEX fixed bin(31);
+    dcl CP pointer;
+    dcl PREV pointer;
+    dcl I fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(CP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    dcl 1 PBASED based(PREV),
+        2 NEXT2 pointer,
+        2 PREV2 pointer,
+        2 ITEM2 pointer;
+    dcl NN pointer;
+    dcl 1 NNODE based(NN),
+        2 NEXT3 pointer,
+        2 PREV3 pointer,
+        2 ITEM3 pointer;
+    if LH = null() then return(-3);
+    if INDEX < 0 | INDEX >= HDR.COUNT then return(-3);
+    CP = HDR.HEAD;
+    PREV = null();
+    I = 0;
+    do while (CP ^= null());
+      if I = INDEX then do;
+        if PREV = null() then
+          HDR.HEAD = N.NEXT;
+        else
+          PBASED.NEXT2 = N.NEXT;
+        if N.NEXT = null() then
+          HDR.TAIL = PREV;
+        else do;
+          NN = N.NEXT;
+          NNODE.PREV3 = PREV;
+        end;
+        free N;
+        HDR.COUNT = HDR.COUNT - 1;
+        return(0);
+      end;
+      PREV = CP;
+      CP = N.NEXT;
+      I = I + 1;
+    end;
+    return(-3);
+  end ULIST_REMOVE;
+
+  ULIST_CLEAR: procedure(LH);
+    dcl LH pointer;
+    dcl CP pointer;
+    dcl NEXT_CP pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(CP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    if LH = null() then return;
+    CP = HDR.HEAD;
+    do while (CP ^= null());
+      NEXT_CP = N.NEXT;
+      free N;
+      CP = NEXT_CP;
+    end;
+    HDR.HEAD = null();
+    HDR.TAIL = null();
+    HDR.COUNT = 0;
+  end ULIST_CLEAR;
+
+end ULIST;

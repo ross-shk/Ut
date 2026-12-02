@@ -1,0 +1,167 @@
+/* utcore/uvector.pli — UVector growable array of item pointers. Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uvector.pli. */
+UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
+    UVECTOR_APPEND, UVECTOR_REMOVE, UVECTOR_CLEAR, UVECTOR_RESERVE, UVECTOR_CAPACITY);
+
+  UVECTOR_NEW: procedure() returns(pointer);
+    dcl V pointer;
+    dcl 1 VEC based(V),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    allocate VEC set(V);
+    VEC.COUNT = 0;
+    VEC.CAP = 0;
+    VEC.DATA = null();
+    return(V);
+  end UVECTOR_NEW;
+
+  UVECTOR_DELETE: procedure(VECTOR);
+    dcl VECTOR pointer;
+    dcl DP pointer;
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    dcl ITEMS(1) pointer based(DP);
+    if VECTOR = null() then return;
+    DP = VEC.DATA;
+    if DP ^= null() then free ITEMS;
+    free VEC;
+  end UVECTOR_DELETE;
+
+  UVECTOR_COUNT: procedure(VECTOR) returns(fixed bin(31));
+    dcl VECTOR pointer;
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    if VECTOR = null() then return(0);
+    return(VEC.COUNT);
+  end UVECTOR_COUNT;
+
+  UVECTOR_AT: procedure(VECTOR, INDEX) returns(pointer);
+    dcl VECTOR pointer;
+    dcl INDEX fixed bin(31);
+    dcl DP pointer;
+    dcl ITEMS(1) pointer based(DP);
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    if VECTOR = null() then return(null());
+    if INDEX < 0 | INDEX >= VEC.COUNT then return(null());
+    DP = VEC.DATA;
+    return(ITEMS(INDEX + 1));
+  end UVECTOR_AT;
+
+  UVECTOR_GROW: procedure(V) returns(fixed bin(31));
+    dcl V pointer;
+    dcl DP pointer;
+    dcl OLD_DP pointer;
+    dcl I fixed bin(31);
+    dcl NEW_CAP fixed bin(31);
+    dcl 1 VEC based(V),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    dcl ITEMS(1) pointer based(DP);
+    dcl OLD_ITEMS(1) pointer based(OLD_DP);
+    NEW_CAP = VEC.CAP * 2;
+    if NEW_CAP = 0 then NEW_CAP = 4;
+    allocate ITEMS(NEW_CAP) set(DP);
+    OLD_DP = VEC.DATA;
+    do I = 1 to VEC.COUNT;
+      ITEMS(I) = OLD_ITEMS(I);
+    end;
+    if OLD_DP ^= null() then free OLD_ITEMS;
+    VEC.DATA = DP;
+    VEC.CAP = NEW_CAP;
+    return(0);
+  end UVECTOR_GROW;
+
+  UVECTOR_APPEND: procedure(VECTOR, ITEM) returns(fixed bin(31));
+    dcl VECTOR pointer;
+    dcl ITEM pointer;
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl IX fixed bin(31);
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    dcl ITEMS(1) pointer based(DP);
+    if VECTOR = null() then return(-3);
+    IX = VEC.COUNT + 1;
+    if VEC.COUNT >= VEC.CAP then call UVECTOR_GROW(VECTOR);
+    DP = VEC.DATA;
+    ITEMS(IX) = ITEM;
+    VEC.COUNT = VEC.COUNT + 1;
+    return(0);
+  end UVECTOR_APPEND;
+
+  UVECTOR_REMOVE: procedure(VECTOR, INDEX) returns(fixed bin(31));
+    dcl VECTOR pointer;
+    dcl INDEX fixed bin(31);
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    dcl ITEMS(1) pointer based(DP);
+    if VECTOR = null() then return(-3);
+    if INDEX < 0 | INDEX >= VEC.COUNT then return(-3);
+    DP = VEC.DATA;
+    do I = INDEX + 2 to VEC.COUNT;
+      ITEMS(I - 1) = ITEMS(I);
+    end;
+    VEC.COUNT = VEC.COUNT - 1;
+    return(0);
+  end UVECTOR_REMOVE;
+
+  UVECTOR_CLEAR: procedure(VECTOR);
+    dcl VECTOR pointer;
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    if VECTOR = null() then return;
+    VEC.COUNT = 0;
+  end UVECTOR_CLEAR;
+
+  UVECTOR_RESERVE: procedure(VECTOR, CAPACITY) returns(fixed bin(31));
+    dcl VECTOR pointer;
+    dcl CAPACITY fixed bin(31);
+    dcl DP pointer;
+    dcl OLD_DP pointer;
+    dcl I fixed bin(31);
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    dcl ITEMS(1) pointer based(DP);
+    dcl OLD_ITEMS(1) pointer based(OLD_DP);
+    if VECTOR = null() then return(-3);
+    if CAPACITY <= VEC.CAP then return(0);
+    allocate ITEMS(CAPACITY) set(DP);
+    OLD_DP = VEC.DATA;
+    do I = 1 to VEC.COUNT;
+      ITEMS(I) = OLD_ITEMS(I);
+    end;
+    if OLD_DP ^= null() then free OLD_ITEMS;
+    VEC.DATA = DP;
+    VEC.CAP = CAPACITY;
+    return(0);
+  end UVECTOR_RESERVE;
+
+  UVECTOR_CAPACITY: procedure(VECTOR) returns(fixed bin(31));
+    dcl VECTOR pointer;
+    dcl 1 VEC based(VECTOR),
+        2 COUNT fixed bin(31),
+        2 CAP fixed bin(31),
+        2 DATA pointer;
+    if VECTOR = null() then return(0);
+    return(VEC.CAP);
+  end UVECTOR_CAPACITY;
+
+end UVECTOR;

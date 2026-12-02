@@ -72,6 +72,12 @@ Text label.
 **Kind.** handle  
 Abstract layout handle (box, grid, or form).
 
+## UList
+
+**Module.** [utcore](utcore.md)  
+**Kind.** handle  
+Ordered list of opaque item pointers, O(1) append, O(n) indexed access.
+
 ## UListView
 
 **Module.** [utmodelview](utmodelview.md)  
@@ -227,6 +233,12 @@ Tool bar.
 **Module.** [utcore](utcore.md)  
 **Kind.** handle  
 Tagged value container.
+
+## UVector
+
+**Module.** [utcore](utcore.md)  
+**Kind.** handle  
+Growable array of opaque item pointers, O(1) random access, amortized O(1) append.
 
 ## UWidget
 

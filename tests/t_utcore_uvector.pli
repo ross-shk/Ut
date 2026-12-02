@@ -1,0 +1,87 @@
+/* t_utcore_uvector.pli — UVector growable array test. */
+T_UTCORE_UVECTOR: procedure options(MAIN);
+  dcl UVECTOR_NEW entry() returns(pointer) external;
+  dcl UVECTOR_DELETE entry(pointer) external;
+  dcl UVECTOR_COUNT entry(pointer) returns(fixed bin(31)) external;
+  dcl UVECTOR_AT entry(pointer, fixed bin(31)) returns(pointer) external;
+  dcl UVECTOR_APPEND entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UVECTOR_REMOVE entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl UVECTOR_CLEAR entry(pointer) external;
+  dcl UVECTOR_RESERVE entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl UVECTOR_CAPACITY entry(pointer) returns(fixed bin(31)) external;
+  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
+  dcl UOBJECT_DELETE entry(pointer) external;
+  dcl UERR_NONE fixed bin(31) initial(0);
+
+  dcl V pointer;
+  dcl N fixed bin(31);
+  dcl RC fixed bin(31);
+  dcl CAP fixed bin(31);
+  dcl ITEM pointer;
+  dcl H1 pointer;
+  dcl H2 pointer;
+  dcl H3 pointer;
+
+  on error begin; put skip list('FAIL uvector'); stop; end;
+
+  V = UVECTOR_NEW();
+  if V = null() then do; put skip list('FAIL uvector new'); stop; end;
+  if UVECTOR_COUNT(V) ^= 0 then do; put skip list('FAIL uvector count empty'); stop; end;
+  if UVECTOR_CAPACITY(V) ^= 0 then do; put skip list('FAIL uvector capacity empty'); stop; end;
+
+  H1 = UOBJECT_NEW(null());
+  if H1 = null() then do; put skip list('FAIL uvector item1'); stop; end;
+  H2 = UOBJECT_NEW(null());
+  if H2 = null() then do; put skip list('FAIL uvector item2'); stop; end;
+  H3 = UOBJECT_NEW(null());
+  if H3 = null() then do; put skip list('FAIL uvector item3'); stop; end;
+
+  RC = UVECTOR_APPEND(V, H1);
+  if RC ^= UERR_NONE then do; put skip list('FAIL uvector append 1'); stop; end;
+  RC = UVECTOR_APPEND(V, H2);
+  if RC ^= UERR_NONE then do; put skip list('FAIL uvector append 2'); stop; end;
+  RC = UVECTOR_APPEND(V, H3);
+  if RC ^= UERR_NONE then do; put skip list('FAIL uvector append 3'); stop; end;
+  if UVECTOR_COUNT(V) ^= 3 then do; put skip list('FAIL uvector count after append 3'); stop; end;
+
+  ITEM = UVECTOR_AT(V, 0);
+  if ITEM ^= H1 then do; put skip list('FAIL uvector at 0'); stop; end;
+  ITEM = UVECTOR_AT(V, 1);
+  if ITEM ^= H2 then do; put skip list('FAIL uvector at 1'); stop; end;
+  ITEM = UVECTOR_AT(V, 2);
+  if ITEM ^= H3 then do; put skip list('FAIL uvector at 2'); stop; end;
+
+  ITEM = UVECTOR_AT(V, 3);
+  if ITEM ^= null() then do; put skip list('FAIL uvector at oob'); stop; end;
+  ITEM = UVECTOR_AT(V, -1);
+  if ITEM ^= null() then do; put skip list('FAIL uvector at neg'); stop; end;
+
+  RC = UVECTOR_REMOVE(V, 1);
+  if RC ^= UERR_NONE then do; put skip list('FAIL uvector remove 1'); stop; end;
+  if UVECTOR_COUNT(V) ^= 2 then do; put skip list('FAIL uvector count after remove'); stop; end;
+  ITEM = UVECTOR_AT(V, 0);
+  if ITEM ^= H1 then do; put skip list('FAIL uvector at 0 after remove'); stop; end;
+  ITEM = UVECTOR_AT(V, 1);
+  if ITEM ^= H3 then do; put skip list('FAIL uvector at 1 after remove'); stop; end;
+
+  RC = UVECTOR_REMOVE(V, 5);
+  if RC ^= -3 then do; put skip list('FAIL uvector remove oob'); stop; end;
+
+  RC = UVECTOR_RESERVE(V, 10);
+  if RC ^= UERR_NONE then do; put skip list('FAIL uvector reserve'); stop; end;
+  CAP = UVECTOR_CAPACITY(V);
+  if CAP < 10 then do; put skip list('FAIL uvector capacity after reserve'); stop; end;
+
+  call UVECTOR_CLEAR(V);
+  if UVECTOR_COUNT(V) ^= 0 then do; put skip list('FAIL uvector count after clear'); stop; end;
+  ITEM = UVECTOR_AT(V, 0);
+  if ITEM ^= null() then do; put skip list('FAIL uvector at after clear'); stop; end;
+
+  call UVECTOR_DELETE(V);
+  call UOBJECT_DELETE(H1);
+  call UOBJECT_DELETE(H2);
+  call UOBJECT_DELETE(H3);
+
+  put skip list('PASS t_utcore_uvector');
+  return;
+end T_UTCORE_UVECTOR;
