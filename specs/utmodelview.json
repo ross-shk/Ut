@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.1.0",
-  "description": "Item models and model/view widgets.",
+  "version": "1.2.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support for standard item and string list models.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -1697,6 +1697,145 @@
       "tests": [
         "t_utmodelview_insert_remove"
       ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_HEADER_DATA",
+      "summary": "Return header data for a section.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "section",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "orientation",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "0 = horizontal, 1 = vertical."
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned",
+        "description": "Header text for the section, or empty string if none set."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.2.0",
+      "stability": "stable",
+      "semantics": "Returns the header text for the given section and orientation, or an empty string if no header data is set.",
+      "tests": [
+        "t_utmodelview_header_data"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_HEADER_DATA",
+      "summary": "Return header data for a section.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "section",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "orientation",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "0 = horizontal, 1 = vertical."
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned",
+        "description": "Header text for the section, or empty string if none set."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.2.0",
+      "stability": "stable",
+      "semantics": "Returns the header text for the given section and orientation, or an empty string if no header data is set.",
+      "tests": [
+        "t_utmodelview_header_data"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_SET_HEADER_DATA",
+      "summary": "Set header data for a section.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "section",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "orientation",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "0 = horizontal, 1 = vertical."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "1 on success."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.2.0",
+      "stability": "stable",
+      "semantics": "Sets the header text for the given section and orientation. Returns 1 on success.",
+      "tests": [
+        "t_utmodelview_header_data"
+      ]
     }
   ],
   "signals": [
@@ -1734,6 +1873,21 @@
     }
   ],
   "properties": [],
-  "constants": [],
+  "constants": [
+    {
+      "name": "UHEADER_HORIZONTAL",
+      "type": "int32",
+      "value": 0,
+      "description": "Horizontal header orientation.",
+      "since": "1.2.0"
+    },
+    {
+      "name": "UHEADER_VERTICAL",
+      "type": "int32",
+      "value": 1,
+      "description": "Vertical header orientation.",
+      "since": "1.2.0"
+    }
+  ],
   "events": []
 }

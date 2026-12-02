@@ -3,12 +3,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     USTRINGLISTMODEL_NEW, USTRINGLISTMODEL_DELETE, USTRINGLISTMODEL_ROW_COUNT,
     USTRINGLISTMODEL_APPEND, USTRINGLISTMODEL_DATA, USTRINGLISTMODEL_SET_DATA,
     USTRINGLISTMODEL_CLEAR, USTRINGLISTMODEL_REMOVE_ROW,
-    USTRINGLISTMODEL_INSERT_ROW,
+    USTRINGLISTMODEL_INSERT_ROW, USTRINGLISTMODEL_HEADER_DATA,
     USTANDARDITEMMODEL_NEW, USTANDARDITEMMODEL_DELETE, USTANDARDITEMMODEL_ROW_COUNT,
     USTANDARDITEMMODEL_COLUMN_COUNT, USTANDARDITEMMODEL_DATA,
     USTANDARDITEMMODEL_SET_DATA, USTANDARDITEMMODEL_CLEAR,
     USTANDARDITEMMODEL_INSERT_ROW, USTANDARDITEMMODEL_REMOVE_ROW,
     USTANDARDITEMMODEL_INSERT_COLUMN, USTANDARDITEMMODEL_REMOVE_COLUMN,
+    USTANDARDITEMMODEL_HEADER_DATA, USTANDARDITEMMODEL_SET_HEADER_DATA,
     UMODELINDEX_ROW, UMODELINDEX_COLUMN, UMODELINDEX_IS_VALID,
     ULISTVIEW_NEW, ULISTVIEW_DELETE, ULISTVIEW_SET_MODEL, ULISTVIEW_MODEL,
     ULISTVIEW_ROW_COUNT, ULISTVIEW_CURRENT_ROW, ULISTVIEW_SET_CURRENT_ROW,
@@ -283,18 +284,26 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 TAG fixed bin(31),
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
-        2 ITEMS pointer;
+        2 ITEMS pointer,
+        2 HORIZ_HEADERS pointer,
+        2 VERT_HEADERS pointer,
+        2 HORIZ_COUNT fixed bin(31),
+        2 VERT_COUNT fixed bin(31);
     dcl R fixed bin(31);
-    dcl C fixed bin(31);
-    dcl DP pointer;
-    dcl 1 A(*) char(256) varying based(DP);
-    if ROWS < 0 then ROWS = 0;
-    if COLUMNS < 0 then COLUMNS = 0;
-    allocate SM set(H);
-    SM.TAG = UOBJ_TAG_STANDARDITEMMODEL;
-    SM.ROWS = ROWS;
-    SM.COLS = COLUMNS;
-    SM.ITEMS = null();
+  dcl C fixed bin(31);
+  dcl DP pointer;
+  dcl 1 A(*) char(256) varying based(DP);
+  if ROWS < 0 then ROWS = 0;
+  if COLUMNS < 0 then COLUMNS = 0;
+  allocate SM set(H);
+  SM.TAG = UOBJ_TAG_STANDARDITEMMODEL;
+  SM.ROWS = ROWS;
+  SM.COLS = COLUMNS;
+  SM.ITEMS = null();
+  SM.HORIZ_HEADERS = null();
+  SM.VERT_HEADERS = null();
+  SM.HORIZ_COUNT = 0;
+  SM.VERT_COUNT = 0;
     if ROWS * COLUMNS > 0 then do;
       allocate A(ROWS * COLUMNS) set(DP);
       do R = 1 to ROWS * COLUMNS;
@@ -311,10 +320,28 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 TAG fixed bin(31),
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
-        2 ITEMS pointer;
-    if MODEL = null() then return;
-    call SM_FREE_ITEMS(MODEL);
-    free SM;
+        2 ITEMS pointer,
+        2 HORIZ_HEADERS pointer,
+        2 VERT_HEADERS pointer,
+        2 HORIZ_COUNT fixed bin(31),
+        2 VERT_COUNT fixed bin(31);
+    dcl DP pointer;
+  dcl 1 A(*) char(256) varying based(DP);
+  if MODEL = null() then return;
+  call SM_FREE_ITEMS(MODEL);
+  DP = SM.HORIZ_HEADERS;
+  if DP ^= null() then do;
+    free DP -> A;
+    SM.HORIZ_HEADERS = null();
+    SM.HORIZ_COUNT = 0;
+  end;
+  DP = SM.VERT_HEADERS;
+  if DP ^= null() then do;
+    free DP -> A;
+    SM.VERT_HEADERS = null();
+    SM.VERT_COUNT = 0;
+  end;
+  free SM;
   end USTANDARDITEMMODEL_DELETE;
 
   USTANDARDITEMMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
@@ -1126,5 +1153,110 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     SM.COLS = SM.COLS - 1;
     return(1);
   end USTANDARDITEMMODEL_REMOVE_COLUMN;
+
+  /* ---------- header data (v1.2.0) ---------- */
+
+  USTRINGLISTMODEL_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    return('');
+  end USTRINGLISTMODEL_HEADER_DATA;
+
+  USTANDARDITEMMODEL_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer,
+        2 HORIZ_HEADERS pointer,
+        2 VERT_HEADERS pointer,
+        2 HORIZ_COUNT fixed bin(31),
+        2 VERT_COUNT fixed bin(31);
+    dcl HP pointer;
+    dcl HC fixed bin(31);
+    dcl DP pointer;
+    dcl 1 H(*) char(256) varying based(DP);
+    if MODEL = null() then return('');
+    if ORIENTATION = UHEADER_HORIZONTAL then do;
+      HP = SM.HORIZ_HEADERS;
+      HC = SM.HORIZ_COUNT;
+    end;
+    else do;
+      HP = SM.VERT_HEADERS;
+      HC = SM.VERT_COUNT;
+    end;
+    if HP = null() then return('');
+    if SECTION < 0 | SECTION >= HC then return('');
+    DP = HP;
+    return(H(SECTION + 1));
+  end USTANDARDITEMMODEL_HEADER_DATA;
+
+  USTANDARDITEMMODEL_SET_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer,
+        2 HORIZ_HEADERS pointer,
+        2 VERT_HEADERS pointer,
+        2 HORIZ_COUNT fixed bin(31),
+        2 VERT_COUNT fixed bin(31);
+    dcl NEWCAP fixed bin(31);
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl I fixed bin(31);
+    dcl 1 NEWA(*) char(256) varying based(NEWDP);
+    dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    dcl HP pointer;
+    dcl HC fixed bin(31);
+    if MODEL = null() then return(0);
+    if SECTION < 0 then return(0);
+    if ORIENTATION = UHEADER_HORIZONTAL then do;
+      HP = SM.HORIZ_HEADERS;
+      HC = SM.HORIZ_COUNT;
+    end;
+    else do;
+      HP = SM.VERT_HEADERS;
+      HC = SM.VERT_COUNT;
+    end;
+    if SECTION >= HC then do;
+      if HC = 0 then
+        NEWCAP = 4;
+      else
+        NEWCAP = HC * 2;
+      allocate NEWA(NEWCAP) set(NEWDP);
+      OLDDP = HP;
+      if OLDDP ^= null() then do;
+        do I = 1 to HC;
+          NEWA(I) = OLDA(I);
+        end;
+        free OLDDP -> OLDA;
+      end;
+      do I = HC + 1 to NEWCAP;
+        NEWA(I) = '';
+      end;
+      if ORIENTATION = UHEADER_HORIZONTAL then do;
+        SM.HORIZ_HEADERS = NEWDP;
+        SM.HORIZ_COUNT = NEWCAP;
+      end;
+      else do;
+        SM.VERT_HEADERS = NEWDP;
+        SM.VERT_COUNT = NEWCAP;
+      end;
+      HP = NEWDP;
+      HC = NEWCAP;
+    end;
+    OLDDP = HP;
+    OLDA(SECTION + 1) = TEXT;
+    return(1);
+  end USTANDARDITEMMODEL_SET_HEADER_DATA;
 
 end UTMODELVIEW;

@@ -1,0 +1,76 @@
+/* t_utmodelview_header_data.pli — header data test for utmodelview v1.2.0. */
+T_UTMODELVIEW_HEADER_DATA: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SM pointer;
+  dcl SL pointer;
+  dcl H char(256) varying;
+  dcl RC fixed bin(31);
+  dcl I fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_header_data: unexpected condition'); stop; end;
+
+  /* ---------- standard item model header data ---------- */
+  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  if SM = null() then do; put skip list('FAIL t_utmodelview_header_data: sm new'); stop; end;
+
+  /* no header set yet -> empty string */
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sm empty horiz'); stop; end;
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 0, UHEADER_VERTICAL);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sm empty vert'); stop; end;
+
+  /* set horizontal headers */
+  RC = USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL, 'col1');
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set h0'); stop; end;
+  RC = USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 1, UHEADER_HORIZONTAL, 'col2');
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set h1'); stop; end;
+
+  /* set vertical headers */
+  RC = USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 0, UHEADER_VERTICAL, 'row1');
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set v0'); stop; end;
+  RC = USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 1, UHEADER_VERTICAL, 'row2');
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set v1'); stop; end;
+
+  /* get them back */
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL);
+  if H ^= 'col1' then do; put skip list('FAIL t_utmodelview_header_data: sm get h0'); stop; end;
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 1, UHEADER_HORIZONTAL);
+  if H ^= 'col2' then do; put skip list('FAIL t_utmodelview_header_data: sm get h1'); stop; end;
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 0, UHEADER_VERTICAL);
+  if H ^= 'row1' then do; put skip list('FAIL t_utmodelview_header_data: sm get v0'); stop; end;
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 1, UHEADER_VERTICAL);
+  if H ^= 'row2' then do; put skip list('FAIL t_utmodelview_header_data: sm get v1'); stop; end;
+
+  /* overwrite a header */
+  RC = USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL, 'first');
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm overwrite'); stop; end;
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL);
+  if H ^= 'first' then do; put skip list('FAIL t_utmodelview_header_data: sm overwritten'); stop; end;
+
+  /* out-of-range section returns empty */
+  H = USTANDARDITEMMODEL_HEADER_DATA(SM, 99, UHEADER_HORIZONTAL);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sm oor'); stop; end;
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+
+  /* ---------- string list model header data ---------- */
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL t_utmodelview_header_data: sl new'); stop; end;
+
+  H = USTRINGLISTMODEL_HEADER_DATA(SL, 0, UHEADER_HORIZONTAL);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sl empty'); stop; end;
+
+  /* string list model does not support set header data (no setter) */
+  H = USTRINGLISTMODEL_HEADER_DATA(SL, 0, UHEADER_VERTICAL);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sl vert empty'); stop; end;
+
+  call USTRINGLISTMODEL_DELETE(SL);
+
+  put skip list('PASS t_utmodelview_header_data');
+end T_UTMODELVIEW_HEADER_DATA;
