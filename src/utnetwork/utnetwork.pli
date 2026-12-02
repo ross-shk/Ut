@@ -1,135 +1,146 @@
-/* utnetwork/utnetwork.pli — TCP sockets and HTTP GET. */
+ /* utnetwork/utnetwork.pli — TCP sockets and HTTP GET. */
 UTNETWORK: package exports(UTCPSOCKET_NEW, UTCPSOCKET_CONNECT, UTCPSOCKET_WRITE,
     UTCPSOCKET_READ, UTCPSOCKET_CLOSE, UTCPSOCKET_DELETE,
     UNETWORKACCESSMANAGER_NEW, UNETWORKACCESSMANAGER_GET,
     UNETWORKACCESSMANAGER_DELETE);
 
-  %XINCLUDE 'gen_utnetwork_ids.inc';
+   %XINCLUDE 'gen_utnetwork_ids.inc';
 
-  dcl utnet_connect entry(char(*) varying, fixed bin(31)) returns(fixed bin(31))
-      options(linkage(system)) external('utnet_connect');
-  dcl utnet_write entry(fixed bin(31), char(*) varying) returns(fixed bin(31))
-      options(linkage(system)) external('utnet_write');
-  dcl utnet_read entry(fixed bin(31), fixed bin(31)) returns(pointer)
-      options(linkage(system)) external('utnet_read');
-  dcl utnet_close entry(fixed bin(31)) options(linkage(system)) external('utnet_close');
-  dcl utnet_http_get entry(char(*) varying) returns(pointer)
-      options(linkage(system)) external('utnet_http_get');
-  dcl utnet_free entry(pointer) options(linkage(system)) external('utnet_free');
+   dcl utnet_connect entry(char(*) varying, fixed bin(31)) returns(fixed bin(31))
+       options(linkage(system)) external('utnet_connect');
+   dcl utnet_write entry(fixed bin(31), char(*) varying) returns(fixed bin(31))
+       options(linkage(system)) external('utnet_write');
+   dcl utnet_read entry(fixed bin(31), fixed bin(31)) returns(pointer)
+       options(linkage(system)) external('utnet_read');
+   dcl utnet_close entry(fixed bin(31)) options(linkage(system)) external('utnet_close');
+   dcl utnet_http_get entry(char(*) varying) returns(pointer)
+       options(linkage(system)) external('utnet_http_get');
+   dcl utnet_free entry(pointer) options(linkage(system)) external('utnet_free');
 
-  UTCPSOCKET_NEW: procedure() returns(pointer);
-    dcl S pointer;
-    dcl 1 SOCK based(S),
-        2 TAG fixed bin(31),
-        2 FD fixed bin(31);
-    allocate SOCK set(S);
-    SOCK.TAG = UOBJ_TAG_TCPSOCKET;
-    SOCK.FD = -1;
-    return(S);
-  end UTCPSOCKET_NEW;
+   UTCPSOCKET_NEW: procedure() returns(pointer);
+     dcl S pointer;
+     dcl 1 SOCK based(S),
+         2 TAG fixed bin(31),
+         2 FD fixed bin(31);
+     allocate SOCK set(S);
+     SOCK.TAG = UOBJ_TAG_TCPSOCKET;
+     SOCK.FD = -1;
+     return(S);
+   end UTCPSOCKET_NEW;
 
-  UTCPSOCKET_CONNECT: procedure(SOCKET, HOST, PORT) returns(fixed bin(31));
-    dcl SOCKET pointer;
-    dcl HOST char(*) varying;
-    dcl PORT fixed bin(31);
-    dcl 1 SV based(SOCKET),
-        2 TAG fixed bin(31),
-        2 FD fixed bin(31);
-    dcl FD fixed bin(31);
-    if SOCKET = null() then return(0);
-    FD = utnet_connect(HOST, PORT);
-    if FD < 0 then return(0);
-    SV.FD = FD;
-    return(1);
-  end UTCPSOCKET_CONNECT;
+   UTCPSOCKET_CONNECT: procedure(SOCKET, HOST, PORT) returns(fixed bin(31));
+     dcl SOCKET pointer;
+     dcl HOST char(*) varying;
+     dcl PORT fixed bin(31);
+     dcl 1 SV based(SOCKET),
+         2 TAG fixed bin(31),
+         2 FD fixed bin(31);
+     dcl FD fixed bin(31);
+     if SOCKET = null() then return(0);
+     if SV.TAG ^= UOBJ_TAG_TCPSOCKET then return(0);
+     FD = utnet_connect(HOST, PORT);
+     if FD < 0 then return(0);
+     SV.FD = FD;
+     return(1);
+   end UTCPSOCKET_CONNECT;
 
-  UTCPSOCKET_WRITE: procedure(SOCKET, DATA) returns(fixed bin(31));
-    dcl SOCKET pointer;
-    dcl DATA char(*) varying;
-    dcl 1 SV based(SOCKET),
-        2 TAG fixed bin(31),
-        2 FD fixed bin(31);
-    if SOCKET = null() then return(0);
-    return(utnet_write(SV.FD, DATA));
-  end UTCPSOCKET_WRITE;
+   UTCPSOCKET_WRITE: procedure(SOCKET, DATA) returns(fixed bin(31));
+     dcl SOCKET pointer;
+     dcl DATA char(*) varying;
+     dcl 1 SV based(SOCKET),
+         2 TAG fixed bin(31),
+         2 FD fixed bin(31);
+     if SOCKET = null() then return(0);
+     if SV.TAG ^= UOBJ_TAG_TCPSOCKET then return(0);
+     return(utnet_write(SV.FD, DATA));
+   end UTCPSOCKET_WRITE;
 
-  UTCPSOCKET_READ: procedure(SOCKET, LIMIT) returns(char(*) varying);
-    dcl SOCKET pointer;
-    dcl LIMIT fixed bin(31);
-    dcl 1 SV based(SOCKET),
-        2 TAG fixed bin(31),
-        2 FD fixed bin(31);
-    dcl CP pointer;
-    dcl R char(4096) varying;
-    dcl I fixed bin(31);
-    dcl 1 C(*) char(1) based(CP);
-    if SOCKET = null() then return('');
-    CP = utnet_read(SV.FD, LIMIT);
-    if CP = null() then return('');
-    R = '';
-    do I = 1 to 4096;
-      if I > LIMIT then leave;
-      if rank(C(I)) = 0 then leave;
-      R = R || C(I);
-    end;
-    call utnet_free(CP);
-    return(R);
-  end UTCPSOCKET_READ;
+   UTCPSOCKET_READ: procedure(SOCKET, LIMIT) returns(char(*) varying);
+     dcl SOCKET pointer;
+     dcl LIMIT fixed bin(31);
+     dcl 1 SV based(SOCKET),
+         2 TAG fixed bin(31),
+         2 FD fixed bin(31);
+     dcl CP pointer;
+     dcl R char(4096) varying;
+     dcl I fixed bin(31);
+     dcl 1 C(*) char(1) based(CP);
+     if SOCKET = null() then return('');
+     if SV.TAG ^= UOBJ_TAG_TCPSOCKET then return('');
+     CP = utnet_read(SV.FD, LIMIT);
+     if CP = null() then return('');
+     R = '';
+     do I = 1 to 4096;
+       if I > LIMIT then leave;
+       if rank(C(I)) = 0 then leave;
+       R = R || C(I);
+     end;
+     call utnet_free(CP);
+     return(R);
+   end UTCPSOCKET_READ;
 
-  UTCPSOCKET_CLOSE: procedure(SOCKET);
-    dcl SOCKET pointer;
-    dcl 1 SV based(SOCKET),
-        2 TAG fixed bin(31),
-        2 FD fixed bin(31);
-    if SOCKET = null() then return;
-    if SV.FD >= 0 then do;
-      call utnet_close(SV.FD);
-      SV.FD = -1;
-    end;
-  end UTCPSOCKET_CLOSE;
+   UTCPSOCKET_CLOSE: procedure(SOCKET);
+     dcl SOCKET pointer;
+     dcl 1 SV based(SOCKET),
+         2 TAG fixed bin(31),
+         2 FD fixed bin(31);
+     if SOCKET = null() then return;
+     if SV.TAG ^= UOBJ_TAG_TCPSOCKET then return;
+     if SV.FD >= 0 then do;
+       call utnet_close(SV.FD);
+       SV.FD = -1;
+     end;
+   end UTCPSOCKET_CLOSE;
 
-  UTCPSOCKET_DELETE: procedure(SOCKET);
-    dcl SOCKET pointer;
-    dcl 1 SV based(SOCKET),
-        2 TAG fixed bin(31),
-        2 FD fixed bin(31);
-    if SOCKET = null() then return;
-    if SV.FD >= 0 then call utnet_close(SV.FD);
-    free SV;
-  end UTCPSOCKET_DELETE;
+   UTCPSOCKET_DELETE: procedure(SOCKET);
+     dcl SOCKET pointer;
+     dcl 1 SV based(SOCKET),
+         2 TAG fixed bin(31),
+         2 FD fixed bin(31);
+     if SOCKET = null() then return;
+     if SV.TAG ^= UOBJ_TAG_TCPSOCKET then return;
+     if SV.FD >= 0 then call utnet_close(SV.FD);
+     free SV;
+   end UTCPSOCKET_DELETE;
 
-  UNETWORKACCESSMANAGER_NEW: procedure() returns(pointer);
-    dcl M pointer;
-    dcl 1 MGR based(M),
-        2 TAG2 fixed bin(31);
-    allocate MGR set(M);
-    MGR.TAG2 = UOBJ_TAG_NETWORKACCESSMANAGER;
-    return(M);
-  end UNETWORKACCESSMANAGER_NEW;
+   UNETWORKACCESSMANAGER_NEW: procedure() returns(pointer);
+     dcl M pointer;
+     dcl 1 MGR based(M),
+         2 TAG2 fixed bin(31);
+     allocate MGR set(M);
+     MGR.TAG2 = UOBJ_TAG_NETWORKACCESSMANAGER;
+     return(M);
+   end UNETWORKACCESSMANAGER_NEW;
 
-  UNETWORKACCESSMANAGER_GET: procedure(MANAGER, URL) returns(char(*) varying);
-    dcl MANAGER pointer;
-    dcl URL char(*) varying;
-    dcl CP pointer;
-    dcl R char(8192) varying;
-    dcl I fixed bin(31);
-    dcl 1 C(*) char(1) based(CP);
-    CP = utnet_http_get(URL);
-    if CP = null() then return('');
-    R = '';
-    do I = 1 to 8192;
-      if rank(C(I)) = 0 then leave;
-      R = R || C(I);
-    end;
-    call utnet_free(CP);
-    return(R);
-  end UNETWORKACCESSMANAGER_GET;
+   UNETWORKACCESSMANAGER_GET: procedure(MANAGER, URL) returns(char(*) varying);
+     dcl MANAGER pointer;
+     dcl URL char(*) varying;
+     dcl CP pointer;
+     dcl R char(8192) varying;
+     dcl I fixed bin(31);
+     dcl 1 C(*) char(1) based(CP);
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31);
+     if MANAGER = null() then return('');
+     if MGR.TAG2 ^= UOBJ_TAG_NETWORKACCESSMANAGER then return('');
+     CP = utnet_http_get(URL);
+     if CP = null() then return('');
+     R = '';
+     do I = 1 to 8192;
+       if rank(C(I)) = 0 then leave;
+       R = R || C(I);
+     end;
+     call utnet_free(CP);
+     return(R);
+   end UNETWORKACCESSMANAGER_GET;
 
-  UNETWORKACCESSMANAGER_DELETE: procedure(MANAGER);
-    dcl MANAGER pointer;
-    dcl 1 MGR based(MANAGER),
-        2 TAG2 fixed bin(31);
-    if MANAGER ^= null() then free MGR;
-  end UNETWORKACCESSMANAGER_DELETE;
+   UNETWORKACCESSMANAGER_DELETE: procedure(MANAGER);
+     dcl MANAGER pointer;
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31);
+     if MANAGER = null() then return;
+     if MGR.TAG2 ^= UOBJ_TAG_NETWORKACCESSMANAGER then return;
+     if MANAGER ^= null() then free MGR;
+   end UNETWORKACCESSMANAGER_DELETE;
 
 end UTNETWORK;

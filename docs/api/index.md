@@ -13,10 +13,10 @@ Modules in dependency order, then name. Generated from `specs/*.json`.
 | [utgui](utgui.md) | 1.0.0 | Geometry, colors, fonts, painting, images. |
 | [utwidgets](utwidgets.md) | 1.0.0 | Widgets, layouts, menus, and dialogs. |
 | [utmodelview](utmodelview.md) | 1.0.0 | Item models and model/view widgets. |
-| [utnetwork](utnetwork.md) | 1.0.0 | TCP sockets and HTTP GET. |
+| [utnetwork](utnetwork.md) | 1.1.0 | TCP sockets and HTTP GET. |
 | [utopengl](utopengl.md) | 1.1.0 | OpenGL widget and context management. |
 | [utprint](utprint.md) | 1.1.0 | Printing support: printer handles, page size, resolution, and print execution. |
-| [utsq](utsq.md) | 1.0.0 | SQL database access via sqlite3. |
-| [utxml](utxml.md) | 1.0.0 | XML document parsing and traversal. |
+| [utsq](utsq.md) | 1.1.0 | SQL database access via sqlite3. |
+| [utxml](utxml.md) | 1.1.0 | XML document parsing and traversal. |
 
 Shared [types](types.md) and [signals](signals.md).

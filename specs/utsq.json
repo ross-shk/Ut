@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "utsq",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "SQL database access via sqlite3.",
   "dependencies": [
     "utcore"
