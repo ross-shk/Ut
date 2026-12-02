@@ -30,6 +30,12 @@ Application and event loop.
 **Kind.** handle  
 Brush handle.
 
+## UCheckbox
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Check box with toggled signal.
+
 ## UColor
 
 **Module.** [utgui](utgui.md)  

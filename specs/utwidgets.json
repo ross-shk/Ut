@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utwidgets",
-    "version": "1.0.0",
-    "description": "Widgets, layouts, menus, and dialogs.",
+    "version": "1.1.0",
+    "description": "Widgets, layouts, menus, dialogs, and checkboxes. v1.1 adds the UCheckbox widget with toggled signal.",
     "dependencies": [
         "utcore",
         "utgui"
@@ -103,6 +103,15 @@
             "parentOwned": true,
             "description": "Main window.",
             "since": "0.1.0"
+        },
+        {
+            "name": "UCheckbox",
+            "kind": "handle",
+            "tag": 37,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Check box with toggled signal.",
+            "since": "1.1.0"
         }
     ],
     "procedures": [
@@ -2749,6 +2758,162 @@
             "tests": [
                 "t_utwidgets_phase5_basic"
             ]
+        },
+        {
+            "name": "UCHECKBOX_NEW",
+            "summary": "Create a check box.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UCheckbox*",
+                "nullable": true,
+                "ownership": "owned"
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY"
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Creates a check box, initially unchecked. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_checkbox"
+            ]
+        },
+        {
+            "name": "UCHECKBOX_SET_TEXT",
+            "summary": "Set the check box label.",
+            "params": [
+                {
+                    "name": "checkbox",
+                    "type": "UCheckbox*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                }
+            ],
+            "returns": {
+                "type": "int32"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text.",
+            "tests": [
+                "t_utwidgets_checkbox"
+            ]
+        },
+        {
+            "name": "UCHECKBOX_TEXT",
+            "summary": "Return the check box label.",
+            "params": [
+                {
+                    "name": "checkbox",
+                    "type": "UCheckbox*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view valid until the next UCHECKBOX_SET_TEXT on this check box.",
+            "tests": [
+                "t_utwidgets_checkbox"
+            ]
+        },
+        {
+            "name": "UCHECKBOX_SET_CHECKED",
+            "summary": "Set the checked state.",
+            "params": [
+                {
+                    "name": "checkbox",
+                    "type": "UCheckbox*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Sets the checked state and emits the toggled signal.",
+            "tests": [
+                "t_utwidgets_checkbox"
+            ]
+        },
+        {
+            "name": "UCHECKBOX_IS_CHECKED",
+            "summary": "Return the checked state.",
+            "params": [
+                {
+                    "name": "checkbox",
+                    "type": "UCheckbox*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "bool"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if checked, otherwise 0.",
+            "tests": [
+                "t_utwidgets_checkbox"
+            ]
         }
     ],
     "signals": [
@@ -2804,6 +2969,21 @@
             "description": "Checkable action toggled.",
             "emit": "direct",
             "since": "0.1.0"
+        },
+        {
+            "name": "toggled",
+            "owner": "UCheckbox",
+            "id": 1,
+            "params": [
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "argsStruct": "UCHECKBOX_TOGGLED_ARGS",
+            "description": "Check box toggled.",
+            "emit": "direct",
+            "since": "1.1.0"
         }
     ],
     "properties": [
@@ -2817,6 +2997,17 @@
             "default": "",
             "readOnly": false,
             "since": "0.1.0"
+        },
+        {
+            "name": "checked",
+            "owner": "UCheckbox",
+            "type": "bool",
+            "getter": "UCHECKBOX_IS_CHECKED",
+            "setter": "UCHECKBOX_SET_CHECKED",
+            "notify": "toggled",
+            "default": false,
+            "readOnly": false,
+            "since": "1.1.0"
         }
     ],
     "constants": []

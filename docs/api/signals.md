@@ -11,5 +11,6 @@
 | [utmodelview](utmodelview.md) | UTableView | selectionChanged | 1 | `UTABLEVIEW_SIG_SELECTION_CHANGED` | `UTABLEVIEW_SELECTION_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | UAction | triggered | 1 | `UACTION_SIG_TRIGGERED` | `UACTION_TRIGGERED_ARGS` |
 | [utwidgets](utwidgets.md) | UAction | toggled | 2 | `UACTION_SIG_TOGGLED` | `UACTION_TOGGLED_ARGS` |
+| [utwidgets](utwidgets.md) | UCheckbox | toggled | 1 | `UCHECKBOX_SIG_TOGGLED` | `UCHECKBOX_TOGGLED_ARGS` |
 | [utwidgets](utwidgets.md) | UPushButton | clicked | 1 | `UPUSHBUTTON_SIG_CLICKED` | `UPUSHBUTTON_CLICKED_ARGS` |
 | [utwidgets](utwidgets.md) | UPushButton | textChanged | 2 | `UPUSHBUTTON_SIG_TEXT_CHANGED` | `UPUSHBUTTON_TEXT_CHANGED_ARGS` |

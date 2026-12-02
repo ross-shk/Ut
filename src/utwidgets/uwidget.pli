@@ -24,8 +24,10 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     USTATUSBAR_CURRENT_MESSAGE, USTATUSBAR_CLEAR_MESSAGE,
     UMAINWINDOW_NEW, UMAINWINDOW_DELETE, UMAINWINDOW_SET_CENTRAL_WIDGET,
     UMAINWINDOW_CENTRAL_WIDGET, UMAINWINDOW_MENU_BAR, UMAINWINDOW_STATUS_BAR,
-    UMAINWINDOW_ADD_TOOL_BAR, UMAINWINDOW_SET_WINDOW_TITLE,
-    UMAINWINDOW_WINDOW_TITLE, UMAINWINDOW_SHOW);
+    UMAINWINDOW_ADD_TOOL_BAR,     UMAINWINDOW_SET_WINDOW_TITLE,
+    UMAINWINDOW_WINDOW_TITLE, UMAINWINDOW_SHOW,
+    UCHECKBOX_NEW, UCHECKBOX_SET_TEXT, UCHECKBOX_TEXT,
+    UCHECKBOX_SET_CHECKED, UCHECKBOX_IS_CHECKED);
 
   %XINCLUDE 'gen_utwidgets_ids.inc';
 
@@ -601,7 +603,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
 
     if W = null() then do; WID = 0; HEI = 0; return; end;
     T = UOBJECT_TAG(W);
-    if T = UOBJ_TAG_PUSHBUTTON | T = UOBJ_TAG_LABEL then do;
+    if T = UOBJ_TAG_PUSHBUTTON | T = UOBJ_TAG_LABEL | T = UOBJ_TAG_CHECKBOX then do;
       WID = length(UW.TEXT2) * 8 + 16;
       if WID < 40 then WID = 40;
       HEI = 24;
@@ -2720,5 +2722,106 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     dcl WINDOW pointer;
     call UWIDGET_SHOW(WINDOW);
   end UMAINWINDOW_SHOW;
+
+  UCHECKBOX_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_CHECKBOX);
+    return(H);
+  end UCHECKBOX_NEW;
+
+  UCHECKBOX_SET_TEXT: procedure(C, TEXT) returns(fixed bin(31));
+    dcl C pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if C = null() then return(-3);
+    UW.TEXT2 = TEXT;
+    return(0);
+  end UCHECKBOX_SET_TEXT;
+
+  UCHECKBOX_TEXT: procedure(C) returns(char(*) varying);
+    dcl C pointer;
+    dcl 1 UW based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if C = null() then return('');
+    return(UW.TEXT2);
+  end UCHECKBOX_TEXT;
+
+  UCHECKBOX_SET_CHECKED: procedure(C, CHECKED);
+    dcl C pointer;
+    dcl CHECKED fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 CHECKED2 fixed bin(31);
+    dcl 1 UW based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if C = null() then return;
+    UW.DIRTY = CHECKED;
+    allocate UA set(AP);
+    UA.CHECKED2 = CHECKED;
+    call UOBJECT_EMIT(C, UCHECKBOX_SIG_TOGGLED, AP);
+    free UA;
+  end UCHECKBOX_SET_CHECKED;
+
+  UCHECKBOX_IS_CHECKED: procedure(C) returns(fixed bin(31));
+    dcl C pointer;
+    dcl 1 UW based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if C = null() then return(0);
+    return(UW.DIRTY);
+  end UCHECKBOX_IS_CHECKED;
 
 end UTWIDGETS;
