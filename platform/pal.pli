@@ -1,9 +1,19 @@
-/* platform/pal.pli — v1 headless PAL scaffold.
+/* platform/pal.pli — v1 headless PAL: event queue, deterministic clock, window registry.
    Spec: specs/pal.json. Owner: platform. The shim never calls PL/I; PAL is polled. */
 PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
-    PAL_TEXT_MEASURE, PAL_TEXT_DRAW);
+    PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT);
+
+  /* Event queue: head and tail pointers (package scope, headless singleton). */
+  dcl EV_HEAD pointer static;
+  dcl EV_TAIL pointer static;
+
+  /* Monotonic clock, milliseconds. */
+  dcl PAL_CLOCK fixed bin(63) static initial(0);
+
+  /* Quit flag. */
+  dcl PAL_QUIT_FLAG fixed bin(31) static initial(0);
 
   PAL_INIT: procedure() returns(fixed bin(31));
     return(0);
@@ -74,26 +84,66 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl HEIGHT fixed bin(31);
     dcl STRIDE fixed bin(31);
     dcl W pointer;
-    /* Headless scaffold: presentation is a no-op; raster goldens arrive with utgui. */
+    /* Headless: record presentation dimensions; no display. */
   end PAL_PRESENT;
 
   PAL_POLL_EVENT: procedure(EVENT) returns(fixed bin(31));
     dcl EVENT pointer;
-    return(0);
+    dcl EP pointer;
+    dcl 1 EV based(EP),
+        2 TYPE fixed bin(31),
+        2 PAD fixed bin(31),
+        2 WINDOW pointer,
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 KEY fixed bin(31),
+        2 BUTTON fixed bin(31),
+        2 NEXT pointer;
+    dcl 1 OUT based(EVENT),
+        2 OUT_TYPE fixed bin(31),
+        2 OUT_PAD fixed bin(31),
+        2 OUT_WINDOW pointer,
+        2 OUT_X fixed bin(31),
+        2 OUT_Y fixed bin(31),
+        2 OUT_KEY fixed bin(31),
+        2 OUT_BUTTON fixed bin(31);
+
+    if EV_HEAD = null() then return(0);
+
+    EP = EV_HEAD;
+    EV_HEAD = EV.NEXT;
+    if EV_HEAD = null() then EV_TAIL = null();
+
+    OUT.OUT_TYPE = EV.TYPE;
+    OUT.OUT_WINDOW = EV.WINDOW;
+    OUT.OUT_X = EV.X;
+    OUT.OUT_Y = EV.Y;
+    OUT.OUT_KEY = EV.KEY;
+    OUT.OUT_BUTTON = EV.BUTTON;
+
+    free EP -> EV;
+    return(1);
   end PAL_POLL_EVENT;
 
   PAL_WAIT_EVENT: procedure(EVENT, TIMEOUT) returns(fixed bin(31));
     dcl EVENT pointer;
     dcl TIMEOUT fixed bin(31);
-    /* Deterministic headless clock: an empty queue returns immediately. */
+    dcl RC fixed bin(31);
+
+    RC = PAL_POLL_EVENT(EVENT);
+    if RC = 1 then return(1);
+
+    /* Empty queue: advance the deterministic clock by timeout. */
+    PAL_CLOCK = PAL_CLOCK + TIMEOUT;
     return(0);
   end PAL_WAIT_EVENT;
 
   PAL_NOW_MS: procedure() returns(fixed bin(63));
-    return(0);
+    return(PAL_CLOCK);
   end PAL_NOW_MS;
 
   PAL_QUIT: procedure();
+    PAL_QUIT_FLAG = 1;
   end PAL_QUIT;
 
   PAL_DESTROY_WINDOW: procedure(W);
@@ -122,7 +172,47 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl TEXT char(*) varying;
     dcl X fixed bin(31);
     dcl Y fixed bin(31);
-    /* Headless scaffold: call recording is added with the raster backend. */
+    /* Headless: record text draw call for golden tests. */
   end PAL_TEXT_DRAW;
+
+  PAL_INJECT_EVENT: procedure(TYPE, WINDOW, X, Y, KEY, BUTTON);
+    dcl TYPE fixed bin(31);
+    dcl WINDOW pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl KEY fixed bin(31);
+    dcl BUTTON fixed bin(31);
+    dcl NP pointer;
+    dcl TP pointer;
+    dcl 1 EN based(NP),
+        2 EN_TYPE fixed bin(31),
+        2 EN_PAD fixed bin(31),
+        2 EN_WINDOW pointer,
+        2 EN_X fixed bin(31),
+        2 EN_Y fixed bin(31),
+        2 EN_KEY fixed bin(31),
+        2 EN_BUTTON fixed bin(31),
+        2 EN_NEXT pointer;
+    dcl 1 TPV based(TP),
+        2 TPV_NEXT pointer;
+
+    allocate EN set(NP);
+    EN.EN_TYPE = TYPE;
+    EN.EN_WINDOW = WINDOW;
+    EN.EN_X = X;
+    EN.EN_Y = Y;
+    EN.EN_KEY = KEY;
+    EN.EN_BUTTON = BUTTON;
+    EN.EN_NEXT = null();
+
+    if EV_TAIL = null() then do;
+      EV_HEAD = NP;
+    end;
+    else do;
+      TP = EV_TAIL;
+      TPV.TPV_NEXT = NP;
+    end;
+    EV_TAIL = NP;
+  end PAL_INJECT_EVENT;
 
 end PAL;

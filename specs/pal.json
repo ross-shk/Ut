@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "pal",
-  "version": "1.0.0",
-  "description": "Platform abstraction layer: windows, events, text, presentation; headless backend is deterministic for tests.",
+  "version": "1.1.0",
+  "description": "Platform abstraction layer: windows, events, text, presentation; headless backend has a deterministic event queue and clock.",
   "dependencies": [],
   "platforms": ["linux", "macos", "windows", "headless"],
   "types": [],
@@ -197,8 +197,27 @@
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Draws text into the raster with clipping at the buffer bounds. The headless scaffold records the call; raster glyphs are implemented with the GUI module.",
+      "semantics": "Draws text into the raster with clipping at the buffer bounds. The headless backend records the call; raster glyphs are implemented with the GUI module.",
       "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_INJECT_EVENT",
+      "summary": "Inject an event into the PAL queue.",
+      "params": [
+        { "name": "type", "type": "int32", "description": "UEVENT_* type code." },
+        { "name": "window", "type": "pointer", "nullable": true, "ownership": "borrowed", "description": "Target window, or NULL()." },
+        { "name": "x", "type": "int32", "description": "Event X coordinate." },
+        { "name": "y", "type": "int32", "description": "Event Y coordinate." },
+        { "name": "key", "type": "int32", "description": "Key code for keyboard events." },
+        { "name": "button", "type": "int32", "description": "Button code for pointer events." }
+      ],
+      "returns": { "type": "void" },
+      "thread": "any",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Appends a PAL event record to the queue. Headless deliveries are deterministic; the event is available to the next PAL_POLL_EVENT or PAL_WAIT_EVENT call.",
+      "tests": ["t_pal_inject"]
     }
   ],
   "signals": [],

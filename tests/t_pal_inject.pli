@@ -1,0 +1,57 @@
+/* t_pal_inject.pli — PAL event injection test.
+   Spec: specs/pal.json. Prints PASS t_pal_inject on success. */
+T_PAL_INJECT: procedure options(MAIN);
+  dcl PAL_INIT entry() returns(fixed bin(31)) external;
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31),
+      fixed bin(31)) returns(pointer) external;
+  dcl PAL_POLL_EVENT entry(pointer) returns(fixed bin(31)) external;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  dcl PAL_DESTROY_WINDOW entry(pointer) external;
+  dcl UEVENT_PAINT fixed bin(31) initial(1);
+  dcl UEVENT_QUIT fixed bin(31) initial(2);
+  dcl W pointer;
+  dcl EV_BUF char(64);
+  dcl EV pointer;
+  dcl RC fixed bin(31);
+  EV = addr(EV_BUF);
+
+  on error begin;
+    put skip list('FAIL t_pal_inject: unexpected condition');
+    stop;
+  end;
+
+  if PAL_INIT() ^= 0 then do;
+    put skip list('FAIL t_pal_inject: init');
+    stop;
+  end;
+
+  W = PAL_CREATE_WINDOW('inject', 64, 32, 1);
+  if W = null() then do;
+    put skip list('FAIL t_pal_inject: create window');
+    stop;
+  end;
+
+  /* Queue should be empty initially. */
+  if PAL_POLL_EVENT(EV) ^= 0 then do;
+    put skip list('FAIL t_pal_inject: queue not empty');
+    stop;
+  end;
+
+  /* Inject an event and poll it back. */
+  call PAL_INJECT_EVENT(UEVENT_PAINT, W, 10, 20, 0, 0);
+  RC = PAL_POLL_EVENT(EV);
+  if RC ^= 1 then do;
+    put skip list('FAIL t_pal_inject: poll after inject');
+    stop;
+  end;
+
+  /* Queue should be empty again. */
+  if PAL_POLL_EVENT(EV) ^= 0 then do;
+    put skip list('FAIL t_pal_inject: queue not empty after drain');
+    stop;
+  end;
+
+  call PAL_DESTROY_WINDOW(W);
+  put skip list('PASS t_pal_inject');
+end T_PAL_INJECT;
