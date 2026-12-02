@@ -29,3 +29,10 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `selectionChanged` signal added for `UTreeView` (id 1, param currentRow, args template `UTREEVIEW_SELECTION_CHANGED_ARGS`).
 - View registration uses the shared `VIEW_REG_HEAD` linked list; tag set to `UOBJ_TAG_TREEVIEW`.
 - `UTREEVIEW_SET_CURRENT_ROW` clamps out-of-range rows to -1 and emits `selectionChanged`.
+
+## Phase 9
+- Selection mode support added for `UItemSelectionModel` (v1.4.0).
+- `USELECTION_SINGLE` (0), `USELECTION_MULTI` (1), `USELECTION_EXTENDED` (2) constants added.
+- `UITEMSELECTIONMODEL_SET_SELECTION_MODE`, `UITEMSELECTIONMODEL_SELECTION_MODE` implemented.
+- `UItemSelectionModel` struct extended with `SELECTION_MODE` field; `UITEMSELECTIONMODEL_NEW` initializes it to `USELECTION_SINGLE`.
+- Test `t_utmodelview_selection_mode` covers default mode, set/get single/multi/extended.

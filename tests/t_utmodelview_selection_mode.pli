@@ -1,0 +1,41 @@
+/* t_utmodelview_selection_mode.pli — selection mode test for utmodelview v1.4.0. */
+T_UTMODELVIEW_SELECTION_MODE: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SEL pointer;
+  dcl MODE fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_selection_mode'); stop; end;
+
+  /* default mode is single */
+  SEL = UITEMSELECTIONMODEL_NEW(null());
+  if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
+
+  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
+  if MODE ^= USELECTION_SINGLE then do; put skip list('FAIL default mode'); stop; end;
+
+  /* set multi */
+  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_MULTI);
+  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
+  if MODE ^= USELECTION_MULTI then do; put skip list('FAIL multi mode'); stop; end;
+
+  /* set extended */
+  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_EXTENDED);
+  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
+  if MODE ^= USELECTION_EXTENDED then do; put skip list('FAIL extended mode'); stop; end;
+
+  /* back to single */
+  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_SINGLE);
+  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
+  if MODE ^= USELECTION_SINGLE then do; put skip list('FAIL single mode'); stop; end;
+
+  call UITEMSELECTIONMODEL_DELETE(SEL);
+
+  put skip list('PASS t_utmodelview_selection_mode');
+  return;
+end T_UTMODELVIEW_SELECTION_MODE;

@@ -12,7 +12,7 @@ Modules in dependency order, then name. Generated from `specs/*.json`.
 | [utcore](utcore.md) | 1.4.0 | Core object model, strings, value types, signals, properties, timers, memory counters, ordered maps, growable lists/vectors, and allocation-failure injection for testing. |
 | [utgui](utgui.md) | 1.1.0 | Geometry, colors, fonts, painting, images. v1.1 adds font style attributes (underline, strikeout). |
 | [utwidgets](utwidgets.md) | 1.4.0 | Widgets, layouts, menus, dialogs, and input widgets. v1.4 adds container widgets (UFrame, UGroupBox, UTabWidget, USplitter, UScrollArea) and dialogs (UDialog, UMessageBox, UFileDialog). |
-| [utmodelview](utmodelview.md) | 1.3.0 | Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. |
+| [utmodelview](utmodelview.md) | 1.4.0 | Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). |
 | [utnetwork](utnetwork.md) | 1.1.0 | TCP sockets and HTTP GET. |
 | [utopengl](utopengl.md) | 1.1.0 | OpenGL widget and context management. |
 | [utprint](utprint.md) | 1.1.0 | Printing support: printer handles, page size, resolution, and print execution. |

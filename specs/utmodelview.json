@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.3.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data.",
+  "version": "1.4.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended).",
   "dependencies": [
     "utcore",
     "utgui",
@@ -1814,6 +1814,71 @@
       ]
     },
     {
+      "name": "UITEMSELECTIONMODEL_SET_SELECTION_MODE",
+      "summary": "Set the selection mode.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "mode",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "One of USELECTION_SINGLE, USELECTION_MULTI, USELECTION_EXTENDED."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.4.0",
+      "stability": "stable",
+      "semantics": "Sets the selection mode of the selection model.",
+      "tests": [
+        "t_utmodelview_selection_mode"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_SELECTION_MODE",
+      "summary": "Return the selection mode.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.4.0",
+      "stability": "stable",
+      "semantics": "Returns the selection mode of the selection model.",
+      "tests": [
+        "t_utmodelview_selection_mode"
+      ]
+    },
+    {
       "name": "USTRINGLISTMODEL_INSERT_ROW",
       "summary": "Insert a string row at position; return 1 on success.",
       "params": [
@@ -2197,6 +2262,27 @@
       "value": 1,
       "description": "Vertical header orientation.",
       "since": "1.2.0"
+    },
+    {
+      "name": "USELECTION_SINGLE",
+      "type": "int32",
+      "value": 0,
+      "description": "Single selection mode.",
+      "since": "1.4.0"
+    },
+    {
+      "name": "USELECTION_MULTI",
+      "type": "int32",
+      "value": 1,
+      "description": "Multi selection mode.",
+      "since": "1.4.0"
+    },
+    {
+      "name": "USELECTION_EXTENDED",
+      "type": "int32",
+      "value": 2,
+      "description": "Extended selection mode.",
+      "since": "1.4.0"
     }
   ],
   "events": []

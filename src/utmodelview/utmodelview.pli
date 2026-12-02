@@ -23,7 +23,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     UTREEVIEW_DATA, UTREEVIEW_SELECTION_MODEL,
     UITEMSELECTIONMODEL_NEW, UITEMSELECTIONMODEL_DELETE,
     UITEMSELECTIONMODEL_CURRENT_ROW, UITEMSELECTIONMODEL_CURRENT_COLUMN,
-    UITEMSELECTIONMODEL_SET_CURRENT);
+    UITEMSELECTIONMODEL_SET_CURRENT,
+    UITEMSELECTIONMODEL_SET_SELECTION_MODE, UITEMSELECTIONMODEL_SELECTION_MODE);
 
   %XINCLUDE 'gen_utmodelview_ids.inc';
   %XINCLUDE 'gen_utmodelview_types.inc';
@@ -922,12 +923,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 TAG fixed bin(31),
         2 MODEL pointer,
         2 ROW fixed bin(31),
-        2 COL fixed bin(31);
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31);
     allocate SEL set(S);
     SEL.TAG = UOBJ_TAG_ITEMSELECTIONMODEL;
     SEL.MODEL = MODEL;
     SEL.ROW = -1;
     SEL.COL = -1;
+    SEL.SELECTION_MODE = USELECTION_SINGLE;
     return(S);
   end UITEMSELECTIONMODEL_NEW;
 
@@ -976,6 +979,31 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     SEL.ROW = ROW;
     SEL.COL = COLUMN;
   end UITEMSELECTIONMODEL_SET_CURRENT;
+
+  UITEMSELECTIONMODEL_SET_SELECTION_MODE: procedure(SELECTION, MODE);
+    dcl SELECTION pointer;
+    dcl MODE fixed bin(31);
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31);
+    if SELECTION = null() then return;
+    SEL.SELECTION_MODE = MODE;
+  end UITEMSELECTIONMODEL_SET_SELECTION_MODE;
+
+  UITEMSELECTIONMODEL_SELECTION_MODE: procedure(SELECTION) returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW fixed bin(31),
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31);
+    if SELECTION = null() then return(0);
+    return(SEL.SELECTION_MODE);
+  end UITEMSELECTIONMODEL_SELECTION_MODE;
 
   /* ---------- insert / remove (v1.1.0) ---------- */
 
