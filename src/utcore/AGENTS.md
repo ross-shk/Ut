@@ -36,9 +36,16 @@ python3 tools/build.py --target host --backend headless --config debug
 ```
 
 ## Known issues
-- Allocation-failure injection (`UERR_OUT_OF_MEMORY`) is not yet tested; ALLOCATE failure
-  currently raises a condition rather than returning `NULL()`.
-- The `destroyed` signal is emitted from `UOBJECT_DELETE` before children are freed.
+- (none)
+
+## Phase 7
+- `UCORE_SET_ALLOC_FAIL` added for allocation-failure injection testing; `UOBJECT_NEW`
+  (and other constructors) check `UALLOC_FAIL_COUNT` before allocating, set
+  `UERR_OUT_OF_MEMORY`, and return `NULL()` on injected failure.
+- `UOBJECT_DELETE` now emits the `destroyed` signal after children and connections are
+  freed (previously before).
+- ON ERROR handling around `ALLOCATE` in constructors converts PL/I conditions to
+  `UERR_OUT_OF_MEMORY` and returns `NULL()`.
 
 ## Style
 - PL/I keywords, types, and builtins are lowercase in all hand-written and generated code; identifiers, quoted strings, comments, and preprocessor lines keep their case.

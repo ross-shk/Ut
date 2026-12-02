@@ -6,7 +6,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
     UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER,
     UOBJECT_ABI_VERSION, UOBJECT_HAS_CAPABILITY,
-    UOBJECT_PROPERTY_GET, UOBJECT_PROPERTY_SET, UOBJECT_PROPERTY_NAMES);
+    UOBJECT_PROPERTY_GET, UOBJECT_PROPERTY_SET, UOBJECT_PROPERTY_NAMES,
+    UCORE_SET_ALLOC_FAIL);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -22,6 +23,7 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
   dcl UVARIANT_TYPE entry(pointer) returns(fixed bin(31)) external;
   dcl UVARIANT_INT entry(pointer) returns(fixed bin(31)) external;
   dcl UVARIANT_DELETE entry(pointer) external;
+  dcl UERROR_SET entry(fixed bin(31)) external;
 
   dcl UOBJ_REG_HEAD pointer static;
   dcl UPROP_HEAD pointer static;
@@ -30,6 +32,7 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
   dcl UQUEUED_HEAD pointer static;
   dcl UQUEUED_TAIL pointer static;
   dcl UEMIT_DEPTH fixed bin(31) static initial(0);
+  dcl UALLOC_FAIL_COUNT fixed bin(31) static initial(0);
 
   UOBJECT_NEW: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
@@ -58,6 +61,16 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         2 FIRST_CONN3 pointer,
         2 NAME3 char(64) varying;
 
+    if UALLOC_FAIL_COUNT > 0 then do;
+      UALLOC_FAIL_COUNT = UALLOC_FAIL_COUNT - 1;
+      call UERROR_SET(-1);
+      return(null());
+    end;
+    on error begin;
+      call UERROR_SET(-1);
+      revert error;
+      return(null());
+    end;
     allocate UOBJ set(H);
     UMEM_LIVE_OBJECTS = UMEM_LIVE_OBJECTS + 1;
     UMEM_LIVE_BYTES = UMEM_LIVE_BYTES + 128;
@@ -190,11 +203,6 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       end;
     end;
 
-    allocate UA set(AP);
-    UA.OBJECT = H;
-    call UOBJECT_EMIT(H, 1, AP);
-    free UA;
-
     CP = UOBJ.FIRST_CONN;
     do while (CP ^= null());
       NEXT_CP = UCONN.NEXT;
@@ -209,6 +217,11 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       call UOBJECT_DELETE(CH);
       CH = NEXT_CH;
     end;
+
+    allocate UA set(AP);
+    UA.OBJECT = H;
+    call UOBJECT_EMIT(H, 1, AP);
+    free UA;
 
     PP = UOBJ.PARENT2;
     if PP ^= null() then do;
@@ -935,5 +948,10 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
 
     return(US);
   end UOBJECT_PROPERTY_NAMES;
+
+  UCORE_SET_ALLOC_FAIL: procedure(COUNT);
+    dcl COUNT fixed bin(31);
+    UALLOC_FAIL_COUNT = COUNT;
+  end UCORE_SET_ALLOC_FAIL;
 
 end UOBJECT;

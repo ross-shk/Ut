@@ -1,0 +1,45 @@
+/* t_utcore_alloc_fail.pli — utcore allocation-failure injection test.
+   Spec: specs/utcore.json. Prints PASS t_utcore_alloc_fail on success. */
+T_UTCORE_ALLOC_FAIL: procedure options(MAIN);
+  dcl UCORE_SET_ALLOC_FAIL entry(fixed bin(31)) external;
+  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
+  dcl UOBJECT_DELETE entry(pointer) external;
+  dcl UOBJECT_TAG entry(pointer) returns(fixed bin(31)) external;
+  dcl UERROR_LAST entry() returns(fixed bin(31)) external;
+  dcl UERR_NONE fixed bin(31) initial(0);
+  dcl UERR_OUT_OF_MEMORY fixed bin(31) initial(-1);
+  dcl UOBJ_TAG_OBJECT fixed bin(31) initial(1);
+  dcl H pointer;
+  dcl RC fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utcore_alloc_fail: unexpected condition');
+    stop;
+  end;
+
+  call UCORE_SET_ALLOC_FAIL(1);
+  H = UOBJECT_NEW(null());
+  if H ^= null() then do;
+    put skip list('FAIL t_utcore_alloc_fail: expected null handle');
+    stop;
+  end;
+  RC = UERROR_LAST();
+  if RC ^= UERR_OUT_OF_MEMORY then do;
+    put skip list('FAIL t_utcore_alloc_fail: expected out of memory');
+    stop;
+  end;
+
+  call UCORE_SET_ALLOC_FAIL(0);
+  H = UOBJECT_NEW(null());
+  if H = null() then do;
+    put skip list('FAIL t_utcore_alloc_fail: expected non-null handle');
+    stop;
+  end;
+  if UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT then do;
+    put skip list('FAIL t_utcore_alloc_fail: wrong tag');
+    stop;
+  end;
+  call UOBJECT_DELETE(H);
+
+  put skip list('PASS t_utcore_alloc_fail');
+end T_UTCORE_ALLOC_FAIL;

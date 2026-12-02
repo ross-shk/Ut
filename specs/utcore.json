@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utcore",
-    "version": "1.3.0",
-    "description": "Core object model, strings, value types, signals, properties, timers, memory counters, ordered maps, and growable lists/vectors.",
+    "version": "1.4.0",
+    "description": "Core object model, strings, value types, signals, properties, timers, memory counters, ordered maps, growable lists/vectors, and allocation-failure injection for testing.",
     "dependencies": [],
     "platforms": [
         "linux",
@@ -207,7 +207,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Deletes children first, frees every connection and its slot, detaches the object from its parent, and frees the block. NULL() is a no-op in the v1 scaffold. After this call every borrowed pointer into the object is invalid.",
+            "semantics": "Deletes children first, frees every connection and its slot, emits the destroyed signal, detaches the object from its parent, unregisters it, frees property entries, and frees the block. NULL() is a no-op in the v1 scaffold. After this call every borrowed pointer into the object is invalid.",
             "tests": [
                 "t_utcore_basic"
             ]
@@ -795,6 +795,34 @@
             "semantics": "Writes current counters to out-params if non-null.",
             "tests": [
                 "t_utcore_basic"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UCORE_SET_ALLOC_FAIL",
+            "summary": "Set allocation-failure injection count.",
+            "params": [
+                {
+                    "name": "count",
+                    "type": "int32",
+                    "description": "Number of heap allocations to fail, or 0 to disable injection."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.4.0",
+            "stability": "stable",
+            "semantics": "Causes the next N utcore heap allocations to fail by setting UERR_OUT_OF_MEMORY and returning NULL(). Pass 0 to disable injection. Used for testing allocation-failure paths in constructors and container operations.",
+            "tests": [
+                "t_utcore_alloc_fail"
             ],
             "complexity": "O(1)"
         },
@@ -2743,7 +2771,7 @@
             ],
             "argsStruct": "UOBJECT_DESTROYED_ARGS",
             "emit": "direct",
-            "description": "Emitted before an object's children and connections are freed.",
+            "description": "Emitted after an object's children and connections are freed.",
             "since": "0.1.0"
         }
     ],
