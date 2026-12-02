@@ -1,0 +1,48 @@
+/* t_utwidgets_spinbox.pli — utwidgets spin box test. */
+T_UTWIDGETS_SPINBOX: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl S pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_spinbox: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  S = USPINBOX_NEW(W);
+  if S = null() then do; put skip list('FAIL spin new'); stop; end;
+  if UOBJECT_TAG(S) ^= UOBJ_TAG_SPINBOX then do; put skip list('FAIL spin tag'); stop; end;
+  if USPINBOX_VALUE(S) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+
+  call USPINBOX_SET_VALUE(S, 42);
+  if USPINBOX_VALUE(S) ^= 42 then do; put skip list('FAIL set value'); stop; end;
+
+  CB = VALUE_CHANGED_HANDLER;
+  call UOBJECT_CONNECT(S, USPINBOX_SIG_VALUE_CHANGED, W, CB);
+  call USPINBOX_SET_VALUE(S, 7);
+  if USPINBOX_VALUE(S) ^= 7 then do; put skip list('FAIL set value 7'); stop; end;
+  if UOBJECT_OBJECT_NAME(W) ^= 'valueChanged' then do; put skip list('FAIL valueChanged signal'); stop; end;
+
+  call USPINBOX_SET_RANGE(S, 10, 20);
+  call USPINBOX_SET_VALUE(S, 5);
+  if USPINBOX_VALUE(S) ^= 10 then do; put skip list('FAIL clamp min'); stop; end;
+  call USPINBOX_SET_VALUE(S, 25);
+  if USPINBOX_VALUE(S) ^= 20 then do; put skip list('FAIL clamp max'); stop; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_spinbox');
+  return;
+end T_UTWIDGETS_SPINBOX;
+
+VALUE_CHANGED_HANDLER: procedure(R, S, A);
+  dcl R pointer; dcl S pointer; dcl A pointer;
+  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UOBJECT_SET_OBJECT_NAME(R, 'valueChanged');
+end VALUE_CHANGED_HANDLER;

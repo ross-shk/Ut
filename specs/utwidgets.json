@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utwidgets",
-    "version": "1.2.0",
-    "description": "Widgets, layouts, menus, dialogs, and input widgets. v1.2 adds URadioButton, ULineEdit, and UTextEdit.",
+    "version": "1.3.0",
+    "description": "Widgets, layouts, menus, dialogs, and input widgets. v1.3 adds UComboBox, USpinBox, USlider, and UProgressBar.",
     "dependencies": [
         "utcore",
         "utgui"
@@ -139,6 +139,42 @@
             "parentOwned": true,
             "description": "Multi-line text edit field.",
             "since": "1.2.0"
+        },
+        {
+            "name": "UComboBox",
+            "kind": "handle",
+            "tag": 41,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Combo box with editable text and item list.",
+            "since": "1.3.0"
+        },
+        {
+            "name": "USpinBox",
+            "kind": "handle",
+            "tag": 42,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Spin box for integer values within a range.",
+            "since": "1.3.0"
+        },
+        {
+            "name": "USlider",
+            "kind": "handle",
+            "tag": 43,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Slider for integer values within a range.",
+            "since": "1.3.0"
+        },
+        {
+            "name": "UProgressBar",
+            "kind": "handle",
+            "tag": 44,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Progress bar showing progress within a range.",
+            "since": "1.3.0"
         }
     ],
     "procedures": [
@@ -3434,6 +3470,651 @@
                 "t_utwidgets_textedit"
             ],
             "complexity": "O(n) in the appended text length."
+        },
+        {
+            "name": "UCOMBOBOX_NEW",
+            "summary": "Create a combo box.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "UComboBox*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New combo box, or NULL() on allocation failure; empty text, no items."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Creates a combo box with empty text and no items. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_combobox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UCOMBOBOX_SET_TEXT",
+            "summary": "Set the combo box text.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Combo box."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "UTF-8 text to set."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text into the combo box's editable text field.",
+            "tests": [
+                "t_utwidgets_combobox"
+            ],
+            "complexity": "O(n) in the text length."
+        },
+        {
+            "name": "UCOMBOBOX_TEXT",
+            "summary": "Return the combo box text.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Combo box."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed UTF-8 text, valid until the next mutation."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the text.",
+            "tests": [
+                "t_utwidgets_combobox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UCOMBOBOX_ADD_ITEM",
+            "summary": "Add an item to the combo box.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Combo box."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "UTF-8 item text."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Appends an item to the combo box's item list.",
+            "tests": [
+                "t_utwidgets_combobox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UCOMBOBOX_CURRENT_INDEX",
+            "summary": "Return the current index.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Combo box."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Current item index, or -1 if no items."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the index of the currently selected item.",
+            "tests": [
+                "t_utwidgets_combobox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UCOMBOBOX_SET_CURRENT_INDEX",
+            "summary": "Set the current index.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Combo box."
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Index of the item to select."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the current item index and emits currentIndexChanged.",
+            "tests": [
+                "t_utwidgets_combobox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPINBOX_NEW",
+            "summary": "Create a spin box.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "USpinBox*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New spin box, or NULL() on allocation failure; value 0, range 0..99."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Creates a spin box with value 0 and range 0..99. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_spinbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPINBOX_SET_VALUE",
+            "summary": "Set the spin box value.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Spin box."
+                },
+                {
+                    "name": "value",
+                    "type": "int32",
+                    "description": "Integer value to set."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the integer value, clamped to the current range, and emits valueChanged.",
+            "tests": [
+                "t_utwidgets_spinbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPINBOX_VALUE",
+            "summary": "Return the spin box value.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Spin box."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Current integer value."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the current integer value.",
+            "tests": [
+                "t_utwidgets_spinbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USPINBOX_SET_RANGE",
+            "summary": "Set the spin box value range.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Spin box."
+                },
+                {
+                    "name": "min",
+                    "type": "int32",
+                    "description": "Minimum value."
+                },
+                {
+                    "name": "max",
+                    "type": "int32",
+                    "description": "Maximum value."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the minimum and maximum values. If min > max, they are swapped.",
+            "tests": [
+                "t_utwidgets_spinbox"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USLIDER_NEW",
+            "summary": "Create a slider.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "USlider*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New slider, or NULL() on allocation failure; value 0, range 0..99."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Creates a slider with value 0 and range 0..99. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_slider"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USLIDER_SET_VALUE",
+            "summary": "Set the slider value.",
+            "params": [
+                {
+                    "name": "slider",
+                    "type": "USlider*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Slider."
+                },
+                {
+                    "name": "value",
+                    "type": "int32",
+                    "description": "Integer value to set."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the integer value, clamped to the current range, and emits valueChanged.",
+            "tests": [
+                "t_utwidgets_slider"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USLIDER_VALUE",
+            "summary": "Return the slider value.",
+            "params": [
+                {
+                    "name": "slider",
+                    "type": "USlider*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Slider."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Current integer value."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the current integer value.",
+            "tests": [
+                "t_utwidgets_slider"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "USLIDER_SET_RANGE",
+            "summary": "Set the slider value range.",
+            "params": [
+                {
+                    "name": "slider",
+                    "type": "USlider*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Slider."
+                },
+                {
+                    "name": "min",
+                    "type": "int32",
+                    "description": "Minimum value."
+                },
+                {
+                    "name": "max",
+                    "type": "int32",
+                    "description": "Maximum value."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the minimum and maximum values. If min > max, they are swapped.",
+            "tests": [
+                "t_utwidgets_slider"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UPROGRESSBAR_NEW",
+            "summary": "Create a progress bar.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "UProgressBar*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New progress bar, or NULL() on allocation failure; value 0, range 0..100."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Creates a progress bar with value 0 and range 0..100. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_progressbar"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UPROGRESSBAR_SET_VALUE",
+            "summary": "Set the progress bar value.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Progress bar."
+                },
+                {
+                    "name": "value",
+                    "type": "int32",
+                    "description": "Integer value to set."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the progress value, clamped to the current range.",
+            "tests": [
+                "t_utwidgets_progressbar"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UPROGRESSBAR_VALUE",
+            "summary": "Return the progress bar value.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Progress bar."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Current integer value."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Returns the current progress value.",
+            "tests": [
+                "t_utwidgets_progressbar"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UPROGRESSBAR_SET_RANGE",
+            "summary": "Set the progress bar value range.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Progress bar."
+                },
+                {
+                    "name": "min",
+                    "type": "int32",
+                    "description": "Minimum value."
+                },
+                {
+                    "name": "max",
+                    "type": "int32",
+                    "description": "Maximum value."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.3.0",
+            "stability": "stable",
+            "semantics": "Sets the minimum and maximum values. If min > max, they are swapped.",
+            "tests": [
+                "t_utwidgets_progressbar"
+            ],
+            "complexity": "O(1)"
         }
     ],
     "signals": [
@@ -3549,6 +4230,51 @@
             "description": "Text edit text changed.",
             "emit": "direct",
             "since": "1.2.0"
+        },
+        {
+            "name": "currentIndexChanged",
+            "owner": "UComboBox",
+            "id": 1,
+            "params": [
+                {
+                    "name": "index",
+                    "type": "int32"
+                }
+            ],
+            "argsStruct": "UCOMBOBOX_CURRENT_INDEX_CHANGED_ARGS",
+            "description": "Combo box current index changed.",
+            "emit": "direct",
+            "since": "1.3.0"
+        },
+        {
+            "name": "valueChanged",
+            "owner": "USpinBox",
+            "id": 1,
+            "params": [
+                {
+                    "name": "value",
+                    "type": "int32"
+                }
+            ],
+            "argsStruct": "USPINBOX_VALUE_CHANGED_ARGS",
+            "description": "Spin box value changed.",
+            "emit": "direct",
+            "since": "1.3.0"
+        },
+        {
+            "name": "valueChanged",
+            "owner": "USlider",
+            "id": 1,
+            "params": [
+                {
+                    "name": "value",
+                    "type": "int32"
+                }
+            ],
+            "argsStruct": "USLIDER_VALUE_CHANGED_ARGS",
+            "description": "Slider value changed.",
+            "emit": "direct",
+            "since": "1.3.0"
         }
     ],
     "properties": [
@@ -3595,6 +4321,59 @@
             "default": "",
             "readOnly": false,
             "since": "1.2.0"
+        },
+        {
+            "name": "text",
+            "owner": "UComboBox",
+            "type": "string",
+            "getter": "UCOMBOBOX_TEXT",
+            "setter": "UCOMBOBOX_SET_TEXT",
+            "default": "",
+            "readOnly": false,
+            "since": "1.3.0"
+        },
+        {
+            "name": "currentIndex",
+            "owner": "UComboBox",
+            "type": "int32",
+            "getter": "UCOMBOBOX_CURRENT_INDEX",
+            "setter": "UCOMBOBOX_SET_CURRENT_INDEX",
+            "notify": "currentIndexChanged",
+            "default": -1,
+            "readOnly": false,
+            "since": "1.3.0"
+        },
+        {
+            "name": "value",
+            "owner": "USpinBox",
+            "type": "int32",
+            "getter": "USPINBOX_VALUE",
+            "setter": "USPINBOX_SET_VALUE",
+            "notify": "valueChanged",
+            "default": 0,
+            "readOnly": false,
+            "since": "1.3.0"
+        },
+        {
+            "name": "value",
+            "owner": "USlider",
+            "type": "int32",
+            "getter": "USLIDER_VALUE",
+            "setter": "USLIDER_SET_VALUE",
+            "notify": "valueChanged",
+            "default": 0,
+            "readOnly": false,
+            "since": "1.3.0"
+        },
+        {
+            "name": "value",
+            "owner": "UProgressBar",
+            "type": "int32",
+            "getter": "UPROGRESSBAR_VALUE",
+            "setter": "UPROGRESSBAR_SET_VALUE",
+            "default": 0,
+            "readOnly": false,
+            "since": "1.3.0"
         }
     ],
     "constants": []

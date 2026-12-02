@@ -12,9 +12,12 @@
 | [utwidgets](utwidgets.md) | UAction | triggered | 1 | `UACTION_SIG_TRIGGERED` | `UACTION_TRIGGERED_ARGS` |
 | [utwidgets](utwidgets.md) | UAction | toggled | 2 | `UACTION_SIG_TOGGLED` | `UACTION_TOGGLED_ARGS` |
 | [utwidgets](utwidgets.md) | UCheckbox | toggled | 1 | `UCHECKBOX_SIG_TOGGLED` | `UCHECKBOX_TOGGLED_ARGS` |
+| [utwidgets](utwidgets.md) | UComboBox | currentIndexChanged | 1 | `UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED` | `UCOMBOBOX_CURRENT_INDEX_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | ULineEdit | textChanged | 1 | `ULINEEDIT_SIG_TEXT_CHANGED` | `ULINEEDIT_TEXT_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | ULineEdit | returnPressed | 2 | `ULINEEDIT_SIG_RETURN_PRESSED` | `ULINEEDIT_RETURN_PRESSED_ARGS` |
 | [utwidgets](utwidgets.md) | UPushButton | clicked | 1 | `UPUSHBUTTON_SIG_CLICKED` | `UPUSHBUTTON_CLICKED_ARGS` |
 | [utwidgets](utwidgets.md) | UPushButton | textChanged | 2 | `UPUSHBUTTON_SIG_TEXT_CHANGED` | `UPUSHBUTTON_TEXT_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | URadioButton | toggled | 1 | `URADIOBUTTON_SIG_TOGGLED` | `URADIOBUTTON_TOGGLED_ARGS` |
+| [utwidgets](utwidgets.md) | USlider | valueChanged | 1 | `USLIDER_SIG_VALUE_CHANGED` | `USLIDER_VALUE_CHANGED_ARGS` |
+| [utwidgets](utwidgets.md) | USpinBox | valueChanged | 1 | `USPINBOX_SIG_VALUE_CHANGED` | `USPINBOX_VALUE_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | UTextEdit | textChanged | 1 | `UTEXTEDIT_SIG_TEXT_CHANGED` | `UTEXTEDIT_TEXT_CHANGED_ARGS` |

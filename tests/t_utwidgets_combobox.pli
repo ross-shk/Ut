@@ -1,0 +1,50 @@
+/* t_utwidgets_combobox.pli — utwidgets combo box test. */
+T_UTWIDGETS_COMBOBOX: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl C pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_combobox: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  C = UCOMBOBOX_NEW(W);
+  if C = null() then do; put skip list('FAIL combo new'); stop; end;
+  if UOBJECT_TAG(C) ^= UOBJ_TAG_COMBOBOX then do; put skip list('FAIL combo tag'); stop; end;
+  if UCOMBOBOX_TEXT(C) ^= '' then do; put skip list('FAIL default text'); stop; end;
+  if UCOMBOBOX_CURRENT_INDEX(C) ^= -1 then do; put skip list('FAIL default index'); stop; end;
+
+  call UCOMBOBOX_SET_TEXT(C, 'Item A');
+  if UCOMBOBOX_TEXT(C) ^= 'Item A' then do; put skip list('FAIL combo text'); stop; end;
+
+  call UCOMBOBOX_ADD_ITEM(C, 'First');
+  call UCOMBOBOX_ADD_ITEM(C, 'Second');
+  call UCOMBOBOX_ADD_ITEM(C, 'Third');
+
+  CB = INDEX_CHANGED_HANDLER;
+  call UOBJECT_CONNECT(C, UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED, W, CB);
+  call UCOMBOBOX_SET_CURRENT_INDEX(C, 1);
+  if UCOMBOBOX_CURRENT_INDEX(C) ^= 1 then do; put skip list('FAIL set index'); stop; end;
+  if UOBJECT_OBJECT_NAME(W) ^= 'currentIndexChanged' then do; put skip list('FAIL currentIndexChanged signal'); stop; end;
+
+  call UCOMBOBOX_SET_CURRENT_INDEX(C, 2);
+  if UCOMBOBOX_CURRENT_INDEX(C) ^= 2 then do; put skip list('FAIL set index 2'); stop; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_combobox');
+  return;
+end T_UTWIDGETS_COMBOBOX;
+
+INDEX_CHANGED_HANDLER: procedure(R, S, A);
+  dcl R pointer; dcl S pointer; dcl A pointer;
+  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UOBJECT_SET_OBJECT_NAME(R, 'currentIndexChanged');
+end INDEX_CHANGED_HANDLER;

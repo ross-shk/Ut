@@ -1,0 +1,35 @@
+/* t_utwidgets_progressbar.pli — utwidgets progress bar test. */
+T_UTWIDGETS_PROGRESSBAR: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl P pointer;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_progressbar: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  P = UPROGRESSBAR_NEW(W);
+  if P = null() then do; put skip list('FAIL progress new'); stop; end;
+  if UOBJECT_TAG(P) ^= UOBJ_TAG_PROGRESSBAR then do; put skip list('FAIL progress tag'); stop; end;
+  if UPROGRESSBAR_VALUE(P) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+
+  call UPROGRESSBAR_SET_VALUE(P, 42);
+  if UPROGRESSBAR_VALUE(P) ^= 42 then do; put skip list('FAIL set value'); stop; end;
+
+  call UPROGRESSBAR_SET_RANGE(P, 0, 100);
+  call UPROGRESSBAR_SET_VALUE(P, 75);
+  if UPROGRESSBAR_VALUE(P) ^= 75 then do; put skip list('FAIL set value 75'); stop; end;
+  call UPROGRESSBAR_SET_VALUE(P, 150);
+  if UPROGRESSBAR_VALUE(P) ^= 100 then do; put skip list('FAIL clamp max'); stop; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_progressbar');
+  return;
+end T_UTWIDGETS_PROGRESSBAR;

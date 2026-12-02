@@ -42,6 +42,12 @@ Check box with toggled signal.
 **Kind.** value  
 Color value template.
 
+## UComboBox
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Combo box with editable text and item list.
+
 ## UFont
 
 **Module.** [utgui](utgui.md)  
@@ -162,6 +168,12 @@ Integer 2D point template.
 **Kind.** handle  
 Printer handle with page size and resolution settings.
 
+## UProgressBar
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Progress bar showing progress within a range.
+
 ## UPushButton
 
 **Module.** [utwidgets](utwidgets.md)  
@@ -185,6 +197,18 @@ Rect template.
 **Module.** [utcore](utcore.md)  
 **Kind.** value  
 Size template.
+
+## USlider
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Slider for integer values within a range.
+
+## USpinBox
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Spin box for integer values within a range.
 
 ## USqlDatabase
 

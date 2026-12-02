@@ -1,7 +1,7 @@
 # Module: utwidgets
 
 ## Scope
-Owns base widget, push buttons, and labels. Depends on utcore and utgui.
+Owns base widget, push buttons, labels, radio buttons, line edits, text edits, combo boxes, spin boxes, sliders, and progress bars. Depends on utcore and utgui.
 
 ## Spec
 `specs/utwidgets.json`.

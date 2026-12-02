@@ -30,7 +30,12 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UCHECKBOX_SET_CHECKED, UCHECKBOX_IS_CHECKED,
     URADIOBUTTON_NEW, URADIOBUTTON_SET_TEXT, URADIOBUTTON_TEXT, URADIOBUTTON_SET_CHECKED, URADIOBUTTON_IS_CHECKED,
     ULINEEDIT_NEW, ULINEEDIT_SET_TEXT, ULINEEDIT_TEXT, ULINEEDIT_SET_READ_ONLY, ULINEEDIT_IS_READ_ONLY,
-    UTEXTEDIT_NEW, UTEXTEDIT_SET_TEXT, UTEXTEDIT_TEXT, UTEXTEDIT_APPEND);
+    UTEXTEDIT_NEW, UTEXTEDIT_SET_TEXT, UTEXTEDIT_TEXT, UTEXTEDIT_APPEND,
+    UCOMBOBOX_NEW, UCOMBOBOX_SET_TEXT, UCOMBOBOX_TEXT, UCOMBOBOX_ADD_ITEM,
+    UCOMBOBOX_CURRENT_INDEX, UCOMBOBOX_SET_CURRENT_INDEX,
+    USPINBOX_NEW, USPINBOX_SET_VALUE, USPINBOX_VALUE, USPINBOX_SET_RANGE,
+    USLIDER_NEW, USLIDER_SET_VALUE, USLIDER_VALUE, USLIDER_SET_RANGE,
+    UPROGRESSBAR_NEW, UPROGRESSBAR_SET_VALUE, UPROGRESSBAR_VALUE, UPROGRESSBAR_SET_RANGE);
 
   %XINCLUDE 'gen_utwidgets_ids.inc';
 
@@ -3098,5 +3103,406 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     call UOBJECT_EMIT(T, UTEXTEDIT_SIG_TEXT_CHANGED, null());
     return(0);
   end UTEXTEDIT_APPEND;
+
+  UCOMBOBOX_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UC based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    allocate UC set(H);
+    UC.TAG = UOBJ_TAG_COMBOBOX;
+    UC.PARENT2 = PARENT;
+    UC.FIRST_CHILD = null();
+    UC.CHILD_NEXT = null();
+    UC.FIRST_CONN = null();
+    UC.NAME = '';
+    UC.TEXT2 = '';
+    UC.CURRENT_INDEX = -1;
+    UC.ITEM_COUNT = 0;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UCOMBOBOX_NEW;
+
+  UCOMBOBOX_SET_TEXT: procedure(C, TEXT) returns(fixed bin(31));
+    dcl C pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    if C = null() then return(-3);
+    UC.TEXT2 = TEXT;
+    return(0);
+  end UCOMBOBOX_SET_TEXT;
+
+  UCOMBOBOX_TEXT: procedure(C) returns(char(*) varying);
+    dcl C pointer;
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    if C = null() then return('');
+    return(UC.TEXT2);
+  end UCOMBOBOX_TEXT;
+
+  UCOMBOBOX_ADD_ITEM: procedure(C, TEXT);
+    dcl C pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    if C = null() then return;
+    UC.ITEM_COUNT = UC.ITEM_COUNT + 1;
+    if UC.CURRENT_INDEX = -1 then
+      UC.CURRENT_INDEX = 0;
+  end UCOMBOBOX_ADD_ITEM;
+
+  UCOMBOBOX_CURRENT_INDEX: procedure(C) returns(fixed bin(31));
+    dcl C pointer;
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    if C = null() then return(-1);
+    return(UC.CURRENT_INDEX);
+  end UCOMBOBOX_CURRENT_INDEX;
+
+  UCOMBOBOX_SET_CURRENT_INDEX: procedure(C, INDEX);
+    dcl C pointer;
+    dcl INDEX fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 INDEXV fixed bin(31);
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 TEXT2 char(256) varying,
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    if C = null() then return;
+    UC.CURRENT_INDEX = INDEX;
+    allocate UA set(AP);
+    UA.INDEXV = INDEX;
+    call UOBJECT_EMIT(C, UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED, AP);
+    free UA;
+  end UCOMBOBOX_SET_CURRENT_INDEX;
+
+  USPINBOX_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 US based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    allocate US set(H);
+    US.TAG = UOBJ_TAG_SPINBOX;
+    US.PARENT2 = PARENT;
+    US.FIRST_CHILD = null();
+    US.CHILD_NEXT = null();
+    US.FIRST_CONN = null();
+    US.NAME = '';
+    US.VALUE = 0;
+    US.MINV = 0;
+    US.MAXV = 99;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end USPINBOX_NEW;
+
+  USPINBOX_SET_VALUE: procedure(S, VALUE);
+    dcl S pointer;
+    dcl VALUE fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 VALUEV fixed bin(31);
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if S = null() then return;
+    if VALUE < US.MINV then VALUE = US.MINV;
+    if VALUE > US.MAXV then VALUE = US.MAXV;
+    US.VALUE = VALUE;
+    allocate UA set(AP);
+    UA.VALUEV = VALUE;
+    call UOBJECT_EMIT(S, USPINBOX_SIG_VALUE_CHANGED, AP);
+    free UA;
+  end USPINBOX_SET_VALUE;
+
+  USPINBOX_VALUE: procedure(S) returns(fixed bin(31));
+    dcl S pointer;
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if S = null() then return(0);
+    return(US.VALUE);
+  end USPINBOX_VALUE;
+
+  USPINBOX_SET_RANGE: procedure(S, MINV, MAXV);
+    dcl S pointer;
+    dcl MINV fixed bin(31);
+    dcl MAXV fixed bin(31);
+    dcl 1 US based(S),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if S = null() then return;
+    if MINV > MAXV then do;
+      US.MINV = MAXV;
+      US.MAXV = MINV;
+    end;
+    else do;
+      US.MINV = MINV;
+      US.MAXV = MAXV;
+    end;
+    if US.VALUE < US.MINV then US.VALUE = US.MINV;
+    if US.VALUE > US.MAXV then US.VALUE = US.MAXV;
+  end USPINBOX_SET_RANGE;
+
+  USLIDER_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UL based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    allocate UL set(H);
+    UL.TAG = UOBJ_TAG_SLIDER;
+    UL.PARENT2 = PARENT;
+    UL.FIRST_CHILD = null();
+    UL.CHILD_NEXT = null();
+    UL.FIRST_CONN = null();
+    UL.NAME = '';
+    UL.VALUE = 0;
+    UL.MINV = 0;
+    UL.MAXV = 99;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end USLIDER_NEW;
+
+  USLIDER_SET_VALUE: procedure(L, VALUE);
+    dcl L pointer;
+    dcl VALUE fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 VALUEV fixed bin(31);
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if L = null() then return;
+    if VALUE < UL.MINV then VALUE = UL.MINV;
+    if VALUE > UL.MAXV then VALUE = UL.MAXV;
+    UL.VALUE = VALUE;
+    allocate UA set(AP);
+    UA.VALUEV = VALUE;
+    call UOBJECT_EMIT(L, USLIDER_SIG_VALUE_CHANGED, AP);
+    free UA;
+  end USLIDER_SET_VALUE;
+
+  USLIDER_VALUE: procedure(L) returns(fixed bin(31));
+    dcl L pointer;
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if L = null() then return(0);
+    return(UL.VALUE);
+  end USLIDER_VALUE;
+
+  USLIDER_SET_RANGE: procedure(L, MINV, MAXV);
+    dcl L pointer;
+    dcl MINV fixed bin(31);
+    dcl MAXV fixed bin(31);
+    dcl 1 UL based(L),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if L = null() then return;
+    if MINV > MAXV then do;
+      UL.MINV = MAXV;
+      UL.MAXV = MINV;
+    end;
+    else do;
+      UL.MINV = MINV;
+      UL.MAXV = MAXV;
+    end;
+    if UL.VALUE < UL.MINV then UL.VALUE = UL.MINV;
+    if UL.VALUE > UL.MAXV then UL.VALUE = UL.MAXV;
+  end USLIDER_SET_RANGE;
+
+  UPROGRESSBAR_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    dcl 1 UP based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    allocate UP set(H);
+    UP.TAG = UOBJ_TAG_PROGRESSBAR;
+    UP.PARENT2 = PARENT;
+    UP.FIRST_CHILD = null();
+    UP.CHILD_NEXT = null();
+    UP.FIRST_CONN = null();
+    UP.NAME = '';
+    UP.VALUE = 0;
+    UP.MINV = 0;
+    UP.MAXV = 100;
+    call UOBJECT_REGISTER(H);
+    return(H);
+  end UPROGRESSBAR_NEW;
+
+  UPROGRESSBAR_SET_VALUE: procedure(P, VALUE);
+    dcl P pointer;
+    dcl VALUE fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if P = null() then return;
+    if VALUE < UP.MINV then VALUE = UP.MINV;
+    if VALUE > UP.MAXV then VALUE = UP.MAXV;
+    UP.VALUE = VALUE;
+  end UPROGRESSBAR_SET_VALUE;
+
+  UPROGRESSBAR_VALUE: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if P = null() then return(0);
+    return(UP.VALUE);
+  end UPROGRESSBAR_VALUE;
+
+  UPROGRESSBAR_SET_RANGE: procedure(P, MINV, MAXV);
+    dcl P pointer;
+    dcl MINV fixed bin(31);
+    dcl MAXV fixed bin(31);
+    dcl 1 UP based(P),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VALUE fixed bin(31),
+        2 MINV fixed bin(31),
+        2 MAXV fixed bin(31);
+    if P = null() then return;
+    if MINV > MAXV then do;
+      UP.MINV = MAXV;
+      UP.MAXV = MINV;
+    end;
+    else do;
+      UP.MINV = MINV;
+      UP.MAXV = MAXV;
+    end;
+    if UP.VALUE < UP.MINV then UP.VALUE = UP.MINV;
+    if UP.VALUE > UP.MAXV then UP.VALUE = UP.MAXV;
+  end UPROGRESSBAR_SET_RANGE;
 
 end UTWIDGETS;
