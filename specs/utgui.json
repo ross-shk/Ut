@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utgui",
-  "version": "1.0.0",
-  "description": "Geometry, colors, fonts, painting, images.",
+  "version": "1.1.0",
+  "description": "Geometry, colors, fonts, painting, images. v1.1 adds font style attributes (underline, strikeout).",
   "dependencies": [
     "utcore"
   ],
@@ -1675,6 +1675,126 @@
       "semantics": "Text descent.",
       "tests": [
         "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFONT_UNDERLINE",
+      "summary": "Return font underline flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns 1 if the font has underline set, otherwise 0.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UFONT_SET_UNDERLINE",
+      "summary": "Set font underline flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "underline",
+          "type": "bool"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sets the font underline flag.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UFONT_STRIKEOUT",
+      "summary": "Return font strikeout flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns 1 if the font has strikeout set, otherwise 0.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UFONT_SET_STRIKEOUT",
+      "summary": "Set font strikeout flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "strikeout",
+          "type": "bool"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sets the font strikeout flag.",
+      "tests": [
+        "t_utgui_font_style"
       ]
     }
   ],

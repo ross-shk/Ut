@@ -1,0 +1,30 @@
+/* t_utgui_font_style.pli — utgui font underline/strikeout test. */
+T_UTGUI_FONT_STYLE: procedure options(MAIN);
+  %XINCLUDE 'gen_utgui_ids.inc';
+  %XINCLUDE 'gen_utgui_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  dcl F pointer;
+
+  on error begin;
+    put skip list('FAIL t_utgui_font_style: unexpected condition');
+    stop;
+  end;
+
+  F = UFONT_NEW('Sans', 12);
+  if F = null() then do; put skip list('FAIL font new'); stop; end;
+
+  if UFONT_UNDERLINE(F) ^= 0 then do; put skip list('FAIL underline default'); stop; end;
+  call UFONT_SET_UNDERLINE(F, 1);
+  if UFONT_UNDERLINE(F) ^= 1 then do; put skip list('FAIL underline set'); stop; end;
+  call UFONT_SET_UNDERLINE(F, 0);
+  if UFONT_UNDERLINE(F) ^= 0 then do; put skip list('FAIL underline clear'); stop; end;
+
+  if UFONT_STRIKEOUT(F) ^= 0 then do; put skip list('FAIL strikeout default'); stop; end;
+  call UFONT_SET_STRIKEOUT(F, 1);
+  if UFONT_STRIKEOUT(F) ^= 1 then do; put skip list('FAIL strikeout set'); stop; end;
+  call UFONT_SET_STRIKEOUT(F, 0);
+  if UFONT_STRIKEOUT(F) ^= 0 then do; put skip list('FAIL strikeout clear'); stop; end;
+
+  call UFONT_DELETE(F);
+  put skip list('PASS t_utgui_font_style');
+end T_UTGUI_FONT_STYLE;

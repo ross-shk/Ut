@@ -1,6 +1,6 @@
 /* utgui/utgui.pli — Geometry, colors, fonts, painting, images. */
 UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR_BLUE, UCOLOR_ALPHA,
-    UFONT_NEW, UFONT_DELETE, UFONT_FAMILY, UFONT_SET_FAMILY, UFONT_POINT_SIZE, UFONT_SET_POINT_SIZE, UFONT_WEIGHT, UFONT_SET_WEIGHT, UFONT_ITALIC, UFONT_SET_ITALIC,
+    UFONT_NEW, UFONT_DELETE, UFONT_FAMILY, UFONT_SET_FAMILY, UFONT_POINT_SIZE, UFONT_SET_POINT_SIZE, UFONT_WEIGHT, UFONT_SET_WEIGHT, UFONT_ITALIC, UFONT_SET_ITALIC, UFONT_UNDERLINE, UFONT_SET_UNDERLINE, UFONT_STRIKEOUT, UFONT_SET_STRIKEOUT,
     UPEN_NEW, UPEN_DELETE, UPEN_COLOR, UPEN_SET_COLOR, UPEN_WIDTH, UPEN_SET_WIDTH,
     UBRUSH_NEW, UBRUSH_DELETE, UBRUSH_COLOR, UBRUSH_SET_COLOR,
     UIMAGE_NEW, UIMAGE_DELETE, UIMAGE_WIDTH, UIMAGE_HEIGHT, UIMAGE_STRIDE, UIMAGE_BITS, UIMAGE_FILL, UIMAGE_SAVE_PPM,
@@ -55,13 +55,17 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     allocate UF set(H);
     UF.TAG = 10;
     UF.FAMILY2 = FAMILY;
     UF.POINT_SIZE2 = POINT_SIZE;
     UF.WEIGHT = 400;
     UF.ITALIC = 0;
+    UF.UNDERLINE2 = 0;
+    UF.STRIKEOUT2 = 0;
     return(H);
   end UFONT_NEW;
 
@@ -72,7 +76,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F ^= null() then free UF;
   end UFONT_DELETE;
 
@@ -83,7 +89,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F = null() then return('');
     return(UF.FAMILY2);
   end UFONT_FAMILY;
@@ -96,7 +104,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F ^= null() then UF.FAMILY2 = FAMILY;
   end UFONT_SET_FAMILY;
 
@@ -107,7 +117,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F = null() then return(0);
     return(UF.POINT_SIZE2);
   end UFONT_POINT_SIZE;
@@ -120,7 +132,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F ^= null() then UF.POINT_SIZE2 = S;
   end UFONT_SET_POINT_SIZE;
 
@@ -131,7 +145,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F = null() then return(0);
     return(UF.WEIGHT);
   end UFONT_WEIGHT;
@@ -144,7 +160,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F ^= null() then UF.WEIGHT = W;
   end UFONT_SET_WEIGHT;
 
@@ -155,7 +173,9 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F = null() then return(0);
     return(UF.ITALIC);
   end UFONT_ITALIC;
@@ -168,9 +188,67 @@ UTGUI: package exports(UCOLOR_RGB, UCOLOR_RGBA, UCOLOR_RED, UCOLOR_GREEN, UCOLOR
         2 FAMILY2 char(64) varying,
         2 POINT_SIZE2 fixed bin(31),
         2 WEIGHT fixed bin(31),
-        2 ITALIC fixed bin(31);
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
     if F ^= null() then UF.ITALIC = I;
   end UFONT_SET_ITALIC;
+
+  UFONT_UNDERLINE: procedure(F) returns(fixed bin(31));
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
+    if F = null() then return(0);
+    return(UF.UNDERLINE2);
+  end UFONT_UNDERLINE;
+
+  UFONT_SET_UNDERLINE: procedure(F, UNDERLINE);
+    dcl F pointer;
+    dcl UNDERLINE fixed bin(31);
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
+    if F ^= null() then UF.UNDERLINE2 = UNDERLINE;
+  end UFONT_SET_UNDERLINE;
+
+  UFONT_STRIKEOUT: procedure(F) returns(fixed bin(31));
+    dcl F pointer;
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
+    if F = null() then return(0);
+    return(UF.STRIKEOUT2);
+  end UFONT_STRIKEOUT;
+
+  UFONT_SET_STRIKEOUT: procedure(F, STRIKEOUT);
+    dcl F pointer;
+    dcl STRIKEOUT fixed bin(31);
+    dcl 1 UF based(F),
+        2 TAG fixed bin(31),
+        2 FAMILY2 char(64) varying,
+        2 POINT_SIZE2 fixed bin(31),
+        2 WEIGHT fixed bin(31),
+        2 ITALIC fixed bin(31),
+        2 UNDERLINE2 fixed bin(31),
+        2 STRIKEOUT2 fixed bin(31);
+    if F ^= null() then UF.STRIKEOUT2 = STRIKEOUT;
+  end UFONT_SET_STRIKEOUT;
 
   /* Pen */
   UPEN_NEW: procedure(COLOR, WIDTH) returns(pointer);
