@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utcore",
-    "version": "1.0.0",
-    "description": "Core object model, strings, value types, signals, and memory counters.",
+    "version": "1.1.0",
+    "description": "Core object model, strings, value types, signals, properties, timers, and memory counters.",
     "dependencies": [],
     "platforms": [
         "linux",
@@ -1344,9 +1344,545 @@
             "since": "0.2.0",
             "stability": "stable",
             "semantics": "Returns whether a capability is supported.",
+    "tests": [
+        "t_utcore_abi"
+    ]
+},
+        {
+            "name": "UOBJECT_PROPERTY_GET",
+            "summary": "Get an object property value.",
+            "params": [
+                {
+                    "name": "object",
+                    "type": "UObject*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "name",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Property name."
+                }
+            ],
+            "returns": {
+                "type": "UVariant*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New variant holding the property value, or NULL() if the property does not exist."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Looks up the property by name in the object's property bag and returns a new UVariant holding its value. Returns NULL() if the property does not exist or on allocation failure.",
             "tests": [
-                "t_utcore_abi"
+                "t_utcore_property_get_set"
+            ],
+            "complexity": "O(n) in the property count."
+        },
+        {
+            "name": "UOBJECT_PROPERTY_SET",
+            "summary": "Set an object property value.",
+            "params": [
+                {
+                    "name": "object",
+                    "type": "UObject*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "name",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Property name."
+                },
+                {
+                    "name": "value",
+                    "type": "UVariant*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Variant whose value is copied into the property bag."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Copies the variant's value into the object's property bag, replacing any existing value with the same name. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure.",
+            "tests": [
+                "t_utcore_property_get_set"
+            ],
+            "complexity": "O(n) in the property count."
+        },
+        {
+            "name": "UOBJECT_PROPERTY_NAMES",
+            "summary": "Return the object's property names.",
+            "params": [
+                {
+                    "name": "object",
+                    "type": "UObject*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UString*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "Comma-separated property names, or NULL() if there are none."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Returns a new UString holding comma-separated property names, or NULL() if the object has no properties. Delete with USTRING_DELETE.",
+            "tests": [
+                "t_utcore_property_get_set"
+            ],
+            "complexity": "O(n) in the property count."
+        },
+        {
+            "name": "USTRING_APPEND",
+            "summary": "Append UTF-8 bytes to a string.",
+            "params": [
+                {
+                    "name": "string",
+                    "type": "UString*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "UTF-8 bytes to append."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Appends the bytes of text to the string's data, growing the buffer as needed. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if string is NULL().",
+            "tests": [
+                "t_utcore_ustring_append_compare"
+            ],
+            "complexity": "O(n) in the appended byte count."
+        },
+        {
+            "name": "USTRING_COMPARE",
+            "summary": "Compare two strings byte by byte.",
+            "params": [
+                {
+                    "name": "s1",
+                    "type": "UString*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "s2",
+                    "type": "UString*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "0 if equal, negative if s1 < s2, positive if s1 > s2."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Compares the recorded byte counts first, then the bytes. A NULL() string compares less than a non-null string. Two NULL() strings are equal.",
+            "tests": [
+                "t_utcore_ustring_append_compare"
+            ],
+            "complexity": "O(min(n1, n2))."
+        },
+        {
+            "name": "USTRING_TO_UTF8",
+            "summary": "Return string bytes as a varying character string.",
+            "params": [
+                {
+                    "name": "string",
+                    "type": "UString*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "A copy of the string's bytes as a CHAR(*) VARYING value."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Copies the recorded bytes into a caller-sized result buffer. Returns an empty string for NULL().",
+            "tests": [
+                "t_utcore_ustring_append_compare"
+            ],
+            "complexity": "O(n)."
+        },
+        {
+            "name": "UVARIANT_NEW_POINTER",
+            "summary": "Create a pointer variant.",
+            "params": [
+                {
+                    "name": "value",
+                    "type": "pointer",
+                    "description": "Pointer value."
+                }
+            ],
+            "returns": {
+                "type": "UVariant*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "Variant holding a pointer, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Allocates a variant holding a pointer value.",
+            "tests": [
+                "t_utcore_variant_pointer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UVARIANT_STRING",
+            "summary": "Return string value from a variant.",
+            "params": [
+                {
+                    "name": "variant",
+                    "type": "UVariant*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "UString*",
+                "nullable": true,
+                "ownership": "borrowed",
+                "description": "Stored string handle, or NULL() if type is not string."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Returns the borrowed string handle if the variant type is string (4). Returns NULL() otherwise. The handle is owned by the variant and must not be deleted by the caller.",
+            "tests": [
+                "t_utcore_basic"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTIMER_NEW",
+            "summary": "Create a timer.",
+            "params": [
+                {
+                    "name": "interval",
+                    "type": "int32",
+                    "description": "Timer interval in milliseconds."
+                },
+                {
+                    "name": "single_shot",
+                    "type": "bool",
+                    "description": "1 for single-shot, 0 for repeating."
+                }
+            ],
+            "returns": {
+                "type": "pointer",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New timer handle, or NULL() on allocation failure."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Allocates a timer with the given interval and single-shot flag. The timer is not started; call UTIMER_START to arm it.",
+            "tests": [
+                "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTIMER_DELETE",
+            "summary": "Delete a timer.",
+            "params": [
+                {
+                    "name": "timer",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "transferred",
+                    "description": "Timer to delete."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Stops the timer if running and frees its block. NULL() is a no-op.",
+            "tests": [
+                "t_utcore_timer"
             ]
+        },
+        {
+            "name": "UTIMER_START",
+            "summary": "Start a timer.",
+            "params": [
+                {
+                    "name": "timer",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Arms the timer. A running timer is restarted. Returns UERR_NONE or UERR_INVALID_ARGUMENT if timer is NULL().",
+            "tests": [
+                "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTIMER_STOP",
+            "summary": "Stop a timer.",
+            "params": [
+                {
+                    "name": "timer",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Disarms the timer. A stopped timer does not fire. Returns UERR_NONE or UERR_INVALID_ARGUMENT if timer is NULL().",
+            "tests": [
+                "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTIMER_ACTIVE",
+            "summary": "Check whether a timer is active.",
+            "params": [
+                {
+                    "name": "timer",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "bool",
+                "description": "1 if the timer is running, 0 otherwise."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if the timer has been started and not stopped, 0 otherwise. Returns 0 for NULL().",
+            "tests": [
+                "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTIMER_SET_INTERVAL",
+            "summary": "Set the timer interval.",
+            "params": [
+                {
+                    "name": "timer",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "interval",
+                    "type": "int32",
+                    "description": "New interval in milliseconds."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Updates the interval. If the timer is running, the new interval takes effect on the next fire. Returns UERR_NONE or UERR_INVALID_ARGUMENT if timer is NULL().",
+            "tests": [
+                "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTIMER_SET_SINGLE_SHOT",
+            "summary": "Set the timer single-shot flag.",
+            "params": [
+                {
+                    "name": "timer",
+                    "type": "pointer",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "single_shot",
+                    "type": "bool",
+                    "description": "1 for single-shot, 0 for repeating."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.1.0",
+            "stability": "stable",
+            "semantics": "Updates the single-shot flag. A repeating timer fires on every interval; a single-shot timer fires once.",
+            "tests": [
+                "t_utcore_timer"
+            ],
+            "complexity": "O(1)"
         }
     ],
     "signals": [

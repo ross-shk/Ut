@@ -1,0 +1,87 @@
+/* t_utcore_ustring_append_compare.pli — utcore string append/compare/to_utf8 test.
+   Spec: specs/utcore.json. Prints PASS t_utcore_ustring_append_compare on success. */
+T_UTCORE_USTRING_APPEND_COMPARE: procedure options(MAIN);
+  dcl USTRING_FROM_UTF8 entry(char(*) varying) returns(pointer) external;
+  dcl USTRING_DELETE entry(pointer) external;
+  dcl USTRING_LENGTH entry(pointer) returns(fixed bin(31)) external;
+  dcl USTRING_APPEND entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  dcl USTRING_COMPARE entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl USTRING_TO_UTF8 entry(pointer) returns(char(*) varying) external;
+  dcl USTRING_COPY_TO entry(pointer, char(*) varying) external;
+  dcl UERR_NONE fixed bin(31) initial(0);
+  dcl S1 pointer;
+  dcl S2 pointer;
+  dcl S3 pointer;
+  dcl BUF char(256) varying;
+
+  on error begin;
+    put skip list('FAIL t_utcore_ustring_append_compare: unexpected condition');
+    stop;
+  end;
+
+  S1 = USTRING_FROM_UTF8('hello');
+  if S1 = null() then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: null s1');
+    stop;
+  end;
+  if USTRING_LENGTH(S1) ^= 5 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: length');
+    stop;
+  end;
+
+  /* Append to S1 */
+  if USTRING_APPEND(S1, ' world') ^= UERR_NONE then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: append');
+    stop;
+  end;
+  if USTRING_LENGTH(S1) ^= 11 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: appended length');
+    stop;
+  end;
+  BUF = USTRING_TO_UTF8(S1);
+  if BUF ^= 'hello world' then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: to_utf8');
+    stop;
+  end;
+
+  /* Compare equal strings */
+  S2 = USTRING_FROM_UTF8('hello world');
+  if S2 = null() then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: null s2');
+    stop;
+  end;
+  if USTRING_COMPARE(S1, S2) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: equal compare');
+    stop;
+  end;
+
+  /* Compare different strings */
+  S3 = USTRING_FROM_UTF8('hello');
+  if S3 = null() then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: null s3');
+    stop;
+  end;
+  if USTRING_COMPARE(S1, S3) <= 0 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: s1 > s3');
+    stop;
+  end;
+  if USTRING_COMPARE(S3, S1) >= 0 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: s3 < s1');
+    stop;
+  end;
+
+  /* NULL handling */
+  if USTRING_COMPARE(null(), null()) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: null-null');
+    stop;
+  end;
+  if USTRING_COMPARE(null(), S1) >= 0 then do;
+    put skip list('FAIL t_utcore_ustring_append_compare: null < s1');
+    stop;
+  end;
+
+  call USTRING_DELETE(S1);
+  call USTRING_DELETE(S2);
+  call USTRING_DELETE(S3);
+  put skip list('PASS t_utcore_ustring_append_compare');
+end T_UTCORE_USTRING_APPEND_COMPARE;

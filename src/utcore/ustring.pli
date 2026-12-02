@@ -1,7 +1,7 @@
 /* utcore/ustring.pli — UTF-8 byte strings with explicit byte counts.
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ustring_*.pli. */
 USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
-    USTRING_COPY_TO);
+    USTRING_COPY_TO, USTRING_APPEND, USTRING_COMPARE, USTRING_TO_UTF8);
 
   USTRING_FROM_UTF8: procedure(TEXT) returns(pointer);
     dcl TEXT char(*) varying;
@@ -49,5 +49,65 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
 
     if S ^= null() then BUFFER = USTR.DATA;
   end USTRING_COPY_TO;
+
+  USTRING_APPEND: procedure(S, TEXT) returns(fixed bin(31));
+    dcl S pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 USTR based(S),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
+    dcl N fixed bin(31);
+
+    if S = null() then return(-3);
+    N = length(TEXT);
+    if N = 0 then return(0);
+    if USTR.BYTE_COUNT + N > 1024 then return(-1);
+    USTR.DATA = USTR.DATA || TEXT;
+    USTR.BYTE_COUNT = USTR.BYTE_COUNT + N;
+    return(0);
+  end USTRING_APPEND;
+
+  USTRING_COMPARE: procedure(S1, S2) returns(fixed bin(31));
+    dcl S1 pointer;
+    dcl S2 pointer;
+    dcl 1 U1 based(S1),
+        2 T1 fixed bin(31),
+        2 BC1 fixed bin(31),
+        2 D1 char(1024) varying;
+    dcl 1 U2 based(S2),
+        2 T2 fixed bin(31),
+        2 BC2 fixed bin(31),
+        2 D2 char(1024) varying;
+    dcl N fixed bin(31);
+    dcl I fixed bin(31);
+    dcl C1 char(1);
+    dcl C2 char(1);
+
+    if S1 = null() & S2 = null() then return(0);
+    if S1 = null() then return(-1);
+    if S2 = null() then return(1);
+    if U1.BC1 < U2.BC2 then return(-1);
+    if U1.BC1 > U2.BC2 then return(1);
+    N = U1.BC1;
+    do I = 1 to N;
+      C1 = substr(U1.D1, I, 1);
+      C2 = substr(U2.D2, I, 1);
+      if C1 < C2 then return(-1);
+      if C1 > C2 then return(1);
+    end;
+    return(0);
+  end USTRING_COMPARE;
+
+  USTRING_TO_UTF8: procedure(S) returns(char(*) varying);
+    dcl S pointer;
+    dcl 1 USTR based(S),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
+
+    if S = null() then return('');
+    return(USTR.DATA);
+  end USTRING_TO_UTF8;
 
 end USTRING;

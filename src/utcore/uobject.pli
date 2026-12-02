@@ -5,7 +5,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UOBJECT_EMIT_QUEUED, UOBJECT_PROCESS_QUEUED,
     UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
     UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER,
-    UOBJECT_ABI_VERSION, UOBJECT_HAS_CAPABILITY);
+    UOBJECT_ABI_VERSION, UOBJECT_HAS_CAPABILITY,
+    UOBJECT_PROPERTY_GET, UOBJECT_PROPERTY_SET, UOBJECT_PROPERTY_NAMES);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -13,7 +14,17 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       entry(pointer, pointer, pointer) variable) external;
   dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer, pointer) external;
 
+  dcl UVARIANT_NEW_INT entry(fixed bin(31)) returns(pointer) external;
+  dcl UVARIANT_NEW_FLOAT entry(float) returns(pointer) external;
+  dcl UVARIANT_NEW_BOOL entry(fixed bin(31)) returns(pointer) external;
+  dcl UVARIANT_NEW_STRING entry(pointer) returns(pointer) external;
+  dcl UVARIANT_NEW_POINTER entry(pointer) returns(pointer) external;
+  dcl UVARIANT_TYPE entry(pointer) returns(fixed bin(31)) external;
+  dcl UVARIANT_INT entry(pointer) returns(fixed bin(31)) external;
+  dcl UVARIANT_DELETE entry(pointer) external;
+
   dcl UOBJ_REG_HEAD pointer static;
+  dcl UPROP_HEAD pointer static;
   dcl UMEM_LIVE_OBJECTS fixed bin(31) static initial(0);
   dcl UMEM_LIVE_BYTES fixed bin(31) static initial(0);
   dcl UQUEUED_HEAD pointer static;
@@ -239,6 +250,41 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         end;
         PREVP = CURP;
         CURP = UREG.NEXT;
+      end;
+    end;
+
+    /* free property entries for this object */
+    begin;
+      dcl PPROP pointer;
+      dcl PREVPP pointer;
+      dcl NEXTPP pointer;
+      dcl VP pointer;
+      dcl 1 PROP based(PPROP),
+          2 NEXT2 pointer,
+          2 OBJ2 pointer,
+          2 NAME2 char(64) varying,
+          2 VARIANT2 pointer;
+      dcl 1 PROPPREV based(PREVPP),
+          2 NEXT3 pointer,
+          2 OBJP2 pointer,
+          2 NAMEP2 char(64) varying,
+          2 VARIANTP2 pointer;
+      PREVPP = null();
+      PPROP = UPROP_HEAD;
+      do while (PPROP ^= null());
+        NEXTPP = PROP.NEXT2;
+        if PROP.OBJ2 = H then do;
+          VP = PROP.VARIANT2;
+          if VP ^= null() then call UVARIANT_DELETE(VP);
+          if PREVPP = null() then
+            UPROP_HEAD = NEXTPP;
+          else
+            PROPPREV.NEXT3 = NEXTPP;
+          free PPROP -> PROP;
+        end;
+        else
+          PREVPP = PPROP;
+        PPROP = NEXTPP;
       end;
     end;
 
@@ -736,5 +782,158 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     if NAME = 'abi-versioning' then return(1);
     return(0);
   end UOBJECT_HAS_CAPABILITY;
+
+  UOBJECT_PROPERTY_GET: procedure(OBJ, NAME) returns(pointer);
+    dcl OBJ pointer;
+    dcl NAME char(*) varying;
+    dcl PP pointer;
+    dcl VP pointer;
+    dcl VT fixed bin(31);
+    dcl 1 PROP based(PP),
+        2 NEXT2 pointer,
+        2 OBJ2 pointer,
+        2 NAME2 char(64) varying,
+        2 VARIANT2 pointer;
+    dcl 1 SV based(VP),
+        2 STYPE fixed bin(31),
+        2 SINTV fixed bin(31),
+        2 SFLT float,
+        2 SBOOLV fixed bin(31),
+        2 SSTRV pointer;
+
+    PP = UPROP_HEAD;
+    do while (PP ^= null());
+      if PROP.OBJ2 = OBJ & PROP.NAME2 = NAME then do;
+        VP = PROP.VARIANT2;
+        if VP = null() then return(null());
+        VT = UVARIANT_TYPE(VP);
+        if VT = 1 then VP = UVARIANT_NEW_INT(SV.SINTV);
+        else if VT = 2 then VP = UVARIANT_NEW_FLOAT(SV.SFLT);
+        else if VT = 3 then VP = UVARIANT_NEW_BOOL(SV.SBOOLV);
+        else if VT = 4 then VP = UVARIANT_NEW_STRING(SV.SSTRV);
+        else if VT = 5 then VP = UVARIANT_NEW_POINTER(SV.SSTRV);
+        else VP = null();
+        return(VP);
+      end;
+      PP = PROP.NEXT2;
+    end;
+    return(null());
+  end UOBJECT_PROPERTY_GET;
+
+  UOBJECT_PROPERTY_SET: procedure(OBJ, NAME, VALUE) returns(fixed bin(31));
+    dcl OBJ pointer;
+    dcl NAME char(*) varying;
+    dcl VALUE pointer;
+    dcl PP pointer;
+    dcl PREV pointer;
+    dcl VP pointer;
+    dcl VT fixed bin(31);
+    dcl 1 PROP based(PP),
+        2 NEXT2 pointer,
+        2 OBJ2 pointer,
+        2 NAME2 char(64) varying,
+        2 VARIANT2 pointer;
+    dcl 1 PROPPREV based(PREV),
+        2 NEXT3 pointer,
+        2 OBJP2 pointer,
+        2 NAMEP2 char(64) varying,
+        2 VARIANTP2 pointer;
+    dcl 1 SV based(VALUE),
+        2 STYPE fixed bin(31),
+        2 SINTV fixed bin(31),
+        2 SFLT float,
+        2 SBOOLV fixed bin(31),
+        2 SSTRV pointer;
+
+    if OBJ = null() then return(-3);
+    if VALUE = null() then return(-3);
+
+    PREV = null();
+    PP = UPROP_HEAD;
+    do while (PP ^= null());
+      if PROP.OBJ2 = OBJ & PROP.NAME2 = NAME then do;
+        VP = PROP.VARIANT2;
+        if VP ^= null() then call UVARIANT_DELETE(VP);
+        VT = UVARIANT_TYPE(VALUE);
+        if VT = 1 then PROP.VARIANT2 = UVARIANT_NEW_INT(SV.SINTV);
+        else if VT = 2 then PROP.VARIANT2 = UVARIANT_NEW_FLOAT(SV.SFLT);
+        else if VT = 3 then PROP.VARIANT2 = UVARIANT_NEW_BOOL(SV.SBOOLV);
+        else if VT = 4 then PROP.VARIANT2 = UVARIANT_NEW_STRING(SV.SSTRV);
+        else if VT = 5 then PROP.VARIANT2 = UVARIANT_NEW_POINTER(SV.SSTRV);
+        else PROP.VARIANT2 = null();
+        if PROP.VARIANT2 = null() then return(-1);
+        return(0);
+      end;
+      PREV = PP;
+      PP = PROP.NEXT2;
+    end;
+
+    allocate PROP set(PP);
+    PROP.NEXT2 = null();
+    PROP.OBJ2 = OBJ;
+    PROP.NAME2 = NAME;
+    VT = UVARIANT_TYPE(VALUE);
+    if VT = 1 then PROP.VARIANT2 = UVARIANT_NEW_INT(SV.SINTV);
+    else if VT = 2 then PROP.VARIANT2 = UVARIANT_NEW_FLOAT(SV.SFLT);
+    else if VT = 3 then PROP.VARIANT2 = UVARIANT_NEW_BOOL(SV.SBOOLV);
+    else if VT = 4 then PROP.VARIANT2 = UVARIANT_NEW_STRING(SV.SSTRV);
+    else if VT = 5 then PROP.VARIANT2 = UVARIANT_NEW_POINTER(SV.SSTRV);
+    else PROP.VARIANT2 = null();
+    if PROP.VARIANT2 = null() then do;
+      free PP -> PROP;
+      return(-1);
+    end;
+    if PREV = null() then
+      UPROP_HEAD = PP;
+    else
+      PROPPREV.NEXT3 = PP;
+    return(0);
+  end UOBJECT_PROPERTY_SET;
+
+  UOBJECT_PROPERTY_NAMES: procedure(OBJ) returns(pointer);
+    dcl OBJ pointer;
+    dcl PP pointer;
+    dcl US pointer;
+    dcl TLEN fixed bin(31);
+    dcl I fixed bin(31);
+    dcl 1 PROP based(PP),
+        2 NEXT2 pointer,
+        2 OBJ2 pointer,
+        2 NAME2 char(64) varying,
+        2 VARIANT2 pointer;
+    dcl 1 USV based(US),
+        2 TAG fixed bin(31),
+        2 BYTE_COUNT fixed bin(31),
+        2 DATA char(1024) varying;
+
+    TLEN = 0;
+    PP = UPROP_HEAD;
+    do while (PP ^= null());
+      if PROP.OBJ2 = OBJ then do;
+        if TLEN > 0 then TLEN = TLEN + 1;
+        TLEN = TLEN + length(PROP.NAME2);
+      end;
+      PP = PROP.NEXT2;
+    end;
+    if TLEN = 0 then return(null());
+
+    allocate USV set(US);
+    USV.TAG = 2;
+    USV.BYTE_COUNT = TLEN;
+    USV.DATA = '';
+
+    I = 1;
+    PP = UPROP_HEAD;
+    do while (PP ^= null());
+      if PROP.OBJ2 = OBJ then do;
+        if I > 1 then USV.DATA = USV.DATA || ',';
+        USV.DATA = USV.DATA || PROP.NAME2;
+        I = I + 1;
+      end;
+      PP = PROP.NEXT2;
+    end;
+
+    return(US);
+  end UOBJECT_PROPERTY_NAMES;
 
 end UOBJECT;

@@ -1,6 +1,7 @@
 /* utcore/uvariant.pli — tagged variant values. Owner: utcore. */
 UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOOL,
-    UVARIANT_NEW_STRING, UVARIANT_TYPE, UVARIANT_INT, UVARIANT_DELETE);
+    UVARIANT_NEW_STRING, UVARIANT_NEW_POINTER, UVARIANT_TYPE, UVARIANT_INT,
+    UVARIANT_STRING, UVARIANT_DELETE);
 
   UVARIANT_NEW_INT: procedure(V) returns(pointer);
     dcl V fixed bin(31);
@@ -110,5 +111,36 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     if H = null() then return;
     free UV;
   end UVARIANT_DELETE;
+
+  UVARIANT_NEW_POINTER: procedure(V) returns(pointer);
+    dcl V pointer;
+    dcl H pointer;
+    dcl 1 UV based(H),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+    allocate UV set(H);
+    UV.TYPE = 5;
+    UV.INTV = 0;
+    UV.FLT = 0;
+    UV.BOOLV = 0;
+    UV.STRV = V;
+    return(H);
+  end UVARIANT_NEW_POINTER;
+
+  UVARIANT_STRING: procedure(H) returns(pointer);
+    dcl H pointer;
+    dcl 1 UV based(H),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+    if H = null() then return(null());
+    if UV.TYPE ^= 4 then return(null());
+    return(UV.STRV);
+  end UVARIANT_STRING;
 
 end UVARIANT;
