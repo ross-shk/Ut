@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Item models and model/view widgets.",
   "dependencies": [
     "utcore",
@@ -1515,6 +1515,187 @@
       "semantics": "Set the current cell.",
       "tests": [
         "t_utmodelview_basic"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_INSERT_ROW",
+      "summary": "Insert a string row at position; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Insert a string row at position; return 1 on success.",
+      "tests": [
+        "t_utmodelview_insert_remove"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_INSERT_ROW",
+      "summary": "Insert a row of empty cells at position; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Insert a row of empty cells at position; return 1 on success.",
+      "tests": [
+        "t_utmodelview_insert_remove"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_REMOVE_ROW",
+      "summary": "Remove a row at position; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Remove a row at position; return 1 on success.",
+      "tests": [
+        "t_utmodelview_insert_remove"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_INSERT_COLUMN",
+      "summary": "Insert a column of empty cells at position; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Insert a column of empty cells at position; return 1 on success.",
+      "tests": [
+        "t_utmodelview_insert_remove"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_REMOVE_COLUMN",
+      "summary": "Remove a column at position; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Remove a column at position; return 1 on success.",
+      "tests": [
+        "t_utmodelview_insert_remove"
       ]
     }
   ],

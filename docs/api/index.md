@@ -12,7 +12,7 @@ Modules in dependency order, then name. Generated from `specs/*.json`.
 | [utcore](utcore.md) | 1.1.0 | Core object model, strings, value types, signals, properties, timers, and memory counters. |
 | [utgui](utgui.md) | 1.1.0 | Geometry, colors, fonts, painting, images. v1.1 adds font style attributes (underline, strikeout). |
 | [utwidgets](utwidgets.md) | 1.1.0 | Widgets, layouts, menus, dialogs, and checkboxes. v1.1 adds the UCheckbox widget with toggled signal. |
-| [utmodelview](utmodelview.md) | 1.0.0 | Item models and model/view widgets. |
+| [utmodelview](utmodelview.md) | 1.1.0 | Item models and model/view widgets. |
 | [utnetwork](utnetwork.md) | 1.1.0 | TCP sockets and HTTP GET. |
 | [utopengl](utopengl.md) | 1.1.0 | OpenGL widget and context management. |
 | [utprint](utprint.md) | 1.1.0 | Printing support: printer handles, page size, resolution, and print execution. |

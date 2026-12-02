@@ -1,0 +1,75 @@
+/* t_utmodelview_insert_remove.pli — insert/remove rows and columns test. */
+T_UTMODELVIEW_INSERT_REMOVE: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl I fixed bin(31);
+  dcl T char(64) varying;
+
+  on error begin; put skip list('FAIL insert/remove'); stop; end;
+
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'a');
+  call USTRINGLISTMODEL_APPEND(SL, 'b');
+  call USTRINGLISTMODEL_APPEND(SL, 'c');
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 3 then do; put skip list('FAIL sl count'); stop; end;
+
+  if USTRINGLISTMODEL_INSERT_ROW(SL, 1, 'x') ^= 1 then do; put skip list('FAIL sl insert'); stop; end;
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 4 then do; put skip list('FAIL sl insert count'); stop; end;
+  if USTRINGLISTMODEL_DATA(SL, 1) ^= 'x' then do; put skip list('FAIL sl insert data'); stop; end;
+  if USTRINGLISTMODEL_DATA(SL, 0) ^= 'a' then do; put skip list('FAIL sl insert before'); stop; end;
+  if USTRINGLISTMODEL_DATA(SL, 2) ^= 'b' then do; put skip list('FAIL sl insert after'); stop; end;
+
+  if USTRINGLISTMODEL_INSERT_ROW(SL, 0, 'z') ^= 1 then do; put skip list('FAIL sl insert front'); stop; end;
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 5 then do; put skip list('FAIL sl insert front count'); stop; end;
+  if USTRINGLISTMODEL_DATA(SL, 0) ^= 'z' then do; put skip list('FAIL sl insert front data'); stop; end;
+
+  if USTRINGLISTMODEL_INSERT_ROW(SL, 99, 'tail') ^= 1 then do; put skip list('FAIL sl insert end'); stop; end;
+  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 6 then do; put skip list('FAIL sl insert end count'); stop; end;
+  if USTRINGLISTMODEL_DATA(SL, 5) ^= 'tail' then do; put skip list('FAIL sl insert end data'); stop; end;
+
+  call USTRINGLISTMODEL_DELETE(SL);
+
+  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
+  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 2 then do; put skip list('FAIL sm rows'); stop; end;
+  if USTANDARDITEMMODEL_COLUMN_COUNT(SM) ^= 2 then do; put skip list('FAIL sm cols'); stop; end;
+
+  if USTANDARDITEMMODEL_INSERT_ROW(SM, 1) ^= 1 then do; put skip list('FAIL sm insert row'); stop; end;
+  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 3 then do; put skip list('FAIL sm insert row count'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 1, 0) ^= '' then do; put skip list('FAIL sm insert row empty'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 1, 1) ^= '' then do; put skip list('FAIL sm insert row empty2'); stop; end;
+
+  if USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'aa') ^= 1 then do; put skip list('FAIL sm set aa'); stop; end;
+  if USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'bb') ^= 1 then do; put skip list('FAIL sm set bb'); stop; end;
+  if USTANDARDITEMMODEL_INSERT_ROW(SM, 0) ^= 1 then do; put skip list('FAIL sm insert row front'); stop; end;
+  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 4 then do; put skip list('FAIL sm insert row front count'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 0) ^= '' then do; put skip list('FAIL sm insert row front empty'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 1, 0) ^= 'aa' then do; put skip list('FAIL sm insert row front shifted'); stop; end;
+
+  if USTANDARDITEMMODEL_REMOVE_ROW(SM, 0) ^= 1 then do; put skip list('FAIL sm remove row'); stop; end;
+  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 3 then do; put skip list('FAIL sm remove row count'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 0) ^= 'aa' then do; put skip list('FAIL sm remove row shifted'); stop; end;
+
+  if USTANDARDITEMMODEL_INSERT_COLUMN(SM, 1) ^= 1 then do; put skip list('FAIL sm insert col'); stop; end;
+  if USTANDARDITEMMODEL_COLUMN_COUNT(SM) ^= 3 then do; put skip list('FAIL sm insert col count'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 1) ^= '' then do; put skip list('FAIL sm insert col empty'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 0) ^= 'aa' then do; put skip list('FAIL sm insert col before'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 2) ^= 'bb' then do; put skip list('FAIL sm insert col after'); stop; end;
+
+  if USTANDARDITEMMODEL_REMOVE_COLUMN(SM, 1) ^= 1 then do; put skip list('FAIL sm remove col'); stop; end;
+  if USTANDARDITEMMODEL_COLUMN_COUNT(SM) ^= 2 then do; put skip list('FAIL sm remove col count'); stop; end;
+  if USTANDARDITEMMODEL_DATA(SM, 0, 1) ^= 'bb' then do; put skip list('FAIL sm remove col shifted'); stop; end;
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+
+  put skip list('PASS t_utmodelview_insert_remove');
+  return;
+end T_UTMODELVIEW_INSERT_REMOVE;
