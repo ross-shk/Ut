@@ -318,6 +318,12 @@ Multi-line text edit field.
 **Kind.** handle  
 Tool bar.
 
+## UTreeView
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+Tree view widget.
+
 ## UVariant
 
 **Module.** [utcore](utcore.md)  

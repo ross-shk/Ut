@@ -18,6 +18,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     UTABLEVIEW_ROW_COUNT, UTABLEVIEW_COLUMN_COUNT, UTABLEVIEW_CURRENT_ROW,
     UTABLEVIEW_CURRENT_COLUMN, UTABLEVIEW_SET_CURRENT_CELL, UTABLEVIEW_DATA,
     UTABLEVIEW_SELECTION_MODEL,
+    UTREEVIEW_NEW, UTREEVIEW_DELETE, UTREEVIEW_SET_MODEL, UTREEVIEW_MODEL,
+    UTREEVIEW_ROW_COUNT, UTREEVIEW_CURRENT_ROW, UTREEVIEW_SET_CURRENT_ROW,
+    UTREEVIEW_DATA, UTREEVIEW_SELECTION_MODEL,
     UITEMSELECTIONMODEL_NEW, UITEMSELECTIONMODEL_DELETE,
     UITEMSELECTIONMODEL_CURRENT_ROW, UITEMSELECTIONMODEL_CURRENT_COLUMN,
     UITEMSELECTIONMODEL_SET_CURRENT);
@@ -1258,5 +1261,194 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     OLDA(SECTION + 1) = TEXT;
     return(1);
   end USTANDARDITEMMODEL_SET_HEADER_DATA;
+
+  /* ---------- tree view (v1.3.0) ---------- */
+
+  UTREEVIEW_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl W pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    W = UWIDGET_NEW(PARENT);
+    if W = null() then return(null());
+    begin;
+      dcl 1 UW based(W), 2 TAG fixed bin(31);
+      UW.TAG = UOBJ_TAG_TREEVIEW;
+    end;
+    allocate VR set(VP);
+    VR.WIDGET = W;
+    VR.MODEL = null();
+    VR.SELECTION = null();
+    VR.CURRENT_ROW = -1;
+    VR.CURRENT_COL = -1;
+    VR.NEXT = VIEW_REG_HEAD;
+    VIEW_REG_HEAD = VP;
+    return(W);
+  end UTREEVIEW_NEW;
+
+  UTREEVIEW_DELETE: procedure(VIEW);
+    dcl VIEW pointer;
+    call REMOVE_VIEW(VIEW);
+    call UWIDGET_DELETE(VIEW);
+  end UTREEVIEW_DELETE;
+
+  UTREEVIEW_SET_MODEL: procedure(VIEW, MODEL);
+    dcl VIEW pointer;
+    dcl MODEL pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return;
+    VR.MODEL = MODEL;
+    VR.CURRENT_ROW = -1;
+    VR.CURRENT_COL = -1;
+    if VR.SELECTION ^= null() then
+      call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+  end UTREEVIEW_SET_MODEL;
+
+  UTREEVIEW_MODEL: procedure(VIEW) returns(pointer);
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(null());
+    return(VR.MODEL);
+  end UTREEVIEW_MODEL;
+
+  UTREEVIEW_ROW_COUNT: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_ROW_COUNT(M));
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
+      return(USTRINGLISTMODEL_ROW_COUNT(M));
+    return(0);
+  end UTREEVIEW_ROW_COUNT;
+
+  UTREEVIEW_CURRENT_ROW: procedure(VIEW) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(-1);
+    return(VR.CURRENT_ROW);
+  end UTREEVIEW_CURRENT_ROW;
+
+  UTREEVIEW_SET_CURRENT_ROW: procedure(VIEW, ROW);
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    dcl AP pointer;
+    dcl 1 A based(AP) like UTREEVIEW_SELECTION_CHANGED_ARGS;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return;
+    RC = UTREEVIEW_ROW_COUNT(VIEW);
+    if ROW < 0 | ROW >= RC then
+      VR.CURRENT_ROW = -1;
+    else
+      VR.CURRENT_ROW = ROW;
+    if VR.SELECTION = null() then
+      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, VR.CURRENT_ROW, -1);
+    allocate A set(AP);
+    A.CURRENTROW = VR.CURRENT_ROW;
+    call UOBJECT_EMIT(VIEW, UTREEVIEW_SIG_SELECTION_CHANGED, AP);
+    free A;
+  end UTREEVIEW_SET_CURRENT_ROW;
+
+  UTREEVIEW_DATA: procedure(VIEW, ROW) returns(char(*) varying);
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl 1 SL based(M),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return('');
+    M = VR.MODEL;
+    if M = null() then return('');
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      if ROW < 0 | ROW >= SL.COUNT then return('');
+      DP = SL.ITEMS;
+      return(A(ROW + 1));
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_DATA(M, ROW, 0));
+    return('');
+  end UTREEVIEW_DATA;
+
+  UTREEVIEW_SELECTION_MODEL: procedure(VIEW) returns(pointer);
+    dcl VIEW pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(null());
+    if VR.SELECTION = null() then
+      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+    return(VR.SELECTION);
+  end UTREEVIEW_SELECTION_MODEL;
 
 end UTMODELVIEW;

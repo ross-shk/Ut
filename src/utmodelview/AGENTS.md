@@ -22,3 +22,10 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `USTANDARDITEMMODEL` struct extended with `HORIZ_HEADERS`, `VERT_HEADERS`, `HORIZ_COUNT`, `VERT_COUNT` fields; `USTANDARDITEMMODEL_NEW` initializes them, `USTANDARDITEMMODEL_DELETE` frees them.
 - `USTRINGLISTMODEL_HEADER_DATA` returns empty string (string list models do not store header data in v1.2.0).
 - Header arrays grow lazily on first `SET_HEADER_DATA` call (capacity 4, doubling).
+
+## Phase 8
+- `UTreeView` handle type added (tag 46, destructor `UTREEVIEW_DELETE`, parentOwned: true) for hierarchical data (v1.3.0).
+- `UTREEVIEW_NEW`, `UTREEVIEW_DELETE`, `UTREEVIEW_SET_MODEL`, `UTREEVIEW_MODEL`, `UTREEVIEW_ROW_COUNT`, `UTREEVIEW_CURRENT_ROW`, `UTREEVIEW_SET_CURRENT_ROW`, `UTREEVIEW_DATA`, `UTREEVIEW_SELECTION_MODEL` implemented following the list view pattern (single-column view over standard item / string list models).
+- `selectionChanged` signal added for `UTreeView` (id 1, param currentRow, args template `UTREEVIEW_SELECTION_CHANGED_ARGS`).
+- View registration uses the shared `VIEW_REG_HEAD` linked list; tag set to `UOBJ_TAG_TREEVIEW`.
+- `UTREEVIEW_SET_CURRENT_ROW` clamps out-of-range rows to -1 and emits `selectionChanged`.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.2.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support for standard item and string list models.",
+  "version": "1.3.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -78,6 +78,15 @@
       "parentOwned": true,
       "description": "Table view widget.",
       "since": "0.1.0"
+    },
+    {
+      "name": "UTreeView",
+      "kind": "handle",
+      "tag": 46,
+      "destructor": "UTREEVIEW_DELETE",
+      "parentOwned": true,
+      "description": "Tree view widget.",
+      "since": "1.3.0"
     },
     {
       "name": "UItemSelectionModel",
@@ -1359,6 +1368,293 @@
       ]
     },
     {
+      "name": "UTREEVIEW_NEW",
+      "summary": "Create a tree view.",
+      "params": [
+        {
+          "name": "parent",
+          "type": "UWidget*",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UWidget*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Create a tree view. If parent is null, it is a top-level window.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_DELETE",
+      "summary": "Delete a tree view.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Delete a tree view and its selection model.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_SET_MODEL",
+      "summary": "Set the model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "model",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Set the model for the tree view.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_MODEL",
+      "summary": "Return the model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Return the model.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_ROW_COUNT",
+      "summary": "Return the model row count.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Return the model row count.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_CURRENT_ROW",
+      "summary": "Return the current row.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Return the current row.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_SET_CURRENT_ROW",
+      "summary": "Set the current row and emit selectionChanged.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Set the current row and emit selectionChanged.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_DATA",
+      "summary": "Return the data for a row.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Return the data for a row.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_SELECTION_MODEL",
+      "summary": "Return the selection model.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UItemSelectionModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.3.0",
+      "stability": "stable",
+      "semantics": "Return the selection model.",
+      "tests": [
+        "t_utmodelview_tree"
+      ]
+    },
+    {
       "name": "UITEMSELECTIONMODEL_NEW",
       "summary": "Create a selection model.",
       "params": [
@@ -1870,6 +2166,20 @@
       "argsStruct": "UTABLEVIEW_SELECTION_CHANGED_ARGS",
       "emit": "direct",
       "since": "0.1.0"
+    },
+    {
+      "name": "selectionChanged",
+      "owner": "UTreeView",
+      "id": 1,
+      "params": [
+        {
+          "name": "currentRow",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "UTREEVIEW_SELECTION_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.3.0"
     }
   ],
   "properties": [],
