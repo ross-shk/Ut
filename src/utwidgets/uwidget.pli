@@ -27,7 +27,10 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UMAINWINDOW_ADD_TOOL_BAR,     UMAINWINDOW_SET_WINDOW_TITLE,
     UMAINWINDOW_WINDOW_TITLE, UMAINWINDOW_SHOW,
     UCHECKBOX_NEW, UCHECKBOX_SET_TEXT, UCHECKBOX_TEXT,
-    UCHECKBOX_SET_CHECKED, UCHECKBOX_IS_CHECKED);
+    UCHECKBOX_SET_CHECKED, UCHECKBOX_IS_CHECKED,
+    URADIOBUTTON_NEW, URADIOBUTTON_SET_TEXT, URADIOBUTTON_TEXT, URADIOBUTTON_SET_CHECKED, URADIOBUTTON_IS_CHECKED,
+    ULINEEDIT_NEW, ULINEEDIT_SET_TEXT, ULINEEDIT_TEXT, ULINEEDIT_SET_READ_ONLY, ULINEEDIT_IS_READ_ONLY,
+    UTEXTEDIT_NEW, UTEXTEDIT_SET_TEXT, UTEXTEDIT_TEXT, UTEXTEDIT_APPEND);
 
   %XINCLUDE 'gen_utwidgets_ids.inc';
 
@@ -2823,5 +2826,277 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if C = null() then return(0);
     return(UW.DIRTY);
   end UCHECKBOX_IS_CHECKED;
+
+  URADIOBUTTON_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_RADIOBUTTON);
+    return(H);
+  end URADIOBUTTON_NEW;
+
+  URADIOBUTTON_SET_TEXT: procedure(R, TEXT) returns(fixed bin(31));
+    dcl R pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(R),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if R = null() then return(-3);
+    UW.TEXT2 = TEXT;
+    return(0);
+  end URADIOBUTTON_SET_TEXT;
+
+  URADIOBUTTON_TEXT: procedure(R) returns(char(*) varying);
+    dcl R pointer;
+    dcl 1 UW based(R),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if R = null() then return('');
+    return(UW.TEXT2);
+  end URADIOBUTTON_TEXT;
+
+  URADIOBUTTON_SET_CHECKED: procedure(R, CHECKED);
+    dcl R pointer;
+    dcl CHECKED fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP),
+        2 CHECKED2 fixed bin(31);
+    dcl 1 UW based(R),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if R = null() then return;
+    UW.DIRTY = CHECKED;
+    allocate UA set(AP);
+    UA.CHECKED2 = CHECKED;
+    call UOBJECT_EMIT(R, URADIOBUTTON_SIG_TOGGLED, AP);
+    free UA;
+  end URADIOBUTTON_SET_CHECKED;
+
+  URADIOBUTTON_IS_CHECKED: procedure(R) returns(fixed bin(31));
+    dcl R pointer;
+    dcl 1 UW based(R),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if R = null() then return(0);
+    return(UW.DIRTY);
+  end URADIOBUTTON_IS_CHECKED;
+
+  ULINEEDIT_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_LINEEDIT);
+    return(H);
+  end ULINEEDIT_NEW;
+
+  ULINEEDIT_SET_TEXT: procedure(E, TEXT) returns(fixed bin(31));
+    dcl E pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(E),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if E = null() then return(-3);
+    UW.TEXT2 = TEXT;
+    call UOBJECT_EMIT(E, ULINEEDIT_SIG_TEXT_CHANGED, null());
+    return(0);
+  end ULINEEDIT_SET_TEXT;
+
+  ULINEEDIT_TEXT: procedure(E) returns(char(*) varying);
+    dcl E pointer;
+    dcl 1 UW based(E),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if E = null() then return('');
+    return(UW.TEXT2);
+  end ULINEEDIT_TEXT;
+
+  ULINEEDIT_SET_READ_ONLY: procedure(E, READ_ONLY);
+    dcl E pointer;
+    dcl READ_ONLY fixed bin(31);
+    dcl 1 UW based(E),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if E = null() then return;
+    UW.DIRTY = READ_ONLY;
+  end ULINEEDIT_SET_READ_ONLY;
+
+  ULINEEDIT_IS_READ_ONLY: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl 1 UW based(E),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if E = null() then return(0);
+    return(UW.DIRTY);
+  end ULINEEDIT_IS_READ_ONLY;
+
+  UTEXTEDIT_NEW: procedure(PARENT) returns(pointer);
+    dcl PARENT pointer;
+    dcl H pointer;
+    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_TEXTEDIT);
+    return(H);
+  end UTEXTEDIT_NEW;
+
+  UTEXTEDIT_SET_TEXT: procedure(T, TEXT) returns(fixed bin(31));
+    dcl T pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if T = null() then return(-3);
+    UW.TEXT2 = TEXT;
+    call UOBJECT_EMIT(T, UTEXTEDIT_SIG_TEXT_CHANGED, null());
+    return(0);
+  end UTEXTEDIT_SET_TEXT;
+
+  UTEXTEDIT_TEXT: procedure(T) returns(char(*) varying);
+    dcl T pointer;
+    dcl 1 UW based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if T = null() then return('');
+    return(UW.TEXT2);
+  end UTEXTEDIT_TEXT;
+
+  UTEXTEDIT_APPEND: procedure(T, TEXT) returns(fixed bin(31));
+    dcl T pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 UW based(T),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+    if T = null() then return(-3);
+    UW.TEXT2 = UW.TEXT2 || TEXT;
+    call UOBJECT_EMIT(T, UTEXTEDIT_SIG_TEXT_CHANGED, null());
+    return(0);
+  end UTEXTEDIT_APPEND;
 
 end UTWIDGETS;

@@ -72,6 +72,12 @@ Text label.
 **Kind.** handle  
 Abstract layout handle (box, grid, or form).
 
+## ULineEdit
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Single-line text input field.
+
 ## UList
 
 **Module.** [utcore](utcore.md)  
@@ -162,6 +168,12 @@ Printer handle with page size and resolution settings.
 **Kind.** handle  
 Push button.
 
+## URadioButton
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Radio button with toggled signal.
+
 ## URect
 
 **Module.** [utcore](utcore.md)  
@@ -221,6 +233,12 @@ Table view widget.
 **Module.** [utnetwork](utnetwork.md)  
 **Kind.** handle  
 TCP socket.
+
+## UTextEdit
+
+**Module.** [utwidgets](utwidgets.md)  
+**Kind.** handle  
+Multi-line text edit field.
 
 ## UToolBar
 

@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
     "module": "utwidgets",
-    "version": "1.1.0",
-    "description": "Widgets, layouts, menus, dialogs, and checkboxes. v1.1 adds the UCheckbox widget with toggled signal.",
+    "version": "1.2.0",
+    "description": "Widgets, layouts, menus, dialogs, and input widgets. v1.2 adds URadioButton, ULineEdit, and UTextEdit.",
     "dependencies": [
         "utcore",
         "utgui"
@@ -112,6 +112,33 @@
             "parentOwned": true,
             "description": "Check box with toggled signal.",
             "since": "1.1.0"
+        },
+        {
+            "name": "URadioButton",
+            "kind": "handle",
+            "tag": 38,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Radio button with toggled signal.",
+            "since": "1.2.0"
+        },
+        {
+            "name": "ULineEdit",
+            "kind": "handle",
+            "tag": 39,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Single-line text input field.",
+            "since": "1.2.0"
+        },
+        {
+            "name": "UTextEdit",
+            "kind": "handle",
+            "tag": 40,
+            "destructor": "UWIDGET_DELETE",
+            "parentOwned": true,
+            "description": "Multi-line text edit field.",
+            "since": "1.2.0"
         }
     ],
     "procedures": [
@@ -2914,6 +2941,499 @@
             "tests": [
                 "t_utwidgets_checkbox"
             ]
+        },
+        {
+            "name": "URADIOBUTTON_NEW",
+            "summary": "Create a radio button.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "URadioButton*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New radio button, or NULL() on allocation failure; initially unchecked."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Creates a radio button, initially unchecked. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_radiobutton"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "URADIOBUTTON_SET_TEXT",
+            "summary": "Set the radio button label.",
+            "params": [
+                {
+                    "name": "radio",
+                    "type": "URadioButton*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Radio button."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "UTF-8 label text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text into the radio button's label.",
+            "tests": [
+                "t_utwidgets_radiobutton"
+            ],
+            "complexity": "O(n) in the text length."
+        },
+        {
+            "name": "URADIOBUTTON_TEXT",
+            "summary": "Return the radio button label.",
+            "params": [
+                {
+                    "name": "radio",
+                    "type": "URadioButton*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Radio button."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed UTF-8 label, valid until the next mutation."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the label text.",
+            "tests": [
+                "t_utwidgets_radiobutton"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "URADIOBUTTON_SET_CHECKED",
+            "summary": "Set the checked state.",
+            "params": [
+                {
+                    "name": "radio",
+                    "type": "URadioButton*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Radio button."
+                },
+                {
+                    "name": "checked",
+                    "type": "bool",
+                    "description": "1 for checked, 0 for unchecked."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Sets the checked state and emits the toggled signal.",
+            "tests": [
+                "t_utwidgets_radiobutton"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "URADIOBUTTON_IS_CHECKED",
+            "summary": "Return the checked state.",
+            "params": [
+                {
+                    "name": "radio",
+                    "type": "URadioButton*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Radio button."
+                }
+            ],
+            "returns": {
+                "type": "bool",
+                "description": "1 if checked, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if checked, otherwise 0.",
+            "tests": [
+                "t_utwidgets_radiobutton"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULINEEDIT_NEW",
+            "summary": "Create a single-line text input field.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "ULineEdit*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New line edit, or NULL() on allocation failure; empty text, not read-only."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Creates a line edit with empty text and read-only set to 0. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_lineedit"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULINEEDIT_SET_TEXT",
+            "summary": "Set the line edit text.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Line edit."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "UTF-8 text to set."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text into the line edit and emits the textChanged signal.",
+            "tests": [
+                "t_utwidgets_lineedit"
+            ],
+            "complexity": "O(n) in the text length."
+        },
+        {
+            "name": "ULINEEDIT_TEXT",
+            "summary": "Return the line edit text.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Line edit."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed UTF-8 text, valid until the next mutation."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the text.",
+            "tests": [
+                "t_utwidgets_lineedit"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULINEEDIT_SET_READ_ONLY",
+            "summary": "Set the read-only flag.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Line edit."
+                },
+                {
+                    "name": "read_only",
+                    "type": "bool",
+                    "description": "1 for read-only, 0 for editable."
+                }
+            ],
+            "returns": {
+                "type": "void"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Sets whether the line edit is read-only.",
+            "tests": [
+                "t_utwidgets_lineedit"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "ULINEEDIT_IS_READ_ONLY",
+            "summary": "Return the read-only flag.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Line edit."
+                }
+            ],
+            "returns": {
+                "type": "bool",
+                "description": "1 if read-only, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns 1 if read-only, otherwise 0.",
+            "tests": [
+                "t_utwidgets_lineedit"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTEXTEDIT_NEW",
+            "summary": "Create a multi-line text edit field.",
+            "params": [
+                {
+                    "name": "parent",
+                    "type": "UWidget*",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Parent widget, or NULL() for a top-level widget."
+                }
+            ],
+            "returns": {
+                "type": "UTextEdit*",
+                "nullable": true,
+                "ownership": "owned",
+                "description": "New text edit, or NULL() on allocation failure; empty text."
+            },
+            "errors": [
+                {
+                    "code": "UERR_OUT_OF_MEMORY",
+                    "description": "Allocation failed."
+                }
+            ],
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Creates a text edit with empty text. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "tests": [
+                "t_utwidgets_textedit"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTEXTEDIT_SET_TEXT",
+            "summary": "Set the text edit text.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "UTextEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Text edit."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "UTF-8 text to set."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Copies the UTF-8 text into the text edit and emits the textChanged signal.",
+            "tests": [
+                "t_utwidgets_textedit"
+            ],
+            "complexity": "O(n) in the text length."
+        },
+        {
+            "name": "UTEXTEDIT_TEXT",
+            "summary": "Return the text edit text.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "UTextEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Text edit."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "ownership": "borrowed",
+                "description": "Borrowed UTF-8 text, valid until the next mutation."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Returns a borrowed UTF-8 view of the text.",
+            "tests": [
+                "t_utwidgets_textedit"
+            ],
+            "complexity": "O(1)"
+        },
+        {
+            "name": "UTEXTEDIT_APPEND",
+            "summary": "Append UTF-8 text to the text edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "UTextEdit*",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Text edit."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "ownership": "borrowed",
+                    "description": "UTF-8 text to append."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UERR_NONE on success."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.2.0",
+            "stability": "stable",
+            "semantics": "Appends the UTF-8 text to the existing text and emits the textChanged signal.",
+            "tests": [
+                "t_utwidgets_textedit"
+            ],
+            "complexity": "O(n) in the appended text length."
         }
     ],
     "signals": [
@@ -2984,6 +3504,51 @@
             "description": "Check box toggled.",
             "emit": "direct",
             "since": "1.1.0"
+        },
+        {
+            "name": "toggled",
+            "owner": "URadioButton",
+            "id": 1,
+            "params": [
+                {
+                    "name": "checked",
+                    "type": "bool"
+                }
+            ],
+            "argsStruct": "URADIOBUTTON_TOGGLED_ARGS",
+            "description": "Radio button toggled.",
+            "emit": "direct",
+            "since": "1.2.0"
+        },
+        {
+            "name": "textChanged",
+            "owner": "ULineEdit",
+            "id": 1,
+            "params": [],
+            "argsStruct": "ULINEEDIT_TEXT_CHANGED_ARGS",
+            "description": "Line edit text changed.",
+            "emit": "direct",
+            "since": "1.2.0"
+        },
+        {
+            "name": "returnPressed",
+            "owner": "ULineEdit",
+            "id": 2,
+            "params": [],
+            "argsStruct": "ULINEEDIT_RETURN_PRESSED_ARGS",
+            "description": "Return/Enter pressed in line edit.",
+            "emit": "direct",
+            "since": "1.2.0"
+        },
+        {
+            "name": "textChanged",
+            "owner": "UTextEdit",
+            "id": 1,
+            "params": [],
+            "argsStruct": "UTEXTEDIT_TEXT_CHANGED_ARGS",
+            "description": "Text edit text changed.",
+            "emit": "direct",
+            "since": "1.2.0"
         }
     ],
     "properties": [
@@ -3008,6 +3573,28 @@
             "default": false,
             "readOnly": false,
             "since": "1.1.0"
+        },
+        {
+            "name": "checked",
+            "owner": "URadioButton",
+            "type": "bool",
+            "getter": "URADIOBUTTON_IS_CHECKED",
+            "setter": "URADIOBUTTON_SET_CHECKED",
+            "notify": "toggled",
+            "default": false,
+            "readOnly": false,
+            "since": "1.2.0"
+        },
+        {
+            "name": "text",
+            "owner": "ULineEdit",
+            "type": "string",
+            "getter": "ULINEEDIT_TEXT",
+            "setter": "ULINEEDIT_SET_TEXT",
+            "notify": "textChanged",
+            "default": "",
+            "readOnly": false,
+            "since": "1.2.0"
         }
     ],
     "constants": []

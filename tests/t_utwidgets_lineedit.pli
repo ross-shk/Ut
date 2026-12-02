@@ -1,0 +1,48 @@
+/* t_utwidgets_lineedit.pli — utwidgets line edit test. */
+T_UTWIDGETS_LINEEDIT: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl E pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_lineedit: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  E = ULINEEDIT_NEW(W);
+  if E = null() then do; put skip list('FAIL line edit new'); stop; end;
+  if UOBJECT_TAG(E) ^= UOBJ_TAG_LINEEDIT then do; put skip list('FAIL line edit tag'); stop; end;
+  if ULINEEDIT_TEXT(E) ^= '' then do; put skip list('FAIL default empty text'); stop; end;
+  if ULINEEDIT_IS_READ_ONLY(E) ^= 0 then do; put skip list('FAIL default not read-only'); stop; end;
+
+  call ULINEEDIT_SET_TEXT(E, 'hello');
+  if ULINEEDIT_TEXT(E) ^= 'hello' then do; put skip list('FAIL line edit text'); stop; end;
+
+  CB = TEXT_CHANGED_HANDLER;
+  call UOBJECT_CONNECT(E, ULINEEDIT_SIG_TEXT_CHANGED, W, CB);
+  call ULINEEDIT_SET_TEXT(E, 'world');
+  if ULINEEDIT_TEXT(E) ^= 'world' then do; put skip list('FAIL set text'); stop; end;
+  if UOBJECT_OBJECT_NAME(W) ^= 'textChanged' then do; put skip list('FAIL textChanged signal'); stop; end;
+
+  call ULINEEDIT_SET_READ_ONLY(E, 1);
+  if ULINEEDIT_IS_READ_ONLY(E) ^= 1 then do; put skip list('FAIL set read-only'); stop; end;
+  call ULINEEDIT_SET_READ_ONLY(E, 0);
+  if ULINEEDIT_IS_READ_ONLY(E) ^= 0 then do; put skip list('FAIL clear read-only'); stop; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_lineedit');
+  return;
+end T_UTWIDGETS_LINEEDIT;
+
+TEXT_CHANGED_HANDLER: procedure(R, S, A);
+  dcl R pointer; dcl S pointer; dcl A pointer;
+  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UOBJECT_SET_OBJECT_NAME(R, 'textChanged');
+end TEXT_CHANGED_HANDLER;

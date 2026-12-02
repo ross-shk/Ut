@@ -1,0 +1,32 @@
+/* t_utwidgets_textedit.pli — utwidgets text edit test. */
+T_UTWIDGETS_TEXTEDIT: procedure options(MAIN);
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  dcl W pointer;
+  dcl T pointer;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_textedit: unexpected condition');
+    stop;
+  end;
+
+  W = UWIDGET_NEW(null());
+  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+
+  T = UTEXTEDIT_NEW(W);
+  if T = null() then do; put skip list('FAIL text edit new'); stop; end;
+  if UOBJECT_TAG(T) ^= UOBJ_TAG_TEXTEDIT then do; put skip list('FAIL text edit tag'); stop; end;
+  if UTEXTEDIT_TEXT(T) ^= '' then do; put skip list('FAIL default empty text'); stop; end;
+
+  call UTEXTEDIT_SET_TEXT(T, 'first line');
+  if UTEXTEDIT_TEXT(T) ^= 'first line' then do; put skip list('FAIL text edit set text'); stop; end;
+
+  call UTEXTEDIT_APPEND(T, ' second line');
+  if UTEXTEDIT_TEXT(T) ^= 'first line second line' then do; put skip list('FAIL text edit append'); stop; end;
+
+  call UWIDGET_DELETE(W);
+  put skip list('PASS t_utwidgets_textedit');
+  return;
+end T_UTWIDGETS_TEXTEDIT;
