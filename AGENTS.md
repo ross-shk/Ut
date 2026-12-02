@@ -2,8 +2,9 @@
 
 ## What this repo is
 
-- Spec-driven workspace with a bootstrapped M0 infrastructure: `specs/` (schema + pal/utcore), `tools/` (generator, build, test harness, metrics), `ci/` gates, generated `include/gen_*` and `src/*/gen_*`, `src/utcore/`, `platform/pal.pli`, `tests/`, and `examples/`. The full widget/GUI modules are still future phases.
+- Spec-driven workspace: `specs/` (schema + pal/utcore/utgui/utwidgets/utmodelview/utnetwork/utsq/utxml/utopengl/utprint/pal), `tools/` (generator, build, test harness, package manager, metrics), `ci/` gates, generated `include/gen_*` and `src/*/gen_*`, all modules implemented, `platform/pal.pli`, `tests/`, `examples/`.
 - `PLAN.md` is the authoritative architecture/phase plan and verified compiler baseline (Appendix A, P1–P37). `AI-IMPLEMENTATION.md` owns spec schema, generator, CI, docs generation, and agent workflow. Keep both in sync via `AI-IMPLEMENTATION.md` Appendix B.
+- v1.0 released: all modules (utcore, utgui, utwidgets, utmodelview, utnetwork, utsq, utxml, utopengl, utprint, ut-all), all backends (headless, wayland, cocoa, win32, x11), all v2 features (self-hosting PL/I generator, queued connections, native menu-bar toggling, X11 backend, ABI evolution, package manager and registry).
 - Specs are the source of truth. Generated files are never hand-edited; fix the spec or generator and regenerate. `build/gen_manifest.json` is the committed drift record.
 - `docs/pl_i_zos_6_2_language_reference.txt` is PL/I semantic truth; `docs/programming.md` and `docs/builtins.md` are compiler references; `docs/qt6-modules.md` defines Qt scope; `docs/compiler-baseline.md` and `docs/design/generator.md` record the bootstrap.
 - The `examples/...` and `docs/GRAMMAR-COVERAGE.md` links inside `docs/programming.md` point to the compiler repo; they are not in this workspace. Do not chase them.
@@ -13,7 +14,7 @@
 - Ut is a Qt 3–style procedural API in PL/I, not a Qt binding: no Qt, C++, `moc`, or C++ ABI. The only native code is a minimal C/Objective-C PAL shim; it never calls PL/I. PAL is poll-based.
 - Callbacks are scalar `ENTRY(POINTER, POINTER, POINTER) VARIABLE` slots (`USLOT_*`), never aggregate `ENTRY` (ADR-171) and never nested procedures.
 - Handles are opaque `POINTER`; strings are UTF-8 bytes (`USTRING_LENGTH` returns bytes); no `stringz` in the v1 public type system.
-- v1: direct signals only, in-window menus; backends Wayland/Cocoa/WinAPI/headless. Queued connections and native menu-bar toggling are implemented in v2; real X11 and Cocoa backends are available via `--backend x11` and `--backend cocoa`; backend scaffolds remain available for Wayland and Win32; platform-native menu integration and real Wayland/Win32 integration remain deferred. Phases use S/M/L relative sizes, not dates.
+- v1: direct signals only, in-window menus; backends Wayland/Cocoa/WinAPI/X11/headless. Queued connections and native menu-bar toggling are implemented in v2; platform-native menu integration remains deferred. Phases use S/M/L relative sizes, not dates.
 - Exclude Qt3-only APIs absent in Qt6 (QCanvas, QWorkspace, QMultiLineEdit, QIconSet, QPtrList/QPtrVector/QDict, old SIGNAL/SLOT macros, QStyle v1, QSocket); use the Qt6 replacements in `docs/qt6-modules.md`.
 - Generated names are fixed: `include/gen_<module>_{ids,api,types}.inc`, `include/gen_pal_ids.inc`, `src/utcore/gen_utcore_meta.pli`, `src/utcore/gen_utslots.pli`. There is no `gen_*_args.pli`.
 - Public API changes start in a spec; stable procedures need tests; constructors that can return `UERR_OUT_OF_MEMORY` are nullable and document `NULL()` (L031). Generated constants use package-scope `INITIAL` and are never assigned (L033); `VALUE` is procedure-local only.
@@ -73,4 +74,5 @@ consistency, even though they refer to Qt features Ut does not implement.
 - Verification scripts exist and work: `python3 tools/utpligen.py lint --specs specs`, `generate`, `check`, `docs`; `python3 tools/run_tests.py --backend headless`; `python3 tools/build.py --check`; `./ci/check.sh` (full gate); `./ci/check_spec.sh` (spec subset). Set `PLI_BIN` if `pli` is not on PATH.
 - When editing the docs: keep fences balanced; parse every JSON block and validate it against `specs/spec.schema.json` (Appendix A); compile key PL/I snippets with `pli --fsyntax-only` and run them where possible.
 - In `AI-IMPLEMENTATION.md` §3.11, the `utcore` excerpt is intentionally lint-incomplete; the `utwidgets` excerpt is schema-valid and semantically coherent. Keep those notes accurate.
-- Real backends (Wayland/Cocoa/Win32) and most GUI modules are not implemented yet; the headless PAL in `platform/pal.pli` is a deterministic scaffold.
+- All backends (headless, wayland, cocoa, win32, x11) compile and pass syntax checks. Headless is the runtime test gate.
+- Package manager `tools/utpkg.py` provides `resolve`, `install`, and `registry` commands; validated in `ci/check.sh`.

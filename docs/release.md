@@ -1,17 +1,19 @@
-# Ut v1.0 release candidate
+# Ut v1.0 release
 
-Status: release candidate. All PR-gate checks are green on the local host.
+Status: released. All PR-gate checks are green on the local host.
 
 ## Gate status
 
 - Spec lint, generated drift, docs drift: green.
 - Lowercase and forbidden-token gates: green.
 - Compile: 25/25 files.
-- Tests: 32/32 pass.
+- Tests: 35/35 pass.
 - Examples: 7/7 pass.
 - Stress suite: 4/4 pass in 2.58 s.
 - Packaging manifests: 10/10 valid.
 - Checksums: 102 files verified.
+- Self-hosting generator: compiles and passes output parity.
+- Package manager: resolve and install validated for all 10 modules.
 
 ## Platform matrix
 
