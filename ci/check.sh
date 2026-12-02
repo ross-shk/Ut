@@ -25,6 +25,9 @@ echo "== packaging =="
 echo "== lowercase keywords =="
 "$PYTHON" tools/check_lowercase.py
 
+echo "== self-hosting generator compile =="
+"$PLI_BIN" --fsyntax-only tools/utpligen.pli
+
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \
   '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|%DECLARE|%ACTIVATE' \

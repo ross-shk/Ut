@@ -1,0 +1,471 @@
+ /* utpligen.pli — self-hosting PL/I spec-driven generator (parser phase). */
+ /* Reads specs/*.json with a hand-written recursive-descent JSON parser     */
+ /* and walks the DOM. Output file generation (the emitter) is blocked: PL/I */
+ /* OPEN TITLE requires a string literal, so dynamic output filenames cannot */
+ /* be produced from PL/I, and there is no JSON builtin. The emitter/output  */
+ /* parity work remains for when the PL/I compiler supports these features.  */
+UTPLIGEN: procedure options(MAIN);
+   dcl F file;
+   dcl CHUNK char(4000);
+   dcl DONE fixed bin(31);
+   dcl NUL char(1) initial('00'x);
+   dcl 1 STATE based(STATE_PTR),
+       2 SRC char(600000) varying,
+       2 POS fixed bin(31),
+       2 LEN fixed bin(31);
+   dcl STATE_PTR pointer;
+   dcl MOD_ROOT(10) pointer;
+   dcl MOD_LIST(10) char(32) varying;
+   dcl MOD_COUNT fixed bin(31);
+   dcl I fixed bin(31);
+   dcl ROOT pointer;
+   dcl NP fixed bin(31);
+   dcl PN char(200) varying;
+   on endfile(F) DONE = 1;
+   on error begin;
+      put skip list('FAIL utpligen: unexpected condition');
+      stop;
+   end;
+   allocate STATE set(STATE_PTR);
+   MOD_COUNT = 10;
+   MOD_LIST(1) = 'pal'; MOD_LIST(2) = 'utcore'; MOD_LIST(3) = 'utgui';
+   MOD_LIST(4) = 'utmodelview'; MOD_LIST(5) = 'utnetwork';
+   MOD_LIST(6) = 'utopengl'; MOD_LIST(7) = 'utprint';
+   MOD_LIST(8) = 'utsq'; MOD_LIST(9) = 'utwidgets'; MOD_LIST(10) = 'utxml';
+   do I = 1 to MOD_COUNT;
+      select(MOD_LIST(I));
+         when('pal') do;
+            open file(F) title('specs/pal.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utcore') do;
+            open file(F) title('specs/utcore.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utgui') do;
+            open file(F) title('specs/utgui.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utmodelview') do;
+            open file(F) title('specs/utmodelview.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utnetwork') do;
+            open file(F) title('specs/utnetwork.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utopengl') do;
+            open file(F) title('specs/utopengl.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utprint') do;
+            open file(F) title('specs/utprint.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utsq') do;
+            open file(F) title('specs/utsq.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utwidgets') do;
+            open file(F) title('specs/utwidgets.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+         when('utxml') do;
+            open file(F) title('specs/utxml.json') input record;
+            call read_loop();
+            close file(F);
+         end;
+      end;
+      STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
+      NP = index(STATE_PTR->STATE.SRC, NUL);
+      if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
+      STATE_PTR->STATE.POS = 1;
+      call json_skip_ws(STATE_PTR);
+      ROOT = parse_value(STATE_PTR);
+      MOD_ROOT(I) = ROOT;
+      call process_module(ROOT, MOD_LIST(I));
+   end;
+   put skip list('PASS utpligen: parsed all spec modules');
+   return;
+   read_loop: procedure();
+      STATE_PTR->STATE.SRC = '';
+      DONE = 0;
+      do while (DONE = 0);
+         read file(F) into(CHUNK);
+         STATE_PTR->STATE.SRC = STATE_PTR->STATE.SRC || CHUNK;
+      end;
+   end read_loop;
+node_alloc: procedure(TAGVAL) returns(pointer);
+   dcl TAGVAL fixed bin(31);
+   dcl NP2 pointer;
+   dcl 1 JSON_NODE based,
+       2 TAG fixed bin(31),
+       2 TEXT char(4000) varying,
+       2 FIRST pointer,
+       2 NEXT pointer,
+       2 KEY char(600) varying;
+   allocate JSON_NODE set(NP2);
+      NP2->JSON_NODE.TAG = TAGVAL;
+      NP2->JSON_NODE.TEXT = '';
+      NP2->JSON_NODE.FIRST = null();
+      NP2->JSON_NODE.NEXT = null();
+      NP2->JSON_NODE.KEY = '';
+      return(NP2);
+   end node_alloc;
+node_add_child: procedure(PAR, CHILD);
+   dcl PAR pointer;
+   dcl CHILD pointer;
+   dcl LAST pointer;
+   dcl 1 JSON_NODE based,
+       2 TAG fixed bin(31),
+       2 TEXT char(4000) varying,
+       2 FIRST pointer,
+       2 NEXT pointer,
+       2 KEY char(600) varying;
+   if PAR->JSON_NODE.FIRST = null() then do;
+         PAR->JSON_NODE.FIRST = CHILD;
+      end;
+      else do;
+         LAST = PAR->JSON_NODE.FIRST;
+         do while (LAST->JSON_NODE.NEXT ^= null());
+            LAST = LAST->JSON_NODE.NEXT;
+         end;
+         LAST->JSON_NODE.NEXT = CHILD;
+      end;
+   end node_add_child;
+   node_set_text: procedure(N, T);
+      dcl N pointer;
+      dcl T char(*) varying;
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      N->JSON_NODE.TEXT = T;
+   end node_set_text;
+   node_set_key: procedure(N, K);
+      dcl N pointer;
+      dcl K char(*) varying;
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      N->JSON_NODE.KEY = K;
+   end node_set_key;
+   obj_member: procedure(N, KEYNAME) returns(pointer);
+      dcl N pointer;
+      dcl KEYNAME char(*) varying;
+      dcl CH pointer;
+      dcl FOUND pointer;
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      FOUND = null();
+      CH = N->JSON_NODE.FIRST;
+      do while (CH ^= null());
+         if CH->JSON_NODE.KEY = KEYNAME then do;
+            FOUND = CH;
+            leave;
+         end;
+         CH = CH->JSON_NODE.NEXT;
+      end;
+      return(FOUND);
+   end obj_member;
+   json_skip_ws: procedure(SP);
+      dcl SP pointer;
+      dcl CH char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      do while (ST.POS <= ST.LEN);
+         CH = substr(ST.SRC, ST.POS, 1);
+         if (CH = ' ') | (CH = '09'x) | (CH = '0a'x) | (CH = '0d'x) then
+            ST.POS = ST.POS + 1;
+         else leave;
+      end;
+   end json_skip_ws;
+   json_peek: procedure(SP) returns(char(1));
+      dcl SP pointer;
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      if ST.POS > ST.LEN then return('');
+      return(substr(ST.SRC, ST.POS, 1));
+   end json_peek;
+   json_next: procedure(SP) returns(char(1));
+      dcl SP pointer;
+      dcl CH char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      if ST.POS > ST.LEN then return('');
+      CH = substr(ST.SRC, ST.POS, 1);
+      ST.POS = ST.POS + 1;
+      return(CH);
+   end json_next;
+   json_expect: procedure(SP, EXPECTED);
+      dcl SP pointer;
+      dcl EXPECTED char(1);
+      dcl CH char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      call json_skip_ws(SP);
+      CH = json_next(SP);
+      if CH ^= EXPECTED then do;
+         put skip list('FAIL json: expected', EXPECTED, 'found', CH, 'at', ST.POS - 1);
+         stop;
+      end;
+   end json_expect;
+   parse_string: procedure(SP) recursive returns(pointer);
+      dcl SP pointer;
+      dcl NP2 pointer;
+      dcl S char(4000) varying;
+      dcl CH char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      call json_expect(SP, '"');
+      S = '';
+      do while (ST.POS <= ST.LEN);
+         CH = json_next(SP);
+         if CH = '"' then leave;
+         if CH = '\' then do;
+            CH = json_next(SP);
+            if CH = '"' then S = S || '"';
+            else if CH = '\' then S = S || '\';
+            else if CH = '/' then S = S || '/';
+            else if CH = 'b' then S = S || '09'x;
+            else if CH = 'f' then S = S || '0c'x;
+            else if CH = 'n' then S = S || '0a'x;
+            else if CH = 'r' then S = S || '0d'x;
+            else if CH = 't' then S = S || '09'x;
+            else S = S || CH;
+         end;
+         if CH ^= '\' then S = S || CH;
+      end;
+      NP2 = node_alloc(3);
+      call node_set_text(NP2, S);
+      return(NP2);
+   end parse_string;
+   parse_number: procedure(SP) recursive returns(pointer);
+      dcl SP pointer;
+      dcl NP2 pointer;
+      dcl S char(200) varying;
+      dcl CH char(1);
+      dcl CH2 char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      NP2 = node_alloc(4);
+      S = '';
+      call json_skip_ws(SP);
+      do while (ST.POS <= ST.LEN);
+         CH = json_peek(SP);
+         if ((CH >= '0') & (CH <= '9')) | CH = '-' | CH = '+' | CH = '.' |
+            CH = 'e' | CH = 'E' then do;
+            CH2 = json_next(SP);
+            S = S || CH2;
+         end;
+         else leave;
+      end;
+      call node_set_text(NP2, S);
+      return(NP2);
+   end parse_number;
+   parse_literal: procedure(SP) recursive returns(pointer);
+      dcl SP pointer;
+      dcl NP2 pointer;
+      dcl WORD char(10) varying;
+      dcl CH char(1);
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      NP2 = node_alloc(0);
+      WORD = '';
+      do while (ST.POS <= ST.LEN);
+         CH = json_peek(SP);
+         if ((CH >= 'a') & (CH <= 'z')) then do;
+            CH = json_next(SP);
+            WORD = WORD || CH;
+         end;
+         else leave;
+      end;
+      if WORD = 'true' then do;
+         NP2->JSON_NODE.TAG = 5;
+         NP2->JSON_NODE.TEXT = '1';
+      end;
+      else if WORD = 'false' then do;
+         NP2->JSON_NODE.TAG = 5;
+         NP2->JSON_NODE.TEXT = '0';
+      end;
+      else if WORD = 'null' then do;
+         NP2->JSON_NODE.TAG = 6;
+         NP2->JSON_NODE.TEXT = '';
+      end;
+      else do;
+         put skip list('FAIL json: unknown literal', WORD);
+         stop;
+      end;
+      return(NP2);
+   end parse_literal;
+   parse_array: procedure(SP) recursive returns(pointer);
+      dcl SP pointer;
+      dcl NP2 pointer;
+      dcl CHILD pointer;
+      dcl CH char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      call json_expect(SP, '[');
+      NP2 = node_alloc(2);
+      call json_skip_ws(SP);
+      CH = json_peek(SP);
+      if CH = ']' then do;
+         CH = json_next(SP);
+         return(NP2);
+      end;
+      do while (1 = 1);
+         call json_skip_ws(SP);
+         CHILD = parse_value(SP);
+         call node_add_child(NP2, CHILD);
+         call json_skip_ws(SP);
+         CH = json_next(SP);
+         if CH = ']' then leave;
+         if CH ^= ',' then do;
+            put skip list('FAIL json: array expected comma');
+            stop;
+         end;
+      end;
+      return(NP2);
+   end parse_array;
+   parse_object: procedure(SP) recursive returns(pointer);
+      dcl SP pointer;
+      dcl NP2 pointer;
+      dcl KEYNP pointer;
+      dcl VALNP pointer;
+      dcl CH char(1);
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      call json_expect(SP, '{');
+      NP2 = node_alloc(1);
+      call json_skip_ws(SP);
+      CH = json_peek(SP);
+      if CH = '}' then do;
+         CH = json_next(SP);
+         return(NP2);
+      end;
+      do while (1 = 1);
+         call json_skip_ws(SP);
+         KEYNP = parse_string(SP);
+         call json_skip_ws(SP);
+         call json_expect(SP, ':');
+         call json_skip_ws(SP);
+         VALNP = parse_value(SP);
+         call node_set_key(VALNP, KEYNP->JSON_NODE.TEXT);
+         call node_add_child(NP2, VALNP);
+         call json_skip_ws(SP);
+         CH = json_next(SP);
+         if CH = '}' then leave;
+         if CH ^= ',' then do;
+            put skip list('FAIL json: object expected comma');
+            stop;
+         end;
+      end;
+      return(NP2);
+   end parse_object;
+   parse_value: procedure(SP) recursive returns(pointer);
+      dcl SP pointer;
+      dcl CH char(1);
+      dcl 1 ST based(SP),
+          2 SRC char(600000) varying,
+          2 POS fixed bin(31),
+          2 LEN fixed bin(31);
+      call json_skip_ws(SP);
+      CH = json_peek(SP);
+      if CH = '{' then return(parse_object(SP));
+      if CH = '[' then return(parse_array(SP));
+      if CH = '"' then return(parse_string(SP));
+      if (CH = 't') | (CH = 'f') | (CH = 'n') then return(parse_literal(SP));
+      return(parse_number(SP));
+   end parse_value;
+   process_module: procedure(SPEC, M);
+      dcl SPEC pointer;
+      dcl M char(*) varying;
+      dcl PROCS pointer;
+      dcl PROC pointer;
+      dcl PN char(200) varying;
+      dcl N fixed bin(31);
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      put skip list('=== module', M);
+      PROCS = obj_member(SPEC, 'procedures');
+      if PROCS ^= null() then do;
+         N = 0;
+         PROC = PROCS->JSON_NODE.FIRST;
+         do while (PROC ^= null());
+            PN = '';
+            call obj_member_text(PROC, 'name', PN);
+            put skip list('  proc', N + 1, ':', PN);
+            N = N + 1;
+            PROC = PROC->JSON_NODE.NEXT;
+         end;
+         put skip list('   total procedures:', N);
+      end;
+   end process_module;
+   obj_member_text: procedure(N, KEYNAME, OUT_TXT);
+      dcl N pointer;
+      dcl KEYNAME char(*) varying;
+      dcl OUT_TXT char(*) varying;
+      dcl CH pointer;
+      dcl 1 JSON_NODE based,
+          2 TAG fixed bin(31),
+          2 TEXT char(4000) varying,
+          2 FIRST pointer,
+          2 NEXT pointer,
+          2 KEY char(600) varying;
+      CH = obj_member(N, KEYNAME);
+      if CH ^= null() then OUT_TXT = CH->JSON_NODE.TEXT;
+      else OUT_TXT = '';
+   end obj_member_text;
+end UTPLIGEN;
