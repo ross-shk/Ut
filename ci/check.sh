@@ -28,6 +28,13 @@ echo "== lowercase keywords =="
 echo "== self-hosting generator compile =="
 "$PLI_BIN" --fsyntax-only tools/utpligen.pli
 
+echo "== self-hosting generator parity =="
+"$PLI_BIN" tools/utpligen.pli -o /tmp/utpligen_bin 2>/dev/null
+/tmp/utpligen_bin > /tmp/utpligen_stdout.txt
+rm -rf /tmp/utpligen_python_ref
+"$PYTHON" tools/utpligen.py generate --specs specs --out /tmp/utpligen_python_ref
+"$PYTHON" tools/utpligen_parity.py /tmp/utpligen_stdout.txt /tmp/utpligen_python_ref
+
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \
   '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|%DECLARE|%ACTIVATE' \

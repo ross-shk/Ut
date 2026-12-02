@@ -1,0 +1,68 @@
+/* t_utpligen_parity.pli — self-hosting generator parity smoke test.
+   Verifies that generated IDs/types/API from the PL-I generator are
+   consistent and accessible. Parity with the Python reference is checked
+   by tools/utpligen_parity.py in ci/check.sh. */
+T_UTPLIGEN_PARITY: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utcore_types.inc';
+
+  dcl H pointer;
+
+  on error begin;
+    put skip list('FAIL t_utpligen_parity: unexpected condition');
+    stop;
+  end;
+
+  /* Verify generated constants match expected values. */
+  if UABI_VERSION ^= 2 then do;
+    put skip list('FAIL t_utpligen_parity: UABI_VERSION');
+    stop;
+  end;
+  if UERR_NONE ^= 0 then do;
+    put skip list('FAIL t_utpligen_parity: UERR_NONE');
+    stop;
+  end;
+  if UERR_OUT_OF_MEMORY ^= -1 then do;
+    put skip list('FAIL t_utpligen_parity: UERR_OUT_OF_MEMORY');
+    stop;
+  end;
+  if UOBJ_TAG_OBJECT ^= 1 then do;
+    put skip list('FAIL t_utpligen_parity: UOBJ_TAG_OBJECT');
+    stop;
+  end;
+  if UOBJECT_SIG_DESTROYED ^= 1 then do;
+    put skip list('FAIL t_utpligen_parity: UOBJECT_SIG_DESTROYED');
+    stop;
+  end;
+
+  /* Verify runtime API from generated declarations. */
+  if UOBJECT_ABI_VERSION() ^= 2 then do;
+    put skip list('FAIL t_utpligen_parity: ABI version');
+    stop;
+  end;
+  if UOBJECT_HAS_CAPABILITY('queued-signals') ^= 1 then do;
+    put skip list('FAIL t_utpligen_parity: queued capability');
+    stop;
+  end;
+  if UOBJECT_HAS_CAPABILITY('abi-versioning') ^= 1 then do;
+    put skip list('FAIL t_utpligen_parity: abi capability');
+    stop;
+  end;
+  if UOBJECT_HAS_CAPABILITY('unknown') ^= 0 then do;
+    put skip list('FAIL t_utpligen_parity: unknown capability');
+    stop;
+  end;
+
+  /* Verify queued signal procedures are declared and callable. */
+  H = UOBJECT_NEW(null());
+  if H = null() then do;
+    put skip list('FAIL t_utpligen_parity: null object');
+    stop;
+  end;
+  call UOBJECT_EMIT_QUEUED(H, 1, null(), 0);
+  call UOBJECT_PROCESS_QUEUED();
+  call UOBJECT_DELETE(H);
+
+  put skip list('PASS t_utpligen_parity');
+end T_UTPLIGEN_PARITY;
