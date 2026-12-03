@@ -656,22 +656,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_ROW fixed bin(31),
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
-    dcl M pointer;
     dcl RC fixed bin(31);
+    dcl CR fixed bin(31);
     dcl AP pointer;
     dcl 1 A based(AP) like ULISTVIEW_SELECTION_CHANGED_ARGS;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     RC = ULISTVIEW_ROW_COUNT(VIEW);
     if ROW < 0 | ROW >= RC then
-      VR.CURRENT_ROW = -1;
+      CR = -1;
     else
-      VR.CURRENT_ROW = ROW;
+      CR = ROW;
     if VR.SELECTION = null() then
       VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, VR.CURRENT_ROW, -1);
+    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, -1);
     allocate A set(AP);
-    A.CURRENTROW = VR.CURRENT_ROW;
+    A.CURRENTROW = CR;
     call UOBJECT_EMIT(VIEW, ULISTVIEW_SIG_SELECTION_CHANGED, AP);
     free A;
   end ULISTVIEW_SET_CURRENT_ROW;
@@ -878,6 +878,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     dcl RC fixed bin(31);
     dcl CC fixed bin(31);
+    dcl CR fixed bin(31);
+    dcl CX fixed bin(31);
     dcl AP pointer;
     dcl 1 A based(AP) like UTABLEVIEW_SELECTION_CHANGED_ARGS;
     VP = FIND_VIEW(VIEW);
@@ -885,19 +887,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     RC = UTABLEVIEW_ROW_COUNT(VIEW);
     CC = UTABLEVIEW_COLUMN_COUNT(VIEW);
     if ROW < 0 | ROW >= RC then
-      VR.CURRENT_ROW = -1;
+      CR = -1;
     else
-      VR.CURRENT_ROW = ROW;
+      CR = ROW;
     if COLUMN < 0 | COLUMN >= CC then
-      VR.CURRENT_COL = -1;
+      CX = -1;
     else
-      VR.CURRENT_COL = COLUMN;
+      CX = COLUMN;
     if VR.SELECTION = null() then
       VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, VR.CURRENT_ROW, VR.CURRENT_COL);
+    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, CX);
     allocate A set(AP);
-    A.CURRENTROW = VR.CURRENT_ROW;
-    A.CURRENTCOLUMN = VR.CURRENT_COL;
+    A.CURRENTROW = CR;
+    A.CURRENTCOLUMN = CX;
     call UOBJECT_EMIT(VIEW, UTABLEVIEW_SIG_SELECTION_CHANGED, AP);
     free A;
   end UTABLEVIEW_SET_CURRENT_CELL;
@@ -2685,22 +2687,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_ROW fixed bin(31),
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
-    dcl M pointer;
     dcl RC fixed bin(31);
+    dcl CR fixed bin(31);
     dcl AP pointer;
     dcl 1 A based(AP) like UTREEVIEW_SELECTION_CHANGED_ARGS;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     RC = UTREEVIEW_ROW_COUNT(VIEW);
     if ROW < 0 | ROW >= RC then
-      VR.CURRENT_ROW = -1;
+      CR = -1;
     else
-      VR.CURRENT_ROW = ROW;
+      CR = ROW;
     if VR.SELECTION = null() then
       VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, VR.CURRENT_ROW, -1);
+    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, -1);
     allocate A set(AP);
-    A.CURRENTROW = VR.CURRENT_ROW;
+    A.CURRENTROW = CR;
     call UOBJECT_EMIT(VIEW, UTREEVIEW_SIG_SELECTION_CHANGED, AP);
     free A;
   end UTREEVIEW_SET_CURRENT_ROW;

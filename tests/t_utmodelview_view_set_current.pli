@@ -1,0 +1,184 @@
+/* t_utmodelview_view_set_current.pli — view current row/column SET consistency test for utmodelview v1.24.0. */
+T_UTMODELVIEW_VIEW_SET_CURRENT: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl LV pointer;
+  dcl TV pointer;
+  dcl TRV pointer;
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl SEL pointer;
+  dcl CR fixed bin(31);
+  dcl CC fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_view_set_current: unexpected condition'); stop; end;
+
+  /* ---------- list view set current row on string list model ---------- */
+  LV = ULISTVIEW_NEW(null());
+  if LV = null() then do; put skip list('FAIL t_utmodelview_view_set_current: lv new'); stop; end;
+
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL t_utmodelview_view_set_current: sl new'); stop; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'a');
+  call USTRINGLISTMODEL_APPEND(SL, 'b');
+  call USTRINGLISTMODEL_APPEND(SL, 'c');
+
+  call ULISTVIEW_SET_MODEL(LV, SL);
+
+  /* default current row is -1 */
+  CR = ULISTVIEW_CURRENT_ROW(LV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: lv default'); stop; end;
+
+  /* set current row through view setter, read back through view getter */
+  call ULISTVIEW_SET_CURRENT_ROW(LV, 1);
+  CR = ULISTVIEW_CURRENT_ROW(LV);
+  if CR ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: lv set 1'); stop; end;
+
+  call ULISTVIEW_SET_CURRENT_ROW(LV, 2);
+  CR = ULISTVIEW_CURRENT_ROW(LV);
+  if CR ^= 2 then do; put skip list('FAIL t_utmodelview_view_set_current: lv set 2'); stop; end;
+
+  /* out-of-range row clamps to -1 */
+  call ULISTVIEW_SET_CURRENT_ROW(LV, 99);
+  CR = ULISTVIEW_CURRENT_ROW(LV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: lv oor'); stop; end;
+
+  /* negative row clamps to -1 */
+  call ULISTVIEW_SET_CURRENT_ROW(LV, -5);
+  CR = ULISTVIEW_CURRENT_ROW(LV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: lv neg'); stop; end;
+
+  /* cross-check: set current through selection model directly, read back through view */
+  SEL = ULISTVIEW_SELECTION_MODEL(LV);
+  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 0, -1);
+  CR = ULISTVIEW_CURRENT_ROW(LV);
+  if CR ^= 0 then do; put skip list('FAIL t_utmodelview_view_set_current: lv cross-check'); stop; end;
+
+  /* cross-check: set current through view, read back through selection model */
+  call ULISTVIEW_SET_CURRENT_ROW(LV, 2);
+  CR = UITEMSELECTIONMODEL_CURRENT_ROW(SEL);
+  if CR ^= 2 then do; put skip list('FAIL t_utmodelview_view_set_current: lv cross-check back'); stop; end;
+
+  /* null view: setter is a no-op */
+  call ULISTVIEW_SET_CURRENT_ROW(null(), 0);
+
+  call USTRINGLISTMODEL_DELETE(SL);
+  call ULISTVIEW_DELETE(LV);
+
+  /* ---------- table view set current cell on standard item model ---------- */
+  TV = UTABLEVIEW_NEW(null());
+  if TV = null() then do; put skip list('FAIL t_utmodelview_view_set_current: tv new'); stop; end;
+
+  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  if SM = null() then do; put skip list('FAIL t_utmodelview_view_set_current: sm new'); stop; end;
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'c00');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'c01');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'c10');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'c11');
+
+  call UTABLEVIEW_SET_MODEL(TV, SM);
+
+  /* default current row/column is -1 */
+  CR = UTABLEVIEW_CURRENT_ROW(TV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv default row'); stop; end;
+  CC = UTABLEVIEW_CURRENT_COLUMN(TV);
+  if CC ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv default col'); stop; end;
+
+  /* set current cell through view setter, read back through view getters */
+  call UTABLEVIEW_SET_CURRENT_CELL(TV, 1, 1);
+  CR = UTABLEVIEW_CURRENT_ROW(TV);
+  if CR ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv set row'); stop; end;
+  CC = UTABLEVIEW_CURRENT_COLUMN(TV);
+  if CC ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv set col'); stop; end;
+
+  call UTABLEVIEW_SET_CURRENT_CELL(TV, 0, 1);
+  CR = UTABLEVIEW_CURRENT_ROW(TV);
+  if CR ^= 0 then do; put skip list('FAIL t_utmodelview_view_set_current: tv set row 0'); stop; end;
+  CC = UTABLEVIEW_CURRENT_COLUMN(TV);
+  if CC ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv set col 1'); stop; end;
+
+  /* out-of-range row clamps to -1 */
+  call UTABLEVIEW_SET_CURRENT_CELL(TV, 99, 0);
+  CR = UTABLEVIEW_CURRENT_ROW(TV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv oor row'); stop; end;
+  CC = UTABLEVIEW_CURRENT_COLUMN(TV);
+  if CC ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv oor col'); stop; end;
+
+  /* out-of-range column clamps to -1 */
+  call UTABLEVIEW_SET_CURRENT_CELL(TV, 0, 99);
+  CR = UTABLEVIEW_CURRENT_ROW(TV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv oor2 row'); stop; end;
+  CC = UTABLEVIEW_CURRENT_COLUMN(TV);
+  if CC ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv oor2 col'); stop; end;
+
+  /* cross-check: set current through selection model directly, read back through view */
+  SEL = UTABLEVIEW_SELECTION_MODEL(TV);
+  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 1, 0);
+  CR = UTABLEVIEW_CURRENT_ROW(TV);
+  if CR ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv cross-check row'); stop; end;
+  CC = UTABLEVIEW_CURRENT_COLUMN(TV);
+  if CC ^= 0 then do; put skip list('FAIL t_utmodelview_view_set_current: tv cross-check col'); stop; end;
+
+  /* cross-check: set current through view, read back through selection model */
+  call UTABLEVIEW_SET_CURRENT_CELL(TV, 0, 1);
+  CR = UITEMSELECTIONMODEL_CURRENT_ROW(SEL);
+  if CR ^= 0 then do; put skip list('FAIL t_utmodelview_view_set_current: tv cross-check back row'); stop; end;
+  CC = UITEMSELECTIONMODEL_CURRENT_COLUMN(SEL);
+  if CC ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: tv cross-check back col'); stop; end;
+
+  /* null view: setter is a no-op */
+  call UTABLEVIEW_SET_CURRENT_CELL(null(), 0, 0);
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+  call UTABLEVIEW_DELETE(TV);
+
+  /* ---------- tree view set current row on string list model ---------- */
+  TRV = UTREEVIEW_NEW(null());
+  if TRV = null() then do; put skip list('FAIL t_utmodelview_view_set_current: trv new'); stop; end;
+
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL t_utmodelview_view_set_current: sl2 new'); stop; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'root1');
+  call USTRINGLISTMODEL_APPEND(SL, 'root2');
+
+  call UTREEVIEW_SET_MODEL(TRV, SL);
+
+  /* default current row is -1 */
+  CR = UTREEVIEW_CURRENT_ROW(TRV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: trv default'); stop; end;
+
+  /* set current row through view setter, read back through view getter */
+  call UTREEVIEW_SET_CURRENT_ROW(TRV, 1);
+  CR = UTREEVIEW_CURRENT_ROW(TRV);
+  if CR ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: trv set 1'); stop; end;
+
+  /* out-of-range row clamps to -1 */
+  call UTREEVIEW_SET_CURRENT_ROW(TRV, 99);
+  CR = UTREEVIEW_CURRENT_ROW(TRV);
+  if CR ^= -1 then do; put skip list('FAIL t_utmodelview_view_set_current: trv oor'); stop; end;
+
+  /* cross-check: set current through selection model directly, read back through view */
+  SEL = UTREEVIEW_SELECTION_MODEL(TRV);
+  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 0, -1);
+  CR = UTREEVIEW_CURRENT_ROW(TRV);
+  if CR ^= 0 then do; put skip list('FAIL t_utmodelview_view_set_current: trv cross-check'); stop; end;
+
+  /* cross-check: set current through view, read back through selection model */
+  call UTREEVIEW_SET_CURRENT_ROW(TRV, 1);
+  CR = UITEMSELECTIONMODEL_CURRENT_ROW(SEL);
+  if CR ^= 1 then do; put skip list('FAIL t_utmodelview_view_set_current: trv cross-check back'); stop; end;
+
+  /* null view: setter is a no-op */
+  call UTREEVIEW_SET_CURRENT_ROW(null(), 0);
+
+  call USTRINGLISTMODEL_DELETE(SL);
+  call UTREEVIEW_DELETE(TRV);
+
+  put skip list('PASS t_utmodelview_view_set_current');
+  return;
+end T_UTMODELVIEW_VIEW_SET_CURRENT;
