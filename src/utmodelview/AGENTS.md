@@ -259,3 +259,8 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 ## Phase 35
 - Fixed the `EXPORTS` list in `utmodelview.pli` to cover all 130 spec procedures — 23 procedures were missing (implemented but not exported, so callers could not link against them): `ULISTVIEW_SET_DATA`, `ULISTVIEW_INSERT_ROW`, `ULISTVIEW_REMOVE_ROW`, `ULISTVIEW_HEADER_DATA`, `ULISTVIEW_SET_HEADER_DATA`, `ULISTVIEW_SET_SELECTION_MODEL`, `UTABLEVIEW_SET_DATA`, `UTABLEVIEW_INSERT_ROW`, `UTABLEVIEW_REMOVE_ROW`, `UTABLEVIEW_INSERT_COLUMN`, `UTABLEVIEW_REMOVE_COLUMN`, `UTABLEVIEW_HEADER_DATA`, `UTABLEVIEW_SET_HEADER_DATA`, `UTABLEVIEW_SET_SELECTION_MODEL`, `UTREEVIEW_SET_DATA`, `UTREEVIEW_INSERT_ROW`, `UTREEVIEW_REMOVE_ROW`, `UTREEVIEW_HEADER_DATA`, `UTREEVIEW_SET_HEADER_DATA`, `UTREEVIEW_SET_SELECTION_MODEL`, `UITEMSELECTIONMODEL_SELECTED_INDEXES`, `UITEMSELECTIONMODEL_TOGGLE_ROW`.
 - After the fix: spec procedures (130) == exported procedures (130), no extras. All verification gates pass (lint, drift, compile 29/29 ×5, lowercase, checksums).
+
+## Phase 36
+- Completed the `include/utpli.inc` umbrella include to cover all 9 modules (previously only utcore, utgui, utwidgets). Added ids+types includes for: utmodelview, utnetwork, utopengl, utprint, utsq, utxml. Now every module's generated constants and value-type templates are available to application code through the single umbrella include.
+- All 9 modules are 100% spec-complete: every spec procedure implemented, exported, and tested (utcore 76, utgui 54, utwidgets 171, utmodelview 130, utnetwork 9, utxml 10, utsq 10, utopengl 5, utprint 8 — 473 total).
+- All verification gates pass (lint 10 modules, generate 41 files, drift check, docs synced, lowercase, compile 29/29 ×5, checksums 104 files).
