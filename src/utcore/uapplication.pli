@@ -1,12 +1,12 @@
 /* utcore/uapplication.pli — Application and event loop. */
-uapplication_pkg: package exports(uapplication_new, uapplication_delete,
-    uapplication_exec, uapplication_quit, uapplication_process_events);
+UAPPLICATION: package exports(UAPPLICATION_NEW, UAPPLICATION_DELETE,
+    UAPPLICATION_EXEC, UAPPLICATION_QUIT, UAPPLICATION_PROCESS_EVENTS);
 
   dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
   dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
   dcl uobject_process_queued entry() external;
 
-  uapplication_new: procedure() returns(pointer);
+  UAPPLICATION_NEW: procedure() returns(pointer);
     dcl h pointer;
     dcl 1 ua based(h),
         2 tag fixed bin(31),
@@ -15,25 +15,25 @@ uapplication_pkg: package exports(uapplication_new, uapplication_delete,
     ua.tag = 4;
     ua.quit = 0;
     return(h);
-  end uapplication_new;
+  end UAPPLICATION_NEW;
 
-  uapplication_delete: procedure(app);
+  UAPPLICATION_DELETE: procedure(app);
     dcl app pointer;
     dcl 1 ua based(app),
         2 tag fixed bin(31),
         2 quit fixed bin(31);
     if app ^= null() then free ua;
-  end uapplication_delete;
+  end UAPPLICATION_DELETE;
 
-  uapplication_quit: procedure(app);
+  UAPPLICATION_QUIT: procedure(app);
     dcl app pointer;
     dcl 1 ua based(app),
         2 tag fixed bin(31),
         2 quit fixed bin(31);
     if app ^= null() then ua.quit = 1;
-  end uapplication_quit;
+  end UAPPLICATION_QUIT;
 
-  uapplication_process_events: procedure(app, timeout) returns(fixed bin(31));
+  UAPPLICATION_PROCESS_EVENTS: procedure(app, timeout) returns(fixed bin(31));
     dcl app pointer;
     dcl timeout fixed bin(31);
     dcl 1 ua based(app),
@@ -58,9 +58,9 @@ uapplication_pkg: package exports(uapplication_new, uapplication_delete,
       if rc = 1 then count = 1;
     end;
     return(count);
-  end uapplication_process_events;
+  end UAPPLICATION_PROCESS_EVENTS;
 
-  uapplication_exec: procedure(app) returns(fixed bin(31));
+  UAPPLICATION_EXEC: procedure(app) returns(fixed bin(31));
     dcl app pointer;
     dcl 1 ua based(app),
         2 tag fixed bin(31),
@@ -69,9 +69,9 @@ uapplication_pkg: package exports(uapplication_new, uapplication_delete,
     if ua.quit = 1 then return(0);
     ua.quit = 0;
     do while (ua.quit = 0);
-      call uapplication_process_events(app, 0);
+      call UAPPLICATION_PROCESS_EVENTS(app, 0);
     end;
     return(0);
-  end uapplication_exec;
+  end UAPPLICATION_EXEC;
 
-end uapplication_pkg;
+end UAPPLICATION;

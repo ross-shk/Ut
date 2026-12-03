@@ -46,13 +46,16 @@ rm -rf /tmp/utpligen_python_ref
 
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \
-  '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|%DECLARE|%ACTIVATE' \
+  '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|dcl[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\([^)]*\)[[:space:]]+entry|%DECLARE|%ACTIVATE' \
   src include examples tests platform || true)"
 if [ -n "$matches" ]; then
   printf '%s\n' "$matches" >&2
   echo "forbidden token found" >&2
   exit 1
 fi
+
+echo "== design-guidelines audit =="
+"$PYTHON" tools/audit.py --gate
 
 echo "== compile =="
 "$PYTHON" tools/build.py --target host --backend headless --config debug --check

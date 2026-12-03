@@ -1,4 +1,4 @@
-"""Strict JSON Schema subset validation (§Appendix A) and semantic lint (L001–L033).
+"""Strict JSON Schema subset validation (§Appendix A) and semantic lint (L001–L034).
 
 The validator is intentionally small: it implements exactly the draft 2020-12
 keywords used by ``specs/spec.schema.json``. Unknown keywords are ignored by JSON
@@ -27,6 +27,8 @@ SEMVER = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 IDENT = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 UPPER_NAME = re.compile(r"^(?:U|PAL)[A-Z0-9_]+$")
 PAL_NAME = re.compile(r"^PAL[A-Z0-9_]+$")
+TYPE_NAME = re.compile(r"^U[A-Za-z0-9_]+$")
+PAL_TYPE_NAME = re.compile(r"^(?:U|PAL)[A-Za-z0-9_]+$")
 LOWER_CAMEL = re.compile(r"^[a-z][a-zA-Z0-9_]*$")
 FORBIDDEN_TOKENS = re.compile(
     r"\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['\"]|%DECLARE|%ACTIVATE"
@@ -163,7 +165,7 @@ def _where(spec: Spec, pointer: str) -> str:
 
 
 def lint(specs, schema, root: Path) -> list[LintIssue]:
-    """Run schema validation plus semantic rules L001–L033."""
+    """Run schema validation plus semantic rules L001–L034."""
     issues = []
     for spec, message in validate_all(specs, schema):
         issues.append(LintIssue("L001", "error", _where(spec, "$"), message,
@@ -292,6 +294,24 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
             if kind == "alias":
                 add(LintIssue("L011", "error", w(f"types[{index}].kind"),
                               "aliases are reserved and rejected in v1", "Use a concrete type."))
+
+        # L034 — public-surface type names (handle/value) and value fields.
+        pal_type_exception = module == "pal"
+        for index, typedef in enumerate(data.get("types", [])):
+            kind, name = typedef.get("kind"), typedef.get("name")
+            if kind not in ("handle", "value"):
+                continue
+            ok = PAL_TYPE_NAME.match(str(name)) if pal_type_exception else TYPE_NAME.match(str(name))
+            if not ok:
+                add(LintIssue("L034", "error", w(f"types[{index}].name"),
+                              f"type {name!r} is not an uppercase U name (PAL_* is the pal-module exception)",
+                              "Use ^U[A-Z0-9_]+$ or PAL_* in specs/pal.json."))
+            if kind == "value":
+                for findex, field in enumerate(typedef.get("fields", [])):
+                    if not LOWER_CAMEL.match(str(field.get("name", ""))):
+                        add(LintIssue("L034", "error", w(f"types[{index}].fields[{findex}].name"),
+                                      f"field {field.get('name')!r} is not lower camel case",
+                                      "Use ^[a-z][a-zA-Z0-9_]*$."))
 
         # L011 — constants must not collide with generated symbols.
         for index, constant in enumerate(data.get("constants", [])):

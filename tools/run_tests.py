@@ -80,6 +80,8 @@ def main() -> int:
     parser.add_argument("--update-goldens", help="reserved for golden-image tests")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--json", metavar="PATH",
+                        help="write results as JSON to PATH (default build/test-results.json)")
     args = parser.parse_args()
 
     tests = sorted((ROOT / "tests").glob("t_*.pli"))
@@ -116,6 +118,35 @@ def main() -> int:
             failed += 1
             print(f"FAIL {result.name}: {result.output}", file=sys.stderr)
     print(f"PASS {passed}, FAIL {failed}, SKIP {skipped}, {elapsed:.2f}s")
+
+    if args.json:
+        results_path = Path(args.json)
+    else:
+        results_path = ROOT / "build" / "test-results.json"
+    results_path.parent.mkdir(parents=True, exist_ok=True)
+    by_name = {
+        r.name: {
+            "ok": r.ok,
+            "skipped": r.skipped,
+            "output": r.output,
+        }
+        for r in results
+    }
+    results_path.write_text(
+        json.dumps(
+            {
+                "total": passed + failed + skipped,
+                "passed": passed,
+                "failed": failed,
+                "skipped": skipped,
+                "by_name": by_name,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
     return 1 if failed else 0
 
 

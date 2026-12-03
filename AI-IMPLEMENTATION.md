@@ -973,6 +973,7 @@ pointer, and a one-line fix.
 | L031 | A handle-returning constructor that declares `UERR_OUT_OF_MEMORY` has `returns.nullable: true` and documents `NULL()` on failure. | Set `nullable: true`; update semantics/tests. |
 | L032 | `void` procedures do not declare recoverable `errors` (warn; use `int32` or document fatal conditions). | Change the return type or remove the error. |
 | L033 | Generated constants from `gen_*_ids.inc` are never assigned in hand-written source (best-effort scan). | Use a local variable; generated constants are read-only by convention. |
+| L034 | Public type names match `^U[A-Z0-9_]+$` (`PAL_*` only in `pal.json`); value-type fields lower camel. | Rename the type or field. |
 
 ## 4. Code generator (`tools/utpligen`)
 
@@ -981,7 +982,7 @@ pointer, and a one-line fix.
 The generator:
 
 1. Loads and validates every spec against the schema.
-2. Runs semantic lint (L001–L033).
+2. Runs semantic lint (L001–L034).
 3. Builds a symbol table (modules, types, procedures, signals, properties, constants).
 4. Emits generated files deterministically.
 5. Emits API documentation.
@@ -1241,12 +1242,14 @@ in PL/I for v1.
 
 `ci/check.sh` runs, in order:
 
-1. **Spec lint** — `utpligen lint --specs specs` (schema + L001–L033).
+1. **Spec lint** — `utpligen lint --specs specs` (schema + L001–L034).
 2. **Generate + drift** — `utpligen check --specs specs --out build/gen-check`.
 3. **Docs drift** — `utpligen docs --specs specs --out build/docs-check`; compare with
    `docs/api/`.
-4. **Forbidden-token scan** — grep source for `PTR`, `OPTIONS(ASM)`, `ENTRY('`, `%DECLARE`,
-   `%ACTIVATE`, aggregate `ENTRY` members, and `CALL <array>(i)(`.
+4. **Forbidden-token scan + design audit** — `ci/check.sh` runs a grep for `PTR`,
+   `OPTIONS(ASM)`, `ENTRY('`, `%DECLARE`, `%ACTIVATE`, aggregate `ENTRY` members, and
+   `CALL <array>(i)(`, followed by `tools/audit.py --gate` (G08 excluded APIs, G09 `stringz`,
+   G10 aggregate/variable `ENTRY`, G11 spec ↔ code parity, G12 test naming).
 5. **Compile** — `pli --fsyntax-only` on every `.pli` (or `-c` for a full check).
 6. **Symbol coverage** — every public procedure has a definition and a test; every test file
    listed in a spec exists.
@@ -1587,13 +1590,16 @@ diff -ru docs/api build/docs-check
 
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \
-  '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|%DECLARE|%ACTIVATE' \
+  '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|dcl[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\([^)]*\)[[:space:]]+entry|%DECLARE|%ACTIVATE' \
   src include examples tests platform || true)"
 if [ -n "$matches" ]; then
   printf '%s\n' "$matches" >&2
   echo "forbidden token found" >&2
   exit 1
 fi
+
+echo "== design-guidelines audit =="
+"$PYTHON" tools/audit.py --gate
 
 echo "== compile =="
 "$PYTHON" tools/build.py --target host --backend headless --config debug --check
@@ -2211,7 +2217,7 @@ red gate is fixed, not explained away.
 | **Test pass rate** | Passing tests / discovered tests | 100% | `run_tests.py` | Fix; block. |
 | **Generated drift** | Files differing from regeneration | 0 | `utpligen check` | Regenerate; block. |
 | **Docs drift** | Docs differing from regeneration | 0 | `utpligen docs` + diff | Regenerate; block. |
-| **Forbidden constructs** | Matches for `PTR`, `OPTIONS(ASM)`, `ENTRY('`, `%DECLARE`, aggregate `ENTRY` | 0 | `ci/check.sh` grep | Fix; block. |
+| **Forbidden constructs** | Matches for `PTR`, `OPTIONS(ASM)`, `ENTRY('`, `%DECLARE`, aggregate `ENTRY` | 0 | `ci/check.sh` grep + `tools/audit.py --gate` (G08/G09/G10) | Fix; block. |
 | **Compile errors** | `pli --fsyntax-only` failures | 0 | `build.py --check` | Fix; block. |
 | **Compiler warnings** | Warnings not in the accepted baseline | 0 | build log | Fix or document. |
 | **Examples compile** | Compiling examples / examples | 100% | `build.py --examples` | Fix; block. |
@@ -2457,7 +2463,7 @@ This is the normative schema for `schemaVersion: 1`. It is deliberately strict:
 `additionalProperties: false` at every object level so a typo cannot silently produce
 plausible-but-wrong output. Semantic rules that JSON Schema cannot express (test existence,
 property getter/setter coherence, dependency cycles, forbidden PL/I constructs) are enforced by
-the linter (L001–L033).
+the linter (L001–L034).
 
 ```json
 {
@@ -2801,6 +2807,7 @@ the linter (L001–L033).
 | §13 Compiler policy | §9.9 | Bug template; baseline updates; phase gates. |
 | §14 Risks and mitigations | §12 | Failure-mode table; escalation. |
 | §15 Deliverables and definition of done | §9.13, §10.6, §13.5 | DoD checklist; release checklist. |
+| Design guidelines audit (G08–G15) | §11.2, §13 | `tools/audit.py`; `ci/check.sh`/`ci/check_spec.sh` gate. |
 
 Use this matrix when a change touches a PLAN invariant: find the corresponding AI section and
 gate, update both if the contract changes, and keep the traceability row accurate.
@@ -2851,10 +2858,12 @@ Use this before writing a spec entry. It catches most review comments early.
 **Type**
 
 - [ ] Handle: unique tag, destructor, `parentOwned` semantics, private layout.
-- [ ] Value: fields are scalars/pointers/handles/enums; no dynamic `string` fields.
+- [ ] Value: fields are scalars/pointers/handles/enums; no dynamic `string` fields; field names
+      lower camel (L034).
 - [ ] Enum: values/names unique; constants do not collide with generated names.
 - [ ] Alias: not used in v1; the schema accepts `kind: "alias"` for forward compatibility,
       but the v1 linter rejects it (§3.6).
+- [ ] Name is `U...` upper snake / PascalCase per kind (L034); `PAL_*` only in `pal.json`.
 
 **Constants / events**
 
