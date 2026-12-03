@@ -1,0 +1,294 @@
+/* t_utmodelview_signals.pli — model change signal test for utmodelview v1.7.0. */
+T_UTMODELVIEW_SIGNALS: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utmodelview_types.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SIGNAL_RESET entry() external;
+  dcl SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
+      fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  dcl SIGNAL_DATA_CHANGED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_ROWS_INSERTED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_ROWS_REMOVED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_MODEL_RESET_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_DATA_TOP entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_DATA_BOTTOM entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_DATA_LEFT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_DATA_RIGHT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_ROWS_FIRST entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_ROWS_LAST entry() returns(fixed bin(31)) external;
+  dcl CB_DC entry(pointer, pointer, pointer) variable;
+  dcl CB_RI entry(pointer, pointer, pointer) variable;
+  dcl CB_RR entry(pointer, pointer, pointer) variable;
+  dcl CB_MR entry(pointer, pointer, pointer) variable;
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl RC fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_signals'); stop; end;
+
+  CB_DC = CB_DATA_CHANGED;
+  CB_RI = CB_ROWS_INSERTED;
+  CB_RR = CB_ROWS_REMOVED;
+  CB_MR = CB_MODEL_RESET;
+
+  /* ---------- UStringListModel signals ---------- */
+  call SIGNAL_RESET();
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
+
+  /* dataChanged on setData */
+  call UOBJECT_CONNECT(SL, USTRINGLISTMODEL_SIG_DATA_CHANGED, SL, CB_DC);
+  call USTRINGLISTMODEL_APPEND(SL, 'red');
+  call USTRINGLISTMODEL_APPEND(SL, 'green');
+  if USTRINGLISTMODEL_SET_DATA(SL, 0, 'blue') ^= 1 then do;
+    put skip list('FAIL sl setData'); stop; end;
+  if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
+    put skip list('FAIL sl dataChanged count'); stop; end;
+  if SIGNAL_DATA_TOP() ^= 0 then do;
+    put skip list('FAIL sl dataChanged top'); stop; end;
+  if SIGNAL_DATA_BOTTOM() ^= 0 then do;
+    put skip list('FAIL sl dataChanged bottom'); stop; end;
+  if SIGNAL_DATA_LEFT() ^= 0 then do;
+    put skip list('FAIL sl dataChanged left'); stop; end;
+  if SIGNAL_DATA_RIGHT() ^= 0 then do;
+    put skip list('FAIL sl dataChanged right'); stop; end;
+
+  /* rowsInserted on insertRow */
+  call UOBJECT_CONNECT(SL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, SL, CB_RI);
+  if USTRINGLISTMODEL_INSERT_ROW(SL, 1, 'yellow') ^= 1 then do;
+    put skip list('FAIL sl insertRow'); stop; end;
+  if SIGNAL_ROWS_INSERTED_COUNT() ^= 1 then do;
+    put skip list('FAIL sl rowsInserted count'); stop; end;
+  if SIGNAL_ROWS_FIRST() ^= 1 then do;
+    put skip list('FAIL sl rowsInserted first'); stop; end;
+  if SIGNAL_ROWS_LAST() ^= 1 then do;
+    put skip list('FAIL sl rowsInserted last'); stop; end;
+
+  /* rowsRemoved on removeRow */
+  call UOBJECT_CONNECT(SL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, SL, CB_RR);
+  if USTRINGLISTMODEL_REMOVE_ROW(SL, 0) ^= 1 then do;
+    put skip list('FAIL sl removeRow'); stop; end;
+  if SIGNAL_ROWS_REMOVED_COUNT() ^= 1 then do;
+    put skip list('FAIL sl rowsRemoved count'); stop; end;
+  if SIGNAL_ROWS_FIRST() ^= 0 then do;
+    put skip list('FAIL sl rowsRemoved first'); stop; end;
+  if SIGNAL_ROWS_LAST() ^= 0 then do;
+    put skip list('FAIL sl rowsRemoved last'); stop; end;
+
+  /* modelReset on clear */
+  call UOBJECT_CONNECT(SL, USTRINGLISTMODEL_SIG_MODEL_RESET, SL, CB_MR);
+  call USTRINGLISTMODEL_CLEAR(SL);
+  if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
+    put skip list('FAIL sl modelReset count'); stop; end;
+  RC = USTRINGLISTMODEL_ROW_COUNT(SL);
+  if RC ^= 0 then do; put skip list('FAIL sl clear count'); stop; end;
+
+  call USTRINGLISTMODEL_DELETE(SL);
+
+  /* ---------- UStandardItemModel signals ---------- */
+  call SIGNAL_RESET();
+  SM = USTANDARDITEMMODEL_NEW(3, 2);
+  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
+
+  /* dataChanged on setData */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_DATA_CHANGED, SM, CB_DC);
+  if USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'changed') ^= 1 then do;
+    put skip list('FAIL sm setData'); stop; end;
+  if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
+    put skip list('FAIL sm dataChanged count'); stop; end;
+  if SIGNAL_DATA_TOP() ^= 1 then do;
+    put skip list('FAIL sm dataChanged top'); stop; end;
+  if SIGNAL_DATA_LEFT() ^= 0 then do;
+    put skip list('FAIL sm dataChanged left'); stop; end;
+  if SIGNAL_DATA_RIGHT() ^= 0 then do;
+    put skip list('FAIL sm dataChanged right'); stop; end;
+
+  /* rowsInserted on insertRow */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, SM, CB_RI);
+  if USTANDARDITEMMODEL_INSERT_ROW(SM, 0) ^= 1 then do;
+    put skip list('FAIL sm insertRow'); stop; end;
+  if SIGNAL_ROWS_INSERTED_COUNT() ^= 1 then do;
+    put skip list('FAIL sm rowsInserted count'); stop; end;
+
+  /* rowsRemoved on removeRow */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, SM, CB_RR);
+  if USTANDARDITEMMODEL_REMOVE_ROW(SM, 0) ^= 1 then do;
+    put skip list('FAIL sm removeRow'); stop; end;
+  if SIGNAL_ROWS_REMOVED_COUNT() ^= 1 then do;
+    put skip list('FAIL sm rowsRemoved count'); stop; end;
+
+  /* modelReset on clear */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_MODEL_RESET, SM, CB_MR);
+  call USTANDARDITEMMODEL_CLEAR(SM);
+  if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
+    put skip list('FAIL sm modelReset count'); stop; end;
+  RC = USTANDARDITEMMODEL_ROW_COUNT(SM);
+  if RC ^= 0 then do; put skip list('FAIL sm clear count'); stop; end;
+
+  /* modelReset on sort (re-add data first) */
+  call SIGNAL_RESET();
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'b');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'a');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'c');
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_MODEL_RESET, SM, CB_MR);
+  call USTANDARDITEMMODEL_SORT(SM, 0);
+  if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
+    put skip list('FAIL sm sort modelReset'); stop; end;
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+
+  put skip list('PASS t_utmodelview_signals');
+  return;
+end T_UTMODELVIEW_SIGNALS;
+
+CB_DATA_CHANGED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 TOP fixed bin(31),
+      2 BOTTOM fixed bin(31),
+      2 LEFT fixed bin(31),
+      2 RIGHT fixed bin(31);
+  dcl SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
+      fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
+      ARGS.LEFT, ARGS.RIGHT);
+end CB_DATA_CHANGED;
+
+CB_ROWS_INSERTED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 FIRST fixed bin(31),
+      2 LAST fixed bin(31),
+      2 PARENT pointer;
+  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
+end CB_ROWS_INSERTED;
+
+CB_ROWS_REMOVED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 FIRST fixed bin(31),
+      2 LAST fixed bin(31),
+      2 PARENT pointer;
+  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
+end CB_ROWS_REMOVED;
+
+CB_MODEL_RESET: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+end CB_MODEL_RESET;
+
+SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_DATA_CHANGED,
+    SIGNAL_RECORD_ROWS_INSERTED, SIGNAL_RECORD_ROWS_REMOVED, SIGNAL_RECORD_MODEL_RESET,
+    SIGNAL_DATA_CHANGED_COUNT, SIGNAL_ROWS_INSERTED_COUNT,
+    SIGNAL_ROWS_REMOVED_COUNT, SIGNAL_MODEL_RESET_COUNT,
+    SIGNAL_DATA_TOP, SIGNAL_DATA_BOTTOM, SIGNAL_DATA_LEFT, SIGNAL_DATA_RIGHT,
+    SIGNAL_ROWS_FIRST, SIGNAL_ROWS_LAST);
+  dcl DATA_CHANGED_COUNT fixed bin(31) static initial(0);
+  dcl ROWS_INSERTED_COUNT fixed bin(31) static initial(0);
+  dcl ROWS_REMOVED_COUNT fixed bin(31) static initial(0);
+  dcl MODEL_RESET_COUNT fixed bin(31) static initial(0);
+  dcl DATA_TOP fixed bin(31) static initial(0);
+  dcl DATA_BOTTOM fixed bin(31) static initial(0);
+  dcl DATA_LEFT fixed bin(31) static initial(0);
+  dcl DATA_RIGHT fixed bin(31) static initial(0);
+  dcl ROWS_FIRST fixed bin(31) static initial(0);
+  dcl ROWS_LAST fixed bin(31) static initial(0);
+
+  SIGNAL_RESET: procedure();
+    DATA_CHANGED_COUNT = 0;
+    ROWS_INSERTED_COUNT = 0;
+    ROWS_REMOVED_COUNT = 0;
+    MODEL_RESET_COUNT = 0;
+    DATA_TOP = 0; DATA_BOTTOM = 0; DATA_LEFT = 0; DATA_RIGHT = 0;
+    ROWS_FIRST = 0; ROWS_LAST = 0;
+  end SIGNAL_RESET;
+
+  SIGNAL_RECORD_DATA_CHANGED: procedure(T, B, L, R);
+    dcl T fixed bin(31);
+    dcl B fixed bin(31);
+    dcl L fixed bin(31);
+    dcl R fixed bin(31);
+    DATA_CHANGED_COUNT = DATA_CHANGED_COUNT + 1;
+    DATA_TOP = T;
+    DATA_BOTTOM = B;
+    DATA_LEFT = L;
+    DATA_RIGHT = R;
+  end SIGNAL_RECORD_DATA_CHANGED;
+
+  SIGNAL_RECORD_ROWS_INSERTED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    ROWS_INSERTED_COUNT = ROWS_INSERTED_COUNT + 1;
+    ROWS_FIRST = F;
+    ROWS_LAST = L;
+  end SIGNAL_RECORD_ROWS_INSERTED;
+
+  SIGNAL_RECORD_ROWS_REMOVED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    ROWS_REMOVED_COUNT = ROWS_REMOVED_COUNT + 1;
+    ROWS_FIRST = F;
+    ROWS_LAST = L;
+  end SIGNAL_RECORD_ROWS_REMOVED;
+
+  SIGNAL_RECORD_MODEL_RESET: procedure();
+    MODEL_RESET_COUNT = MODEL_RESET_COUNT + 1;
+  end SIGNAL_RECORD_MODEL_RESET;
+
+  SIGNAL_DATA_CHANGED_COUNT: procedure() returns(fixed bin(31));
+    return(DATA_CHANGED_COUNT);
+  end SIGNAL_DATA_CHANGED_COUNT;
+
+  SIGNAL_ROWS_INSERTED_COUNT: procedure() returns(fixed bin(31));
+    return(ROWS_INSERTED_COUNT);
+  end SIGNAL_ROWS_INSERTED_COUNT;
+
+  SIGNAL_ROWS_REMOVED_COUNT: procedure() returns(fixed bin(31));
+    return(ROWS_REMOVED_COUNT);
+  end SIGNAL_ROWS_REMOVED_COUNT;
+
+  SIGNAL_MODEL_RESET_COUNT: procedure() returns(fixed bin(31));
+    return(MODEL_RESET_COUNT);
+  end SIGNAL_MODEL_RESET_COUNT;
+
+  SIGNAL_DATA_TOP: procedure() returns(fixed bin(31));
+    return(DATA_TOP);
+  end SIGNAL_DATA_TOP;
+
+  SIGNAL_DATA_BOTTOM: procedure() returns(fixed bin(31));
+    return(DATA_BOTTOM);
+  end SIGNAL_DATA_BOTTOM;
+
+  SIGNAL_DATA_LEFT: procedure() returns(fixed bin(31));
+    return(DATA_LEFT);
+  end SIGNAL_DATA_LEFT;
+
+  SIGNAL_DATA_RIGHT: procedure() returns(fixed bin(31));
+    return(DATA_RIGHT);
+  end SIGNAL_DATA_RIGHT;
+
+  SIGNAL_ROWS_FIRST: procedure() returns(fixed bin(31));
+    return(ROWS_FIRST);
+  end SIGNAL_ROWS_FIRST;
+
+  SIGNAL_ROWS_LAST: procedure() returns(fixed bin(31));
+    return(ROWS_LAST);
+  end SIGNAL_ROWS_LAST;
+end SIGNAL_TEST;

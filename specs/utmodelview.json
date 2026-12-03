@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.6.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel.",
+  "version": "1.7.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -321,9 +321,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Set the data for a row; return 1 on success.",
+      "semantics": "Set the data for a row; return 1 on success. Emits dataChanged(top=row, bottom=row, left=0, right=0).",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -350,9 +351,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Remove all rows.",
+      "semantics": "Remove all rows. Emits modelReset.",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -385,9 +387,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Remove a row; return 1 on success.",
+      "semantics": "Remove a row; return 1 on success. Emits rowsRemoved(first=row, last=row, parent=NULL()).",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_insert_remove",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -599,9 +602,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Set the data for a cell; return 1 on success.",
+      "semantics": "Set the data for a cell; return 1 on success. Emits dataChanged(top=row, bottom=row, left=column, right=column).",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -628,9 +632,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Remove all data.",
+      "semantics": "Remove all data. Emits modelReset.",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -2073,9 +2078,10 @@
       ],
       "since": "1.1.0",
       "stability": "stable",
-      "semantics": "Insert a string row at position; return 1 on success.",
+      "semantics": "Insert a string row at position; return 1 on success. Emits rowsInserted(first=row, last=row, parent=NULL()).",
       "tests": [
-        "t_utmodelview_insert_remove"
+        "t_utmodelview_insert_remove",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -2108,9 +2114,10 @@
       ],
       "since": "1.1.0",
       "stability": "stable",
-      "semantics": "Insert a row of empty cells at position; return 1 on success.",
+      "semantics": "Insert a row of empty cells at position; return 1 on success. Emits rowsInserted(first=row, last=row, parent=NULL()).",
       "tests": [
-        "t_utmodelview_insert_remove"
+        "t_utmodelview_insert_remove",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -2143,9 +2150,10 @@
       ],
       "since": "1.1.0",
       "stability": "stable",
-      "semantics": "Remove a row at position; return 1 on success.",
+      "semantics": "Remove a row at position; return 1 on success. Emits rowsRemoved(first=row, last=row, parent=NULL()).",
       "tests": [
-        "t_utmodelview_insert_remove"
+        "t_utmodelview_insert_remove",
+        "t_utmodelview_signals"
       ]
     },
     {
@@ -2417,9 +2425,10 @@
       ],
       "since": "1.6.0",
       "stability": "stable",
-      "semantics": "Sorts the model rows in ascending order by the values in the given column. No-op if the model is null, has 0 or 1 rows, or the column is out of range.",
+      "semantics": "Sorts the model rows in ascending order by the values in the given column. No-op if the model is null, has 0 or 1 rows, or the column is out of range. Emits modelReset.",
       "tests": [
-        "t_utmodelview_sort"
+        "t_utmodelview_sort",
+        "t_utmodelview_signals"
       ]
     }
   ],
@@ -2469,6 +2478,104 @@
       "argsStruct": "UTREEVIEW_SELECTION_CHANGED_ARGS",
       "emit": "direct",
       "since": "1.3.0"
+    },
+    {
+      "name": "dataChanged",
+      "owner": "UStringListModel",
+      "id": 1,
+      "params": [
+        { "name": "top", "type": "int32" },
+        { "name": "bottom", "type": "int32" },
+        { "name": "left", "type": "int32" },
+        { "name": "right", "type": "int32" }
+      ],
+      "argsStruct": "USTRINGLISTMODEL_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "rowsInserted",
+      "owner": "UStringListModel",
+      "id": 2,
+      "params": [
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" },
+        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+      ],
+      "argsStruct": "USTRINGLISTMODEL_ROWS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "rowsRemoved",
+      "owner": "UStringListModel",
+      "id": 3,
+      "params": [
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" },
+        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+      ],
+      "argsStruct": "USTRINGLISTMODEL_ROWS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "modelReset",
+      "owner": "UStringListModel",
+      "id": 4,
+      "params": [],
+      "argsStruct": "USTRINGLISTMODEL_MODEL_RESET_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "dataChanged",
+      "owner": "UStandardItemModel",
+      "id": 1,
+      "params": [
+        { "name": "top", "type": "int32" },
+        { "name": "bottom", "type": "int32" },
+        { "name": "left", "type": "int32" },
+        { "name": "right", "type": "int32" }
+      ],
+      "argsStruct": "USTANDARDITEMMODEL_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "rowsInserted",
+      "owner": "UStandardItemModel",
+      "id": 2,
+      "params": [
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" },
+        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+      ],
+      "argsStruct": "USTANDARDITEMMODEL_ROWS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "rowsRemoved",
+      "owner": "UStandardItemModel",
+      "id": 3,
+      "params": [
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" },
+        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+      ],
+      "argsStruct": "USTANDARDITEMMODEL_ROWS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
+    },
+    {
+      "name": "modelReset",
+      "owner": "UStandardItemModel",
+      "id": 4,
+      "params": [],
+      "argsStruct": "USTANDARDITEMMODEL_MODEL_RESET_ARGS",
+      "emit": "direct",
+      "since": "1.7.0"
     }
   ],
   "properties": [],

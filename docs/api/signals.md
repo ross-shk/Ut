@@ -8,6 +8,14 @@
 |---|---|---|---:|---|---|
 | [utcore](utcore.md) | UObject | destroyed | 1 | `UOBJECT_SIG_DESTROYED` | `UOBJECT_DESTROYED_ARGS` |
 | [utmodelview](utmodelview.md) | UListView | selectionChanged | 1 | `ULISTVIEW_SIG_SELECTION_CHANGED` | `ULISTVIEW_SELECTION_CHANGED_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | dataChanged | 1 | `USTANDARDITEMMODEL_SIG_DATA_CHANGED` | `USTANDARDITEMMODEL_DATA_CHANGED_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | rowsInserted | 2 | `USTANDARDITEMMODEL_SIG_ROWS_INSERTED` | `USTANDARDITEMMODEL_ROWS_INSERTED_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | rowsRemoved | 3 | `USTANDARDITEMMODEL_SIG_ROWS_REMOVED` | `USTANDARDITEMMODEL_ROWS_REMOVED_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | modelReset | 4 | `USTANDARDITEMMODEL_SIG_MODEL_RESET` | `USTANDARDITEMMODEL_MODEL_RESET_ARGS` |
+| [utmodelview](utmodelview.md) | UStringListModel | dataChanged | 1 | `USTRINGLISTMODEL_SIG_DATA_CHANGED` | `USTRINGLISTMODEL_DATA_CHANGED_ARGS` |
+| [utmodelview](utmodelview.md) | UStringListModel | rowsInserted | 2 | `USTRINGLISTMODEL_SIG_ROWS_INSERTED` | `USTRINGLISTMODEL_ROWS_INSERTED_ARGS` |
+| [utmodelview](utmodelview.md) | UStringListModel | rowsRemoved | 3 | `USTRINGLISTMODEL_SIG_ROWS_REMOVED` | `USTRINGLISTMODEL_ROWS_REMOVED_ARGS` |
+| [utmodelview](utmodelview.md) | UStringListModel | modelReset | 4 | `USTRINGLISTMODEL_SIG_MODEL_RESET` | `USTRINGLISTMODEL_MODEL_RESET_ARGS` |
 | [utmodelview](utmodelview.md) | UTableView | selectionChanged | 1 | `UTABLEVIEW_SIG_SELECTION_CHANGED` | `UTABLEVIEW_SELECTION_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UTreeView | selectionChanged | 1 | `UTREEVIEW_SIG_SELECTION_CHANGED` | `UTREEVIEW_SELECTION_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | UAction | triggered | 1 | `UACTION_SIG_TRIGGERED` | `UACTION_TRIGGERED_ARGS` |

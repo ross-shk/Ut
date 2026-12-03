@@ -50,3 +50,18 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `USTRINGLISTMODEL_SORT` sorts string list rows in ascending lexicographic order using insertion sort on the growable `CHAR(256) VARYING` items array.
 - `USTANDARDITEMMODEL_SORT` sorts model rows by a 0-based column index, swapping row elements in the row-major `CHAR(256) VARYING` items array; no-op for out-of-range column or 0/1 rows.
 - Test `t_utmodelview_sort` covers empty/single/multi-row string list sort and standard item model sort by column 0 and column 1, plus out-of-range column no-op.
+
+## Phase 12
+- Model change notification signals added for item models (v1.7.0).
+- `UStringListModel` signals: `dataChanged` (id 1, top/bottom/left/right), `rowsInserted` (id 2, first/last/parent), `rowsRemoved` (id 3, first/last/parent), `modelReset` (id 4, no params).
+- `UStandardItemModel` signals: same set, IDs 1-4, same params.
+- `USTRINGLISTMODEL_SET_DATA` emits dataChanged(row, row, 0, 0).
+- `USTRINGLISTMODEL_INSERT_ROW` emits rowsInserted(row, row, NULL()).
+- `USTRINGLISTMODEL_REMOVE_ROW` emits rowsRemoved(row, row, NULL()).
+- `USTRINGLISTMODEL_CLEAR` emits modelReset with null args.
+- `USTANDARDITEMMODEL_SET_DATA` emits dataChanged(row, row, column, column).
+- `USTANDARDITEMMODEL_INSERT_ROW` emits rowsInserted(row, row, NULL()).
+- `USTANDARDITEMMODEL_REMOVE_ROW` emits rowsRemoved(row, row, NULL()).
+- `USTANDARDITEMMODEL_CLEAR` emits modelReset with null args.
+- `USTANDARDITEMMODEL_SORT` emits modelReset with null args.
+- Test `t_utmodelview_signals` covers all four signal types on both models, verifying emission and parameter values via a SIGNAL_TEST package with static counters shared with callbacks.

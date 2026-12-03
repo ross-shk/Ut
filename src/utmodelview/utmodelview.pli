@@ -242,10 +242,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 ITEMS pointer;
     dcl DP pointer;
     dcl 1 A(*) char(256) varying based(DP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTRINGLISTMODEL_DATA_CHANGED_ARGS;
     if MODEL = null() then return(0);
     if ROW < 0 | ROW >= SL.COUNT then return(0);
     DP = SL.ITEMS;
     A(ROW + 1) = TEXT;
+    allocate ARGS set(AP);
+    ARGS.TOP = ROW;
+    ARGS.BOTTOM = ROW;
+    ARGS.LEFT = 0;
+    ARGS.RIGHT = 0;
+    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, AP);
+    free ARGS;
     return(1);
   end USTRINGLISTMODEL_SET_DATA;
 
@@ -259,6 +268,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if MODEL = null() then return;
     call SL_FREE_ITEMS(MODEL);
     SL.COUNT = 0;
+    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, null());
   end USTRINGLISTMODEL_CLEAR;
 
   USTRINGLISTMODEL_REMOVE_ROW: procedure(MODEL, ROW) returns(fixed bin(31));
@@ -272,6 +282,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl DP pointer;
     dcl I fixed bin(31);
     dcl 1 A(*) char(256) varying based(DP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTRINGLISTMODEL_ROWS_REMOVED_ARGS;
     if MODEL = null() then return(0);
     if ROW < 0 | ROW >= SL.COUNT then return(0);
     DP = SL.ITEMS;
@@ -279,6 +291,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       A(I + 1) = A(I + 2);
     end;
     SL.COUNT = SL.COUNT - 1;
+    allocate ARGS set(AP);
+    ARGS.FIRST = ROW;
+    ARGS.LAST = ROW;
+    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, AP);
+    free ARGS;
     return(1);
   end USTRINGLISTMODEL_REMOVE_ROW;
 
@@ -414,6 +431,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl IDX fixed bin(31);
     dcl 1 NEWA(*) char(256) varying based(NEWDP);
     dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_DATA_CHANGED_ARGS;
     if MODEL = null() then return(0);
     if ROW < 0 | COLUMN < 0 then return(0);
     if ROW >= SM.ROWS | COLUMN >= SM.COLS then do;
@@ -441,6 +460,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     OLDDP = SM.ITEMS;
     IDX = ROW * SM.COLS + COLUMN + 1;
     OLDA(IDX) = TEXT;
+    allocate ARGS set(AP);
+    ARGS.TOP = ROW;
+    ARGS.BOTTOM = ROW;
+    ARGS.LEFT = COLUMN;
+    ARGS.RIGHT = COLUMN;
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, AP);
+    free ARGS;
     return(1);
   end USTANDARDITEMMODEL_SET_DATA;
 
@@ -455,6 +481,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     call SM_FREE_ITEMS(MODEL);
     SM.ROWS = 0;
     SM.COLS = 0;
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, null());
   end USTANDARDITEMMODEL_CLEAR;
 
   /* ---------- model index helpers ---------- */
@@ -1182,6 +1209,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl I fixed bin(31);
     dcl 1 NEWA(*) char(256) varying based(NEWDP);
     dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTRINGLISTMODEL_ROWS_INSERTED_ARGS;
     if MODEL = null() then return(0);
     if ROW < 0 then return(0);
     if ROW > SL.COUNT then ROW = SL.COUNT;
@@ -1208,6 +1237,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     OLDA(ROW + 1) = TEXT;
     SL.COUNT = SL.COUNT + 1;
+    allocate ARGS set(AP);
+    ARGS.FIRST = ROW;
+    ARGS.LAST = ROW;
+    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, AP);
+    free ARGS;
     return(1);
   end USTRINGLISTMODEL_INSERT_ROW;
 
@@ -1227,6 +1261,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl IDX fixed bin(31);
     dcl 1 NEWA(*) char(256) varying based(NEWDP);
     dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_ROWS_INSERTED_ARGS;
     if MODEL = null() then return(0);
     if ROW < 0 | ROW > SM.ROWS then return(0);
     NEWROWS = SM.ROWS + 1;
@@ -1250,6 +1286,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     SM.ITEMS = NEWDP;
     SM.ROWS = NEWROWS;
+    allocate ARGS set(AP);
+    ARGS.FIRST = ROW;
+    ARGS.LAST = ROW;
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, AP);
+    free ARGS;
     return(1);
   end USTANDARDITEMMODEL_INSERT_ROW;
 
@@ -1265,6 +1306,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl R fixed bin(31);
     dcl C fixed bin(31);
     dcl 1 A(*) char(256) varying based(DP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_ROWS_REMOVED_ARGS;
     if MODEL = null() then return(0);
     if ROW < 0 | ROW >= SM.ROWS then return(0);
     if SM.ITEMS = null() then return(0);
@@ -1275,6 +1318,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       end;
     end;
     SM.ROWS = SM.ROWS - 1;
+    allocate ARGS set(AP);
+    ARGS.FIRST = ROW;
+    ARGS.LAST = ROW;
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, AP);
+    free ARGS;
     return(1);
   end USTANDARDITEMMODEL_REMOVE_ROW;
 
@@ -1515,6 +1563,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         J = J - 1;
       end;
     end;
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, null());
   end USTANDARDITEMMODEL_SORT;
 
   /* ---------- tree view (v1.3.0) ---------- */
