@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field.",
   "dependencies": [
     "utcore",
@@ -4058,6 +4058,114 @@
       "semantics": "Returns the number of selected rows through the view's selection model. Returns 0 if the view is null or no selection model exists.",
       "tests": [
         "t_utmodelview_view_selection"
+      ]
+    },
+    {
+      "name": "ULISTVIEW_SET_SELECTION_MODEL",
+      "summary": "Set the selection model on a list view.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "selectionModel",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.25.0",
+      "stability": "stable",
+      "semantics": "Set the selection model on the list view. Returns 1 on success, 0 if the view is null. The view does not take ownership of the selection model; callers manage its lifetime.",
+      "tests": [
+        "t_utmodelview_basic",
+        "t_utmodelview_set_selection_model"
+      ]
+    },
+    {
+      "name": "UTABLEVIEW_SET_SELECTION_MODEL",
+      "summary": "Set the selection model on a table view.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "selectionModel",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.25.0",
+      "stability": "stable",
+      "semantics": "Set the selection model on the table view. Returns 1 on success, 0 if the view is null. The view does not take ownership of the selection model; callers manage its lifetime.",
+      "tests": [
+        "t_utmodelview_basic",
+        "t_utmodelview_set_selection_model"
+      ]
+    },
+    {
+      "name": "UTREEVIEW_SET_SELECTION_MODEL",
+      "summary": "Set the selection model on a tree view.",
+      "params": [
+        {
+          "name": "view",
+          "type": "UWidget*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "selectionModel",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.25.0",
+      "stability": "stable",
+      "semantics": "Set the selection model on the tree view. Returns 1 on success, 0 if the view is null. The view does not take ownership of the selection model; callers manage its lifetime.",
+      "tests": [
+        "t_utmodelview_tree",
+        "t_utmodelview_set_selection_model"
       ]
     }
   ],

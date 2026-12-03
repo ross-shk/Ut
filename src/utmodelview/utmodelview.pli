@@ -717,6 +717,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     return(VR.SELECTION);
   end ULISTVIEW_SELECTION_MODEL;
 
+  ULISTVIEW_SET_SELECTION_MODEL: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl SELECTIONMODEL pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    VR.SELECTION = SELECTIONMODEL;
+    return(1);
+  end ULISTVIEW_SET_SELECTION_MODEL;
+
   /* ---------- table view ---------- */
 
   UTABLEVIEW_NEW: procedure(PARENT) returns(pointer);
@@ -947,6 +964,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
     return(VR.SELECTION);
   end UTABLEVIEW_SELECTION_MODEL;
+
+  UTABLEVIEW_SET_SELECTION_MODEL: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl SELECTIONMODEL pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    VR.SELECTION = SELECTIONMODEL;
+    return(1);
+  end UTABLEVIEW_SET_SELECTION_MODEL;
 
   /* ---------- selection model ---------- */
 
@@ -2747,6 +2781,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
     return(VR.SELECTION);
   end UTREEVIEW_SELECTION_MODEL;
+
+  UTREEVIEW_SET_SELECTION_MODEL: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl SELECTIONMODEL pointer;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    VR.SELECTION = SELECTIONMODEL;
+    return(1);
+  end UTREEVIEW_SET_SELECTION_MODEL;
 
   ULISTVIEW_SELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
