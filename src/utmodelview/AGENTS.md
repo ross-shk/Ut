@@ -181,3 +181,15 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UTREEVIEW_CURRENT_ROW(view)` returns(fixed bin(31)) — same delegation pattern for tree views.
 - All four use FIND_VIEW to locate the view registration record, check VR.SELECTION is non-null, then delegate to the selection model's current row/column getter. This ensures a single source of truth: setting current through the selection model directly (via UITEMSELECTIONMODEL_SET_CURRENT) is visible through the view's getter, and vice versa.
 - Test `t_utmodelview_view_current` covers: list view set/read back/current default/out-of-range/cross-check/null view, table view set/read back current row+column/default/out-of-range/cross-check/null view, tree view set/read back/current default/out-of-range/cross-check/null view — verifying current row/column flows through the view's selection model and back.
+
+## Phase 28
+- View selection delegation added for list/table/tree views (v1.23.0).
+- `ULISTVIEW_SELECT_ROW(view, row)` returns(fixed bin(31)) — adds a row to the view's selection through its selection model. Creates the selection model lazily if null. Returns 1 on success, 0 if the view is null. Emits selectionChanged via the selection model.
+- `ULISTVIEW_DESELECT_ROW(view, row)` returns(fixed bin(31)) — removes a row from the view's selection through its selection model. Returns 1 on success, 0 if the view is null or no selection model exists.
+- `ULISTVIEW_CLEAR_SELECTION(view)` returns void — clears all selected rows through the view's selection model. Creates the selection model lazily if null.
+- `ULISTVIEW_SELECT_ALL(view)` returns(fixed bin(31)) — selects all rows in the model through the view's selection model. Creates the selection model lazily if null. Returns 1 on success, 0 if the view is null.
+- `ULISTVIEW_IS_ROW_SELECTED(view, row)` returns(fixed bin(31)) — returns 1 if the given row is in the view's selection, 0 otherwise. Returns 0 if the view is null or no selection model exists.
+- `ULISTVIEW_SELECTED_COUNT(view)` returns(fixed bin(31)) — returns the number of selected rows. Returns 0 if the view is null or no selection model exists.
+- The same six procedures are added for UTABLEVIEW and UTREEVIEW, following the identical pattern.
+- All use FIND_VIEW to locate the view registration record, then delegate to the corresponding UITEMSELECTIONMODEL_* procedure on VR.SELECTION. Selection-model-modifying operations (SELECT_ROW, DESELECT_ROW, CLEAR_SELECTION, SELECT_ALL) create the selection model lazily if null; query operations (IS_ROW_SELECTED, SELECTED_COUNT) return defaults if no selection model exists.
+- Test `t_utmodelview_view_selection` covers: list/table/tree view select/deselect/clear/selectAll/isRowSelected/selectedCount on string list and standard item models, default state, cross-check (set via selection model directly → read via view getter), null view — verifying selection flows through the view's selection model and back.
