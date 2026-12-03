@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.11.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel.",
+  "version": "1.12.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -2045,6 +2045,43 @@
       "semantics": "Returns the count of selected rows.",
       "tests": [
         "t_utmodelview_selection_management"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_TOGGLE_ROW",
+      "summary": "Toggle the selection state of a row.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Row index to toggle."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.12.0",
+      "stability": "stable",
+      "semantics": "If the given row is selected, removes it from the selection; otherwise adds it. Independent of selection mode. Emits selectionChanged(first=row, last=row).",
+      "tests": [
+        "t_utmodelview_selection_management",
+        "t_utmodelview_toggle_row"
       ]
     },
     {

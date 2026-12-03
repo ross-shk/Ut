@@ -94,3 +94,9 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UItemSelectionModel` signals: `currentRowChanged` (id 3, currentRow), `currentColumnChanged` (id 4, currentColumn).
 - `UITEMSELECTIONMODEL_SET_CURRENT` saves previous row/column, returns early if unchanged, otherwise updates and emits: `currentRowChanged(currentRow)` when row changes, `currentColumnChanged(currentColumn)` when column changes, and `currentChanged(currentRow, currentColumn, previousRow, previousColumn)` (all conditional on actual change).
 - Test `t_utmodelview_current_row_column_changed_signals` covers: both change on first call, no re-emit on identical values, row-only change emits currentRowChanged only, column-only change emits currentColumnChanged only — via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 17
+- `toggleRow` added for `UItemSelectionModel` (v1.12.0).
+- `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_TOGGLE_ROW(selection, row)` — toggles selection state of a row independently of selection mode. Emits selectionChanged(first=row, last=row) on every toggle.
+- Implementation: if row is in SELECTED_ROWS → remove it (deselect); otherwise → add it (grow array if needed). Selection mode is ignored (unlike selectRow which clears others in single mode).
+- Test `t_utmodelview_toggle_row` covers: toggle select (not→selected), toggle deselect (selected→not), multi-row toggle, re-add after removal — verifying both selection state (count/has) and selectionChanged signal emission via a SIGNAL_TEST package with static counters shared with callbacks.

@@ -1243,6 +1243,79 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     return(SEL.SELECTED_COUNT);
   end UITEMSELECTIONMODEL_SELECTED_COUNT;
 
+  UITEMSELECTIONMODEL_TOGGLE_ROW: procedure(SELECTION, ROW);
+    dcl SELECTION pointer;
+    dcl ROW fixed bin(31);
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW2 fixed bin(31),
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31),
+        2 SELECTED_COUNT fixed bin(31),
+        2 SELECTED_CAP fixed bin(31),
+        2 SELECTED_ROWS pointer;
+    dcl DP pointer;
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl NEWCAP fixed bin(31);
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl FOUND fixed bin(31);
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl 1 NEWA(*) fixed bin(31) based(NEWDP);
+    dcl 1 OLDA(*) fixed bin(31) based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
+    if SELECTION = null() then return;
+    /* check if row already selected */
+    DP = SEL.SELECTED_ROWS;
+    FOUND = 0;
+    if DP ^= null() then do;
+      do I = 1 to SEL.SELECTED_COUNT;
+        if A(I) = ROW then do;
+          FOUND = 1;
+          leave;
+        end;
+      end;
+    end;
+    if FOUND = 1 then do;
+      /* deselect: remove from array */
+      do J = I to SEL.SELECTED_COUNT - 1;
+        A(J) = A(J + 1);
+      end;
+      SEL.SELECTED_COUNT = SEL.SELECTED_COUNT - 1;
+    end;
+    else do;
+      /* select: grow if needed */
+      if SEL.SELECTED_COUNT = SEL.SELECTED_CAP then do;
+        if SEL.SELECTED_CAP = 0 then
+          NEWCAP = 4;
+        else
+          NEWCAP = SEL.SELECTED_CAP * 2;
+        allocate NEWA(NEWCAP) set(NEWDP);
+        OLDDP = SEL.SELECTED_ROWS;
+        if OLDDP ^= null() then do;
+          do I = 1 to SEL.SELECTED_COUNT;
+            NEWA(I) = OLDA(I);
+          end;
+          free OLDDP -> OLDA;
+        end;
+        SEL.SELECTED_ROWS = NEWDP;
+        SEL.SELECTED_CAP = NEWCAP;
+        DP = NEWDP;
+      end;
+      DP = SEL.SELECTED_ROWS;
+      A(SEL.SELECTED_COUNT + 1) = ROW;
+      SEL.SELECTED_COUNT = SEL.SELECTED_COUNT + 1;
+    end;
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = ROW;
+    ARGS.LASTROW = ROW;
+    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    free ARGS;
+  end UITEMSELECTIONMODEL_TOGGLE_ROW;
+
   /* ---------- insert / remove (v1.1.0) ---------- */
 
   USTRINGLISTMODEL_INSERT_ROW: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));
