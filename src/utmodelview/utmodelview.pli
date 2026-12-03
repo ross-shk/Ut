@@ -1316,6 +1316,40 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     free ARGS;
   end UITEMSELECTIONMODEL_TOGGLE_ROW;
 
+  UITEMSELECTIONMODEL_SELECTED_INDEXES: procedure(SELECTION) returns(pointer);
+    dcl SELECTION pointer;
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW2 fixed bin(31),
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31),
+        2 SELECTED_COUNT fixed bin(31),
+        2 SELECTED_CAP fixed bin(31),
+        2 SELECTED_ROWS pointer;
+    dcl DP pointer;
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl RESULT pointer;
+    dcl 1 R(*) pointer based(RESULT);
+    dcl IDXP pointer;
+    dcl 1 IDX based(IDXP) like UMODELINDEX;
+    dcl I fixed bin(31);
+    if SELECTION = null() then return(null());
+    DP = SEL.SELECTED_ROWS;
+    if DP = null() then return(null());
+    if SEL.SELECTED_COUNT = 0 then return(null());
+    allocate R(SEL.SELECTED_COUNT + 1) set(RESULT);
+    do I = 1 to SEL.SELECTED_COUNT;
+      allocate IDX set(IDXP);
+      IDX.ROW = A(I);
+      IDX.COLUMN = 0;
+      IDX.INTERNAL = null();
+      R(I) = IDXP;
+    end;
+    R(SEL.SELECTED_COUNT + 1) = null();
+    return(RESULT);
+  end UITEMSELECTIONMODEL_SELECTED_INDEXES;
+
   /* ---------- insert / remove (v1.1.0) ---------- */
 
   USTRINGLISTMODEL_INSERT_ROW: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));

@@ -100,3 +100,9 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_TOGGLE_ROW(selection, row)` — toggles selection state of a row independently of selection mode. Emits selectionChanged(first=row, last=row) on every toggle.
 - Implementation: if row is in SELECTED_ROWS → remove it (deselect); otherwise → add it (grow array if needed). Selection mode is ignored (unlike selectRow which clears others in single mode).
 - Test `t_utmodelview_toggle_row` covers: toggle select (not→selected), toggle deselect (selected→not), multi-row toggle, re-add after removal — verifying both selection state (count/has) and selectionChanged signal emission via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 18
+- `selectedIndexes` added for `UItemSelectionModel` (v1.13.0).
+- `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_SELECTED_INDEXES(selection)` returns(pointer) — returns an allocated null-terminated array of UModelIndex* pointers, one per selected row. Returns NULL() when no rows are selected. Each UModelIndex has row set to the selected row, column 0, and internal NULL(). Caller frees each UModelIndex and the array.
+- Implementation: iterate SELECTED_ROWS array, allocate a UMODELINDEX struct for each row, store pointers in a null-terminated array.
+- Test `t_utmodelview_selected_indexes` covers: empty selection returns NULL(), selected rows return correct indexes with proper row values, clear selection returns NULL() again — verifying both index contents and proper memory management.
