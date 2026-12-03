@@ -687,22 +687,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
     dcl M pointer;
-    dcl T char(256) varying;
-    dcl 1 SL based(M),
-        2 TAG fixed bin(31),
-        2 COUNT fixed bin(31),
-        2 CAPACITY fixed bin(31),
-        2 ITEMS pointer;
-    dcl DP pointer;
-    dcl 1 A(*) char(256) varying based(DP);
     VP = FIND_VIEW(VIEW);
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
     if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      if ROW < 0 | ROW >= SL.COUNT then return('');
-      DP = SL.ITEMS;
-      return(A(ROW + 1));
+      return(USTRINGLISTMODEL_DATA(M, ROW));
     end;
     if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
       return(USTANDARDITEMMODEL_DATA(M, ROW, 0));
@@ -922,36 +912,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
     dcl M pointer;
-    dcl 1 SM based(M),
-        2 TAG fixed bin(31),
-        2 ROWS fixed bin(31),
-        2 COLS fixed bin(31),
-        2 ITEMS pointer;
-    dcl 1 SL based(M),
-        2 TAG2 fixed bin(31),
-        2 COUNT fixed bin(31),
-        2 CAPACITY fixed bin(31),
-        2 ITEMS2 pointer;
-    dcl DP pointer;
-    dcl IDX fixed bin(31);
-    dcl 1 A(*) char(256) varying based(DP);
     VP = FIND_VIEW(VIEW);
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
     if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      if ROW < 0 | ROW >= SM.ROWS then return('');
-      if COLUMN < 0 | COLUMN >= SM.COLS then return('');
-      if SM.ITEMS = null() then return('');
-      IDX = ROW * SM.COLS + COLUMN + 1;
-      DP = SM.ITEMS;
-      return(A(IDX));
+      return(USTANDARDITEMMODEL_DATA(M, ROW, COLUMN));
     end;
     if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
       if COLUMN ^= 0 then return('');
-      if ROW < 0 | ROW >= SL.COUNT then return('');
-      DP = SL.ITEMS2;
-      return(A(ROW + 1));
+      return(USTRINGLISTMODEL_DATA(M, ROW));
     end;
     return('');
   end UTABLEVIEW_DATA;
@@ -2743,21 +2713,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
     dcl M pointer;
-    dcl 1 SL based(M),
-        2 TAG fixed bin(31),
-        2 COUNT fixed bin(31),
-        2 CAPACITY fixed bin(31),
-        2 ITEMS pointer;
-    dcl DP pointer;
-    dcl 1 A(*) char(256) varying based(DP);
     VP = FIND_VIEW(VIEW);
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
     if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      if ROW < 0 | ROW >= SL.COUNT then return('');
-      DP = SL.ITEMS;
-      return(A(ROW + 1));
+      return(USTRINGLISTMODEL_DATA(M, ROW));
     end;
     if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
       return(USTANDARDITEMMODEL_DATA(M, ROW, 0));

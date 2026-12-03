@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.20.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData.",
+  "version": "1.21.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -979,9 +979,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Return the data for a row.",
+      "semantics": "Return the data for a row, delegating to the model's data() method.",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_view_data"
       ]
     },
     {
@@ -1336,9 +1337,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Return the data for a cell.",
+      "semantics": "Return the data for a cell, delegating to the model's data() method.",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_view_data"
       ]
     },
     {
@@ -1623,9 +1625,10 @@
       ],
       "since": "1.3.0",
       "stability": "stable",
-      "semantics": "Return the data for a row.",
+      "semantics": "Return the data for a row, delegating to the model's data() method.",
       "tests": [
-        "t_utmodelview_tree"
+        "t_utmodelview_tree",
+        "t_utmodelview_view_data"
       ]
     },
     {
