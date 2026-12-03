@@ -2422,6 +2422,176 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     return(0);
   end UTABLEVIEW_REMOVE_COLUMN;
 
+  /* ---------- view header data (v1.20.0) ---------- */
+
+  ULISTVIEW_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
+    dcl VIEW pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return('');
+    M = VR.MODEL;
+    if M = null() then return('');
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      return(USTRINGLISTMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      return(USTANDARDITEMMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    end;
+    return('');
+  end ULISTVIEW_HEADER_DATA;
+
+  ULISTVIEW_SET_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      RC = USTRINGLISTMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+      return(RC);
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      RC = USTANDARDITEMMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+      return(RC);
+    end;
+    return(0);
+  end ULISTVIEW_SET_HEADER_DATA;
+
+  UTABLEVIEW_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
+    dcl VIEW pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return('');
+    M = VR.MODEL;
+    if M = null() then return('');
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      return(USTRINGLISTMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      return(USTANDARDITEMMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    end;
+    return('');
+  end UTABLEVIEW_HEADER_DATA;
+
+  UTABLEVIEW_SET_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      RC = USTRINGLISTMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+      return(RC);
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      RC = USTANDARDITEMMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+      return(RC);
+    end;
+    return(0);
+  end UTABLEVIEW_SET_HEADER_DATA;
+
+  UTREEVIEW_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
+    dcl VIEW pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return('');
+    M = VR.MODEL;
+    if M = null() then return('');
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      return(USTRINGLISTMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      return(USTANDARDITEMMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    end;
+    return('');
+  end UTREEVIEW_HEADER_DATA;
+
+  UTREEVIEW_SET_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl SECTION fixed bin(31);
+    dcl ORIENTATION fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      RC = USTRINGLISTMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+      return(RC);
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      RC = USTANDARDITEMMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+      return(RC);
+    end;
+    return(0);
+  end UTREEVIEW_SET_HEADER_DATA;
+
   /* ---------- tree view (v1.3.0) ---------- */
 
   UTREEVIEW_NEW: procedure(PARENT) returns(pointer);
