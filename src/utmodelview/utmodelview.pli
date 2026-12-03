@@ -3511,7 +3511,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31),
-        2 MAP_CAP fixed bin(31);
+        2 MAP_CAP fixed bin(31),
+        2 SORT_COLUMN fixed bin(31),
+        2 SORT_ORDER fixed bin(31);
     dcl SRC pointer;
     dcl RCNT fixed bin(31);
     dcl I fixed bin(31);
@@ -3571,6 +3573,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       end;
     end;
     P.MAP_COUNT = J;
+    /* Sort the mapped rows if a sort column is set */
+    if P.SORT_COLUMN >= 0 then
+      call PM_SORT_MAP(M);
   end PM_REBUILD;
 
   USORTFILTERPROXYMODEL_NEW: procedure() returns(pointer);
@@ -3582,7 +3587,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31),
-        2 MAP_CAP fixed bin(31);
+        2 MAP_CAP fixed bin(31),
+        2 SORT_COLUMN fixed bin(31),
+        2 SORT_ORDER fixed bin(31);
     allocate P set(H);
     P.TAG = UOBJ_TAG_SORTFILTERPROXYMODEL;
     P.SOURCE = null();
@@ -3591,6 +3598,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     P.MAP = null();
     P.MAP_COUNT = 0;
     P.MAP_CAP = 0;
+    P.SORT_COLUMN = -1;
+    P.SORT_ORDER = USORT_ASCENDING;
     return(H);
   end USORTFILTERPROXYMODEL_NEW;
 
@@ -3603,7 +3612,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31),
-        2 MAP_CAP fixed bin(31);
+        2 MAP_CAP fixed bin(31),
+        2 SORT_COLUMN fixed bin(31),
+        2 SORT_ORDER fixed bin(31);
     if MODEL = null() then return;
     call PM_FREE_MAP(MODEL);
     free P;
@@ -3619,7 +3630,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31),
-        2 MAP_CAP fixed bin(31);
+        2 MAP_CAP fixed bin(31),
+        2 SORT_COLUMN fixed bin(31),
+        2 SORT_ORDER fixed bin(31);
     dcl AP pointer;
     dcl 1 ARGS based(AP);
     if MODEL = null() then return(0);
@@ -3730,6 +3743,131 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
     free ARGS;
   end USORTFILTERPROXYMODEL_INVALIDATE;
+
+  /* ---------- proxy sort helpers ---------- */
+
+  PM_SOURCE_DATA: procedure(SRC, ROW, COLUMN) returns(char(*) varying);
+    dcl SRC pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl 1 AM based(SRC), 2 STAG fixed bin(31);
+    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
+      return(USTRINGLISTMODEL_DATA(SRC, ROW));
+    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_DATA(SRC, ROW, COLUMN));
+    return('');
+  end PM_SOURCE_DATA;
+
+  PM_SORT_MAP: procedure(M);
+    dcl M pointer;
+    dcl 1 P based(M),
+        2 SOURCE pointer,
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 SORT_COLUMN fixed bin(31),
+        2 SORT_ORDER fixed bin(31);
+    dcl SRC pointer;
+    dcl 1 AM based(SRC), 2 STAG fixed bin(31);
+    dcl DP pointer;
+    dcl 1 MAPA(*) fixed bin(31) based(DP);
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl TEMP fixed bin(31);
+    dcl LVAL char(256) varying;
+    dcl RVAL char(256) varying;
+    dcl SWAP fixed bin(31);
+    if M = null() then return;
+    SRC = P.SOURCE;
+    if SRC = null() then return;
+    if P.SORT_COLUMN < 0 then return;
+    if P.MAP_COUNT <= 1 then return;
+    DP = P.MAP;
+    if DP = null() then return;
+    /* Column validation by source model type */
+    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then do;
+      if P.SORT_COLUMN >= 1 then return;
+    end;
+    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then do;
+      if P.SORT_COLUMN >= USTANDARDITEMMODEL_COLUMN_COUNT(SRC) then return;
+    end;
+    else return;
+    do I = 2 to P.MAP_COUNT;
+      TEMP = MAPA(I);
+      J = I - 1;
+      do while (J >= 1);
+        LVAL = PM_SOURCE_DATA(SRC, MAPA(J), P.SORT_COLUMN);
+        RVAL = PM_SOURCE_DATA(SRC, TEMP, P.SORT_COLUMN);
+        SWAP = 0;
+        if P.SORT_ORDER = USORT_ASCENDING then do;
+          if LVAL > RVAL then SWAP = 1;
+        end;
+        else do;
+          if LVAL < RVAL then SWAP = 1;
+        end;
+        if SWAP = 0 then leave;
+        MAPA(J + 1) = MAPA(J);
+        J = J - 1;
+      end;
+      MAPA(J + 1) = TEMP;
+    end;
+  end PM_SORT_MAP;
+
+  USORTFILTERPROXYMODEL_SET_SORT: procedure(MODEL, COLUMN, ORDER) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl COLUMN fixed bin(31);
+    dcl ORDER fixed bin(31);
+    dcl 1 P based(MODEL),
+        2 SOURCE pointer,
+        2 SORT_COLUMN fixed bin(31),
+        2 SORT_ORDER fixed bin(31);
+    dcl SRC pointer;
+    dcl 1 AM based(SRC), 2 STAG fixed bin(31);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP);
+    if MODEL = null() then return(0);
+    SRC = P.SOURCE;
+    if COLUMN < 0 then do;
+      P.SORT_COLUMN = -1;
+      P.SORT_ORDER = USORT_ASCENDING;
+      call PM_REBUILD(MODEL);
+      allocate ARGS set(AP);
+      call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+      free ARGS;
+      return(1);
+    end;
+    /* COLUMN >= 0: validate against source model */
+    if SRC = null() then return(1);
+    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then do;
+      if COLUMN >= 1 then return(1);
+    end;
+    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then do;
+      if COLUMN >= USTANDARDITEMMODEL_COLUMN_COUNT(SRC) then return(1);
+    end;
+    else return(1);
+    P.SORT_COLUMN = COLUMN;
+    P.SORT_ORDER = ORDER;
+    call PM_REBUILD(MODEL);
+    allocate ARGS set(AP);
+    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    free ARGS;
+    return(1);
+  end USORTFILTERPROXYMODEL_SET_SORT;
+
+  USORTFILTERPROXYMODEL_SORT_COLUMN: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 SORT_COLUMN fixed bin(31);
+    if MODEL = null() then return(-1);
+    return(P.SORT_COLUMN);
+  end USORTFILTERPROXYMODEL_SORT_COLUMN;
+
+  USORTFILTERPROXYMODEL_SORT_ORDER: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 SORT_ORDER fixed bin(31);
+    if MODEL = null() then return(USORT_ASCENDING);
+    return(P.SORT_ORDER);
+  end USORTFILTERPROXYMODEL_SORT_ORDER;
 
   /* ---------- proxy signal callbacks ---------- */
 

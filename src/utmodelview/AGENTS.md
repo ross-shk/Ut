@@ -235,3 +235,15 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - Filter matching is case-sensitive substring matching by default; `USORT_FILTER_CASE_SENSITIVE` (0) and `USORT_FILTER_CASE_INSENSITIVE` (1) constants added.
 - Signal proxying: when the source model emits `dataChanged`, `rowsInserted`, `rowsRemoved`, or `modelReset`, the proxy rebuilds its mapping and re-emits the corresponding proxy-level signal with proxy row indices mapped from source row indices.
 - Test `t_utmodelview_sort_filter_proxy` covers: create/no source (row/column count 0), set string list source (row count, column count, data 1:1 mapping), filter rows by substring pattern, dataChanged/rowsInserted/rowsRemoved/modelReset signal proxying with correct parameter values, standard item model source (multi-column data), filter on standard item model column 0, invalidate and rebuild — verifying the proxy correctly filters and proxies model signals.
+
+## Phase 33
+- Sorting support added to `USortFilterProxyModel` (v1.28.0). The proxy model now reorders its mapped rows by source data at a configurable sort column, in addition to the existing filter.
+- `USORTFILTERPROXYMODEL_SET_SORT(model, column, order)` returns(fixed bin(31)) — sets the sort column and order. Column -1 disables sorting. Column >= 0 is validated against the source model's column count; out-of-range columns are a no-op. Rebuilds the mapping (filter + sort) and emits modelReset. Returns 1 on success, 0 if the proxy is null.
+- `USORTFILTERPROXYMODEL_SORT_COLUMN(model)` returns(fixed bin(31)) — returns the sort column, or -1 if sorting is disabled. Returns -1 if the proxy is null.
+- `USORTFILTERPROXYMODEL_SORT_ORDER(model)` returns(fixed bin(31)) — returns the current sort order (`USORT_ASCENDING` or `USORT_DESCENDING`). Returns `USORT_ASCENDING` if the proxy is null.
+- `USORT_ASCENDING` (0) and `USORT_DESCENDING` (1) constants added.
+- Proxy struct extended with `SORT_COLUMN` and `SORT_ORDER` fields; initialized to -1 and `USORT_ASCENDING` respectively in `USORTFILTERPROXYMODEL_NEW`.
+- `PM_REBUILD` calls `PM_SORT_MAP` after building the filter map when `SORT_COLUMN >= 0`. Sort validation rejects out-of-range columns per source model type (string list: only column 0; standard item model: columns 0..columnCount-1).
+- `PM_SORT_MAP` sorts the proxy→source row mapping array using insertion sort (consistent with Phase 11 model sorting), comparing source data at the sort column via `PM_SOURCE_DATA` helper (dispatches on model tag). Ascending swaps when left > right; descending swaps when left < right.
+- Sorting and filtering compose: `SET_FILTER_REGEXP` followed by `SET_SORT` yields filtered-then-sorted rows.
+- Test `t_utmodelview_sort_filter_proxy_sort` covers: default sort state (column -1, order ascending), sort string list ascending/descending, sort column out-of-range no-op (no modelReset, column stays -1), sort standard item model by column 0 and column 1, sort combined with filter, null proxy defaults, sort emits modelReset — verifying the proxy correctly sorts mapped rows and emits modelReset on sort changes.
