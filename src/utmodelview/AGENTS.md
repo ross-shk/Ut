@@ -36,3 +36,11 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UITEMSELECTIONMODEL_SET_SELECTION_MODE`, `UITEMSELECTIONMODEL_SELECTION_MODE` implemented.
 - `UItemSelectionModel` struct extended with `SELECTION_MODE` field; `UITEMSELECTIONMODEL_NEW` initializes it to `USELECTION_SINGLE`.
 - Test `t_utmodelview_selection_mode` covers default mode, set/get single/multi/extended.
+
+## Phase 10
+- Selection management added for `UItemSelectionModel` (v1.5.0).
+- `UItemSelectionModel` struct extended with `SELECTED_COUNT`, `SELECTED_CAP`, `SELECTED_ROWS` fields; `UITEMSELECTIONMODEL_NEW` initializes them, `UITEMSELECTIONMODEL_DELETE` frees `SELECTED_ROWS`.
+- `UITEMSELECTIONMODEL_SELECT_ROW`, `UITEMSELECTIONMODEL_DESELECT_ROW`, `UITEMSELECTIONMODEL_CLEAR_SELECTION`, `UITEMSELECTIONMODEL_HAS_SELECTION`, `UITEMSELECTIONMODEL_SELECTED_COUNT` implemented.
+- In `USELECTION_SINGLE` mode, selecting a row clears the existing selection first.
+- Selected rows stored in a growable `FIXED BIN(31)` based array (capacity 4, doubling).
+- Test `t_utmodelview_selection_management` covers select/deselect/clear/has/count in multi and single modes.
