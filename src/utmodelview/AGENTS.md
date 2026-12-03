@@ -218,3 +218,20 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UTREEVIEW_SIG_DATA_CHANGED` (id 2), `UTREEVIEW_SIG_ROWS_INSERTED` (id 3), `UTREEVIEW_SIG_ROWS_REMOVED` (id 4), `UTREEVIEW_SIG_MODEL_RESET` (id 5) added to UTreeView.
 - All three SET_MODEL procedures check the model tag via UOBJECT_TAG dispatch to connect to the correct signal IDs (USTRINGLISTMODEL_* vs USTANDARDITEMMODEL_*).
 - Test `t_utmodelview_view_signals` covers: list view signals (dataChanged via setData, rowsInserted via insertRow, rowsRemoved via removeRow, modelReset via model clear), table view signals (all list view signals plus columnsInserted via insertColumn, columnsRemoved via removeColumn, headerDataChanged via setHeaderData), tree view signals (same as list view) — verifying view signals fire when the underlying model emits them.
+
+## Phase 32
+- `USortFilterProxyModel` proxy model added between source models and views (v1.27.0).
+- `USortFilterProxyModel` handle type added (tag 47, destructor `USORTFILTERPROXYMODEL_DELETE`, parentOwned: false). Wraps a source model (`UStringListModel` or `UStandardItemModel`) and presents a filtered subset of its rows.
+- `USORTFILTERPROXYMODEL_NEW()` returns(handle, nullable=true) — creates a proxy with no source model and no filter.
+- `USORTFILTERPROXYMODEL_DELETE(model)` — deletes the proxy and its mapping state; the source model is not deleted.
+- `USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(model, sourceModel)` returns(fixed bin(31)) — sets the source model, connects to its change notification signals internally, rebuilds the row mapping, and emits modelReset. Returns 1 on success, 0 if the proxy is null. Switching sources disconnects from the old source.
+- `USORTFILTERPROXYMODEL_SOURCE_MODEL(model)` returns(pointer) — returns the source model pointer, or NULL() if none set.
+- `USORTFILTERPROXYMODEL_ROW_COUNT(model)` returns(fixed bin(31)) — returns the number of source rows matching the current filter.
+- `USORTFILTERPROXYMODEL_COLUMN_COUNT(model)` returns(fixed bin(31)) — returns the source model's column count (1 for string list models).
+- `USORTFILTERPROXYMODEL_DATA(model, row, column)` returns(char(*) varying) — returns data at proxy row/column by mapping the proxy row through the filter to a source row, then delegating to the source model's data().
+- `USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(model, pattern)` — sets the filter substring pattern (empty matches all rows), rebuilds the mapping.
+- `USORTFILTERPROXYMODEL_FILTER_REGEXP(model)` returns(char(*) varying) — returns the current filter pattern.
+- `USORTFILTERPROXYMODEL_INVALIDATE(model)` — rebuilds the row mapping by re-evaluating every source row against the filter, emits modelReset.
+- Filter matching is case-sensitive substring matching by default; `USORT_FILTER_CASE_SENSITIVE` (0) and `USORT_FILTER_CASE_INSENSITIVE` (1) constants added.
+- Signal proxying: when the source model emits `dataChanged`, `rowsInserted`, `rowsRemoved`, or `modelReset`, the proxy rebuilds its mapping and re-emits the corresponding proxy-level signal with proxy row indices mapped from source row indices.
+- Test `t_utmodelview_sort_filter_proxy` covers: create/no source (row/column count 0), set string list source (row count, column count, data 1:1 mapping), filter rows by substring pattern, dataChanged/rowsInserted/rowsRemoved/modelReset signal proxying with correct parameter values, standard item model source (multi-column data), filter on standard item model column 0, invalidate and rebuild — verifying the proxy correctly filters and proxies model signals.

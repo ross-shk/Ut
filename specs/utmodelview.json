@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.26.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field. v1.26.0 adds view signals: views emit dataChanged, rowsInserted, rowsRemoved, modelReset (and columnsInserted, columnsRemoved, headerDataChanged for table views) when the underlying model emits them, by connecting to model signals in setModel.",
+  "version": "1.27.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field. v1.26.0 adds view signals: views emit dataChanged, rowsInserted, rowsRemoved, modelReset (and columnsInserted, columnsRemoved, headerDataChanged for table views) when the underlying model emits them, by connecting to model signals in setModel. v1.27.0 adds USortFilterProxyModel: a proxy model between source models and views that filters rows by a string pattern and proxies model change signals with proxy index mapping.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -96,6 +96,15 @@
       "parentOwned": false,
       "description": "Selection model.",
       "since": "0.1.0"
+    },
+    {
+      "name": "USortFilterProxyModel",
+      "kind": "handle",
+      "tag": 47,
+      "destructor": "USORTFILTERPROXYMODEL_DELETE",
+      "parentOwned": false,
+      "description": "Sort/filter proxy model that wraps a source model.",
+      "since": "1.27.0"
     }
   ],
   "procedures": [
@@ -4167,6 +4176,322 @@
         "t_utmodelview_tree",
         "t_utmodelview_set_selection_model"
       ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_NEW",
+      "summary": "Create a sort/filter proxy model.",
+      "params": [],
+      "returns": {
+        "type": "USortFilterProxyModel*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Create a sort/filter proxy model with no source model and no filter.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_DELETE",
+      "summary": "Delete a sort/filter proxy model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Delete a sort/filter proxy model and its filter/mapping state. The source model is not deleted.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_SET_SOURCE_MODEL",
+      "summary": "Set the source model; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "sourceModel",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "1 on success."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Sets the source model and connects to its change notification signals internally. Returns 1 on success, 0 if the proxy model is null. The source model is not taken ownership of; callers manage its lifetime.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_SOURCE_MODEL",
+      "summary": "Return the source model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Returns the source model pointer, or NULL() if none is set.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_ROW_COUNT",
+      "summary": "Return the number of rows matching the filter.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Returns the number of source rows that match the current filter. Returns 0 if the proxy model is null or no source model is set.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_COLUMN_COUNT",
+      "summary": "Return the number of columns from the source model.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Returns the column count of the source model. Returns 0 if the proxy model is null or no source model is set.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_DATA",
+      "summary": "Return the data for a proxy row and column.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "row",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Returns the data at the given proxy row and column by mapping through the filter. Returns an empty string if the proxy model is null, no source model is set, or the row/column is out of range.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_SET_FILTER_REGEXP",
+      "summary": "Set the filter pattern; invalidate and rebuild mapping.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "pattern",
+          "type": "string",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Sets the filter regular expression pattern. An empty pattern matches all rows. Invalidates and rebuilds the row mapping.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_FILTER_REGEXP",
+      "summary": "Return the current filter pattern.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "nullable": false,
+        "ownership": "owned"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Returns the current filter regular expression pattern, or an empty string if none is set.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_INVALIDATE",
+      "summary": "Rebuild the row mapping from the source model and filter.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.27.0",
+      "stability": "stable",
+      "semantics": "Rebuilds the proxy row mapping by re-evaluating every source row against the filter. Emits modelReset.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy"
+      ]
     }
   ],
   "signals": [
@@ -4864,6 +5189,89 @@
       "argsStruct": "UITEMSELECTIONMODEL_CURRENT_COLUMN_CHANGED_ARGS",
       "emit": "direct",
       "since": "1.11.0"
+    },
+    {
+      "name": "dataChanged",
+      "owner": "USortFilterProxyModel",
+      "id": 1,
+      "params": [
+        {
+          "name": "top",
+          "type": "int32"
+        },
+        {
+          "name": "bottom",
+          "type": "int32"
+        },
+        {
+          "name": "left",
+          "type": "int32"
+        },
+        {
+          "name": "right",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "USORTFILTERPROXYMODEL_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.27.0"
+    },
+    {
+      "name": "rowsInserted",
+      "owner": "USortFilterProxyModel",
+      "id": 2,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "USORTFILTERPROXYMODEL_ROWS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.27.0"
+    },
+    {
+      "name": "rowsRemoved",
+      "owner": "USortFilterProxyModel",
+      "id": 3,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "USORTFILTERPROXYMODEL_ROWS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.27.0"
+    },
+    {
+      "name": "modelReset",
+      "owner": "USortFilterProxyModel",
+      "id": 4,
+      "params": [],
+      "argsStruct": "USORTFILTERPROXYMODEL_MODEL_RESET_ARGS",
+      "emit": "direct",
+      "since": "1.27.0"
     }
   ],
   "properties": [],
@@ -4902,6 +5310,20 @@
       "value": 2,
       "description": "Extended selection mode.",
       "since": "1.4.0"
+    },
+    {
+      "name": "USORT_FILTER_CASE_SENSITIVE",
+      "type": "int32",
+      "value": 0,
+      "description": "Case-sensitive filter matching.",
+      "since": "1.27.0"
+    },
+    {
+      "name": "USORT_FILTER_CASE_INSENSITIVE",
+      "type": "int32",
+      "value": 1,
+      "description": "Case-insensitive filter matching.",
+      "since": "1.27.0"
     }
   ],
   "events": []

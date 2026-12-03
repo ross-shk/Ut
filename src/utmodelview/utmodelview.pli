@@ -30,7 +30,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     UITEMSELECTIONMODEL_CLEAR_SELECTION, UITEMSELECTIONMODEL_HAS_SELECTION,
     UITEMSELECTIONMODEL_SELECTED_COUNT, UITEMSELECTIONMODEL_SELECT_ALL,
     UITEMSELECTIONMODEL_IS_ROW_SELECTED, UITEMSELECTIONMODEL_SELECT_ROWS,
-    UITEMSELECTIONMODEL_DESELECT_ROWS);
+    UITEMSELECTIONMODEL_DESELECT_ROWS,
+    USORTFILTERPROXYMODEL_NEW, USORTFILTERPROXYMODEL_DELETE,
+    USORTFILTERPROXYMODEL_SET_SOURCE_MODEL, USORTFILTERPROXYMODEL_SOURCE_MODEL,
+    USORTFILTERPROXYMODEL_ROW_COUNT, USORTFILTERPROXYMODEL_COLUMN_COUNT,
+    USORTFILTERPROXYMODEL_DATA, USORTFILTERPROXYMODEL_SET_FILTER_REGEXP,
+    USORTFILTERPROXYMODEL_FILTER_REGEXP, USORTFILTERPROXYMODEL_INVALIDATE);
 
   %XINCLUDE 'gen_utmodelview_ids.inc';
   %XINCLUDE 'gen_utmodelview_types.inc';
@@ -3460,5 +3465,433 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl A pointer;
     call UOBJECT_EMIT(R, UTREEVIEW_SIG_MODEL_RESET, null());
   end CB_TREE_MODEL_RESET;
+
+  /* ---------- sort/filter proxy model ---------- */
+
+  PM_FREE_MAP: procedure(M);
+    dcl M pointer;
+    dcl 1 P based(M),
+        2 MAP pointer;
+    dcl MP pointer;
+    dcl 1 MA(*) fixed bin(31) based(MP);
+    if P.MAP ^= null() then do;
+      MP = P.MAP;
+      free MP -> MA;
+      P.MAP = null();
+    end;
+  end PM_FREE_MAP;
+
+  PM_MATCHES_FILTER: procedure(FILTER_STR, CASE_SENS, TEXT) returns(fixed bin(31));
+    dcl FILTER_STR char(256) varying;
+    dcl CASE_SENS fixed bin(31);
+    dcl TEXT char(256) varying;
+    dcl HAY fixed bin(31);
+    dcl NEEDLE fixed bin(31);
+    dcl FILTER_U char(256) varying;
+    dcl TEXT_U char(256) varying;
+    if FILTER_STR = '' then return(1);
+    if CASE_SENS = 0 then do;
+      HAY = INDEX(TEXT, FILTER_STR);
+    end;
+    else do;
+      FILTER_U = TRANSLATE(FILTER_STR, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
+      TEXT_U = TRANSLATE(TEXT, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
+      HAY = INDEX(TEXT_U, FILTER_U);
+    end;
+    if HAY > 0 then return(1);
+    return(0);
+  end PM_MATCHES_FILTER;
+
+  PM_REBUILD: procedure(M);
+    dcl M pointer;
+    dcl 1 P based(M),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31);
+    dcl SRC pointer;
+    dcl RCNT fixed bin(31);
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl NEWCAP fixed bin(31);
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl 1 NEWA(*) fixed bin(31) based(NEWDP);
+    dcl 1 OLDA(*) fixed bin(31) based(OLDDP);
+    dcl TXT char(256) varying;
+    if M = null() then return;
+    SRC = P.SOURCE;
+    if SRC = null() then do;
+      P.MAP_COUNT = 0;
+      return;
+    end;
+    /* Determine source model type and row count */
+    dcl 1 AM based(SRC), 2 STAG fixed bin(31);
+    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
+      RCNT = USTRINGLISTMODEL_ROW_COUNT(SRC);
+    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
+      RCNT = USTANDARDITEMMODEL_ROW_COUNT(SRC);
+    else
+      RCNT = 0;
+    /* Grow map array if needed */
+    if P.MAP_CAP = 0 then
+      NEWCAP = 4;
+    else if P.MAP_COUNT > P.MAP_CAP then
+      NEWCAP = P.MAP_CAP * 2;
+    else
+      NEWCAP = 0;
+    if NEWCAP > 0 then do;
+      allocate NEWA(NEWCAP) set(NEWDP);
+      OLDDP = P.MAP;
+      J = 0;
+      do I = 1 to P.MAP_COUNT;
+        NEWA(I) = OLDA(I);
+      end;
+      if OLDDP ^= null() then
+        free OLDDP -> OLDA;
+      P.MAP = NEWDP;
+      P.MAP_CAP = NEWCAP;
+    end;
+    /* Rebuild mapping */
+    NEWDP = P.MAP;
+    J = 0;
+    do I = 0 to RCNT - 1;
+      if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
+        TXT = USTRINGLISTMODEL_DATA(SRC, I);
+      else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
+        TXT = USTANDARDITEMMODEL_DATA(SRC, I, 0);
+      else
+        TXT = '';
+      if PM_MATCHES_FILTER(P.FILTER, P.CASE_SENS, TXT) = 1 then do;
+        J = J + 1;
+        NEWDP -> NEWA(J) = I;
+      end;
+    end;
+    P.MAP_COUNT = J;
+  end PM_REBUILD;
+
+  USORTFILTERPROXYMODEL_NEW: procedure() returns(pointer);
+    dcl H pointer;
+    dcl 1 P based(H),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31);
+    allocate P set(H);
+    P.TAG = UOBJ_TAG_SORTFILTERPROXYMODEL;
+    P.SOURCE = null();
+    P.FILTER = '';
+    P.CASE_SENS = USORT_FILTER_CASE_SENSITIVE;
+    P.MAP = null();
+    P.MAP_COUNT = 0;
+    P.MAP_CAP = 0;
+    return(H);
+  end USORTFILTERPROXYMODEL_NEW;
+
+  USORTFILTERPROXYMODEL_DELETE: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31);
+    if MODEL = null() then return;
+    call PM_FREE_MAP(MODEL);
+    free P;
+  end USORTFILTERPROXYMODEL_DELETE;
+
+  USORTFILTERPROXYMODEL_SET_SOURCE_MODEL: procedure(MODEL, SOURCEMODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl SOURCEMODEL pointer;
+    dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP);
+    if MODEL = null() then return(0);
+    /* Disconnect from old source */
+    if P.SOURCE ^= null() then do;
+      call UOBJECT_DISCONNECT(P.SOURCE, 0, MODEL);
+    end;
+    P.SOURCE = SOURCEMODEL;
+    /* Connect to new source */
+    if P.SOURCE ^= null() then do;
+      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_DATA_CHANGED, MODEL, CB_PM_DATA_CHANGED);
+      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_ROWS_INSERTED, MODEL, CB_PM_ROWS_INSERTED);
+      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_ROWS_REMOVED, MODEL, CB_PM_ROWS_REMOVED);
+      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_MODEL_RESET, MODEL, CB_PM_MODEL_RESET);
+    end;
+    /* Rebuild mapping */
+    call PM_REBUILD(MODEL);
+    /* Emit modelReset */
+    allocate ARGS set(AP);
+    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    free ARGS;
+    return(1);
+  end USORTFILTERPROXYMODEL_SET_SOURCE_MODEL;
+
+  USORTFILTERPROXYMODEL_SOURCE_MODEL: procedure(MODEL) returns(pointer);
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 SOURCE pointer;
+    if MODEL = null() then return(null());
+    return(P.SOURCE);
+  end USORTFILTERPROXYMODEL_SOURCE_MODEL;
+
+  USORTFILTERPROXYMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 MAP_COUNT fixed bin(31);
+    if MODEL = null() then return(0);
+    return(P.MAP_COUNT);
+  end USORTFILTERPROXYMODEL_ROW_COUNT;
+
+  USORTFILTERPROXYMODEL_COLUMN_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 SOURCE pointer;
+    dcl SRC pointer;
+    dcl 1 AM based(SRC), 2 STAG fixed bin(31);
+    if MODEL = null() then return(0);
+    SRC = P.SOURCE;
+    if SRC = null() then return(0);
+    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
+      return(1);
+    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_COLUMN_COUNT(SRC));
+    return(0);
+  end USORTFILTERPROXYMODEL_COLUMN_COUNT;
+
+  USORTFILTERPROXYMODEL_DATA: procedure(MODEL, ROW, COLUMN) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl 1 P based(MODEL),
+        2 SOURCE pointer,
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31);
+    dcl SRC pointer;
+    dcl DP pointer;
+    dcl 1 MAPA(*) fixed bin(31) based(DP);
+    dcl SRCROW fixed bin(31);
+    dcl 1 AM based(SRC), 2 STAG fixed bin(31);
+    if MODEL = null() then return('');
+    SRC = P.SOURCE;
+    if SRC = null() then return('');
+    if ROW < 0 | ROW >= P.MAP_COUNT then return('');
+    DP = P.MAP;
+    SRCROW = MAPA(ROW + 1);
+    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
+      return(USTRINGLISTMODEL_DATA(SRC, SRCROW));
+    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
+      return(USTANDARDITEMMODEL_DATA(SRC, SRCROW, COLUMN));
+    return('');
+  end USORTFILTERPROXYMODEL_DATA;
+
+  USORTFILTERPROXYMODEL_SET_FILTER_REGEXP: procedure(MODEL, PATTERN);
+    dcl MODEL pointer;
+    dcl PATTERN char(*) varying;
+    dcl 1 P based(MODEL),
+        2 FILTER char(256) varying;
+    if MODEL = null() then return;
+    P.FILTER = PATTERN;
+    call PM_REBUILD(MODEL);
+  end USORTFILTERPROXYMODEL_SET_FILTER_REGEXP;
+
+  USORTFILTERPROXYMODEL_FILTER_REGEXP: procedure(MODEL) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 FILTER char(256) varying;
+    if MODEL = null() then return('');
+    return(P.FILTER);
+  end USORTFILTERPROXYMODEL_FILTER_REGEXP;
+
+  USORTFILTERPROXYMODEL_INVALIDATE: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl AP pointer;
+    dcl 1 ARGS based(AP);
+    if MODEL = null() then return;
+    call PM_REBUILD(MODEL);
+    allocate ARGS set(AP);
+    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    free ARGS;
+  end USORTFILTERPROXYMODEL_INVALIDATE;
+
+  /* ---------- proxy signal callbacks ---------- */
+
+  CB_PM_DATA_CHANGED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 P based(R),
+        2 SOURCE pointer,
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31);
+    dcl 1 MARGS based(A),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl 1 PARGS based(PAP),
+        2 PTOP fixed bin(31),
+        2 PBOTTOM fixed bin(31),
+        2 PLEFT fixed bin(31),
+        2 PRIGHT fixed bin(31);
+    dcl DP pointer;
+    dcl 1 MAPA(*) fixed bin(31) based(DP);
+    dcl PAP pointer;
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl FOUND fixed bin(31);
+    dcl MINP fixed bin(31);
+    dcl MAXP fixed bin(31);
+    if R = null() then return;
+    /* Rebuild mapping since data may affect filter match */
+    call PM_REBUILD(R);
+    /* Find proxy rows corresponding to source rows [TOP, BOTTOM] */
+    DP = P.MAP;
+    FOUND = 0;
+    MINP = 0;
+    MAXP = 0;
+    do I = 0 to P.MAP_COUNT - 1;
+      if MAPA(I + 1) >= MARGS.TOP & MAPA(I + 1) <= MARGS.BOTTOM then do;
+        if FOUND = 0 then do;
+          MINP = I;
+          MAXP = I;
+          FOUND = 1;
+        end;
+        else do;
+          if I < MINP then MINP = I;
+          if I > MAXP then MAXP = I;
+        end;
+      end;
+    end;
+    if FOUND = 1 then do;
+      allocate PARGS set(PAP);
+      PARGS.PTOP = MINP;
+      PARGS.PBOTTOM = MAXP;
+      PARGS.PLEFT = MARGS.LEFT;
+      PARGS.PRIGHT = MARGS.RIGHT;
+      call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_DATA_CHANGED, PAP);
+      free PARGS;
+    end;
+  end CB_PM_DATA_CHANGED;
+
+  CB_PM_ROWS_INSERTED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 P based(R),
+        2 SOURCE pointer,
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31);
+    dcl 1 MARGS based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 PARGS based(PAP),
+        2 PFIRST fixed bin(31),
+        2 PLAST fixed bin(31),
+        2 PPARENT pointer;
+    dcl DP pointer;
+    dcl 1 MAPA(*) fixed bin(31) based(DP);
+    dcl PAP pointer;
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl INSERT_POS fixed bin(31);
+    dcl INSERT_COUNT fixed bin(31);
+    if R = null() then return;
+    call PM_REBUILD(R);
+    /* Count source rows before FIRST that match filter = insert position */
+    INSERT_POS = 0;
+    INSERT_COUNT = 0;
+    DP = P.MAP;
+    do I = 0 to P.MAP_COUNT - 1;
+      if MAPA(I + 1) < MARGS.FIRST then
+        INSERT_POS = INSERT_POS + 1;
+      if MAPA(I + 1) >= MARGS.FIRST & MAPA(I + 1) <= MARGS.LAST then
+        INSERT_COUNT = INSERT_COUNT + 1;
+    end;
+    if INSERT_COUNT > 0 then do;
+      allocate PARGS set(PAP);
+      PARGS.PFIRST = INSERT_POS;
+      PARGS.PLAST = INSERT_POS + INSERT_COUNT - 1;
+      PARGS.PPARENT = null();
+      call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_ROWS_INSERTED, PAP);
+      free PARGS;
+    end;
+  end CB_PM_ROWS_INSERTED;
+
+  CB_PM_ROWS_REMOVED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 P based(R),
+        2 SOURCE pointer,
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31);
+    dcl 1 MARGS based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 PARGS based(PAP),
+        2 PFIRST fixed bin(31),
+        2 PLAST fixed bin(31),
+        2 PPARENT pointer;
+    dcl DP pointer;
+    dcl 1 MAPA(*) fixed bin(31) based(DP);
+    dcl PAP pointer;
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl REMOVE_POS fixed bin(31);
+    dcl REMOVE_COUNT fixed bin(31);
+    if R = null() then return;
+    call PM_REBUILD(R);
+    /* Count source rows before FIRST that match filter = remove position */
+    REMOVE_POS = 0;
+    REMOVE_COUNT = 0;
+    DP = P.MAP;
+    do I = 0 to P.MAP_COUNT - 1;
+      if MAPA(I + 1) < MARGS.FIRST then
+        REMOVE_POS = REMOVE_POS + 1;
+      if MAPA(I + 1) >= MARGS.FIRST & MAPA(I + 1) <= MARGS.LAST then
+        REMOVE_COUNT = REMOVE_COUNT + 1;
+    end;
+    if REMOVE_COUNT > 0 then do;
+      allocate PARGS set(PAP);
+      PARGS.PFIRST = REMOVE_POS;
+      PARGS.PLAST = REMOVE_POS + REMOVE_COUNT - 1;
+      PARGS.PPARENT = null();
+      call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_ROWS_REMOVED, PAP);
+      free PARGS;
+    end;
+  end CB_PM_ROWS_REMOVED;
+
+  CB_PM_MODEL_RESET: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl AP pointer;
+    dcl 1 PARGS based(AP);
+    if R = null() then return;
+    call PM_REBUILD(R);
+    allocate PARGS set(AP);
+    call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    free PARGS;
+  end CB_PM_MODEL_RESET;
 
 end UTMODELVIEW;

@@ -240,6 +240,12 @@ Size template.
 **Kind.** handle  
 Slider for integer values within a range.
 
+## USortFilterProxyModel
+
+**Module.** [utmodelview](utmodelview.md)  
+**Kind.** handle  
+Sort/filter proxy model that wraps a source model.
+
 ## USpinBox
 
 **Module.** [utwidgets](utwidgets.md)  

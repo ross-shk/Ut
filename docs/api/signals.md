@@ -16,6 +16,10 @@
 | [utmodelview](utmodelview.md) | UListView | rowsInserted | 3 | `ULISTVIEW_SIG_ROWS_INSERTED` | `ULISTVIEW_ROWS_INSERTED_ARGS` |
 | [utmodelview](utmodelview.md) | UListView | rowsRemoved | 4 | `ULISTVIEW_SIG_ROWS_REMOVED` | `ULISTVIEW_ROWS_REMOVED_ARGS` |
 | [utmodelview](utmodelview.md) | UListView | modelReset | 5 | `ULISTVIEW_SIG_MODEL_RESET` | `ULISTVIEW_MODEL_RESET_ARGS` |
+| [utmodelview](utmodelview.md) | USortFilterProxyModel | dataChanged | 1 | `USORTFILTERPROXYMODEL_SIG_DATA_CHANGED` | `USORTFILTERPROXYMODEL_DATA_CHANGED_ARGS` |
+| [utmodelview](utmodelview.md) | USortFilterProxyModel | rowsInserted | 2 | `USORTFILTERPROXYMODEL_SIG_ROWS_INSERTED` | `USORTFILTERPROXYMODEL_ROWS_INSERTED_ARGS` |
+| [utmodelview](utmodelview.md) | USortFilterProxyModel | rowsRemoved | 3 | `USORTFILTERPROXYMODEL_SIG_ROWS_REMOVED` | `USORTFILTERPROXYMODEL_ROWS_REMOVED_ARGS` |
+| [utmodelview](utmodelview.md) | USortFilterProxyModel | modelReset | 4 | `USORTFILTERPROXYMODEL_SIG_MODEL_RESET` | `USORTFILTERPROXYMODEL_MODEL_RESET_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | dataChanged | 1 | `USTANDARDITEMMODEL_SIG_DATA_CHANGED` | `USTANDARDITEMMODEL_DATA_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | rowsInserted | 2 | `USTANDARDITEMMODEL_SIG_ROWS_INSERTED` | `USTANDARDITEMMODEL_ROWS_INSERTED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | rowsRemoved | 3 | `USTANDARDITEMMODEL_SIG_ROWS_REMOVED` | `USTANDARDITEMMODEL_ROWS_REMOVED_ARGS` |
