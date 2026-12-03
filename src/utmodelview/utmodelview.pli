@@ -2374,6 +2374,54 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     return(0);
   end UTREEVIEW_REMOVE_ROW;
 
+  UTABLEVIEW_INSERT_COLUMN: procedure(VIEW, COLUMN) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl COLUMN fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      RC = USTANDARDITEMMODEL_INSERT_COLUMN(M, COLUMN);
+      return(RC);
+    end;
+    return(0);
+  end UTABLEVIEW_INSERT_COLUMN;
+
+  UTABLEVIEW_REMOVE_COLUMN: procedure(VIEW, COLUMN) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl COLUMN fixed bin(31);
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      RC = USTANDARDITEMMODEL_REMOVE_COLUMN(M, COLUMN);
+      return(RC);
+    end;
+    return(0);
+  end UTABLEVIEW_REMOVE_COLUMN;
+
   /* ---------- tree view (v1.3.0) ---------- */
 
   UTREEVIEW_NEW: procedure(PARENT) returns(pointer);

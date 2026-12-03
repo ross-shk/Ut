@@ -1,0 +1,91 @@
+/* t_utmodelview_view_insert_remove_column.pli — view insertColumn/removeColumn test for utmodelview v1.19.0. */
+T_UTMODELVIEW_VIEW_INSERT_REMOVE_COLUMN: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl TV pointer;
+  dcl SM pointer;
+  dcl RC fixed bin(31);
+  dcl H char(256) varying;
+  dcl CNT fixed bin(31);
+  dcl CC fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_view_insert_remove_column: unexpected condition'); stop; end;
+
+  /* ---------- table view insertColumn/removeColumn on standard item model ---------- */
+  TV = UTABLEVIEW_NEW(null());
+  if TV = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv new'); stop; end;
+
+  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  if SM = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: sm new'); stop; end;
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'c00');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'c01');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'c10');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'c11');
+
+  call UTABLEVIEW_SET_MODEL(TV, SM);
+
+  /* insert column at position 1 */
+  RC = UTABLEVIEW_INSERT_COLUMN(TV, 1);
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv insert 1'); stop; end;
+  CNT = UTABLEVIEW_ROW_COUNT(TV);
+  if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv row count after insert'); stop; end;
+  CC = UTABLEVIEW_COLUMN_COUNT(TV);
+  if CC ^= 3 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv column count after insert'); stop; end;
+
+  /* new column cells are empty */
+  H = UTABLEVIEW_DATA(TV, 0, 1);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 01 empty'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 1, 1);
+  if H ^= '' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 11 empty'); stop; end;
+
+  /* existing columns shifted */
+  H = UTABLEVIEW_DATA(TV, 0, 0);
+  if H ^= 'c00' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 00'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 0, 2);
+  if H ^= 'c01' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 02'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 1, 0);
+  if H ^= 'c10' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 10'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 1, 2);
+  if H ^= 'c11' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 12'); stop; end;
+
+  /* remove column 1 */
+  RC = UTABLEVIEW_REMOVE_COLUMN(TV, 1);
+  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv remove 1'); stop; end;
+  CNT = UTABLEVIEW_ROW_COUNT(TV);
+  if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv row count after remove'); stop; end;
+  CC = UTABLEVIEW_COLUMN_COUNT(TV);
+  if CC ^= 2 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv column count after remove'); stop; end;
+
+  /* columns shifted back */
+  H = UTABLEVIEW_DATA(TV, 0, 0);
+  if H ^= 'c00' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 00 after remove'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 0, 1);
+  if H ^= 'c01' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 01 after remove'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 1, 0);
+  if H ^= 'c10' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 10 after remove'); stop; end;
+  H = UTABLEVIEW_DATA(TV, 1, 1);
+  if H ^= 'c11' then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv get 11 after remove'); stop; end;
+
+  /* out-of-range column returns 0 */
+  RC = UTABLEVIEW_INSERT_COLUMN(TV, 99);
+  if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv insert oor'); stop; end;
+  RC = UTABLEVIEW_REMOVE_COLUMN(TV, 99);
+  if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv remove oor'); stop; end;
+
+  /* null view returns 0 */
+  RC = UTABLEVIEW_INSERT_COLUMN(null(), 0);
+  if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv null view insert'); stop; end;
+  RC = UTABLEVIEW_REMOVE_COLUMN(null(), 0);
+  if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove_column: tv null view remove'); stop; end;
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+  call UTABLEVIEW_DELETE(TV);
+
+  put skip list('PASS t_utmodelview_view_insert_remove_column');
+  return;
+end T_UTMODELVIEW_VIEW_INSERT_REMOVE_COLUMN;

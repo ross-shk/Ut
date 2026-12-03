@@ -146,3 +146,10 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UTREEVIEW_REMOVE_ROW(view, row)` returns(fixed bin(31)) — same dispatch as ULISTVIEW_REMOVE_ROW.
 - All six use FIND_VIEW to locate the view registration record, read VR.MODEL, then delegate to the model's insertRow/removeRow which emits rowsInserted/rowsRemoved. Views use UOBJECT_TAG dispatch to support both string list and standard item models.
 - Test `t_utmodelview_view_insert_remove` covers: list view insert/remove on string list model (insert/read back/shift/remove/count/out-of-range/null view), list view insert/remove on standard item model, table view insert/remove on standard item model, tree view insert/remove on string list model — verifying row insertion/removal flows through the view to the model and back.
+
+## Phase 24
+- View column insert/remove added for table views (v1.19.0).
+- `UTABLEVIEW_INSERT_COLUMN(view, column)` returns(fixed bin(31)) — inserts a column of empty cells at position through the view's model. Dispatches on model tag: UOBJ_TAG_STANDARDITEMMODEL → USTANDARDITEMMODEL_INSERT_COLUMN(model, column). Returns 1 on success, 0 on null view/model, invalid column, or unrecognized model type. Emits columnsInserted via the model's insertColumn.
+- `UTABLEVIEW_REMOVE_COLUMN(view, column)` returns(fixed bin(31)) — removes a column through the view's model. Dispatches on model tag: UOBJ_TAG_STANDARDITEMMODEL → USTANDARDITEMMODEL_REMOVE_COLUMN(model, column). Returns 1 on success, 0 on failure. Emits columnsRemoved via the model's removeColumn.
+- Both use FIND_VIEW to locate the view registration record, read VR.MODEL, then delegate to the model's insertColumn/removeColumn which emits columnsInserted/columnsRemoved. Only standard item models support column operations.
+- Test `t_utmodelview_view_insert_remove_column` covers: table view insertColumn/removeColumn on standard item model (insert/read back/shift/remove/count/column count/out-of-range/null view) — verifying column insertion/removal flows through the view to the model and back.
