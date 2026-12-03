@@ -172,3 +172,12 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UTREEVIEW_DATA(view, row)` returns(char(*) varying) — returns data for a row through the view's model, delegating to `USTRINGLISTMODEL_DATA(model, row)` or `USTANDARDITEMMODEL_DATA(model, row, 0)`. No longer directly accesses internal model fields (SL.ITEMS).
 - All three use FIND_VIEW to locate the view registration record, read VR.MODEL, then delegate to the model's data() method. Views use UOBJECT_TAG dispatch to support both string list and standard item models.
 - Test `t_utmodelview_view_data` covers: list view data on string list model (model set/read back through view/original data/out-of-range/negative/null view), table view data on standard item model (model set/read back through view/original cells/out-of-range row/column/negative/null view), tree view data on string list model (model set/read back through view/original data/out-of-range/negative/null view) — verifying data flows through the view to the model's data() and back.
+
+## Phase 27
+- View current row/column retrieval consistency (v1.22.0).
+- `ULISTVIEW_CURRENT_ROW(view)` returns(fixed bin(31)) — returns the current row through the view's selection model, delegating to `UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION)`. No longer reads the view's internal `VR.CURRENT_ROW` field directly. Returns -1 on null view or null selection model.
+- `UTABLEVIEW_CURRENT_ROW(view)` returns(fixed bin(31)) — same delegation pattern for table views.
+- `UTABLEVIEW_CURRENT_COLUMN(view)` returns(fixed bin(31)) — returns the current column through the view's selection model, delegating to `UITEMSELECTIONMODEL_CURRENT_COLUMN(VR.SELECTION)`. Returns -1 on null view or null selection model.
+- `UTREEVIEW_CURRENT_ROW(view)` returns(fixed bin(31)) — same delegation pattern for tree views.
+- All four use FIND_VIEW to locate the view registration record, check VR.SELECTION is non-null, then delegate to the selection model's current row/column getter. This ensures a single source of truth: setting current through the selection model directly (via UITEMSELECTIONMODEL_SET_CURRENT) is visible through the view's getter, and vice versa.
+- Test `t_utmodelview_view_current` covers: list view set/read back/current default/out-of-range/cross-check/null view, table view set/read back current row+column/default/out-of-range/cross-check/null view, tree view set/read back/current default/out-of-range/cross-check/null view — verifying current row/column flows through the view's selection model and back.

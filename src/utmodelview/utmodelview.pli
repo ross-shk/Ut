@@ -641,7 +641,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
-    return(VR.CURRENT_ROW);
+    if VR.SELECTION = null() then return(-1);
+    return(UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION));
   end ULISTVIEW_CURRENT_ROW;
 
   ULISTVIEW_SET_CURRENT_ROW: procedure(VIEW, ROW);
@@ -843,7 +844,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
-    return(VR.CURRENT_ROW);
+    if VR.SELECTION = null() then return(-1);
+    return(UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION));
   end UTABLEVIEW_CURRENT_ROW;
 
   UTABLEVIEW_CURRENT_COLUMN: procedure(VIEW) returns(fixed bin(31));
@@ -858,7 +860,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
-    return(VR.CURRENT_COL);
+    if VR.SELECTION = null() then return(-1);
+    return(UITEMSELECTIONMODEL_CURRENT_COLUMN(VR.SELECTION));
   end UTABLEVIEW_CURRENT_COLUMN;
 
   UTABLEVIEW_SET_CURRENT_CELL: procedure(VIEW, ROW, COLUMN);
@@ -2667,7 +2670,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
-    return(VR.CURRENT_ROW);
+    if VR.SELECTION = null() then return(-1);
+    return(UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION));
   end UTREEVIEW_CURRENT_ROW;
 
   UTREEVIEW_SET_CURRENT_ROW: procedure(VIEW, ROW);
