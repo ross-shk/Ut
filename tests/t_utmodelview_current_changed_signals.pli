@@ -1,0 +1,135 @@
+/* t_utmodelview_current_changed_signals.pli — currentChanged signal test for utmodelview v1.10.0. */
+T_UTMODELVIEW_CURRENT_CHANGED_SIGNALS: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utmodelview_types.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SIGNAL_RESET entry() external;
+  dcl SIGNAL_RECORD_CURRENT_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_CURRENT_CHANGED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_CURRENT_ROW entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_CURRENT_COLUMN entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_PREVIOUS_ROW entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_PREVIOUS_COLUMN entry() returns(fixed bin(31)) external;
+  dcl CB_CC entry(pointer, pointer, pointer) variable;
+  dcl SEL pointer;
+
+  on error begin; put skip list('FAIL t_utmodelview_current_changed_signals'); stop; end;
+
+  CB_CC = CB_CURRENT_CHANGED;
+
+  /* ---------- UItemSelectionModel currentChanged signal ---------- */
+  call SIGNAL_RESET();
+  SEL = UITEMSELECTIONMODEL_NEW(null());
+  if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
+
+  /* currentChanged on setCurrent (first call: previous is -1, -1) */
+  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_CURRENT_CHANGED, SEL, CB_CC);
+  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 5, 2);
+  if SIGNAL_CURRENT_CHANGED_COUNT() ^= 1 then do;
+    put skip list('FAIL sel currentChanged count'); stop; end;
+  if SIGNAL_CURRENT_ROW() ^= 5 then do;
+    put skip list('FAIL sel currentChanged currentRow'); stop; end;
+  if SIGNAL_CURRENT_COLUMN() ^= 2 then do;
+    put skip list('FAIL sel currentChanged currentColumn'); stop; end;
+  if SIGNAL_PREVIOUS_ROW() ^= -1 then do;
+    put skip list('FAIL sel currentChanged previousRow'); stop; end;
+  if SIGNAL_PREVIOUS_COLUMN() ^= -1 then do;
+    put skip list('FAIL sel currentChanged previousColumn'); stop; end;
+
+  /* currentChanged on setCurrent again (previous is now 5, 2) */
+  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 7, 3);
+  if SIGNAL_CURRENT_CHANGED_COUNT() ^= 2 then do;
+    put skip list('FAIL sel currentChanged count 2'); stop; end;
+  if SIGNAL_CURRENT_ROW() ^= 7 then do;
+    put skip list('FAIL sel currentChanged currentRow 2'); stop; end;
+  if SIGNAL_CURRENT_COLUMN() ^= 3 then do;
+    put skip list('FAIL sel currentChanged currentColumn 2'); stop; end;
+  if SIGNAL_PREVIOUS_ROW() ^= 5 then do;
+    put skip list('FAIL sel currentChanged previousRow 2'); stop; end;
+  if SIGNAL_PREVIOUS_COLUMN() ^= 2 then do;
+    put skip list('FAIL sel currentChanged previousColumn 2'); stop; end;
+
+  /* currentChanged with same values does NOT emit (no change) */
+  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 7, 3);
+  if SIGNAL_CURRENT_CHANGED_COUNT() ^= 2 then do;
+    put skip list('FAIL sel currentChanged count 3 (expected no re-emit)'); stop; end;
+  if SIGNAL_CURRENT_ROW() ^= 7 then do;
+    put skip list('FAIL sel currentChanged currentRow 3'); stop; end;
+  if SIGNAL_CURRENT_COLUMN() ^= 3 then do;
+    put skip list('FAIL sel currentChanged currentColumn 3'); stop; end;
+  if SIGNAL_PREVIOUS_ROW() ^= 5 then do;
+    put skip list('FAIL sel currentChanged previousRow 3'); stop; end;
+  if SIGNAL_PREVIOUS_COLUMN() ^= 2 then do;
+    put skip list('FAIL sel currentChanged previousColumn 3'); stop; end;
+
+  call UITEMSELECTIONMODEL_DELETE(SEL);
+
+  put skip list('PASS t_utmodelview_current_changed_signals');
+  return;
+end T_UTMODELVIEW_CURRENT_CHANGED_SIGNALS;
+
+CB_CURRENT_CHANGED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 CURRENTROW fixed bin(31),
+      2 CURRENTCOLUMN fixed bin(31),
+      2 PREVIOUSROW fixed bin(31),
+      2 PREVIOUSCOLUMN fixed bin(31);
+  dcl SIGNAL_TEST_SIGNAL_RECORD_CURRENT_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_CURRENT_CHANGED(ARGS.CURRENTROW, ARGS.CURRENTCOLUMN, ARGS.PREVIOUSROW, ARGS.PREVIOUSCOLUMN);
+end CB_CURRENT_CHANGED;
+
+SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_CURRENT_CHANGED,
+    SIGNAL_CURRENT_CHANGED_COUNT, SIGNAL_CURRENT_ROW, SIGNAL_CURRENT_COLUMN,
+    SIGNAL_PREVIOUS_ROW, SIGNAL_PREVIOUS_COLUMN);
+  dcl CURRENT_CHANGED_COUNT fixed bin(31) static initial(0);
+  dcl CURRENT_ROW_V fixed bin(31) static initial(0);
+  dcl CURRENT_COLUMN_V fixed bin(31) static initial(0);
+  dcl PREVIOUS_ROW_V fixed bin(31) static initial(0);
+  dcl PREVIOUS_COLUMN_V fixed bin(31) static initial(0);
+
+  SIGNAL_RESET: procedure();
+    CURRENT_CHANGED_COUNT = 0;
+    CURRENT_ROW_V = 0;
+    CURRENT_COLUMN_V = 0;
+    PREVIOUS_ROW_V = 0;
+    PREVIOUS_COLUMN_V = 0;
+  end SIGNAL_RESET;
+
+  SIGNAL_RECORD_CURRENT_CHANGED: procedure(CR, CC, PR, PC);
+    dcl CR fixed bin(31);
+    dcl CC fixed bin(31);
+    dcl PR fixed bin(31);
+    dcl PC fixed bin(31);
+    CURRENT_CHANGED_COUNT = CURRENT_CHANGED_COUNT + 1;
+    CURRENT_ROW_V = CR;
+    CURRENT_COLUMN_V = CC;
+    PREVIOUS_ROW_V = PR;
+    PREVIOUS_COLUMN_V = PC;
+  end SIGNAL_RECORD_CURRENT_CHANGED;
+
+  SIGNAL_CURRENT_CHANGED_COUNT: procedure() returns(fixed bin(31));
+    return(CURRENT_CHANGED_COUNT);
+  end SIGNAL_CURRENT_CHANGED_COUNT;
+
+  SIGNAL_CURRENT_ROW: procedure() returns(fixed bin(31));
+    return(CURRENT_ROW_V);
+  end SIGNAL_CURRENT_ROW;
+
+  SIGNAL_CURRENT_COLUMN: procedure() returns(fixed bin(31));
+    return(CURRENT_COLUMN_V);
+  end SIGNAL_CURRENT_COLUMN;
+
+  SIGNAL_PREVIOUS_ROW: procedure() returns(fixed bin(31));
+    return(PREVIOUS_ROW_V);
+  end SIGNAL_PREVIOUS_ROW;
+
+  SIGNAL_PREVIOUS_COLUMN: procedure() returns(fixed bin(31));
+    return(PREVIOUS_COLUMN_V);
+  end SIGNAL_PREVIOUS_COLUMN;
+end SIGNAL_TEST;

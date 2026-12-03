@@ -1022,9 +1022,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31);
+    dcl PREV_ROW fixed bin(31);
+    dcl PREV_COL fixed bin(31);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_CURRENT_CHANGED_ARGS;
     if SELECTION = null() then return;
+    PREV_ROW = SEL.ROW;
+    PREV_COL = SEL.COL;
+    if ROW = SEL.ROW & COLUMN = SEL.COL then return;
     SEL.ROW = ROW;
     SEL.COL = COLUMN;
+    allocate ARGS set(AP);
+    ARGS.CURRENTROW = ROW;
+    ARGS.CURRENTCOLUMN = COLUMN;
+    ARGS.PREVIOUSROW = PREV_ROW;
+    ARGS.PREVIOUSCOLUMN = PREV_COL;
+    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_CURRENT_CHANGED, AP);
+    free ARGS;
   end UITEMSELECTIONMODEL_SET_CURRENT;
 
   UITEMSELECTIONMODEL_SET_SELECTION_MODE: procedure(SELECTION, MODE);

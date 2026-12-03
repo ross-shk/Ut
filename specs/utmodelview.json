@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.9.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel.",
+  "version": "1.10.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -1813,9 +1813,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Set the current cell.",
+      "semantics": "Sets the current cell. If the current cell changes, emits currentChanged(currentRow, currentColumn, previousRow, previousColumn).",
       "tests": [
-        "t_utmodelview_basic"
+        "t_utmodelview_basic",
+        "t_utmodelview_current_changed_signals"
       ]
     },
     {
@@ -2646,6 +2647,20 @@
       "argsStruct": "UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS",
       "emit": "direct",
       "since": "1.9.0"
+    },
+    {
+      "name": "currentChanged",
+      "owner": "UItemSelectionModel",
+      "id": 2,
+      "params": [
+        { "name": "currentRow", "type": "int32" },
+        { "name": "currentColumn", "type": "int32" },
+        { "name": "previousRow", "type": "int32" },
+        { "name": "previousColumn", "type": "int32" }
+      ],
+      "argsStruct": "UITEMSELECTIONMODEL_CURRENT_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.10.0"
     }
   ],
   "properties": [],

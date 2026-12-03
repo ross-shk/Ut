@@ -82,3 +82,9 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UITEMSELECTIONMODEL_DESELECT_ROW` emits selectionChanged(first=row, last=row).
 - `UITEMSELECTIONMODEL_CLEAR_SELECTION` emits selectionChanged(first=-1, last=-1).
 - Test `t_utmodelview_selection_signals` covers select/deselect/clear signal emission and parameter values via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 15
+- `currentChanged` signal added for `UItemSelectionModel` (v1.10.0).
+- `UItemSelectionModel` signal: `currentChanged` (id 2, currentRow/currentColumn/previousRow/previousColumn).
+- `UITEMSELECTIONMODEL_SET_CURRENT` saves previous row/column, returns early if unchanged, otherwise updates and emits currentChanged(currentRow, currentColumn, previousRow, previousColumn) conditionally (no re-emit when row/column are identical).
+- Test `t_utmodelview_current_changed_signals` covers setCurrent signal emission and parameter values (first call previous=-1,-1; subsequent calls track previous; repeated same-values does not re-emit) via a SIGNAL_TEST package with static counters shared with callbacks.
