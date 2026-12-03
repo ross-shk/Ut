@@ -7,6 +7,7 @@
 | Module | Owner | Signal | ID | Constant | Args template |
 |---|---|---|---:|---|---|
 | [utcore](utcore.md) | UObject | destroyed | 1 | `UOBJECT_SIG_DESTROYED` | `UOBJECT_DESTROYED_ARGS` |
+| [utmodelview](utmodelview.md) | UItemSelectionModel | selectionChanged | 1 | `UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED` | `UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UListView | selectionChanged | 1 | `ULISTVIEW_SIG_SELECTION_CHANGED` | `ULISTVIEW_SELECTION_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | dataChanged | 1 | `USTANDARDITEMMODEL_SIG_DATA_CHANGED` | `USTANDARDITEMMODEL_DATA_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | rowsInserted | 2 | `USTANDARDITEMMODEL_SIG_ROWS_INSERTED` | `USTANDARDITEMMODEL_ROWS_INSERTED_ARGS` |

@@ -74,3 +74,11 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `USTANDARDITEMMODEL_REMOVE_COLUMN` emits columnsRemoved(first=column, last=column, parent=NULL()).
 - `USTANDARDITEMMODEL_SET_HEADER_DATA` emits headerDataChanged(orientation, section, section).
 - Test `t_utmodelview_column_header_signals` covers columnsInserted, columnsRemoved, and headerDataChanged on UStandardItemModel, verifying emission and parameter values via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 14
+- Selection change signal added for `UItemSelectionModel` (v1.9.0).
+- `UItemSelectionModel` signal: `selectionChanged` (id 1, firstRow/lastRow).
+- `UITEMSELECTIONMODEL_SELECT_ROW` emits selectionChanged(first=row, last=row).
+- `UITEMSELECTIONMODEL_DESELECT_ROW` emits selectionChanged(first=row, last=row).
+- `UITEMSELECTIONMODEL_CLEAR_SELECTION` emits selectionChanged(first=-1, last=-1).
+- Test `t_utmodelview_selection_signals` covers select/deselect/clear signal emission and parameter values via a SIGNAL_TEST package with static counters shared with callbacks.

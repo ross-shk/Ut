@@ -1073,6 +1073,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 A(*) fixed bin(31) based(DP);
     dcl 1 NEWA(*) fixed bin(31) based(NEWDP);
     dcl 1 OLDA(*) fixed bin(31) based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
     if SELECTION = null() then return;
     /* in single mode, clear existing selection first */
     if SEL.SELECTION_MODE = USELECTION_SINGLE then
@@ -1110,6 +1112,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     DP = SEL.SELECTED_ROWS;
     A(SEL.SELECTED_COUNT + 1) = ROW;
     SEL.SELECTED_COUNT = SEL.SELECTED_COUNT + 1;
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = ROW;
+    ARGS.LASTROW = ROW;
+    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    free ARGS;
   end UITEMSELECTIONMODEL_SELECT_ROW;
 
   UITEMSELECTIONMODEL_DESELECT_ROW: procedure(SELECTION, ROW);
@@ -1129,6 +1136,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl J fixed bin(31);
     dcl FOUND fixed bin(31);
     dcl 1 A(*) fixed bin(31) based(DP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
     if SELECTION = null() then return;
     DP = SEL.SELECTED_ROWS;
     if DP = null() then return;
@@ -1144,6 +1153,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       A(J) = A(J + 1);
     end;
     SEL.SELECTED_COUNT = SEL.SELECTED_COUNT - 1;
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = ROW;
+    ARGS.LASTROW = ROW;
+    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    free ARGS;
   end UITEMSELECTIONMODEL_DESELECT_ROW;
 
   UITEMSELECTIONMODEL_CLEAR_SELECTION: procedure(SELECTION);
@@ -1157,8 +1171,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
         2 SELECTED_ROWS pointer;
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
     if SELECTION = null() then return;
     SEL.SELECTED_COUNT = 0;
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = -1;
+    ARGS.LASTROW = -1;
+    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    free ARGS;
   end UITEMSELECTIONMODEL_CLEAR_SELECTION;
 
   UITEMSELECTIONMODEL_HAS_SELECTION: procedure(SELECTION) returns(fixed bin(31));

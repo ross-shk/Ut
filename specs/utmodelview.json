@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.8.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models.",
+  "version": "1.9.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -1914,9 +1914,10 @@
       ],
       "since": "1.5.0",
       "stability": "stable",
-      "semantics": "Adds the given row to the selection. In single selection mode, clears the existing selection first.",
+      "semantics": "Adds the given row to the selection. In single selection mode, clears the existing selection first. Emits selectionChanged(first=row, last=row).",
       "tests": [
-        "t_utmodelview_selection_management"
+        "t_utmodelview_selection_management",
+        "t_utmodelview_selection_signals"
       ]
     },
     {
@@ -1950,9 +1951,10 @@
       ],
       "since": "1.5.0",
       "stability": "stable",
-      "semantics": "Removes the given row from the selection if it is present.",
+      "semantics": "Removes the given row from the selection if it is present. Emits selectionChanged(first=row, last=row).",
       "tests": [
-        "t_utmodelview_selection_management"
+        "t_utmodelview_selection_management",
+        "t_utmodelview_selection_signals"
       ]
     },
     {
@@ -1979,9 +1981,10 @@
       ],
       "since": "1.5.0",
       "stability": "stable",
-      "semantics": "Clears all selected rows.",
+      "semantics": "Clears all selected rows. Emits selectionChanged(first=-1, last=-1).",
       "tests": [
-        "t_utmodelview_selection_management"
+        "t_utmodelview_selection_management",
+        "t_utmodelview_selection_signals"
       ]
     },
     {
@@ -2631,6 +2634,18 @@
       "argsStruct": "USTANDARDITEMMODEL_HEADER_DATA_CHANGED_ARGS",
       "emit": "direct",
       "since": "1.8.0"
+    },
+    {
+      "name": "selectionChanged",
+      "owner": "UItemSelectionModel",
+      "id": 1,
+      "params": [
+        { "name": "firstRow", "type": "int32" },
+        { "name": "lastRow", "type": "int32" }
+      ],
+      "argsStruct": "UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.9.0"
     }
   ],
   "properties": [],
