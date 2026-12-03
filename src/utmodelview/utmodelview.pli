@@ -2120,6 +2120,98 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, null());
   end USTANDARDITEMMODEL_SORT;
 
+  /* ---------- view setData (v1.17.0) ---------- */
+
+  ULISTVIEW_SET_DATA: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      if ROW < 0 | ROW >= USTRINGLISTMODEL_ROW_COUNT(M) then return(0);
+      RC = USTRINGLISTMODEL_SET_DATA(M, ROW, TEXT);
+      return(RC);
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      if ROW < 0 | ROW >= USTANDARDITEMMODEL_ROW_COUNT(M) then return(0);
+      RC = USTANDARDITEMMODEL_SET_DATA(M, ROW, 0, TEXT);
+      return(RC);
+    end;
+    return(0);
+  end ULISTVIEW_SET_DATA;
+
+  UTABLEVIEW_SET_DATA: procedure(VIEW, ROW, COLUMN, TEXT) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl COLUMN fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      if ROW < 0 | COLUMN < 0 then return(0);
+      if ROW >= USTANDARDITEMMODEL_ROW_COUNT(M) | COLUMN >= USTANDARDITEMMODEL_COLUMN_COUNT(M) then return(0);
+      RC = USTANDARDITEMMODEL_SET_DATA(M, ROW, COLUMN, TEXT);
+      return(RC);
+    end;
+    return(0);
+  end UTABLEVIEW_SET_DATA;
+
+  UTREEVIEW_SET_DATA: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
+    dcl VIEW pointer;
+    dcl ROW fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl VP pointer;
+    dcl 1 VR based(VP),
+        2 WIDGET pointer,
+        2 MODEL pointer,
+        2 SELECTION pointer,
+        2 CURRENT_ROW fixed bin(31),
+        2 CURRENT_COL fixed bin(31),
+        2 NEXT pointer;
+    dcl M pointer;
+    dcl RC fixed bin(31);
+    VP = FIND_VIEW(VIEW);
+    if VP = null() then return(0);
+    M = VR.MODEL;
+    if M = null() then return(0);
+    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+      if ROW < 0 | ROW >= USTRINGLISTMODEL_ROW_COUNT(M) then return(0);
+      RC = USTRINGLISTMODEL_SET_DATA(M, ROW, TEXT);
+      return(RC);
+    end;
+    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+      if ROW < 0 | ROW >= USTANDARDITEMMODEL_ROW_COUNT(M) then return(0);
+      RC = USTANDARDITEMMODEL_SET_DATA(M, ROW, 0, TEXT);
+      return(RC);
+    end;
+    return(0);
+  end UTREEVIEW_SET_DATA;
+
   /* ---------- tree view (v1.3.0) ---------- */
 
   UTREEVIEW_NEW: procedure(PARENT) returns(pointer);
