@@ -113,3 +113,10 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_IS_ROW_SELECTED(selection, row)` returns(fixed bin(31)) — returns 1 if the given row is in the SELECTED_ROWS array, 0 otherwise. Returns 0 for null selection or null SELECTED_ROWS.
 - `UITEMSELECTIONMODEL_SELECT_ALL` determines model row count via UOBJECT_TAG dispatch: UOBJ_TAG_STRINGLISTMODEL → USTRINGLISTMODEL_ROW_COUNT, UOBJ_TAG_STANDARDITEMMODEL → USTANDARDITEMMODEL_ROW_COUNT. Returns early if model is null, tag is unrecognized, or row count <= 0.
 - Test `t_utmodelview_select_all` covers: isRowSelected for selected/unselected/out-of-range rows, selectAll from partial selection, selectAll from empty selection, single-mode selectAll (only row 0 selected) — verifying both selection state and proper memory management.
+
+## Phase 20
+- `selectRows` and `deselectRows` range selection added for `UItemSelectionModel` (v1.15.0).
+- `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_SELECT_ROWS(selection, first, last)` — selects all rows from first to last inclusive. In single selection mode, clears the existing selection first and selects only the first row in the range. Emits selectionChanged(first=first, last=last).
+- `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_DESELECT_ROWS(selection, first, last)` — removes all rows from first to last inclusive from the selection. Emits selectionChanged(first=first, last=last).
+- Implementation: validates first/last (swaps if inverted, clamps negative first to 0), grows the SELECTED_ROWS array if needed (capacity 4, doubling), compacts the array on deselect (removing rows in range, preserving order).
+- Test `t_utmodelview_select_rows` covers: multi-mode selectRows (count, isRowSelected for in/out of range, signal firstRow/lastRow), multi-mode deselectRows (count, remaining rows), single-mode selectRows (only first row selected) — verifying both selection state and selectionChanged signal emission via a SIGNAL_TEST package with static counters shared with callbacks.

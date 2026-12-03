@@ -1,0 +1,133 @@
+/* t_utmodelview_select_rows.pli — selectRows/deselectRows range test for utmodelview v1.15.0. */
+T_UTMODELVIEW_SELECT_ROWS: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utmodelview_types.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SIGNAL_RESET entry() external;
+  dcl SIGNAL_RECORD_SELECTION_CHANGED entry(fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_SELECTION_CHANGED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_FIRST_ROW entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_LAST_ROW entry() returns(fixed bin(31)) external;
+  dcl CB_SC entry(pointer, pointer, pointer) variable;
+  dcl SEL pointer;
+  dcl CNT fixed bin(31);
+  dcl IS fixed bin(31);
+  dcl I fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_select_rows'); stop; end;
+
+  CB_SC = CB_SELECTION_CHANGED;
+
+  /* ---------- multi mode: selectRows and deselectRows ---------- */
+  call SIGNAL_RESET();
+  SEL = UITEMSELECTIONMODEL_NEW(null());
+  if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
+  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_MULTI);
+
+  /* select rows 2-5 */
+  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, SEL, CB_SC);
+  call UITEMSELECTIONMODEL_SELECT_ROWS(SEL, 2, 5);
+  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  if CNT ^= 4 then do; put skip list('FAIL select rows count'); stop; end;
+  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 1 then do; put skip list('FAIL select rows signal count'); stop; end;
+  if SIGNAL_FIRST_ROW() ^= 2 then do; put skip list('FAIL select rows firstRow'); stop; end;
+  if SIGNAL_LAST_ROW() ^= 5 then do; put skip list('FAIL select rows lastRow'); stop; end;
+
+  /* verify each row in range is selected */
+  do I = 2 to 5;
+    IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, I);
+    if IS ^= 1 then do; put skip list('FAIL row in range not selected'); stop; end;
+  end;
+
+  /* rows outside range not selected */
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 1);
+  if IS ^= 0 then do; put skip list('FAIL row before range selected'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 6);
+  if IS ^= 0 then do; put skip list('FAIL row after range selected'); stop; end;
+
+  /* deselect rows 3-4 */
+  call UITEMSELECTIONMODEL_DESELECT_ROWS(SEL, 3, 4);
+  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  if CNT ^= 2 then do; put skip list('FAIL deselect rows count'); stop; end;
+  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 2 then do; put skip list('FAIL deselect rows signal count'); stop; end;
+  if SIGNAL_FIRST_ROW() ^= 3 then do; put skip list('FAIL deselect rows firstRow'); stop; end;
+  if SIGNAL_LAST_ROW() ^= 4 then do; put skip list('FAIL deselect rows lastRow'); stop; end;
+
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 2);
+  if IS ^= 1 then do; put skip list('FAIL row 2 still selected'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 3);
+  if IS ^= 0 then do; put skip list('FAIL row 3 not deselected'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 4);
+  if IS ^= 0 then do; put skip list('FAIL row 4 not deselected'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 5);
+  if IS ^= 1 then do; put skip list('FAIL row 5 still selected'); stop; end;
+
+  call UITEMSELECTIONMODEL_DELETE(SEL);
+
+  /* ---------- single mode: selectRows selects only the first row ---------- */
+  SEL = UITEMSELECTIONMODEL_NEW(null());
+  if SEL = null() then do; put skip list('FAIL sel new single'); stop; end;
+  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_SINGLE);
+
+  call UITEMSELECTIONMODEL_SELECT_ROWS(SEL, 10, 20);
+  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  if CNT ^= 1 then do; put skip list('FAIL single mode select rows count'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 10);
+  if IS ^= 1 then do; put skip list('FAIL single mode first row selected'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 15);
+  if IS ^= 0 then do; put skip list('FAIL single mode middle row not selected'); stop; end;
+  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 20);
+  if IS ^= 0 then do; put skip list('FAIL single mode last row not selected'); stop; end;
+
+  call UITEMSELECTIONMODEL_DELETE(SEL);
+
+  put skip list('PASS t_utmodelview_select_rows');
+  return;
+end T_UTMODELVIEW_SELECT_ROWS;
+
+CB_SELECTION_CHANGED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 FIRSTROW fixed bin(31),
+      2 LASTROW fixed bin(31);
+  dcl SIGNAL_TEST_SIGNAL_RECORD_SELECTION_CHANGED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_SELECTION_CHANGED(ARGS.FIRSTROW, ARGS.LASTROW);
+end CB_SELECTION_CHANGED;
+
+SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_SELECTION_CHANGED,
+    SIGNAL_SELECTION_CHANGED_COUNT, SIGNAL_FIRST_ROW, SIGNAL_LAST_ROW);
+  dcl SELECTION_CHANGED_COUNT fixed bin(31) static initial(0);
+  dcl FIRST_ROW fixed bin(31) static initial(0);
+  dcl LAST_ROW fixed bin(31) static initial(0);
+
+  SIGNAL_RESET: procedure();
+    SELECTION_CHANGED_COUNT = 0;
+    FIRST_ROW = 0;
+    LAST_ROW = 0;
+  end SIGNAL_RESET;
+
+  SIGNAL_RECORD_SELECTION_CHANGED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    SELECTION_CHANGED_COUNT = SELECTION_CHANGED_COUNT + 1;
+    FIRST_ROW = F;
+    LAST_ROW = L;
+  end SIGNAL_RECORD_SELECTION_CHANGED;
+
+  SIGNAL_SELECTION_CHANGED_COUNT: procedure() returns(fixed bin(31));
+    return(SELECTION_CHANGED_COUNT);
+  end SIGNAL_SELECTION_CHANGED_COUNT;
+
+  SIGNAL_FIRST_ROW: procedure() returns(fixed bin(31));
+    return(FIRST_ROW);
+  end SIGNAL_FIRST_ROW;
+
+  SIGNAL_LAST_ROW: procedure() returns(fixed bin(31));
+    return(LAST_ROW);
+  end SIGNAL_LAST_ROW;
+end SIGNAL_TEST;

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.14.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel.",
+  "version": "1.15.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -2182,6 +2182,94 @@
       "tests": [
         "t_utmodelview_selection_management",
         "t_utmodelview_select_all"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_SELECT_ROWS",
+      "summary": "Select a contiguous range of rows.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "first",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "First row index (inclusive) to select."
+        },
+        {
+          "name": "last",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Last row index (inclusive) to select."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.15.0",
+      "stability": "stable",
+      "semantics": "Selects all rows from first to last inclusive. In single selection mode, clears the existing selection first and selects only the first row in the range. Emits selectionChanged(first=first, last=last).",
+      "tests": [
+        "t_utmodelview_selection_management",
+        "t_utmodelview_select_rows"
+      ]
+    },
+    {
+      "name": "UITEMSELECTIONMODEL_DESELECT_ROWS",
+      "summary": "Deselect a contiguous range of rows.",
+      "params": [
+        {
+          "name": "selection",
+          "type": "UItemSelectionModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "first",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "First row index (inclusive) to deselect."
+        },
+        {
+          "name": "last",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "Last row index (inclusive) to deselect."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.15.0",
+      "stability": "stable",
+      "semantics": "Removes all rows from first to last inclusive from the selection. Emits selectionChanged(first=first, last=last).",
+      "tests": [
+        "t_utmodelview_selection_management",
+        "t_utmodelview_select_rows"
       ]
     },
     {
