@@ -9,6 +9,8 @@
 | [utcore](utcore.md) | UObject | destroyed | 1 | `UOBJECT_SIG_DESTROYED` | `UOBJECT_DESTROYED_ARGS` |
 | [utmodelview](utmodelview.md) | UItemSelectionModel | selectionChanged | 1 | `UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED` | `UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UItemSelectionModel | currentChanged | 2 | `UITEMSELECTIONMODEL_SIG_CURRENT_CHANGED` | `UITEMSELECTIONMODEL_CURRENT_CHANGED_ARGS` |
+| [utmodelview](utmodelview.md) | UItemSelectionModel | currentRowChanged | 3 | `UITEMSELECTIONMODEL_SIG_CURRENT_ROW_CHANGED` | `UITEMSELECTIONMODEL_CURRENT_ROW_CHANGED_ARGS` |
+| [utmodelview](utmodelview.md) | UItemSelectionModel | currentColumnChanged | 4 | `UITEMSELECTIONMODEL_SIG_CURRENT_COLUMN_CHANGED` | `UITEMSELECTIONMODEL_CURRENT_COLUMN_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UListView | selectionChanged | 1 | `ULISTVIEW_SIG_SELECTION_CHANGED` | `ULISTVIEW_SELECTION_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | dataChanged | 1 | `USTANDARDITEMMODEL_SIG_DATA_CHANGED` | `USTANDARDITEMMODEL_DATA_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | rowsInserted | 2 | `USTANDARDITEMMODEL_SIG_ROWS_INSERTED` | `USTANDARDITEMMODEL_ROWS_INSERTED_ARGS` |

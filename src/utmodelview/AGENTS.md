@@ -88,3 +88,9 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UItemSelectionModel` signal: `currentChanged` (id 2, currentRow/currentColumn/previousRow/previousColumn).
 - `UITEMSELECTIONMODEL_SET_CURRENT` saves previous row/column, returns early if unchanged, otherwise updates and emits currentChanged(currentRow, currentColumn, previousRow, previousColumn) conditionally (no re-emit when row/column are identical).
 - Test `t_utmodelview_current_changed_signals` covers setCurrent signal emission and parameter values (first call previous=-1,-1; subsequent calls track previous; repeated same-values does not re-emit) via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 16
+- `currentRowChanged` and `currentColumnChanged` signals added for `UItemSelectionModel` (v1.11.0).
+- `UItemSelectionModel` signals: `currentRowChanged` (id 3, currentRow), `currentColumnChanged` (id 4, currentColumn).
+- `UITEMSELECTIONMODEL_SET_CURRENT` saves previous row/column, returns early if unchanged, otherwise updates and emits: `currentRowChanged(currentRow)` when row changes, `currentColumnChanged(currentColumn)` when column changes, and `currentChanged(currentRow, currentColumn, previousRow, previousColumn)` (all conditional on actual change).
+- Test `t_utmodelview_current_row_column_changed_signals` covers: both change on first call, no re-emit on identical values, row-only change emits currentRowChanged only, column-only change emits currentColumnChanged only — via a SIGNAL_TEST package with static counters shared with callbacks.
