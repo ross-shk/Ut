@@ -10,6 +10,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     USTANDARDITEMMODEL_INSERT_ROW, USTANDARDITEMMODEL_REMOVE_ROW,
     USTANDARDITEMMODEL_INSERT_COLUMN, USTANDARDITEMMODEL_REMOVE_COLUMN,
     USTANDARDITEMMODEL_HEADER_DATA, USTANDARDITEMMODEL_SET_HEADER_DATA,
+    USTRINGLISTMODEL_SORT, USTANDARDITEMMODEL_SORT,
     UMODELINDEX_ROW, UMODELINDEX_COLUMN, UMODELINDEX_IS_VALID,
     ULISTVIEW_NEW, ULISTVIEW_DELETE, ULISTVIEW_SET_MODEL, ULISTVIEW_MODEL,
     ULISTVIEW_ROW_COUNT, ULISTVIEW_CURRENT_ROW, ULISTVIEW_SET_CURRENT_ROW,
@@ -1448,6 +1449,73 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     OLDA(SECTION + 1) = TEXT;
     return(1);
   end USTANDARDITEMMODEL_SET_HEADER_DATA;
+
+  /* ---------- sort (v1.6.0) ---------- */
+
+  USTRINGLISTMODEL_SORT: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl 1 SL based(MODEL),
+        2 TAG fixed bin(31),
+        2 COUNT fixed bin(31),
+        2 CAPACITY fixed bin(31),
+        2 ITEMS pointer;
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl TEMP char(256) varying;
+    dcl 1 A(*) char(256) varying based(DP);
+    if MODEL = null() then return;
+    if SL.COUNT <= 1 then return;
+    DP = SL.ITEMS;
+    if DP = null() then return;
+    do I = 2 to SL.COUNT;
+      TEMP = A(I);
+      J = I - 1;
+      do while (J >= 1 & A(J) > TEMP);
+        A(J + 1) = A(J);
+        J = J - 1;
+      end;
+      A(J + 1) = TEMP;
+    end;
+  end USTRINGLISTMODEL_SORT;
+
+  USTANDARDITEMMODEL_SORT: procedure(MODEL, COLUMN);
+    dcl MODEL pointer;
+    dcl COLUMN fixed bin(31);
+    dcl 1 SM based(MODEL),
+        2 TAG fixed bin(31),
+        2 ROWS fixed bin(31),
+        2 COLS fixed bin(31),
+        2 ITEMS pointer,
+        2 HORIZ_HEADERS pointer,
+        2 VERT_HEADERS pointer,
+        2 HORIZ_COUNT fixed bin(31),
+        2 VERT_COUNT fixed bin(31);
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl C fixed bin(31);
+    dcl TEMP char(256) varying;
+    dcl 1 A(*) char(256) varying based(DP);
+    if MODEL = null() then return;
+    if SM.ROWS <= 1 then return;
+    if COLUMN < 0 | COLUMN >= SM.COLS then return;
+    DP = SM.ITEMS;
+    if DP = null() then return;
+    do I = 2 to SM.ROWS;
+      J = I - 1;
+      do while (J >= 1);
+        if A((J - 1) * SM.COLS + COLUMN + 1) <= A(J * SM.COLS + COLUMN + 1) then
+          leave;
+        do C = 1 to SM.COLS;
+          TEMP = A((J - 1) * SM.COLS + C);
+          A((J - 1) * SM.COLS + C) = A(J * SM.COLS + C);
+          A(J * SM.COLS + C) = TEMP;
+        end;
+        J = J - 1;
+      end;
+    end;
+  end USTANDARDITEMMODEL_SORT;
 
   /* ---------- tree view (v1.3.0) ---------- */
 

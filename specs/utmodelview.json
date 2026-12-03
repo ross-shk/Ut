@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.5.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel.",
+  "version": "1.6.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -2355,6 +2355,71 @@
       "semantics": "Sets the header text for the given section and orientation. Returns 1 on success.",
       "tests": [
         "t_utmodelview_header_data"
+      ]
+    },
+    {
+      "name": "USTRINGLISTMODEL_SORT",
+      "summary": "Sort string list rows in ascending order.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStringListModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.6.0",
+      "stability": "stable",
+      "semantics": "Sorts the string list rows in ascending lexicographic order. No-op if the model is null or has 0 or 1 rows.",
+      "tests": [
+        "t_utmodelview_sort"
+      ]
+    },
+    {
+      "name": "USTANDARDITEMMODEL_SORT",
+      "summary": "Sort standard item model rows by column.",
+      "params": [
+        {
+          "name": "model",
+          "type": "UStandardItemModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "column",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "0-based column index to sort by."
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.6.0",
+      "stability": "stable",
+      "semantics": "Sorts the model rows in ascending order by the values in the given column. No-op if the model is null, has 0 or 1 rows, or the column is out of range.",
+      "tests": [
+        "t_utmodelview_sort"
       ]
     }
   ],

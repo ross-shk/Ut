@@ -1,0 +1,101 @@
+/* t_utmodelview_sort.pli — sort test for utmodelview v1.6.0. */
+T_UTMODELVIEW_SORT: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl I fixed bin(31);
+  dcl ROWS fixed bin(31);
+  dcl DATA char(256) varying;
+
+  on error begin; put skip list('FAIL t_utmodelview_sort'); stop; end;
+
+  /* ---------- UStringListModel sort ---------- */
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
+
+  /* empty model: sort is a no-op */
+  call USTRINGLISTMODEL_SORT(SL);
+
+  /* single row: sort is a no-op */
+  call USTRINGLISTMODEL_APPEND(SL, 'banana');
+  call USTRINGLISTMODEL_SORT(SL);
+  ROWS = USTRINGLISTMODEL_ROW_COUNT(SL);
+  if ROWS ^= 1 then do; put skip list('FAIL sl row count'); stop; end;
+  DATA = USTRINGLISTMODEL_DATA(SL, 0);
+  if DATA ^= 'banana' then do; put skip list('FAIL sl data'); stop; end;
+
+  /* multiple rows: sort ascending */
+  call USTRINGLISTMODEL_APPEND(SL, 'cherry');
+  call USTRINGLISTMODEL_APPEND(SL, 'apple');
+  call USTRINGLISTMODEL_APPEND(SL, 'banana');
+  call USTRINGLISTMODEL_SORT(SL);
+  ROWS = USTRINGLISTMODEL_ROW_COUNT(SL);
+  if ROWS ^= 4 then do; put skip list('FAIL sl row count after sort'); stop; end;
+  DATA = USTRINGLISTMODEL_DATA(SL, 0);
+  if DATA ^= 'apple' then do; put skip list('FAIL sl sort 0'); stop; end;
+  DATA = USTRINGLISTMODEL_DATA(SL, 1);
+  if DATA ^= 'banana' then do; put skip list('FAIL sl sort 1'); stop; end;
+  DATA = USTRINGLISTMODEL_DATA(SL, 2);
+  if DATA ^= 'cherry' then do; put skip list('FAIL sl sort 2'); stop; end;
+  DATA = USTRINGLISTMODEL_DATA(SL, 3);
+  if DATA ^= 'banana' then do; put skip list('FAIL sl sort 3'); stop; end;
+
+  call USTRINGLISTMODEL_DELETE(SL);
+
+  /* ---------- UStandardItemModel sort ---------- */
+  SM = USTANDARDITEMMODEL_NEW(3, 2);
+  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
+
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'b');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'y');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'a');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'x');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'c');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 1, 'z');
+
+  /* sort by column 0: rows should become a,b,c */
+  call USTANDARDITEMMODEL_SORT(SM, 0);
+  ROWS = USTANDARDITEMMODEL_ROW_COUNT(SM);
+  if ROWS ^= 3 then do; put skip list('FAIL sm row count'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 0, 0);
+  if DATA ^= 'a' then do; put skip list('FAIL sm sort col0 row0'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 1, 0);
+  if DATA ^= 'b' then do; put skip list('FAIL sm sort col0 row1'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 2, 0);
+  if DATA ^= 'c' then do; put skip list('FAIL sm sort col0 row2'); stop; end;
+
+  /* sort by column 1: original column 1 values are y,x,z -> sorted x,y,z */
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'b');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'y');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'a');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'x');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'c');
+  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 1, 'z');
+  call USTANDARDITEMMODEL_SORT(SM, 1);
+  DATA = USTANDARDITEMMODEL_DATA(SM, 0, 0);
+  if DATA ^= 'a' then do; put skip list('FAIL sm sort col1 row0 col0'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 0, 1);
+  if DATA ^= 'x' then do; put skip list('FAIL sm sort col1 row0 col1'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 1, 0);
+  if DATA ^= 'b' then do; put skip list('FAIL sm sort col1 row1 col0'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 1, 1);
+  if DATA ^= 'y' then do; put skip list('FAIL sm sort col1 row1 col1'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 2, 0);
+  if DATA ^= 'c' then do; put skip list('FAIL sm sort col1 row2 col0'); stop; end;
+  DATA = USTANDARDITEMMODEL_DATA(SM, 2, 1);
+  if DATA ^= 'z' then do; put skip list('FAIL sm sort col1 row2 col1'); stop; end;
+
+  /* out-of-range column: no-op */
+  call USTANDARDITEMMODEL_SORT(SM, 5);
+  DATA = USTANDARDITEMMODEL_DATA(SM, 0, 0);
+  if DATA ^= 'a' then do; put skip list('FAIL sm sort oob row0'); stop; end;
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+
+  put skip list('PASS t_utmodelview_sort');
+  return;
+end T_UTMODELVIEW_SORT;

@@ -44,3 +44,9 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - In `USELECTION_SINGLE` mode, selecting a row clears the existing selection first.
 - Selected rows stored in a growable `FIXED BIN(31)` based array (capacity 4, doubling).
 - Test `t_utmodelview_selection_management` covers select/deselect/clear/has/count in multi and single modes.
+
+## Phase 11
+- Sorting support added for item models (v1.6.0).
+- `USTRINGLISTMODEL_SORT` sorts string list rows in ascending lexicographic order using insertion sort on the growable `CHAR(256) VARYING` items array.
+- `USTANDARDITEMMODEL_SORT` sorts model rows by a 0-based column index, swapping row elements in the row-major `CHAR(256) VARYING` items array; no-op for out-of-range column or 0/1 rows.
+- Test `t_utmodelview_sort` covers empty/single/multi-row string list sort and standard item model sort by column 0 and column 1, plus out-of-range column no-op.
