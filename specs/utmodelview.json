@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.28.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field. v1.26.0 adds view signals: views emit dataChanged, rowsInserted, rowsRemoved, modelReset (and columnsInserted, columnsRemoved, headerDataChanged for table views) when the underlying model emits them, by connecting to model signals in setModel. v1.27.0 adds USortFilterProxyModel: a proxy model between source models and views that filters rows by a string pattern and proxies model change signals with proxy index mapping. v1.28.0 adds sorting to USortFilterProxyModel: setSortColumn/setSortOrder reorder the mapped rows by source data at the sort column.",
+  "version": "1.29.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field. v1.26.0 adds view signals: views emit dataChanged, rowsInserted, rowsRemoved, modelReset (and columnsInserted, columnsRemoved, headerDataChanged for table views) when the underlying model emits them, by connecting to model signals in setModel. v1.27.0 adds USortFilterProxyModel: a proxy model between source models and views that filters rows by a string pattern and proxies model change signals with proxy index mapping. v1.28.0 adds sorting to USortFilterProxyModel: setSortColumn/setSortOrder reorder the mapped rows by source data at the sort column. v1.29.0 adds filter case sensitivity control to USortFilterProxyModel: setFilterCaseSensitivity/filterCaseSensitivity toggle case-sensitive vs case-insensitive substring matching.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -4595,6 +4595,73 @@
       "semantics": "Returns the current sort order. Returns USORT_ASCENDING if the proxy model is null.",
       "tests": [
         "t_utmodelview_sort_filter_proxy_sort"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY",
+      "summary": "Set the filter case sensitivity; return 1 on success.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "caseSensitivity",
+          "type": "int32",
+          "nullable": false,
+          "ownership": "borrowed",
+          "description": "One of USORT_FILTER_CASE_SENSITIVE or USORT_FILTER_CASE_INSENSITIVE."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "1 on success, 0 if the proxy model is null."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.29.0",
+      "stability": "stable",
+      "semantics": "Sets whether filter matching is case-sensitive (USORT_FILTER_CASE_SENSITIVE=0) or case-insensitive (USORT_FILTER_CASE_INSENSITIVE=1). Rebuilds the row mapping (filter + sort) and emits modelReset. Returns 1 on success, 0 if the proxy model is null.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy_case"
+      ]
+    },
+    {
+      "name": "USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY",
+      "summary": "Return the current filter case sensitivity.",
+      "params": [
+        {
+          "name": "model",
+          "type": "USortFilterProxyModel*",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "One of USORT_FILTER_CASE_SENSITIVE or USORT_FILTER_CASE_INSENSITIVE."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.29.0",
+      "stability": "stable",
+      "semantics": "Returns the current filter case sensitivity. Returns USORT_FILTER_CASE_SENSITIVE if the proxy model is null.",
+      "tests": [
+        "t_utmodelview_sort_filter_proxy_case"
       ]
     }
   ],

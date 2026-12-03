@@ -1,0 +1,154 @@
+/* t_utmodelview_sort_filter_proxy_case.pli — USortFilterProxyModel case sensitivity test for utmodelview v1.29.0. */
+T_UTMODELVIEW_SORT_FILTER_PROXY_CASE: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utmodelview_types.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SIGNAL_RESET entry() external;
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  dcl SIGNAL_MODEL_RESET_COUNT entry() returns(fixed bin(31)) external;
+  dcl CB_MR entry(pointer, pointer, pointer) variable;
+  dcl SL pointer;
+  dcl PM pointer;
+  dcl RC fixed bin(31);
+  dcl DT char(256) varying;
+
+  on error begin; put skip list('FAIL t_utmodelview_sort_filter_proxy_case'); stop; end;
+
+  CB_MR = CB_MODEL_RESET;
+
+  /* ---------- Default case sensitivity ---------- */
+  call SIGNAL_RESET();
+  PM = USORTFILTERPROXYMODEL_NEW();
+  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
+
+  RC = USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(PM);
+  if RC ^= USORT_FILTER_CASE_SENSITIVE then do;
+    put skip list('FAIL default case sensitivity'); stop; end;
+
+  call USORTFILTERPROXYMODEL_DELETE(PM);
+
+  /* ---------- Case-insensitive filter matches mixed-case rows ---------- */
+  call SIGNAL_RESET();
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'Apple');
+  call USTRINGLISTMODEL_APPEND(SL, 'banana');
+  call USTRINGLISTMODEL_APPEND(SL, 'Cherry');
+  call USTRINGLISTMODEL_APPEND(SL, 'date');
+
+  PM = USORTFILTERPROXYMODEL_NEW();
+  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
+  if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
+    put skip list('FAIL pm set source'); stop; end;
+
+  /* Case-sensitive (default): filter 'a' matches 'banana' and 'date' only (lowercase a) */
+  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_SENSITIVE) ^= 1 then do;
+    put skip list('FAIL set case sensitive'); stop; end;
+  if USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(PM) ^= USORT_FILTER_CASE_SENSITIVE then do;
+    put skip list('FAIL get case sensitive'); stop; end;
+  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
+  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  if RC ^= 2 then do; put skip list('FAIL case-sensitive row count'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  if DT ^= 'banana' then do; put skip list('FAIL case-sensitive data 0'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
+  if DT ^= 'date' then do; put skip list('FAIL case-sensitive data 1'); stop; end;
+
+  /* Case-insensitive: filter 'a' matches Apple, banana, Cherry, date */
+  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_INSENSITIVE) ^= 1 then do;
+    put skip list('FAIL set case insensitive'); stop; end;
+  if USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(PM) ^= USORT_FILTER_CASE_INSENSITIVE then do;
+    put skip list('FAIL get case insensitive'); stop; end;
+  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
+  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  if RC ^= 4 then do; put skip list('FAIL case-insensitive row count'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  if DT ^= 'Apple' then do; put skip list('FAIL case-insensitive data 0'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
+  if DT ^= 'banana' then do; put skip list('FAIL case-insensitive data 1'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
+  if DT ^= 'Cherry' then do; put skip list('FAIL case-insensitive data 2'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 3, 0);
+  if DT ^= 'date' then do; put skip list('FAIL case-insensitive data 3'); stop; end;
+
+  /* Changing case sensitivity should emit modelReset */
+  if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
+    put skip list('FAIL case change emits modelReset'); stop; end;
+
+  call USORTFILTERPROXYMODEL_DELETE(PM);
+  call USTRINGLISTMODEL_DELETE(SL);
+
+  /* ---------- Case-insensitive filter with sort ---------- */
+  call SIGNAL_RESET();
+  SL = USTRINGLISTMODEL_NEW();
+  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
+  call USTRINGLISTMODEL_APPEND(SL, 'Cherry');
+  call USTRINGLISTMODEL_APPEND(SL, 'apple');
+  call USTRINGLISTMODEL_APPEND(SL, 'Banana');
+  call USTRINGLISTMODEL_APPEND(SL, 'date');
+
+  PM = USORTFILTERPROXYMODEL_NEW();
+  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
+  if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
+    put skip list('FAIL pm set source'); stop; end;
+
+  /* Case-insensitive filter 'a' + ascending sort: apple, Banana, Cherry, date */
+  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_INSENSITIVE) ^= 1 then do;
+    put skip list('FAIL set case insensitive 2'); stop; end;
+  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
+  if USORTFILTERPROXYMODEL_SET_SORT(PM, 0, USORT_ASCENDING) ^= 1 then do;
+    put skip list('FAIL set sort asc'); stop; end;
+
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  if DT ^= 'apple' then do; put skip list('FAIL case+sort 0'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
+  if DT ^= 'Banana' then do; put skip list('FAIL case+sort 1'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
+  if DT ^= 'Cherry' then do; put skip list('FAIL case+sort 2'); stop; end;
+  DT = USORTFILTERPROXYMODEL_DATA(PM, 3, 0);
+  if DT ^= 'date' then do; put skip list('FAIL case+sort 3'); stop; end;
+
+  call USORTFILTERPROXYMODEL_DELETE(PM);
+  call USTRINGLISTMODEL_DELETE(SL);
+
+  /* ---------- Null proxy defaults ---------- */
+  RC = USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(null());
+  if RC ^= USORT_FILTER_CASE_SENSITIVE then do;
+    put skip list('FAIL null case sensitivity'); stop; end;
+  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(null(), USORT_FILTER_CASE_INSENSITIVE) ^= 0 then do;
+    put skip list('FAIL null set case sensitivity'); stop; end;
+
+  put skip list('PASS t_utmodelview_sort_filter_proxy_case');
+  return;
+end T_UTMODELVIEW_SORT_FILTER_PROXY_CASE;
+
+CB_MODEL_RESET: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+end CB_MODEL_RESET;
+
+SIGNAL_TEST: package exports(SIGNAL_RESET,
+    SIGNAL_RECORD_MODEL_RESET,
+    SIGNAL_MODEL_RESET_COUNT);
+
+  dcl SIGNAL_MODEL_RESET_COUNT_N fixed bin(31) static initial(0);
+
+  SIGNAL_RESET: procedure();
+    SIGNAL_MODEL_RESET_COUNT_N = 0;
+  end SIGNAL_RESET;
+
+  SIGNAL_RECORD_MODEL_RESET: procedure();
+    SIGNAL_MODEL_RESET_COUNT_N = SIGNAL_MODEL_RESET_COUNT_N + 1;
+  end SIGNAL_RECORD_MODEL_RESET;
+
+  SIGNAL_MODEL_RESET_COUNT: procedure() returns(fixed bin(31));
+    return(SIGNAL_MODEL_RESET_COUNT_N);
+  end SIGNAL_MODEL_RESET_COUNT;
+
+end SIGNAL_TEST;

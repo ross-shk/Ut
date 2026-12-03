@@ -3869,6 +3869,30 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     return(P.SORT_ORDER);
   end USORTFILTERPROXYMODEL_SORT_ORDER;
 
+  USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY: procedure(MODEL, CASE_SENS) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl CASE_SENS fixed bin(31);
+    dcl 1 P based(MODEL),
+        2 CASE_SENS fixed bin(31);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP);
+    if MODEL = null() then return(0);
+    P.CASE_SENS = CASE_SENS;
+    call PM_REBUILD(MODEL);
+    allocate ARGS set(AP);
+    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    free ARGS;
+    return(1);
+  end USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY;
+
+  USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 CASE_SENS fixed bin(31);
+    if MODEL = null() then return(USORT_FILTER_CASE_SENSITIVE);
+    return(P.CASE_SENS);
+  end USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY;
+
   /* ---------- proxy signal callbacks ---------- */
 
   CB_PM_DATA_CHANGED: procedure(R, S, A);
