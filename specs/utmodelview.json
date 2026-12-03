@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.25.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field.",
+  "version": "1.26.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models. v1.9.0 adds selectionChanged signal to UItemSelectionModel. v1.10.0 adds currentChanged signal to UItemSelectionModel. v1.11.0 adds currentRowChanged and currentColumnChanged signals to UItemSelectionModel. v1.12.0 adds toggleRow to UItemSelectionModel. v1.13.0 adds selectedIndexes to UItemSelectionModel. v1.14.0 adds selectAll and isRowSelected to UItemSelectionModel. v1.15.0 adds selectRows and deselectRows range selection to UItemSelectionModel. v1.16.0 adds USTRINGLISTMODEL_SET_HEADER_DATA to complete header data support for UStringListModel. v1.17.0 adds view data modification: ULISTVIEW_SET_DATA, UTABLEVIEW_SET_DATA, UTREEVIEW_SET_DATA delegate to the model's setData. v1.18.0 adds view row insert/remove: ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW, UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW, UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW delegate to the model's insertRow/removeRow. v1.19.0 adds view column insert/remove: UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN delegate to the model's insertColumn/removeColumn. v1.20.0 adds view header data: ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA, UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA, UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA delegate to the model's headerData/setHeaderData. v1.21.0 makes view data retrieval consistent: ULISTVIEW_DATA, UTABLEVIEW_DATA, UTREEVIEW_DATA delegate through the model's data() method instead of directly accessing internal model fields. v1.22.0 makes view current row/column retrieval consistent: ULISTVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_ROW, UTABLEVIEW_CURRENT_COLUMN, UTREEVIEW_CURRENT_ROW delegate through the view's selection model instead of reading the view's internal CURRENT_ROW/CURRENT_COL field. v1.26.0 adds view signals: views emit dataChanged, rowsInserted, rowsRemoved, modelReset (and columnsInserted, columnsRemoved, headerDataChanged for table views) when the underlying model emits them, by connecting to model signals in setModel.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -4185,6 +4185,89 @@
       "since": "0.1.0"
     },
     {
+      "name": "dataChanged",
+      "owner": "UListView",
+      "id": 2,
+      "params": [
+        {
+          "name": "top",
+          "type": "int32"
+        },
+        {
+          "name": "bottom",
+          "type": "int32"
+        },
+        {
+          "name": "left",
+          "type": "int32"
+        },
+        {
+          "name": "right",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "ULISTVIEW_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "rowsInserted",
+      "owner": "UListView",
+      "id": 3,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "ULISTVIEW_ROWS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "rowsRemoved",
+      "owner": "UListView",
+      "id": 4,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "ULISTVIEW_ROWS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "modelReset",
+      "owner": "UListView",
+      "id": 5,
+      "params": [],
+      "argsStruct": "ULISTVIEW_MODEL_RESET_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
       "name": "selectionChanged",
       "owner": "UTableView",
       "id": 1,
@@ -4203,6 +4286,159 @@
       "since": "0.1.0"
     },
     {
+      "name": "dataChanged",
+      "owner": "UTableView",
+      "id": 2,
+      "params": [
+        {
+          "name": "top",
+          "type": "int32"
+        },
+        {
+          "name": "bottom",
+          "type": "int32"
+        },
+        {
+          "name": "left",
+          "type": "int32"
+        },
+        {
+          "name": "right",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "rowsInserted",
+      "owner": "UTableView",
+      "id": 3,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_ROWS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "rowsRemoved",
+      "owner": "UTableView",
+      "id": 4,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_ROWS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "modelReset",
+      "owner": "UTableView",
+      "id": 5,
+      "params": [],
+      "argsStruct": "UTABLEVIEW_MODEL_RESET_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "columnsInserted",
+      "owner": "UTableView",
+      "id": 6,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_COLUMNS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "columnsRemoved",
+      "owner": "UTableView",
+      "id": 7,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_COLUMNS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "headerDataChanged",
+      "owner": "UTableView",
+      "id": 8,
+      "params": [
+        {
+          "name": "orientation",
+          "type": "int32"
+        },
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "UTABLEVIEW_HEADER_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
       "name": "selectionChanged",
       "owner": "UTreeView",
       "id": 1,
@@ -4218,13 +4454,108 @@
     },
     {
       "name": "dataChanged",
+      "owner": "UTreeView",
+      "id": 2,
+      "params": [
+        {
+          "name": "top",
+          "type": "int32"
+        },
+        {
+          "name": "bottom",
+          "type": "int32"
+        },
+        {
+          "name": "left",
+          "type": "int32"
+        },
+        {
+          "name": "right",
+          "type": "int32"
+        }
+      ],
+      "argsStruct": "UTREEVIEW_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "rowsInserted",
+      "owner": "UTreeView",
+      "id": 3,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "UTREEVIEW_ROWS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "rowsRemoved",
+      "owner": "UTreeView",
+      "id": 4,
+      "params": [
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "argsStruct": "UTREEVIEW_ROWS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "modelReset",
+      "owner": "UTreeView",
+      "id": 5,
+      "params": [],
+      "argsStruct": "UTREEVIEW_MODEL_RESET_ARGS",
+      "emit": "direct",
+      "since": "1.26.0"
+    },
+    {
+      "name": "dataChanged",
       "owner": "UStringListModel",
       "id": 1,
       "params": [
-        { "name": "top", "type": "int32" },
-        { "name": "bottom", "type": "int32" },
-        { "name": "left", "type": "int32" },
-        { "name": "right", "type": "int32" }
+        {
+          "name": "top",
+          "type": "int32"
+        },
+        {
+          "name": "bottom",
+          "type": "int32"
+        },
+        {
+          "name": "left",
+          "type": "int32"
+        },
+        {
+          "name": "right",
+          "type": "int32"
+        }
       ],
       "argsStruct": "USTRINGLISTMODEL_DATA_CHANGED_ARGS",
       "emit": "direct",
@@ -4235,9 +4566,20 @@
       "owner": "UStringListModel",
       "id": 2,
       "params": [
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" },
-        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
       ],
       "argsStruct": "USTRINGLISTMODEL_ROWS_INSERTED_ARGS",
       "emit": "direct",
@@ -4248,9 +4590,20 @@
       "owner": "UStringListModel",
       "id": 3,
       "params": [
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" },
-        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
       ],
       "argsStruct": "USTRINGLISTMODEL_ROWS_REMOVED_ARGS",
       "emit": "direct",
@@ -4270,10 +4623,22 @@
       "owner": "UStandardItemModel",
       "id": 1,
       "params": [
-        { "name": "top", "type": "int32" },
-        { "name": "bottom", "type": "int32" },
-        { "name": "left", "type": "int32" },
-        { "name": "right", "type": "int32" }
+        {
+          "name": "top",
+          "type": "int32"
+        },
+        {
+          "name": "bottom",
+          "type": "int32"
+        },
+        {
+          "name": "left",
+          "type": "int32"
+        },
+        {
+          "name": "right",
+          "type": "int32"
+        }
       ],
       "argsStruct": "USTANDARDITEMMODEL_DATA_CHANGED_ARGS",
       "emit": "direct",
@@ -4284,9 +4649,20 @@
       "owner": "UStandardItemModel",
       "id": 2,
       "params": [
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" },
-        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
       ],
       "argsStruct": "USTANDARDITEMMODEL_ROWS_INSERTED_ARGS",
       "emit": "direct",
@@ -4297,9 +4673,20 @@
       "owner": "UStandardItemModel",
       "id": 3,
       "params": [
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" },
-        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
       ],
       "argsStruct": "USTANDARDITEMMODEL_ROWS_REMOVED_ARGS",
       "emit": "direct",
@@ -4319,9 +4706,20 @@
       "owner": "UStandardItemModel",
       "id": 5,
       "params": [
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" },
-        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
       ],
       "argsStruct": "USTANDARDITEMMODEL_COLUMNS_INSERTED_ARGS",
       "emit": "direct",
@@ -4332,9 +4730,20 @@
       "owner": "UStandardItemModel",
       "id": 6,
       "params": [
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" },
-        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        },
+        {
+          "name": "parent",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
       ],
       "argsStruct": "USTANDARDITEMMODEL_COLUMNS_REMOVED_ARGS",
       "emit": "direct",
@@ -4345,9 +4754,18 @@
       "owner": "UStringListModel",
       "id": 7,
       "params": [
-        { "name": "orientation", "type": "int32" },
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" }
+        {
+          "name": "orientation",
+          "type": "int32"
+        },
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        }
       ],
       "argsStruct": "USTRINGLISTMODEL_HEADER_DATA_CHANGED_ARGS",
       "emit": "direct",
@@ -4358,9 +4776,18 @@
       "owner": "UStandardItemModel",
       "id": 7,
       "params": [
-        { "name": "orientation", "type": "int32" },
-        { "name": "first", "type": "int32" },
-        { "name": "last", "type": "int32" }
+        {
+          "name": "orientation",
+          "type": "int32"
+        },
+        {
+          "name": "first",
+          "type": "int32"
+        },
+        {
+          "name": "last",
+          "type": "int32"
+        }
       ],
       "argsStruct": "USTANDARDITEMMODEL_HEADER_DATA_CHANGED_ARGS",
       "emit": "direct",
@@ -4371,8 +4798,14 @@
       "owner": "UItemSelectionModel",
       "id": 1,
       "params": [
-        { "name": "firstRow", "type": "int32" },
-        { "name": "lastRow", "type": "int32" }
+        {
+          "name": "firstRow",
+          "type": "int32"
+        },
+        {
+          "name": "lastRow",
+          "type": "int32"
+        }
       ],
       "argsStruct": "UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS",
       "emit": "direct",
@@ -4383,10 +4816,22 @@
       "owner": "UItemSelectionModel",
       "id": 2,
       "params": [
-        { "name": "currentRow", "type": "int32" },
-        { "name": "currentColumn", "type": "int32" },
-        { "name": "previousRow", "type": "int32" },
-        { "name": "previousColumn", "type": "int32" }
+        {
+          "name": "currentRow",
+          "type": "int32"
+        },
+        {
+          "name": "currentColumn",
+          "type": "int32"
+        },
+        {
+          "name": "previousRow",
+          "type": "int32"
+        },
+        {
+          "name": "previousColumn",
+          "type": "int32"
+        }
       ],
       "argsStruct": "UITEMSELECTIONMODEL_CURRENT_CHANGED_ARGS",
       "emit": "direct",
@@ -4397,7 +4842,10 @@
       "owner": "UItemSelectionModel",
       "id": 3,
       "params": [
-        { "name": "currentRow", "type": "int32" }
+        {
+          "name": "currentRow",
+          "type": "int32"
+        }
       ],
       "argsStruct": "UITEMSELECTIONMODEL_CURRENT_ROW_CHANGED_ARGS",
       "emit": "direct",
@@ -4408,7 +4856,10 @@
       "owner": "UItemSelectionModel",
       "id": 4,
       "params": [
-        { "name": "currentColumn", "type": "int32" }
+        {
+          "name": "currentColumn",
+          "type": "int32"
+        }
       ],
       "argsStruct": "UITEMSELECTIONMODEL_CURRENT_COLUMN_CHANGED_ARGS",
       "emit": "direct",

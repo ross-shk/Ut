@@ -577,6 +577,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl VIEW pointer;
     dcl MODEL pointer;
     dcl VP pointer;
+    dcl MTAG fixed bin(31);
+    dcl 1 MOBJ based(MODEL),
+        2 TAG fixed bin(31);
     dcl 1 VR based(VP),
         2 WIDGET pointer,
         2 MODEL pointer,
@@ -586,10 +589,27 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
+    if VR.MODEL ^= null() & VR.MODEL ^= MODEL then
+      call UOBJECT_DISCONNECT(VR.MODEL, 0, VIEW);
     VR.MODEL = MODEL;
     VR.CURRENT_ROW = -1;
     if VR.SELECTION ^= null() then
       call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+    if MODEL ^= null() then do;
+      MTAG = MOBJ.TAG;
+      if MTAG = UOBJ_TAG_STRINGLISTMODEL then do;
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, VIEW, CB_LV_DATA_CHANGED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, VIEW, CB_LV_ROWS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, VIEW, CB_LV_ROWS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, VIEW, CB_LV_MODEL_RESET);
+      end;
+      if MTAG = UOBJ_TAG_STANDARDITEMMODEL then do;
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, VIEW, CB_LV_DATA_CHANGED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, VIEW, CB_LV_ROWS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, VIEW, CB_LV_ROWS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, VIEW, CB_LV_MODEL_RESET);
+      end;
+    end;
   end ULISTVIEW_SET_MODEL;
 
   ULISTVIEW_MODEL: procedure(VIEW) returns(pointer);
@@ -774,6 +794,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl VIEW pointer;
     dcl MODEL pointer;
     dcl VP pointer;
+    dcl MTAG fixed bin(31);
+    dcl 1 MOBJ based(MODEL),
+        2 TAG fixed bin(31);
     dcl 1 VR based(VP),
         2 WIDGET pointer,
         2 MODEL pointer,
@@ -783,11 +806,31 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
+    if VR.MODEL ^= null() & VR.MODEL ^= MODEL then
+      call UOBJECT_DISCONNECT(VR.MODEL, 0, VIEW);
     VR.MODEL = MODEL;
     VR.CURRENT_ROW = -1;
     VR.CURRENT_COL = -1;
     if VR.SELECTION ^= null() then
       call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+    if MODEL ^= null() then do;
+      MTAG = MOBJ.TAG;
+      if MTAG = UOBJ_TAG_STRINGLISTMODEL then do;
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, VIEW, CB_TV_DATA_CHANGED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, VIEW, CB_TV_ROWS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, VIEW, CB_TV_ROWS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, VIEW, CB_TV_MODEL_RESET);
+      end;
+      if MTAG = UOBJ_TAG_STANDARDITEMMODEL then do;
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, VIEW, CB_TV_DATA_CHANGED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, VIEW, CB_TV_ROWS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, VIEW, CB_TV_ROWS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, VIEW, CB_TV_MODEL_RESET);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED, VIEW, CB_TV_COLUMNS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED, VIEW, CB_TV_COLUMNS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED, VIEW, CB_TV_HEADER_DATA_CHANGED);
+      end;
+    end;
   end UTABLEVIEW_SET_MODEL;
 
   UTABLEVIEW_MODEL: procedure(VIEW) returns(pointer);
@@ -2641,6 +2684,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl VIEW pointer;
     dcl MODEL pointer;
     dcl VP pointer;
+    dcl MTAG fixed bin(31);
+    dcl 1 MOBJ based(MODEL),
+        2 TAG fixed bin(31);
     dcl 1 VR based(VP),
         2 WIDGET pointer,
         2 MODEL pointer,
@@ -2650,11 +2696,28 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 NEXT pointer;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
+    if VR.MODEL ^= null() & VR.MODEL ^= MODEL then
+      call UOBJECT_DISCONNECT(VR.MODEL, 0, VIEW);
     VR.MODEL = MODEL;
     VR.CURRENT_ROW = -1;
     VR.CURRENT_COL = -1;
     if VR.SELECTION ^= null() then
       call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+    if MODEL ^= null() then do;
+      MTAG = MOBJ.TAG;
+      if MTAG = UOBJ_TAG_STRINGLISTMODEL then do;
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, VIEW, CB_TREE_DATA_CHANGED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, VIEW, CB_TREE_ROWS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, VIEW, CB_TREE_ROWS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, VIEW, CB_TREE_MODEL_RESET);
+      end;
+      if MTAG = UOBJ_TAG_STANDARDITEMMODEL then do;
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, VIEW, CB_TREE_DATA_CHANGED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, VIEW, CB_TREE_ROWS_INSERTED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, VIEW, CB_TREE_ROWS_REMOVED);
+        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, VIEW, CB_TREE_MODEL_RESET);
+      end;
+    end;
   end UTREEVIEW_SET_MODEL;
 
   UTREEVIEW_MODEL: procedure(VIEW) returns(pointer);
@@ -3113,5 +3176,289 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VR.SELECTION = null() then return(0);
     return(UITEMSELECTIONMODEL_SELECTED_COUNT(VR.SELECTION));
   end UTREEVIEW_SELECTED_COUNT;
+
+  /* ---------- View signal proxy callbacks ---------- */
+
+  CB_LV_DATA_CHANGED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl 1 V based(VAP),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.TOP = M.TOP;
+    V.BOTTOM = M.BOTTOM;
+    V.LEFT = M.LEFT;
+    V.RIGHT = M.RIGHT;
+    call UOBJECT_EMIT(R, ULISTVIEW_SIG_DATA_CHANGED, VAP);
+    free V;
+  end CB_LV_DATA_CHANGED;
+
+  CB_LV_ROWS_INSERTED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, ULISTVIEW_SIG_ROWS_INSERTED, VAP);
+    free V;
+  end CB_LV_ROWS_INSERTED;
+
+  CB_LV_ROWS_REMOVED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, ULISTVIEW_SIG_ROWS_REMOVED, VAP);
+    free V;
+  end CB_LV_ROWS_REMOVED;
+
+  CB_LV_MODEL_RESET: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UOBJECT_EMIT(R, ULISTVIEW_SIG_MODEL_RESET, null());
+  end CB_LV_MODEL_RESET;
+
+  CB_TV_DATA_CHANGED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl 1 V based(VAP),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.TOP = M.TOP;
+    V.BOTTOM = M.BOTTOM;
+    V.LEFT = M.LEFT;
+    V.RIGHT = M.RIGHT;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_DATA_CHANGED, VAP);
+    free V;
+  end CB_TV_DATA_CHANGED;
+
+  CB_TV_ROWS_INSERTED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_ROWS_INSERTED, VAP);
+    free V;
+  end CB_TV_ROWS_INSERTED;
+
+  CB_TV_ROWS_REMOVED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_ROWS_REMOVED, VAP);
+    free V;
+  end CB_TV_ROWS_REMOVED;
+
+  CB_TV_MODEL_RESET: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_MODEL_RESET, null());
+  end CB_TV_MODEL_RESET;
+
+  CB_TV_COLUMNS_INSERTED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_COLUMNS_INSERTED, VAP);
+    free V;
+  end CB_TV_COLUMNS_INSERTED;
+
+  CB_TV_COLUMNS_REMOVED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_COLUMNS_REMOVED, VAP);
+    free V;
+  end CB_TV_COLUMNS_REMOVED;
+
+  CB_TV_HEADER_DATA_CHANGED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 ORIENTATION fixed bin(31),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31);
+    dcl 1 V based(VAP),
+        2 ORIENTATION fixed bin(31),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31);
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.ORIENTATION = M.ORIENTATION;
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_HEADER_DATA_CHANGED, VAP);
+    free V;
+  end CB_TV_HEADER_DATA_CHANGED;
+
+  CB_TREE_DATA_CHANGED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl 1 V based(VAP),
+        2 TOP fixed bin(31),
+        2 BOTTOM fixed bin(31),
+        2 LEFT fixed bin(31),
+        2 RIGHT fixed bin(31);
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.TOP = M.TOP;
+    V.BOTTOM = M.BOTTOM;
+    V.LEFT = M.LEFT;
+    V.RIGHT = M.RIGHT;
+    call UOBJECT_EMIT(R, UTREEVIEW_SIG_DATA_CHANGED, VAP);
+    free V;
+  end CB_TREE_DATA_CHANGED;
+
+  CB_TREE_ROWS_INSERTED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, UTREEVIEW_SIG_ROWS_INSERTED, VAP);
+    free V;
+  end CB_TREE_ROWS_INSERTED;
+
+  CB_TREE_ROWS_REMOVED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    dcl 1 M based(A),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl 1 V based(VAP),
+        2 FIRST fixed bin(31),
+        2 LAST fixed bin(31),
+        2 PARENT pointer;
+    dcl VAP pointer;
+    allocate V set(VAP);
+    V.FIRST = M.FIRST;
+    V.LAST = M.LAST;
+    V.PARENT = M.PARENT;
+    call UOBJECT_EMIT(R, UTREEVIEW_SIG_ROWS_REMOVED, VAP);
+    free V;
+  end CB_TREE_ROWS_REMOVED;
+
+  CB_TREE_MODEL_RESET: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UOBJECT_EMIT(R, UTREEVIEW_SIG_MODEL_RESET, null());
+  end CB_TREE_MODEL_RESET;
 
 end UTMODELVIEW;
