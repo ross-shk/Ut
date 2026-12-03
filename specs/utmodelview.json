@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "module": "utmodelview",
-  "version": "1.7.0",
-  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel.",
+  "version": "1.8.0",
+  "description": "Item models and model/view widgets. v1.2.0 adds header data support. v1.3.0 adds UTreeView for hierarchical data. v1.4.0 adds selection mode support (single/multi/extended). v1.5.0 adds selection management (select/deselect/clear/query) to UItemSelectionModel. v1.6.0 adds sorting support for UStringListModel and UStandardItemModel. v1.7.0 adds model change notification signals (dataChanged, rowsInserted, rowsRemoved, modelReset) to UStringListModel and UStandardItemModel. v1.8.0 adds column change signals (columnsInserted, columnsRemoved) to UStandardItemModel and headerDataChanged to both models.",
   "dependencies": [
     "utcore",
     "utgui",
@@ -2186,9 +2186,10 @@
       ],
       "since": "1.1.0",
       "stability": "stable",
-      "semantics": "Insert a column of empty cells at position; return 1 on success.",
+      "semantics": "Insert a column of empty cells at position; return 1 on success. Emits columnsInserted(first=column, last=column, parent=NULL()).",
       "tests": [
-        "t_utmodelview_insert_remove"
+        "t_utmodelview_insert_remove",
+        "t_utmodelview_column_header_signals"
       ]
     },
     {
@@ -2221,9 +2222,10 @@
       ],
       "since": "1.1.0",
       "stability": "stable",
-      "semantics": "Remove a column at position; return 1 on success.",
+      "semantics": "Remove a column at position; return 1 on success. Emits columnsRemoved(first=column, last=column, parent=NULL()).",
       "tests": [
-        "t_utmodelview_insert_remove"
+        "t_utmodelview_insert_remove",
+        "t_utmodelview_column_header_signals"
       ]
     },
     {
@@ -2360,9 +2362,10 @@
       ],
       "since": "1.2.0",
       "stability": "stable",
-      "semantics": "Sets the header text for the given section and orientation. Returns 1 on success.",
+      "semantics": "Sets the header text for the given section and orientation. Returns 1 on success. Emits headerDataChanged(orientation, section, section).",
       "tests": [
-        "t_utmodelview_header_data"
+        "t_utmodelview_header_data",
+        "t_utmodelview_column_header_signals"
       ]
     },
     {
@@ -2576,6 +2579,58 @@
       "argsStruct": "USTANDARDITEMMODEL_MODEL_RESET_ARGS",
       "emit": "direct",
       "since": "1.7.0"
+    },
+    {
+      "name": "columnsInserted",
+      "owner": "UStandardItemModel",
+      "id": 5,
+      "params": [
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" },
+        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+      ],
+      "argsStruct": "USTANDARDITEMMODEL_COLUMNS_INSERTED_ARGS",
+      "emit": "direct",
+      "since": "1.8.0"
+    },
+    {
+      "name": "columnsRemoved",
+      "owner": "UStandardItemModel",
+      "id": 6,
+      "params": [
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" },
+        { "name": "parent", "type": "pointer", "nullable": true, "ownership": "borrowed" }
+      ],
+      "argsStruct": "USTANDARDITEMMODEL_COLUMNS_REMOVED_ARGS",
+      "emit": "direct",
+      "since": "1.8.0"
+    },
+    {
+      "name": "headerDataChanged",
+      "owner": "UStringListModel",
+      "id": 7,
+      "params": [
+        { "name": "orientation", "type": "int32" },
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" }
+      ],
+      "argsStruct": "USTRINGLISTMODEL_HEADER_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.8.0"
+    },
+    {
+      "name": "headerDataChanged",
+      "owner": "UStandardItemModel",
+      "id": 7,
+      "params": [
+        { "name": "orientation", "type": "int32" },
+        { "name": "first", "type": "int32" },
+        { "name": "last", "type": "int32" }
+      ],
+      "argsStruct": "USTANDARDITEMMODEL_HEADER_DATA_CHANGED_ARGS",
+      "emit": "direct",
+      "since": "1.8.0"
     }
   ],
   "properties": [],

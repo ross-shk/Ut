@@ -1,0 +1,193 @@
+/* t_utmodelview_column_header_signals.pli — column/header signal test for utmodelview v1.8.0. */
+T_UTMODELVIEW_COLUMN_HEADER_SIGNALS: procedure options(MAIN);
+  %XINCLUDE 'gen_utmodelview_ids.inc';
+  %XINCLUDE 'gen_utmodelview_api.inc';
+  %XINCLUDE 'gen_utmodelview_types.inc';
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+
+  dcl SIGNAL_RESET entry() external;
+  dcl SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_RECORD_COLUMNS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  dcl SIGNAL_COLUMNS_INSERTED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_COLUMNS_REMOVED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_HEADER_DATA_CHANGED_COUNT entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_COLUMNS_FIRST entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_COLUMNS_LAST entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_HEADER_ORIENTATION entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_HEADER_FIRST entry() returns(fixed bin(31)) external;
+  dcl SIGNAL_HEADER_LAST entry() returns(fixed bin(31)) external;
+  dcl CB_CI entry(pointer, pointer, pointer) variable;
+  dcl CB_CR entry(pointer, pointer, pointer) variable;
+  dcl CB_HDC entry(pointer, pointer, pointer) variable;
+  dcl SM pointer;
+  dcl RC fixed bin(31);
+
+  on error begin; put skip list('FAIL t_utmodelview_column_header_signals'); stop; end;
+
+  CB_CI = CB_COLUMNS_INSERTED;
+  CB_CR = CB_COLUMNS_REMOVED;
+  CB_HDC = CB_HEADER_DATA_CHANGED;
+
+  call SIGNAL_RESET();
+  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
+
+  /* columnsInserted on insertColumn */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED, SM, CB_CI);
+  if USTANDARDITEMMODEL_INSERT_COLUMN(SM, 1) ^= 1 then do;
+    put skip list('FAIL sm insertColumn'); stop; end;
+  if SIGNAL_COLUMNS_INSERTED_COUNT() ^= 1 then do;
+    put skip list('FAIL sm columnsInserted count'); stop; end;
+  if SIGNAL_COLUMNS_FIRST() ^= 1 then do;
+    put skip list('FAIL sm columnsInserted first'); stop; end;
+  if SIGNAL_COLUMNS_LAST() ^= 1 then do;
+    put skip list('FAIL sm columnsInserted last'); stop; end;
+
+  /* columnsRemoved on removeColumn */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED, SM, CB_CR);
+  if USTANDARDITEMMODEL_REMOVE_COLUMN(SM, 1) ^= 1 then do;
+    put skip list('FAIL sm removeColumn'); stop; end;
+  if SIGNAL_COLUMNS_REMOVED_COUNT() ^= 1 then do;
+    put skip list('FAIL sm columnsRemoved count'); stop; end;
+  if SIGNAL_COLUMNS_FIRST() ^= 1 then do;
+    put skip list('FAIL sm columnsRemoved first'); stop; end;
+  if SIGNAL_COLUMNS_LAST() ^= 1 then do;
+    put skip list('FAIL sm columnsRemoved last'); stop; end;
+
+  /* headerDataChanged on setHeaderData */
+  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED, SM, CB_HDC);
+  if USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL, 'Name') ^= 1 then do;
+    put skip list('FAIL sm setHeaderData'); stop; end;
+  if SIGNAL_HEADER_DATA_CHANGED_COUNT() ^= 1 then do;
+    put skip list('FAIL sm headerDataChanged count'); stop; end;
+  if SIGNAL_HEADER_ORIENTATION() ^= UHEADER_HORIZONTAL then do;
+    put skip list('FAIL sm headerDataChanged orientation'); stop; end;
+  if SIGNAL_HEADER_FIRST() ^= 0 then do;
+    put skip list('FAIL sm headerDataChanged first'); stop; end;
+  if SIGNAL_HEADER_LAST() ^= 0 then do;
+    put skip list('FAIL sm headerDataChanged last'); stop; end;
+
+  call USTANDARDITEMMODEL_DELETE(SM);
+
+  put skip list('PASS t_utmodelview_column_header_signals');
+  return;
+end T_UTMODELVIEW_COLUMN_HEADER_SIGNALS;
+
+CB_COLUMNS_INSERTED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 FIRST fixed bin(31),
+      2 LAST fixed bin(31),
+      2 PARENT pointer;
+  dcl SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_INSERTED(ARGS.FIRST, ARGS.LAST);
+end CB_COLUMNS_INSERTED;
+
+CB_COLUMNS_REMOVED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 FIRST fixed bin(31),
+      2 LAST fixed bin(31),
+      2 PARENT pointer;
+  dcl SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_REMOVED(ARGS.FIRST, ARGS.LAST);
+end CB_COLUMNS_REMOVED;
+
+CB_HEADER_DATA_CHANGED: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl 1 ARGS based(A),
+      2 ORIENTATION fixed bin(31),
+      2 FIRST fixed bin(31),
+      2 LAST fixed bin(31);
+  dcl SIGNAL_TEST_SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_TEST_SIGNAL_RECORD_HEADER_DATA_CHANGED(ARGS.ORIENTATION, ARGS.FIRST, ARGS.LAST);
+end CB_HEADER_DATA_CHANGED;
+
+SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_COLUMNS_INSERTED,
+    SIGNAL_RECORD_COLUMNS_REMOVED, SIGNAL_RECORD_HEADER_DATA_CHANGED,
+    SIGNAL_COLUMNS_INSERTED_COUNT, SIGNAL_COLUMNS_REMOVED_COUNT,
+    SIGNAL_HEADER_DATA_CHANGED_COUNT, SIGNAL_COLUMNS_FIRST, SIGNAL_COLUMNS_LAST,
+    SIGNAL_HEADER_ORIENTATION, SIGNAL_HEADER_FIRST, SIGNAL_HEADER_LAST);
+  dcl COLUMNS_INSERTED_COUNT fixed bin(31) static initial(0);
+  dcl COLUMNS_REMOVED_COUNT fixed bin(31) static initial(0);
+  dcl HEADER_DATA_CHANGED_COUNT fixed bin(31) static initial(0);
+  dcl COLUMNS_FIRST fixed bin(31) static initial(0);
+  dcl COLUMNS_LAST fixed bin(31) static initial(0);
+  dcl HEADER_ORIENTATION fixed bin(31) static initial(0);
+  dcl HEADER_FIRST fixed bin(31) static initial(0);
+  dcl HEADER_LAST fixed bin(31) static initial(0);
+
+  SIGNAL_RESET: procedure();
+    COLUMNS_INSERTED_COUNT = 0;
+    COLUMNS_REMOVED_COUNT = 0;
+    HEADER_DATA_CHANGED_COUNT = 0;
+    COLUMNS_FIRST = 0; COLUMNS_LAST = 0;
+    HEADER_ORIENTATION = 0; HEADER_FIRST = 0; HEADER_LAST = 0;
+  end SIGNAL_RESET;
+
+  SIGNAL_RECORD_COLUMNS_INSERTED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    COLUMNS_INSERTED_COUNT = COLUMNS_INSERTED_COUNT + 1;
+    COLUMNS_FIRST = F;
+    COLUMNS_LAST = L;
+  end SIGNAL_RECORD_COLUMNS_INSERTED;
+
+  SIGNAL_RECORD_COLUMNS_REMOVED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    COLUMNS_REMOVED_COUNT = COLUMNS_REMOVED_COUNT + 1;
+    COLUMNS_FIRST = F;
+    COLUMNS_LAST = L;
+  end SIGNAL_RECORD_COLUMNS_REMOVED;
+
+  SIGNAL_RECORD_HEADER_DATA_CHANGED: procedure(O, F, L);
+    dcl O fixed bin(31);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    HEADER_DATA_CHANGED_COUNT = HEADER_DATA_CHANGED_COUNT + 1;
+    HEADER_ORIENTATION = O;
+    HEADER_FIRST = F;
+    HEADER_LAST = L;
+  end SIGNAL_RECORD_HEADER_DATA_CHANGED;
+
+  SIGNAL_COLUMNS_INSERTED_COUNT: procedure() returns(fixed bin(31));
+    return(COLUMNS_INSERTED_COUNT);
+  end SIGNAL_COLUMNS_INSERTED_COUNT;
+
+  SIGNAL_COLUMNS_REMOVED_COUNT: procedure() returns(fixed bin(31));
+    return(COLUMNS_REMOVED_COUNT);
+  end SIGNAL_COLUMNS_REMOVED_COUNT;
+
+  SIGNAL_HEADER_DATA_CHANGED_COUNT: procedure() returns(fixed bin(31));
+    return(HEADER_DATA_CHANGED_COUNT);
+  end SIGNAL_HEADER_DATA_CHANGED_COUNT;
+
+  SIGNAL_COLUMNS_FIRST: procedure() returns(fixed bin(31));
+    return(COLUMNS_FIRST);
+  end SIGNAL_COLUMNS_FIRST;
+
+  SIGNAL_COLUMNS_LAST: procedure() returns(fixed bin(31));
+    return(COLUMNS_LAST);
+  end SIGNAL_COLUMNS_LAST;
+
+  SIGNAL_HEADER_ORIENTATION: procedure() returns(fixed bin(31));
+    return(HEADER_ORIENTATION);
+  end SIGNAL_HEADER_ORIENTATION;
+
+  SIGNAL_HEADER_FIRST: procedure() returns(fixed bin(31));
+    return(HEADER_FIRST);
+  end SIGNAL_HEADER_FIRST;
+
+  SIGNAL_HEADER_LAST: procedure() returns(fixed bin(31));
+    return(HEADER_LAST);
+  end SIGNAL_HEADER_LAST;
+end SIGNAL_TEST;

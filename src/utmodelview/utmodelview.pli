@@ -1342,6 +1342,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl IDX fixed bin(31);
     dcl 1 NEWA(*) char(256) varying based(NEWDP);
     dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_COLUMNS_INSERTED_ARGS;
     if MODEL = null() then return(0);
     if COLUMN < 0 | COLUMN > SM.COLS then return(0);
     NEWCOLS = SM.COLS + 1;
@@ -1365,6 +1367,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     SM.ITEMS = NEWDP;
     SM.COLS = NEWCOLS;
+    allocate ARGS set(AP);
+    ARGS.FIRST = COLUMN;
+    ARGS.LAST = COLUMN;
+    ARGS.PARENT = null();
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED, AP);
+    free ARGS;
     return(1);
   end USTANDARDITEMMODEL_INSERT_COLUMN;
 
@@ -1380,6 +1388,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl R fixed bin(31);
     dcl C fixed bin(31);
     dcl 1 A(*) char(256) varying based(DP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_COLUMNS_REMOVED_ARGS;
     if MODEL = null() then return(0);
     if COLUMN < 0 | COLUMN >= SM.COLS then return(0);
     if SM.ITEMS = null() then return(0);
@@ -1390,6 +1400,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       end;
     end;
     SM.COLS = SM.COLS - 1;
+    allocate ARGS set(AP);
+    ARGS.FIRST = COLUMN;
+    ARGS.LAST = COLUMN;
+    ARGS.PARENT = null();
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED, AP);
+    free ARGS;
     return(1);
   end USTANDARDITEMMODEL_REMOVE_COLUMN;
 
@@ -1456,6 +1472,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 OLDA(*) char(256) varying based(OLDDP);
     dcl HP pointer;
     dcl HC fixed bin(31);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_HEADER_DATA_CHANGED_ARGS;
     if MODEL = null() then return(0);
     if SECTION < 0 then return(0);
     if ORIENTATION = UHEADER_HORIZONTAL then do;
@@ -1495,6 +1513,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     OLDDP = HP;
     OLDA(SECTION + 1) = TEXT;
+    allocate ARGS set(AP);
+    ARGS.ORIENTATION = ORIENTATION;
+    ARGS.FIRST = SECTION;
+    ARGS.LAST = SECTION;
+    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED, AP);
+    free ARGS;
     return(1);
   end USTANDARDITEMMODEL_SET_HEADER_DATA;
 

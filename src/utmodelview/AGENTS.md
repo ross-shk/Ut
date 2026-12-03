@@ -65,3 +65,12 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `USTANDARDITEMMODEL_CLEAR` emits modelReset with null args.
 - `USTANDARDITEMMODEL_SORT` emits modelReset with null args.
 - Test `t_utmodelview_signals` covers all four signal types on both models, verifying emission and parameter values via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 13
+- Column change and header change signals added for item models (v1.8.0).
+- `UStandardItemModel` signals: `columnsInserted` (id 5, first/last/parent), `columnsRemoved` (id 6, first/last/parent), `headerDataChanged` (id 7, orientation/first/last).
+- `UStringListModel` signal: `headerDataChanged` (id 7, orientation/first/last).
+- `USTANDARDITEMMODEL_INSERT_COLUMN` emits columnsInserted(first=column, last=column, parent=NULL()).
+- `USTANDARDITEMMODEL_REMOVE_COLUMN` emits columnsRemoved(first=column, last=column, parent=NULL()).
+- `USTANDARDITEMMODEL_SET_HEADER_DATA` emits headerDataChanged(orientation, section, section).
+- Test `t_utmodelview_column_header_signals` covers columnsInserted, columnsRemoved, and headerDataChanged on UStandardItemModel, verifying emission and parameter values via a SIGNAL_TEST package with static counters shared with callbacks.

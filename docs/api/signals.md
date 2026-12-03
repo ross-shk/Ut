@@ -12,10 +12,14 @@
 | [utmodelview](utmodelview.md) | UStandardItemModel | rowsInserted | 2 | `USTANDARDITEMMODEL_SIG_ROWS_INSERTED` | `USTANDARDITEMMODEL_ROWS_INSERTED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | rowsRemoved | 3 | `USTANDARDITEMMODEL_SIG_ROWS_REMOVED` | `USTANDARDITEMMODEL_ROWS_REMOVED_ARGS` |
 | [utmodelview](utmodelview.md) | UStandardItemModel | modelReset | 4 | `USTANDARDITEMMODEL_SIG_MODEL_RESET` | `USTANDARDITEMMODEL_MODEL_RESET_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | columnsInserted | 5 | `USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED` | `USTANDARDITEMMODEL_COLUMNS_INSERTED_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | columnsRemoved | 6 | `USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED` | `USTANDARDITEMMODEL_COLUMNS_REMOVED_ARGS` |
+| [utmodelview](utmodelview.md) | UStandardItemModel | headerDataChanged | 7 | `USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED` | `USTANDARDITEMMODEL_HEADER_DATA_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStringListModel | dataChanged | 1 | `USTRINGLISTMODEL_SIG_DATA_CHANGED` | `USTRINGLISTMODEL_DATA_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UStringListModel | rowsInserted | 2 | `USTRINGLISTMODEL_SIG_ROWS_INSERTED` | `USTRINGLISTMODEL_ROWS_INSERTED_ARGS` |
 | [utmodelview](utmodelview.md) | UStringListModel | rowsRemoved | 3 | `USTRINGLISTMODEL_SIG_ROWS_REMOVED` | `USTRINGLISTMODEL_ROWS_REMOVED_ARGS` |
 | [utmodelview](utmodelview.md) | UStringListModel | modelReset | 4 | `USTRINGLISTMODEL_SIG_MODEL_RESET` | `USTRINGLISTMODEL_MODEL_RESET_ARGS` |
+| [utmodelview](utmodelview.md) | UStringListModel | headerDataChanged | 7 | `USTRINGLISTMODEL_SIG_HEADER_DATA_CHANGED` | `USTRINGLISTMODEL_HEADER_DATA_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UTableView | selectionChanged | 1 | `UTABLEVIEW_SIG_SELECTION_CHANGED` | `UTABLEVIEW_SELECTION_CHANGED_ARGS` |
 | [utmodelview](utmodelview.md) | UTreeView | selectionChanged | 1 | `UTREEVIEW_SIG_SELECTION_CHANGED` | `UTREEVIEW_SELECTION_CHANGED_ARGS` |
 | [utwidgets](utwidgets.md) | UAction | triggered | 1 | `UACTION_SIG_TRIGGERED` | `UACTION_TRIGGERED_ARGS` |
