@@ -120,3 +120,10 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_DESELECT_ROWS(selection, first, last)` — removes all rows from first to last inclusive from the selection. Emits selectionChanged(first=first, last=last).
 - Implementation: validates first/last (swaps if inverted, clamps negative first to 0), grows the SELECTED_ROWS array if needed (capacity 4, doubling), compacts the array on deselect (removing rows in range, preserving order).
 - Test `t_utmodelview_select_rows` covers: multi-mode selectRows (count, isRowSelected for in/out of range, signal firstRow/lastRow), multi-mode deselectRows (count, remaining rows), single-mode selectRows (only first row selected) — verifying both selection state and selectionChanged signal emission via a SIGNAL_TEST package with static counters shared with callbacks.
+
+## Phase 21
+- `setHeaderData` added for `UStringListModel` (v1.16.0), completing header data support started in v1.2.0.
+- `UStringListModel` struct extended with `HORIZ_HEADERS`, `VERT_HEADERS`, `HORIZ_COUNT`, `VERT_COUNT` fields; `USTRINGLISTMODEL_NEW` initializes them, `USTRINGLISTMODEL_DELETE` frees header arrays.
+- `UItemSelectionModel` procedure: `USTRINGLISTMODEL_SET_HEADER_DATA(model, section, orientation, text)` returns(fixed bin(31)) — sets header text for a section/orientation. Returns 1 on success, 0 on null model or negative section. Header arrays grow lazily on first call (capacity 4, doubling). Emits headerDataChanged(orientation, section, section).
+- `USTRINGLISTMODEL_HEADER_DATA` updated from stub (always returned '') to return stored header data, following the same bounds-checked pattern as USTANDARDITEMMODEL_HEADER_DATA.
+- Test `t_utmodelview_header_data` extended to cover: string list model set/get header data for horizontal and vertical orientations, out-of-range section returns empty, headerDataChanged signal emission on UStringListModel with correct orientation/first/last parameters — via a SIGNAL_TEST package with static counters shared with callbacks.
