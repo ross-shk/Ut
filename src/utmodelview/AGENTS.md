@@ -106,3 +106,10 @@ Owns item models and model/view widgets. Depends on utcore, utgui, and utwidgets
 - `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_SELECTED_INDEXES(selection)` returns(pointer) — returns an allocated null-terminated array of UModelIndex* pointers, one per selected row. Returns NULL() when no rows are selected. Each UModelIndex has row set to the selected row, column 0, and internal NULL(). Caller frees each UModelIndex and the array.
 - Implementation: iterate SELECTED_ROWS array, allocate a UMODELINDEX struct for each row, store pointers in a null-terminated array.
 - Test `t_utmodelview_selected_indexes` covers: empty selection returns NULL(), selected rows return correct indexes with proper row values, clear selection returns NULL() again — verifying both index contents and proper memory management.
+
+## Phase 19
+- `selectAll` and `isRowSelected` added for `UItemSelectionModel` (v1.14.0).
+- `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_SELECT_ALL(selection)` — selects all rows in the model. Emits selectionChanged(first=0, last=count-1). In single selection mode, only the first row is selected (RCNT clamped to 1). Replaces the entire selection (clears existing, then adds all rows).
+- `UItemSelectionModel` procedure: `UITEMSELECTIONMODEL_IS_ROW_SELECTED(selection, row)` returns(fixed bin(31)) — returns 1 if the given row is in the SELECTED_ROWS array, 0 otherwise. Returns 0 for null selection or null SELECTED_ROWS.
+- `UITEMSELECTIONMODEL_SELECT_ALL` determines model row count via UOBJECT_TAG dispatch: UOBJ_TAG_STRINGLISTMODEL → USTRINGLISTMODEL_ROW_COUNT, UOBJ_TAG_STANDARDITEMMODEL → USTANDARDITEMMODEL_ROW_COUNT. Returns early if model is null, tag is unrecognized, or row count <= 0.
+- Test `t_utmodelview_select_all` covers: isRowSelected for selected/unselected/out-of-range rows, selectAll from partial selection, selectAll from empty selection, single-mode selectAll (only row 0 selected) — verifying both selection state and proper memory management.

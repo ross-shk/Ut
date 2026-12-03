@@ -28,7 +28,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     UITEMSELECTIONMODEL_SET_SELECTION_MODE, UITEMSELECTIONMODEL_SELECTION_MODE,
     UITEMSELECTIONMODEL_SELECT_ROW, UITEMSELECTIONMODEL_DESELECT_ROW,
     UITEMSELECTIONMODEL_CLEAR_SELECTION, UITEMSELECTIONMODEL_HAS_SELECTION,
-    UITEMSELECTIONMODEL_SELECTED_COUNT);
+    UITEMSELECTIONMODEL_SELECTED_COUNT, UITEMSELECTIONMODEL_SELECT_ALL,
+    UITEMSELECTIONMODEL_IS_ROW_SELECTED);
 
   %XINCLUDE 'gen_utmodelview_ids.inc';
   %XINCLUDE 'gen_utmodelview_types.inc';
@@ -1349,6 +1350,99 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     R(SEL.SELECTED_COUNT + 1) = null();
     return(RESULT);
   end UITEMSELECTIONMODEL_SELECTED_INDEXES;
+
+  UITEMSELECTIONMODEL_IS_ROW_SELECTED: procedure(SELECTION, ROW) returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl ROW fixed bin(31);
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW2 fixed bin(31),
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31),
+        2 SELECTED_COUNT fixed bin(31),
+        2 SELECTED_CAP fixed bin(31),
+        2 SELECTED_ROWS pointer;
+    dcl DP pointer;
+    dcl I fixed bin(31);
+    dcl 1 A(*) fixed bin(31) based(DP);
+    if SELECTION = null() then return(0);
+    DP = SEL.SELECTED_ROWS;
+    if DP = null() then return(0);
+    do I = 1 to SEL.SELECTED_COUNT;
+      if A(I) = ROW then return(1);
+    end;
+    return(0);
+  end UITEMSELECTIONMODEL_IS_ROW_SELECTED;
+
+  UITEMSELECTIONMODEL_SELECT_ALL: procedure(SELECTION);
+    dcl SELECTION pointer;
+    dcl 1 SEL based(SELECTION),
+        2 TAG fixed bin(31),
+        2 MODEL pointer,
+        2 ROW2 fixed bin(31),
+        2 COL fixed bin(31),
+        2 SELECTION_MODE fixed bin(31),
+        2 SELECTED_COUNT fixed bin(31),
+        2 SELECTED_CAP fixed bin(31),
+        2 SELECTED_ROWS pointer;
+    dcl DP pointer;
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl I fixed bin(31);
+    dcl RCNT fixed bin(31);
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl 1 NEWA(*) fixed bin(31) based(NEWDP);
+    dcl 1 OLDA(*) fixed bin(31) based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
+    if SELECTION = null() then return;
+    if SEL.MODEL = null() then return;
+    /* determine model row count */
+    if UOBJECT_TAG(SEL.MODEL) = UOBJ_TAG_STRINGLISTMODEL then
+      RCNT = USTRINGLISTMODEL_ROW_COUNT(SEL.MODEL);
+    else if UOBJECT_TAG(SEL.MODEL) = UOBJ_TAG_STANDARDITEMMODEL then
+      RCNT = USTANDARDITEMMODEL_ROW_COUNT(SEL.MODEL);
+    else
+      return;
+    if RCNT <= 0 then return;
+    /* in single mode, only select the first row */
+    if SEL.SELECTION_MODE = USELECTION_SINGLE then
+      RCNT = 1;
+    /* clear existing selection first (selectAll replaces the entire selection) */
+    SEL.SELECTED_COUNT = 0;
+    DP = SEL.SELECTED_ROWS;
+    /* grow array if needed */
+    if SEL.SELECTED_CAP < RCNT then do;
+      do while (SEL.SELECTED_CAP < RCNT);
+        if SEL.SELECTED_CAP = 0 then
+          SEL.SELECTED_CAP = 4;
+        else
+          SEL.SELECTED_CAP = SEL.SELECTED_CAP * 2;
+      end;
+      allocate NEWA(SEL.SELECTED_CAP) set(NEWDP);
+      OLDDP = SEL.SELECTED_ROWS;
+      if OLDDP ^= null() then do;
+        do I = 1 to SEL.SELECTED_COUNT;
+          NEWA(I) = OLDA(I);
+        end;
+        free OLDDP -> OLDA;
+      end;
+      SEL.SELECTED_ROWS = NEWDP;
+      DP = NEWDP;
+    end;
+    /* add all rows */
+    do I = 0 to RCNT - 1;
+      A(I + 1) = I;
+    end;
+    SEL.SELECTED_COUNT = RCNT;
+    /* emit selectionChanged(first=0, last=RCNT-1) */
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = 0;
+    ARGS.LASTROW = RCNT - 1;
+    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    free ARGS;
+  end UITEMSELECTIONMODEL_SELECT_ALL;
 
   /* ---------- insert / remove (v1.1.0) ---------- */
 
