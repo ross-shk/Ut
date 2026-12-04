@@ -100,6 +100,32 @@ def backend_link_args(backend: str) -> list[str]:
 def c_object_path(source: Path, outdir: Path) -> Path:
     return outdir / (source.stem + ".o")
 
+def cocoa_dylib(outdir: Path) -> Path:
+    return outdir / "libpal_cocoa.dylib"
+
+def ensure_cocoa_dylib(outdir: Path) -> bool:
+    """Build the Cocoa shim dylib from platform/cocoa/*.m.
+
+    The Objective-C shim is linked into libpal_cocoa.dylib; it must not also
+    appear as a standalone .o in the object directory, because linking that
+    object directly would require the Cocoa frameworks on the final link.
+    """
+    outdir.mkdir(parents=True, exist_ok=True)
+    dylib = cocoa_dylib(outdir)
+    sources = sorted((ROOT / "platform" / "cocoa").glob("*.m"))
+    if dylib.is_file() and all(dylib.stat().st_mtime >= s.stat().st_mtime
+                               for s in sources):
+        return True
+    cmd = ["cc", "-shared", "-fobjc-arc"] + [str(x) for x in sources] + [
+        "-framework", "Cocoa", "-framework", "Foundation",
+        "-framework", "AppKit", "-o", str(dylib)]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        print("FAIL cocoa shim", file=sys.stderr)
+        print(result.stderr.strip()[:2000], file=sys.stderr)
+        return False
+    return True
+
 def compile_c(source: Path, outdir: Path) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
     obj = c_object_path(source, outdir)
@@ -136,18 +162,9 @@ def ensure_c_objects(backend: str, config: str) -> list[Path]:
     outdir = ROOT / "build" / "obj" / f"{backend}-{config}"
     outdir.mkdir(parents=True, exist_ok=True)
     if backend == "cocoa":
-        dylib = outdir / "libpal_cocoa.dylib"
-        if not dylib.is_file():
-            sources = sorted((ROOT / "platform" / "cocoa").glob("*.m"))
-            cmd = ["cc", "-shared", "-fobjc-arc"] + [str(x) for x in sources] + [
-                "-framework", "Cocoa", "-framework", "Foundation",
-                "-framework", "AppKit", "-o", str(dylib)]
-            result = subprocess.run(cmd, capture_output=True, text=True)
-            if result.returncode != 0:
-                print(f"FAIL cocoa shim", file=sys.stderr)
-                print(result.stderr.strip()[:2000], file=sys.stderr)
-                return []
-        objects = [dylib]
+        if not ensure_cocoa_dylib(outdir):
+            return []
+        objects = [cocoa_dylib(outdir)]
         for source in c_sources(backend):
             if source.suffix != ".c":
                 continue
@@ -192,16 +209,30 @@ def build_objects(backend: str, config: str) -> int:
     outdir = ROOT / "build" / "obj" / f"{backend}-{config}"
     outdir.mkdir(parents=True, exist_ok=True)
     failures = 0
+    c_inputs = c_sources(backend)
+    extra_objects = 0
+    if backend == "cocoa":
+        # The Objective-C shim is packaged in libpal_cocoa.dylib, not linked
+        # as a standalone object. Drop the obsolete duplicate so a plain
+        # build/obj/cocoa-debug/*.o link does not pull in the shim twice.
+        stale = outdir / "pal_cocoa_shim.o"
+        if stale.is_file():
+            stale.unlink()
+        c_inputs = [source for source in c_inputs if source.suffix != ".m"]
+        extra_objects = 1
+        if not ensure_cocoa_dylib(outdir):
+            failures += 1
     for source in sources(backend):
         result = run([PLI, "-c", str(source)], cwd=outdir)
         if result.returncode != 0:
             failures += 1
             print(f"FAIL {source.relative_to(ROOT)}", file=sys.stderr)
             print(result.stderr.strip()[:2000], file=sys.stderr)
-    for source in c_sources(backend):
+    for source in c_inputs:
         if compile_c(source, outdir):
             failures += 1
-    print(f"objects: {len(sources(backend)) + len(c_sources(backend)) - failures}/{len(sources(backend)) + len(c_sources(backend))} built in {outdir}")
+    total = len(sources(backend)) + len(c_inputs) + extra_objects
+    print(f"objects: {total - failures}/{total} built in {outdir}")
     return 1 if failures else 0
 
 

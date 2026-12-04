@@ -37,16 +37,23 @@ static NSString *desc_to_nsstring(const void *desc) {
                                   encoding:NSUTF8StringEncoding];
 }
 
+static NSApplication *g_app = nil;
+static int g_initialized = 0;
+
 int palc_init(void) {
     @autoreleasepool {
-        NSApplication *app = [NSApplication sharedApplication];
-        [app setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        if (g_initialized) return 0;
+        g_app = [NSApplication sharedApplication];
+        [g_app setActivationPolicy:NSApplicationActivationPolicyRegular];
+        [g_app finishLaunching];
+        g_initialized = 1;
     }
     return 0;
 }
 
 void *palc_create_window(const void *title_desc, int width, int height, int flags) {
     (void)flags;
+    palc_init();
     @autoreleasepool {
         cwin_t *w = (cwin_t *)calloc(1, sizeof(cwin_t));
         if (w == NULL) return NULL;
@@ -54,9 +61,12 @@ void *palc_create_window(const void *title_desc, int width, int height, int flag
         w->height = height;
         w->title = desc_to_c(title_desc);
         NSRect frame = NSMakeRect(0, 0, (CGFloat)width, (CGFloat)height);
-        NSUInteger style = NSWindowStyleMaskBorderless;
+        NSUInteger style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
+            NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
         NSWindow *window = [[NSWindow alloc] initWithContentRect:frame
-            styleMask:style backing:NSBackingStoreBuffered defer:YES];
+            styleMask:style backing:NSBackingStoreBuffered defer:NO];
+        [window setReleasedWhenClosed:NO];
+        [window center];
         if (w->title != NULL) [window setTitle:desc_to_nsstring(title_desc)];
         w->window = window;
         w->imageView = nil;
@@ -68,7 +78,10 @@ void palc_show_window(void *p) {
     cwin_t *w = (cwin_t *)p;
     if (w == NULL || w->window == nil) return;
     @autoreleasepool {
-        [w->window orderFront:nil];
+        palc_init();
+        [w->window makeKeyAndOrderFront:nil];
+        [NSApp activateIgnoringOtherApps:YES];
+        [w->window displayIfNeeded];
     }
 }
 
@@ -112,18 +125,46 @@ void palc_present(void *pixels, int width, int height, int stride, void *p) {
         NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(width, height)];
         [image addRepresentation:rep];
         [w->imageView setImage:image];
+        [w->imageView setNeedsDisplay:YES];
+        [w->window displayIfNeeded];
     }
+}
+
+static int palc_pump_event(NSDate *until) {
+    NSEvent *event = [NSApp nextEventMatchingMask:NSEventMaskAny
+                                         untilDate:until
+                                            inMode:NSDefaultRunLoopMode
+                                           dequeue:YES];
+    if (event == nil) {
+        [NSApp updateWindows];
+        return 0;
+    }
+    [NSApp sendEvent:event];
+    [NSApp updateWindows];
+    return 1;
 }
 
 int palc_poll_event(void *event_ptr) {
     (void)event_ptr;
-    return 0;
+    @autoreleasepool {
+        palc_init();
+        return palc_pump_event([NSDate distantPast]);
+    }
 }
 
 int palc_wait_event(void *event_ptr, int timeout) {
     (void)event_ptr;
-    if (timeout > 0) usleep((useconds_t)timeout * 1000);
-    return 0;
+    @autoreleasepool {
+        palc_init();
+        if (timeout <= 0) {
+            int rc = palc_pump_event([NSDate distantPast]);
+            if (rc == 0) usleep(1000);
+            return rc;
+        }
+        NSDate *until = [NSDate dateWithTimeIntervalSinceNow:
+            (NSTimeInterval)timeout / 1000.0];
+        return palc_pump_event(until);
+    }
 }
 
 long long palc_now_ms(void) {

@@ -74,6 +74,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
 
   dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31), fixed bin(31)) returns(pointer) external;
   dcl PAL_SHOW_WINDOW entry(pointer) external;
+  dcl PAL_SET_TITLE entry(pointer, char(*) varying) external;
   dcl PAL_HIDE_WINDOW entry(pointer) external;
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
   dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), pointer) external;
@@ -2741,7 +2742,42 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
 
   UMAINWINDOW_SHOW: procedure(WINDOW);
     dcl WINDOW pointer;
+    dcl R pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE char(256) varying,
+        2 NEXT pointer;
+    dcl 1 UW based(WINDOW),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
+
     call UWIDGET_SHOW(WINDOW);
+    if UW.PALWIN = null() then return;
+    R = MW_REG_HEAD;
+    do while (R ^= null());
+      if MWREG.WIDGET2 = WINDOW then do;
+        if MWREG.TITLE ^= '' then call PAL_SET_TITLE(UW.PALWIN, MWREG.TITLE);
+        return;
+      end;
+      R = MWREG.NEXT;
+    end;
   end UMAINWINDOW_SHOW;
 
   UCHECKBOX_NEW: procedure(PARENT) returns(pointer);

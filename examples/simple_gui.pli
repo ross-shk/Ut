@@ -10,6 +10,7 @@ SIMPLE_GUI: procedure options(MAIN);
   dcl BL pointer;
   dcl L pointer;
   dcl B pointer;
+  dcl I fixed bin(31);
 
   on error begin; put skip list('FAIL simple_gui'); stop; end;
 
@@ -35,9 +36,13 @@ SIMPLE_GUI: procedure options(MAIN);
 
   call ULAYOUT_ACTIVATE(BL);
   call UMAINWINDOW_SET_CENTRAL_WIDGET(W, BL);
+  call UWIDGET_SET_GEOMETRY(W, 100, 100, 400, 300);
   call UMAINWINDOW_SHOW(W);
 
-  put skip list('simple_gui running');
+  put skip list('simple_gui running (window shows for 5 seconds)');
+  do I = 1 to 50;
+    call UAPPLICATION_PROCESS_EVENTS(APP, 100);
+  end;
   call UAPPLICATION_QUIT(APP);
   if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
 
