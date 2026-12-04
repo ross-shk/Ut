@@ -1,0 +1,47 @@
+/* examples/simple_gui.pli — simple Ut GUI program with window, label, and button. */
+SIMPLE_GUI: procedure options(MAIN);
+  %XINCLUDE 'gen_utcore_ids.inc';
+  %XINCLUDE 'gen_utcore_api.inc';
+  %XINCLUDE 'gen_utwidgets_ids.inc';
+  %XINCLUDE 'gen_utwidgets_api.inc';
+
+  dcl APP pointer;
+  dcl W pointer;
+  dcl BL pointer;
+  dcl L pointer;
+  dcl B pointer;
+
+  on error begin; put skip list('FAIL simple_gui'); stop; end;
+
+  APP = UAPPLICATION_NEW();
+  if APP = null() then do; put skip list('FAIL app'); stop; end;
+
+  W = UMAINWINDOW_NEW();
+  if W = null() then do; put skip list('FAIL window'); stop; end;
+  call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Simple Ut GUI');
+
+  BL = UBOXLAYOUT_NEW(W);
+  if BL = null() then do; put skip list('FAIL layout'); stop; end;
+
+  L = ULABEL_NEW(W);
+  if L = null() then do; put skip list('FAIL label'); stop; end;
+  call ULABEL_SET_TEXT(L, 'Click the button below');
+  call ULAYOUT_ADD_WIDGET(BL, L, 0);
+
+  B = UPUSHBUTTON_NEW(W);
+  if B = null() then do; put skip list('FAIL button'); stop; end;
+  call UPUSHBUTTON_SET_TEXT(B, 'Click Me');
+  call ULAYOUT_ADD_WIDGET(BL, B, 0);
+
+  call ULAYOUT_ACTIVATE(BL);
+  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, BL);
+  call UMAINWINDOW_SHOW(W);
+
+  put skip list('simple_gui running');
+  call UAPPLICATION_QUIT(APP);
+  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
+
+  call UMAINWINDOW_DELETE(W);
+  call UAPPLICATION_DELETE(APP);
+  put skip list('PASS simple_gui');
+end SIMPLE_GUI;
