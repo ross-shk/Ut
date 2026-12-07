@@ -20,19 +20,19 @@ T_FUZZ_SQL: procedure options(MAIN);
   SQLS(4) = 'SELECT * FROM nope;';
   SQLS(5) = 'THIS IS NOT SQL;';
 
-  DB = USQLDATABASE_OPEN(':memory:');
+  DB = USqlDatabase_Open(':memory:');
   if DB = null() then do; put skip list('FAIL t_fuzz_sql: open'); stop; end;
 
   do I = 1 to 50;
     do J = 1 to 5;
-      Q = USQLQUERY_NEW(DB);
+      Q = USqlQuery_New(DB);
       if Q ^= null() then do;
-        call USQLQUERY_EXEC(Q, SQLS(J));
-        call USQLQUERY_DELETE(Q);
+        call USqlQuery_Exec(Q, SQLS(J));
+        call USqlQuery_Delete(Q);
       end;
     end;
   end;
 
-  call USQLDATABASE_DELETE(DB);
+  call USqlDatabase_Delete(DB);
   put skip list('PASS t_fuzz_sql');
 end T_FUZZ_SQL;

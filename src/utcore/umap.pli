@@ -1,12 +1,12 @@
 /* utcore/umap.pli — UMap ordered string-to-string map. Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_umap.pli. */
-UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UMAP_CLEAR, UMAP_COUNT);
+UMAP: package exports(UMap_New, UMap_Delete, UMap_Set, UMap_Get, UMap_Remove, UMap_Clear, UMap_Count);
 
-  dcl USTRING_FROM_UTF8 entry(char(*) varying) returns(pointer) external;
-  dcl USTRING_DELETE entry(pointer) external;
-  dcl USTRING_TO_UTF8 entry(pointer) returns(char(*) varying) external;
-  dcl USTRING_COMPARE entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer) external;
+  dcl UString_Delete entry(pointer) external;
+  dcl UString_To_Utf8 entry(pointer) returns(char(*) varying) external;
+  dcl UString_Compare entry(pointer, pointer) returns(fixed bin(31)) external;
 
-  UMAP_NEW: procedure() returns(pointer);
+  UMap_New: procedure() returns(pointer);
     dcl H pointer;
     dcl 1 UM based(H),
         2 TAG fixed bin(31),
@@ -17,9 +17,9 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
     UM.COUNT = 0;
     UM.HEAD = null();
     return(H);
-  end UMAP_NEW;
+  end UMap_New;
 
-  UMAP_DELETE: procedure(MAP);
+  UMap_Delete: procedure(MAP);
     dcl MAP pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
@@ -37,16 +37,16 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
     do while (CP ^= null());
       NEXT_CP = EN.NEXT2;
       VP = EN.VALUE2;
-      if VP ^= null() then call USTRING_DELETE(VP);
+      if VP ^= null() then call UString_Delete(VP);
       VP = EN.KEY2;
-      if VP ^= null() then call USTRING_DELETE(VP);
+      if VP ^= null() then call UString_Delete(VP);
       free EN;
       CP = NEXT_CP;
     end;
     free UM;
-  end UMAP_DELETE;
+  end UMap_Delete;
 
-  UMAP_SET: procedure(MAP, KEY, VALUE) returns(fixed bin(31));
+  UMap_Set: procedure(MAP, KEY, VALUE) returns(fixed bin(31));
     dcl MAP pointer;
     dcl KEY char(*) varying;
     dcl VALUE char(*) varying;
@@ -69,30 +69,30 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
         2 PV pointer,
         2 PNEXT pointer;
     if MAP = null() then return(-3);
-    KP = USTRING_FROM_UTF8(KEY);
+    KP = UString_From_Utf8(KEY);
     if KP = null() then return(-1);
     CP = UM.HEAD3;
     PREV = null();
     do while (CP ^= null());
-      RC = USTRING_COMPARE(EN.KEY3, KP);
+      RC = UString_Compare(EN.KEY3, KP);
       if RC = 0 then do;
         VP = EN.VALUE3;
-        if VP ^= null() then call USTRING_DELETE(VP);
-        VP = USTRING_FROM_UTF8(VALUE);
+        if VP ^= null() then call UString_Delete(VP);
+        VP = UString_From_Utf8(VALUE);
         if VP = null() then do;
-          call USTRING_DELETE(KP);
+          call UString_Delete(KP);
           return(-1);
         end;
         EN.VALUE3 = VP;
-        call USTRING_DELETE(KP);
+        call UString_Delete(KP);
         return(0);
       end;
       PREV = CP;
       CP = EN.NEXT3;
     end;
-    NP = USTRING_FROM_UTF8(VALUE);
+    NP = UString_From_Utf8(VALUE);
     if NP = null() then do;
-      call USTRING_DELETE(KP);
+      call UString_Delete(KP);
       return(-1);
     end;
     allocate EN set(CP);
@@ -105,9 +105,9 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
       PEN.PNEXT = CP;
     UM.COUNT3 = UM.COUNT3 + 1;
     return(0);
-  end UMAP_SET;
+  end UMap_Set;
 
-  UMAP_GET: procedure(MAP, KEY) returns(pointer);
+  UMap_Get: procedure(MAP, KEY) returns(pointer);
     dcl MAP pointer;
     dcl KEY char(*) varying;
     dcl CP pointer;
@@ -122,22 +122,22 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
         2 VALUE4 pointer,
         2 NEXT4 pointer;
     if MAP = null() then return(null());
-    KP = USTRING_FROM_UTF8(KEY);
+    KP = UString_From_Utf8(KEY);
     if KP = null() then return(null());
     CP = UM.HEAD4;
     do while (CP ^= null());
-      RC = USTRING_COMPARE(EN.KEY4, KP);
+      RC = UString_Compare(EN.KEY4, KP);
       if RC = 0 then do;
-        call USTRING_DELETE(KP);
+        call UString_Delete(KP);
         return(EN.VALUE4);
       end;
       CP = EN.NEXT4;
     end;
-    call USTRING_DELETE(KP);
+    call UString_Delete(KP);
     return(null());
-  end UMAP_GET;
+  end UMap_Get;
 
-  UMAP_REMOVE: procedure(MAP, KEY) returns(fixed bin(31));
+  UMap_Remove: procedure(MAP, KEY) returns(fixed bin(31));
     dcl MAP pointer;
     dcl KEY char(*) varying;
     dcl CP pointer;
@@ -157,32 +157,32 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
         2 PV2 pointer,
         2 PNEXT2 pointer;
     if MAP = null() then return(-3);
-    KP = USTRING_FROM_UTF8(KEY);
+    KP = UString_From_Utf8(KEY);
     if KP = null() then return(-3);
     CP = UM.HEAD5;
     PREV = null();
     do while (CP ^= null());
-      RC = USTRING_COMPARE(EN.KEY5, KP);
+      RC = UString_Compare(EN.KEY5, KP);
       if RC = 0 then do;
-        call USTRING_DELETE(EN.VALUE5);
-        call USTRING_DELETE(EN.KEY5);
+        call UString_Delete(EN.VALUE5);
+        call UString_Delete(EN.KEY5);
         if PREV = null() then
           UM.HEAD5 = EN.NEXT5;
         else
           PEN2.PNEXT2 = EN.NEXT5;
         free EN;
         UM.COUNT5 = UM.COUNT5 - 1;
-        call USTRING_DELETE(KP);
+        call UString_Delete(KP);
         return(0);
       end;
       PREV = CP;
       CP = EN.NEXT5;
     end;
-    call USTRING_DELETE(KP);
+    call UString_Delete(KP);
     return(-3);
-  end UMAP_REMOVE;
+  end UMap_Remove;
 
-  UMAP_CLEAR: procedure(MAP);
+  UMap_Clear: procedure(MAP);
     dcl MAP pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
@@ -200,17 +200,17 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
     do while (CP ^= null());
       NEXT_CP = EN.NEXT6;
       VP = EN.VALUE6;
-      if VP ^= null() then call USTRING_DELETE(VP);
+      if VP ^= null() then call UString_Delete(VP);
       VP = EN.KEY6;
-      if VP ^= null() then call USTRING_DELETE(VP);
+      if VP ^= null() then call UString_Delete(VP);
       free EN;
       CP = NEXT_CP;
     end;
     UM.HEAD6 = null();
     UM.COUNT6 = 0;
-  end UMAP_CLEAR;
+  end UMap_Clear;
 
-  UMAP_COUNT: procedure(MAP) returns(fixed bin(31));
+  UMap_Count: procedure(MAP) returns(fixed bin(31));
     dcl MAP pointer;
     dcl 1 UM based(MAP),
         2 TAG7 fixed bin(31),
@@ -218,6 +218,6 @@ UMAP: package exports(UMAP_NEW, UMAP_DELETE, UMAP_SET, UMAP_GET, UMAP_REMOVE, UM
         2 HEAD7 pointer;
     if MAP = null() then return(0);
     return(UM.COUNT7);
-  end UMAP_COUNT;
+  end UMap_Count;
 
 end UMAP;

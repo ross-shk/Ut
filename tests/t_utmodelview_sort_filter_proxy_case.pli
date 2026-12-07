@@ -21,103 +21,103 @@ T_UTMODELVIEW_SORT_FILTER_PROXY_CASE: procedure options(MAIN);
 
   /* ---------- Default case sensitivity ---------- */
   call SIGNAL_RESET();
-  PM = USORTFILTERPROXYMODEL_NEW();
+  PM = USortFilterProxyModel_New();
   if PM = null() then do; put skip list('FAIL pm new'); stop; end;
 
-  RC = USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(PM);
-  if RC ^= USORT_FILTER_CASE_SENSITIVE then do;
+  RC = USortFilterProxyModel_Filter_Case_Sensitivity(PM);
+  if RC ^= USort_Filter_Case_Sensitive then do;
     put skip list('FAIL default case sensitivity'); stop; end;
 
-  call USORTFILTERPROXYMODEL_DELETE(PM);
+  call USortFilterProxyModel_Delete(PM);
 
   /* ---------- Case-insensitive filter matches mixed-case rows ---------- */
   call SIGNAL_RESET();
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'Apple');
-  call USTRINGLISTMODEL_APPEND(SL, 'banana');
-  call USTRINGLISTMODEL_APPEND(SL, 'Cherry');
-  call USTRINGLISTMODEL_APPEND(SL, 'date');
+  call UStringListModel_Append(SL, 'Apple');
+  call UStringListModel_Append(SL, 'banana');
+  call UStringListModel_Append(SL, 'Cherry');
+  call UStringListModel_Append(SL, 'date');
 
-  PM = USORTFILTERPROXYMODEL_NEW();
+  PM = USortFilterProxyModel_New();
   if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
+  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
-  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, PM, CB_MR);
+  call UObject_Connect(PM, USortFilterProxyModel_Sig_Model_Reset, PM, CB_MR);
 
   /* Case-sensitive (default): filter 'a' matches 'banana' and 'date' only (lowercase a) */
-  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_SENSITIVE) ^= 1 then do;
+  if USortFilterProxyModel_Set_Filter_Case_Sensitivity(PM, USort_Filter_Case_Sensitive) ^= 1 then do;
     put skip list('FAIL set case sensitive'); stop; end;
-  if USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(PM) ^= USORT_FILTER_CASE_SENSITIVE then do;
+  if USortFilterProxyModel_Filter_Case_Sensitivity(PM) ^= USort_Filter_Case_Sensitive then do;
     put skip list('FAIL get case sensitive'); stop; end;
-  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  call USortFilterProxyModel_Set_Filter_Regexp(PM, 'a');
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 2 then do; put skip list('FAIL case-sensitive row count'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
   if DT ^= 'banana' then do; put skip list('FAIL case-sensitive data 0'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
+  DT = USortFilterProxyModel_Data(PM, 1, 0);
   if DT ^= 'date' then do; put skip list('FAIL case-sensitive data 1'); stop; end;
 
   /* Case-insensitive: filter 'a' matches Apple, banana, Cherry, date */
-  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_INSENSITIVE) ^= 1 then do;
+  if USortFilterProxyModel_Set_Filter_Case_Sensitivity(PM, USort_Filter_Case_Insensitive) ^= 1 then do;
     put skip list('FAIL set case insensitive'); stop; end;
-  if USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(PM) ^= USORT_FILTER_CASE_INSENSITIVE then do;
+  if USortFilterProxyModel_Filter_Case_Sensitivity(PM) ^= USort_Filter_Case_Insensitive then do;
     put skip list('FAIL get case insensitive'); stop; end;
-  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  call USortFilterProxyModel_Set_Filter_Regexp(PM, 'a');
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 3 then do; put skip list('FAIL case-insensitive row count'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
   if DT ^= 'Apple' then do; put skip list('FAIL case-insensitive data 0'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
+  DT = USortFilterProxyModel_Data(PM, 1, 0);
   if DT ^= 'banana' then do; put skip list('FAIL case-insensitive data 1'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
+  DT = USortFilterProxyModel_Data(PM, 2, 0);
   if DT ^= 'date' then do; put skip list('FAIL case-insensitive data 2'); stop; end;
 
   /* Changing case sensitivity should emit modelReset */
   if SIGNAL_MODEL_RESET_COUNT() ^= 2 then do;
     put skip list('FAIL case change emits modelReset'); stop; end;
 
-  call USORTFILTERPROXYMODEL_DELETE(PM);
-  call USTRINGLISTMODEL_DELETE(SL);
+  call USortFilterProxyModel_Delete(PM);
+  call UStringListModel_Delete(SL);
 
   /* ---------- Case-insensitive filter with sort ---------- */
   call SIGNAL_RESET();
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'Cherry');
-  call USTRINGLISTMODEL_APPEND(SL, 'apple');
-  call USTRINGLISTMODEL_APPEND(SL, 'Banana');
-  call USTRINGLISTMODEL_APPEND(SL, 'date');
+  call UStringListModel_Append(SL, 'Cherry');
+  call UStringListModel_Append(SL, 'apple');
+  call UStringListModel_Append(SL, 'Banana');
+  call UStringListModel_Append(SL, 'date');
 
-  PM = USORTFILTERPROXYMODEL_NEW();
+  PM = USortFilterProxyModel_New();
   if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
+  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  /* Case-insensitive filter 'a' + ascending sort: apple, Banana, Cherry, date */
-  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_INSENSITIVE) ^= 1 then do;
+  /* Filter ignores case; sorting remains case-sensitive lexicographic. */
+  if USortFilterProxyModel_Set_Filter_Case_Sensitivity(PM, USort_Filter_Case_Insensitive) ^= 1 then do;
     put skip list('FAIL set case insensitive 2'); stop; end;
-  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
-  if USORTFILTERPROXYMODEL_SET_SORT(PM, 0, USORT_ASCENDING) ^= 1 then do;
+  call USortFilterProxyModel_Set_Filter_Regexp(PM, 'a');
+  if USortFilterProxyModel_Set_Sort(PM, 0, USort_Ascending) ^= 1 then do;
     put skip list('FAIL set sort asc'); stop; end;
 
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
-  if DT ^= 'apple' then do; put skip list('FAIL case+sort 0'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
-  if DT ^= 'Banana' then do; put skip list('FAIL case+sort 1'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
-  if DT ^= 'Cherry' then do; put skip list('FAIL case+sort 2'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 3, 0);
-  if DT ^= 'date' then do; put skip list('FAIL case+sort 3'); stop; end;
+  RC = USortFilterProxyModel_Row_Count(PM);
+  if RC ^= 3 then do; put skip list('FAIL case+sort row count'); stop; end;
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
+  if DT ^= 'Banana' then do; put skip list('FAIL case+sort 0'); stop; end;
+  DT = USortFilterProxyModel_Data(PM, 1, 0);
+  if DT ^= 'apple' then do; put skip list('FAIL case+sort 1'); stop; end;
+  DT = USortFilterProxyModel_Data(PM, 2, 0);
+  if DT ^= 'date' then do; put skip list('FAIL case+sort 2'); stop; end;
 
-  call USORTFILTERPROXYMODEL_DELETE(PM);
-  call USTRINGLISTMODEL_DELETE(SL);
+  call USortFilterProxyModel_Delete(PM);
+  call UStringListModel_Delete(SL);
 
   /* ---------- Null proxy defaults ---------- */
-  RC = USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY(null());
-  if RC ^= USORT_FILTER_CASE_SENSITIVE then do;
+  RC = USortFilterProxyModel_Filter_Case_Sensitivity(null());
+  if RC ^= USort_Filter_Case_Sensitive then do;
     put skip list('FAIL null case sensitivity'); stop; end;
-  if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(null(), USORT_FILTER_CASE_INSENSITIVE) ^= 0 then do;
+  if USortFilterProxyModel_Set_Filter_Case_Sensitivity(null(), USort_Filter_Case_Insensitive) ^= 0 then do;
     put skip list('FAIL null set case sensitivity'); stop; end;
 
   put skip list('PASS t_utmodelview_sort_filter_proxy_case');

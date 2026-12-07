@@ -18,116 +18,116 @@ T_UTMODELVIEW_VIEW_DATA: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_view_data: unexpected condition'); stop; end;
 
   /* ---------- list view data on string list model ---------- */
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL t_utmodelview_view_data: lv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_data: sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
-  call USTRINGLISTMODEL_APPEND(SL, 'c');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
+  call UStringListModel_Append(SL, 'c');
 
-  call ULISTVIEW_SET_MODEL(LV, SL);
+  call UListView_Set_Model(LV, SL);
 
   /* set data through model directly, read back through view (delegation check) */
-  call USTRINGLISTMODEL_SET_DATA(SL, 0, 'x');
-  H = ULISTVIEW_DATA(LV, 0);
+  call UStringListModel_Set_Data(SL, 0, 'x');
+  H = UListView_Data(LV, 0);
   if H ^= 'x' then do; put skip list('FAIL t_utmodelview_view_data: lv model set 0'); stop; end;
-  call USTRINGLISTMODEL_SET_DATA(SL, 2, 'z');
-  H = ULISTVIEW_DATA(LV, 2);
+  call UStringListModel_Set_Data(SL, 2, 'z');
+  H = UListView_Data(LV, 2);
   if H ^= 'z' then do; put skip list('FAIL t_utmodelview_view_data: lv model set 2'); stop; end;
 
   /* unchanged row still has original data */
-  H = ULISTVIEW_DATA(LV, 1);
+  H = UListView_Data(LV, 1);
   if H ^= 'b' then do; put skip list('FAIL t_utmodelview_view_data: lv model get 1'); stop; end;
 
   /* out-of-range row returns empty */
-  H = ULISTVIEW_DATA(LV, 99);
+  H = UListView_Data(LV, 99);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: lv oor'); stop; end;
-  H = ULISTVIEW_DATA(LV, -1);
+  H = UListView_Data(LV, -1);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: lv neg row'); stop; end;
 
   /* null view returns empty */
-  H = ULISTVIEW_DATA(null(), 0);
+  H = UListView_Data(null(), 0);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: lv null view'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call ULISTVIEW_DELETE(LV);
+  call UStringListModel_Delete(SL);
+  call UListView_Delete(LV);
 
   /* ---------- table view data on standard item model ---------- */
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL t_utmodelview_view_data: tv new'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  SM = UStandardItemModel_New(2, 2);
   if SM = null() then do; put skip list('FAIL t_utmodelview_view_data: sm new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'cell00');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'cell01');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'cell10');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'cell11');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'cell00');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'cell01');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'cell10');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'cell11');
 
-  call UTABLEVIEW_SET_MODEL(TV, SM);
+  call UTableView_Set_Model(TV, SM);
 
   /* set data through model directly, read back through view (delegation check) */
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'xx');
-  H = UTABLEVIEW_DATA(TV, 0, 0);
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'xx');
+  H = UTableView_Data(TV, 0, 0);
   if H ^= 'xx' then do; put skip list('FAIL t_utmodelview_view_data: tv model set 00'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'yy');
-  H = UTABLEVIEW_DATA(TV, 1, 1);
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'yy');
+  H = UTableView_Data(TV, 1, 1);
   if H ^= 'yy' then do; put skip list('FAIL t_utmodelview_view_data: tv model set 11'); stop; end;
 
   /* unchanged cells still have original data */
-  H = UTABLEVIEW_DATA(TV, 0, 1);
+  H = UTableView_Data(TV, 0, 1);
   if H ^= 'cell01' then do; put skip list('FAIL t_utmodelview_view_data: tv model get 01'); stop; end;
-  H = UTABLEVIEW_DATA(TV, 1, 0);
+  H = UTableView_Data(TV, 1, 0);
   if H ^= 'cell10' then do; put skip list('FAIL t_utmodelview_view_data: tv model get 10'); stop; end;
 
   /* out-of-range row/column returns empty */
-  H = UTABLEVIEW_DATA(TV, 99, 0);
+  H = UTableView_Data(TV, 99, 0);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: tv oor row'); stop; end;
-  H = UTABLEVIEW_DATA(TV, 0, 99);
+  H = UTableView_Data(TV, 0, 99);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: tv oor col'); stop; end;
-  H = UTABLEVIEW_DATA(TV, -1, 0);
+  H = UTableView_Data(TV, -1, 0);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: tv neg row'); stop; end;
-  H = UTABLEVIEW_DATA(TV, 0, -1);
+  H = UTableView_Data(TV, 0, -1);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: tv neg col'); stop; end;
 
   /* null view returns empty */
-  H = UTABLEVIEW_DATA(null(), 0, 0);
+  H = UTableView_Data(null(), 0, 0);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: tv null view'); stop; end;
 
-  call USTANDARDITEMMODEL_DELETE(SM);
-  call UTABLEVIEW_DELETE(TV);
+  call UStandardItemModel_Delete(SM);
+  call UTableView_Delete(TV);
 
   /* ---------- tree view data on string list model ---------- */
-  TRV = UTREEVIEW_NEW(null());
+  TRV = UTreeView_New(null());
   if TRV = null() then do; put skip list('FAIL t_utmodelview_view_data: trv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_data: sl2 new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'root1');
-  call USTRINGLISTMODEL_APPEND(SL, 'root2');
+  call UStringListModel_Append(SL, 'root1');
+  call UStringListModel_Append(SL, 'root2');
 
-  call UTREEVIEW_SET_MODEL(TRV, SL);
+  call UTreeView_Set_Model(TRV, SL);
 
   /* set data through model directly, read back through view (delegation check) */
-  call USTRINGLISTMODEL_SET_DATA(SL, 0, 'newroot');
-  H = UTREEVIEW_DATA(TRV, 0);
+  call UStringListModel_Set_Data(SL, 0, 'newroot');
+  H = UTreeView_Data(TRV, 0);
   if H ^= 'newroot' then do; put skip list('FAIL t_utmodelview_view_data: trv model set 0'); stop; end;
-  H = UTREEVIEW_DATA(TRV, 1);
+  H = UTreeView_Data(TRV, 1);
   if H ^= 'root2' then do; put skip list('FAIL t_utmodelview_view_data: trv model get 1'); stop; end;
 
   /* out-of-range row returns empty */
-  H = UTREEVIEW_DATA(TRV, 99);
+  H = UTreeView_Data(TRV, 99);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: trv oor'); stop; end;
-  H = UTREEVIEW_DATA(TRV, -1);
+  H = UTreeView_Data(TRV, -1);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: trv neg row'); stop; end;
 
   /* null view returns empty */
-  H = UTREEVIEW_DATA(null(), 0);
+  H = UTreeView_Data(null(), 0);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_data: trv null view'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call UTREEVIEW_DELETE(TRV);
+  call UStringListModel_Delete(SL);
+  call UTreeView_Delete(TRV);
 
   put skip list('PASS t_utmodelview_view_data');
   return;

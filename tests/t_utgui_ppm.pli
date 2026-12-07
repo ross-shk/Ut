@@ -22,10 +22,10 @@ T_UTGUI_PPM: procedure options(MAIN);
   end;
 
   PATH = 'build/t_utgui_ppm.ppm';
-  IM = UIMAGE_NEW(2, 2);
+  IM = UImage_New(2, 2);
   if IM = null() then do; put skip list('FAIL image'); stop; end;
-  call UIMAGE_FILL(IM, UCOLOR_RGB(1, 2, 3));
-  RC = UIMAGE_SAVE_PPM(IM, PATH);
+  call UImage_Fill(IM, UColor_Rgb(1, 2, 3));
+  RC = UImage_Save_Ppm(IM, PATH);
   if RC ^= 0 then do; put skip list('FAIL save'); stop; end;
 
   open file(F) title('build/t_utgui_ppm.ppm') input stream;
@@ -40,7 +40,7 @@ T_UTGUI_PPM: procedure options(MAIN);
     if R ^= 1 | G ^= 2 | B ^= 3 then do; put skip list('FAIL pixel'); stop; end;
   end;
   close file(F);
-  call UIMAGE_DELETE(IM);
+  call UImage_Delete(IM);
 
   put skip list('PASS t_utgui_ppm');
 end T_UTGUI_PPM;

@@ -1,7 +1,7 @@
  /* utsq/utsq.pli — SQL database access via sqlite3. */
-UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE,
-    USQLDATABASE_IS_OPEN, USQLQUERY_NEW, USQLQUERY_EXEC, USQLQUERY_NEXT,
-    USQLQUERY_COLUMN_COUNT, USQLQUERY_COLUMN_TEXT, USQLQUERY_DELETE);
+UTSQ: package exports(USqlDatabase_Open, USqlDatabase_Close, USqlDatabase_Delete,
+    USqlDatabase_Is_Open, USqlQuery_New, USqlQuery_Exec, USqlQuery_Next,
+    USqlQuery_Column_Count, USqlQuery_Column_Text, USqlQuery_Delete);
 
    %xinclude gen_utsq_ids;
 
@@ -22,7 +22,7 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
        options(linkage(system)) external('utsq_column_text');
    dcl utsq_query_delete entry(pointer) options(linkage(system)) external('utsq_query_delete');
 
-   USQLDATABASE_OPEN: procedure(PATH) returns(pointer);
+   USqlDatabase_Open: procedure(PATH) returns(pointer);
      dcl PATH char(*) varying;
      dcl D pointer;
      dcl 1 DB based(D),
@@ -30,7 +30,7 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
          2 HANDLE pointer;
      dcl H pointer;
      allocate DB set(D);
-     DB.TAG = UOBJ_TAG_SQLDATABASE;
+     DB.TAG = UObj_Tag_SqlDatabase;
      H = utsq_open(PATH);
      if H = null() then do;
        free DB;
@@ -38,41 +38,41 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
      end;
      DB.HANDLE = H;
      return(D);
-   end USQLDATABASE_OPEN;
+   end USqlDatabase_Open;
 
-   USQLDATABASE_CLOSE: procedure(DATABASE);
+   USqlDatabase_Close: procedure(DATABASE);
      dcl DATABASE pointer;
      dcl 1 DBV based(DATABASE),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if DATABASE = null() then return;
-     if DBV.TAG ^= UOBJ_TAG_SQLDATABASE then return;
+     if DBV.TAG ^= UObj_Tag_SqlDatabase then return;
      call utsq_close(DBV.HANDLE);
      DBV.HANDLE = null();
-   end USQLDATABASE_CLOSE;
+   end USqlDatabase_Close;
 
-   USQLDATABASE_DELETE: procedure(DATABASE);
+   USqlDatabase_Delete: procedure(DATABASE);
      dcl DATABASE pointer;
      dcl 1 DBV based(DATABASE),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if DATABASE = null() then return;
-     if DBV.TAG ^= UOBJ_TAG_SQLDATABASE then return;
+     if DBV.TAG ^= UObj_Tag_SqlDatabase then return;
      call utsq_close(DBV.HANDLE);
      free DBV;
-   end USQLDATABASE_DELETE;
+   end USqlDatabase_Delete;
 
-   USQLDATABASE_IS_OPEN: procedure(DATABASE) returns(fixed bin(31));
+   USqlDatabase_Is_Open: procedure(DATABASE) returns(fixed bin(31));
      dcl DATABASE pointer;
      dcl 1 DBV based(DATABASE),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if DATABASE = null() then return(0);
-     if DBV.TAG ^= UOBJ_TAG_SQLDATABASE then return(0);
+     if DBV.TAG ^= UObj_Tag_SqlDatabase then return(0);
      return(utsq_is_open(DBV.HANDLE));
-   end USQLDATABASE_IS_OPEN;
+   end USqlDatabase_Is_Open;
 
-   USQLQUERY_NEW: procedure(DATABASE) returns(pointer);
+   USqlQuery_New: procedure(DATABASE) returns(pointer);
      dcl DATABASE pointer;
      dcl 1 DBV based(DATABASE),
          2 TAG fixed bin(31),
@@ -83,9 +83,9 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
          2 HANDLE2 pointer;
      dcl H pointer;
      if DATABASE = null() then return(null());
-     if DBV.TAG ^= UOBJ_TAG_SQLDATABASE then return(null());
+     if DBV.TAG ^= UObj_Tag_SqlDatabase then return(null());
      allocate QRY set(Q);
-     QRY.TAG2 = UOBJ_TAG_SQLQUERY;
+     QRY.TAG2 = UObj_Tag_SqlQuery;
      H = utsq_query_new(DBV.HANDLE);
      if H = null() then do;
        free QRY;
@@ -93,40 +93,40 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
      end;
      QRY.HANDLE2 = H;
      return(Q);
-   end USQLQUERY_NEW;
+   end USqlQuery_New;
 
-   USQLQUERY_EXEC: procedure(QUERY, SQL) returns(fixed bin(31));
+   USqlQuery_Exec: procedure(QUERY, SQL) returns(fixed bin(31));
      dcl QUERY pointer;
      dcl SQL char(*) varying;
      dcl 1 QV based(QUERY),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if QUERY = null() then return(0);
-     if QV.TAG ^= UOBJ_TAG_SQLQUERY then return(0);
+     if QV.TAG ^= UObj_Tag_SqlQuery then return(0);
      return(utsq_exec(QV.HANDLE, SQL));
-   end USQLQUERY_EXEC;
+   end USqlQuery_Exec;
 
-   USQLQUERY_NEXT: procedure(QUERY) returns(fixed bin(31));
+   USqlQuery_Next: procedure(QUERY) returns(fixed bin(31));
      dcl QUERY pointer;
      dcl 1 QV based(QUERY),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if QUERY = null() then return(0);
-     if QV.TAG ^= UOBJ_TAG_SQLQUERY then return(0);
+     if QV.TAG ^= UObj_Tag_SqlQuery then return(0);
      return(utsq_next(QV.HANDLE));
-   end USQLQUERY_NEXT;
+   end USqlQuery_Next;
 
-   USQLQUERY_COLUMN_COUNT: procedure(QUERY) returns(fixed bin(31));
+   USqlQuery_Column_Count: procedure(QUERY) returns(fixed bin(31));
      dcl QUERY pointer;
      dcl 1 QV based(QUERY),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if QUERY = null() then return(0);
-     if QV.TAG ^= UOBJ_TAG_SQLQUERY then return(0);
+     if QV.TAG ^= UObj_Tag_SqlQuery then return(0);
      return(utsq_column_count(QV.HANDLE));
-   end USQLQUERY_COLUMN_COUNT;
+   end USqlQuery_Column_Count;
 
-   USQLQUERY_COLUMN_TEXT: procedure(QUERY, COLUMN) returns(char(*) varying);
+   USqlQuery_Column_Text: procedure(QUERY, COLUMN) returns(char(*) varying);
      dcl QUERY pointer;
      dcl COLUMN fixed bin(31);
      dcl 1 QV based(QUERY),
@@ -137,7 +137,7 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
      dcl I fixed bin(31);
      dcl 1 C(*) char(1) based(CP);
      if QUERY = null() then return('');
-     if QV.TAG ^= UOBJ_TAG_SQLQUERY then return('');
+     if QV.TAG ^= UObj_Tag_SqlQuery then return('');
      CP = utsq_column_text(QV.HANDLE, COLUMN);
      if CP = null() then return('');
      R = '';
@@ -146,17 +146,17 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
        R = R || C(I);
      end;
      return(R);
-   end USQLQUERY_COLUMN_TEXT;
+   end USqlQuery_Column_Text;
 
-   USQLQUERY_DELETE: procedure(QUERY);
+   USqlQuery_Delete: procedure(QUERY);
      dcl QUERY pointer;
      dcl 1 QV based(QUERY),
          2 TAG fixed bin(31),
          2 HANDLE pointer;
      if QUERY = null() then return;
-     if QV.TAG ^= UOBJ_TAG_SQLQUERY then return;
+     if QV.TAG ^= UObj_Tag_SqlQuery then return;
      call utsq_query_delete(QV.HANDLE);
      free QV;
-   end USQLQUERY_DELETE;
+   end USqlQuery_Delete;
 
 end UTSQ;

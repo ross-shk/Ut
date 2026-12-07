@@ -1,9 +1,9 @@
 /* utcore/uvariant.pli — tagged variant values. Owner: utcore. */
-UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOOL,
-    UVARIANT_NEW_STRING, UVARIANT_NEW_POINTER, UVARIANT_TYPE, UVARIANT_INT,
-    UVARIANT_STRING, UVARIANT_DELETE);
+UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Bool,
+    UVariant_New_String, UVariant_New_Pointer, UVariant_Type, UVariant_Int,
+    UVariant_String, UVariant_Delete);
 
-  UVARIANT_NEW_INT: procedure(V) returns(pointer);
+  UVariant_New_Int: procedure(V) returns(pointer);
     dcl V fixed bin(31);
     dcl H pointer;
     dcl 1 UV based(H),
@@ -19,9 +19,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     UV.BOOLV = 0;
     UV.STRV = null();
     return(H);
-  end UVARIANT_NEW_INT;
+  end UVariant_New_Int;
 
-  UVARIANT_NEW_FLOAT: procedure(V) returns(pointer);
+  UVariant_New_Float: procedure(V) returns(pointer);
     dcl V float;
     dcl H pointer;
     dcl 1 UV based(H),
@@ -37,9 +37,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     UV.BOOLV = 0;
     UV.STRV = null();
     return(H);
-  end UVARIANT_NEW_FLOAT;
+  end UVariant_New_Float;
 
-  UVARIANT_NEW_BOOL: procedure(V) returns(pointer);
+  UVariant_New_Bool: procedure(V) returns(pointer);
     dcl V fixed bin(31);
     dcl H pointer;
     dcl 1 UV based(H),
@@ -55,9 +55,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     UV.BOOLV = V;
     UV.STRV = null();
     return(H);
-  end UVARIANT_NEW_BOOL;
+  end UVariant_New_Bool;
 
-  UVARIANT_NEW_STRING: procedure(V) returns(pointer);
+  UVariant_New_String: procedure(V) returns(pointer);
     dcl V pointer;
     dcl H pointer;
     dcl 1 UV based(H),
@@ -73,9 +73,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     UV.BOOLV = 0;
     UV.STRV = V;
     return(H);
-  end UVARIANT_NEW_STRING;
+  end UVariant_New_String;
 
-  UVARIANT_TYPE: procedure(H) returns(fixed bin(31));
+  UVariant_Type: procedure(H) returns(fixed bin(31));
     dcl H pointer;
     dcl 1 UV based(H),
         2 TYPE fixed bin(31),
@@ -85,9 +85,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
         2 STRV pointer;
     if H = null() then return(0);
     return(UV.TYPE);
-  end UVARIANT_TYPE;
+  end UVariant_Type;
 
-  UVARIANT_INT: procedure(H) returns(fixed bin(31));
+  UVariant_Int: procedure(H) returns(fixed bin(31));
     dcl H pointer;
     dcl 1 UV based(H),
         2 TYPE fixed bin(31),
@@ -98,9 +98,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     if H = null() then return(0);
     if UV.TYPE ^= 1 then return(0);
     return(UV.INTV);
-  end UVARIANT_INT;
+  end UVariant_Int;
 
-  UVARIANT_DELETE: procedure(H);
+  UVariant_Delete: procedure(H);
     dcl H pointer;
     dcl 1 UV based(H),
         2 TYPE fixed bin(31),
@@ -110,9 +110,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
         2 STRV pointer;
     if H = null() then return;
     free UV;
-  end UVARIANT_DELETE;
+  end UVariant_Delete;
 
-  UVARIANT_NEW_POINTER: procedure(V) returns(pointer);
+  UVariant_New_Pointer: procedure(V) returns(pointer);
     dcl V pointer;
     dcl H pointer;
     dcl 1 UV based(H),
@@ -128,9 +128,9 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     UV.BOOLV = 0;
     UV.STRV = V;
     return(H);
-  end UVARIANT_NEW_POINTER;
+  end UVariant_New_Pointer;
 
-  UVARIANT_STRING: procedure(H) returns(pointer);
+  UVariant_String: procedure(H) returns(pointer);
     dcl H pointer;
     dcl 1 UV based(H),
         2 TYPE fixed bin(31),
@@ -141,6 +141,6 @@ UVARIANT: package exports(UVARIANT_NEW_INT, UVARIANT_NEW_FLOAT, UVARIANT_NEW_BOO
     if H = null() then return(null());
     if UV.TYPE ^= 4 then return(null());
     return(UV.STRV);
-  end UVARIANT_STRING;
+  end UVariant_String;
 
 end UVARIANT;

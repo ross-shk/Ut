@@ -19,209 +19,215 @@ T_UTMODELVIEW_VIEW_SELECTION: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_view_selection: unexpected condition'); stop; end;
 
   /* ---------- list view selection on string list model ---------- */
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL t_utmodelview_view_selection: lv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_selection: sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
-  call USTRINGLISTMODEL_APPEND(SL, 'c');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
+  call UStringListModel_Append(SL, 'c');
 
-  call ULISTVIEW_SET_MODEL(LV, SL);
+  call UListView_Set_Model(LV, SL);
+  SEL = UListView_Selection_Model(LV);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
 
   /* default selected count is 0 */
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv default count'); stop; end;
 
   /* isRowSelected default: nothing selected */
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 0);
+  IS = UListView_Is_Row_Selected(LV, 0);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv default isrow 0'); stop; end;
 
   /* select row 1 */
-  if ULISTVIEW_SELECT_ROW(LV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select row 1'); stop; end;
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  if UListView_Select_Row(LV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select row 1'); stop; end;
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv count after select'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 1);
+  IS = UListView_Is_Row_Selected(LV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv isrow 1'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 0);
+  IS = UListView_Is_Row_Selected(LV, 0);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv isrow 0 after select 1'); stop; end;
 
   /* deselect row 1 */
-  if ULISTVIEW_DESELECT_ROW(LV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv deselect row 1'); stop; end;
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  if UListView_Deselect_Row(LV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv deselect row 1'); stop; end;
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv count after deselect'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 1);
+  IS = UListView_Is_Row_Selected(LV, 1);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv isrow 1 after deselect'); stop; end;
 
   /* select row 0 and row 2, then clear */
-  if ULISTVIEW_SELECT_ROW(LV, 0) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select row 0'); stop; end;
-  if ULISTVIEW_SELECT_ROW(LV, 2) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select row 2'); stop; end;
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  if UListView_Select_Row(LV, 0) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select row 0'); stop; end;
+  if UListView_Select_Row(LV, 2) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select row 2'); stop; end;
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_selection: lv count after two selects'); stop; end;
-  call ULISTVIEW_CLEAR_SELECTION(LV);
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  call UListView_Clear_Selection(LV);
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv count after clear'); stop; end;
 
   /* selectAll: selects all 3 rows */
-  if ULISTVIEW_SELECT_ALL(LV) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select all'); stop; end;
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  if UListView_Select_All(LV) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv select all'); stop; end;
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 3 then do; put skip list('FAIL t_utmodelview_view_selection: lv count after select all'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 0);
+  IS = UListView_Is_Row_Selected(LV, 0);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv isrow 0 after select all'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 1);
+  IS = UListView_Is_Row_Selected(LV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv isrow 1 after select all'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 2);
+  IS = UListView_Is_Row_Selected(LV, 2);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv isrow 2 after select all'); stop; end;
 
   /* cross-check: set via selection model directly, read via view getter */
-  call ULISTVIEW_CLEAR_SELECTION(LV);
-  SEL = ULISTVIEW_SELECTION_MODEL(LV);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 1);
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 1);
+  call UListView_Clear_Selection(LV);
+  SEL = UListView_Selection_Model(LV);
+  call UItemSelectionModel_Select_Row(SEL, 1);
+  IS = UListView_Is_Row_Selected(LV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv cross-check isrow 1'); stop; end;
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: lv cross-check count'); stop; end;
 
   /* null view returns 0 */
-  CNT = ULISTVIEW_SELECTED_COUNT(null());
+  CNT = UListView_Selected_Count(null());
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv null view count'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(null(), 0);
+  IS = UListView_Is_Row_Selected(null(), 0);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: lv null view isrow'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call ULISTVIEW_DELETE(LV);
+  call UStringListModel_Delete(SL);
+  call UListView_Delete(LV);
 
   /* ---------- table view selection on standard item model ---------- */
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL t_utmodelview_view_selection: tv new'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(3, 2);
+  SM = UStandardItemModel_New(3, 2);
   if SM = null() then do; put skip list('FAIL t_utmodelview_view_selection: sm new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'c00');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'c01');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'c10');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'c11');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'c20');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 1, 'c21');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'c00');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'c01');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'c10');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'c11');
+  call UStandardItemModel_Set_Data(SM, 2, 0, 'c20');
+  call UStandardItemModel_Set_Data(SM, 2, 1, 'c21');
 
-  call UTABLEVIEW_SET_MODEL(TV, SM);
+  call UTableView_Set_Model(TV, SM);
+  SEL = UTableView_Selection_Model(TV);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
 
   /* default selected count is 0 */
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: tv default count'); stop; end;
 
   /* select row 1 */
-  if UTABLEVIEW_SELECT_ROW(TV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select row 1'); stop; end;
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  if UTableView_Select_Row(TV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select row 1'); stop; end;
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv count after select'); stop; end;
-  IS = UTABLEVIEW_IS_ROW_SELECTED(TV, 1);
+  IS = UTableView_Is_Row_Selected(TV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv isrow 1'); stop; end;
 
   /* deselect row 1 */
-  if UTABLEVIEW_DESELECT_ROW(TV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv deselect row 1'); stop; end;
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  if UTableView_Deselect_Row(TV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv deselect row 1'); stop; end;
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: tv count after deselect'); stop; end;
 
   /* select row 0 and row 2, then clear */
-  if UTABLEVIEW_SELECT_ROW(TV, 0) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select row 0'); stop; end;
-  if UTABLEVIEW_SELECT_ROW(TV, 2) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select row 2'); stop; end;
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  if UTableView_Select_Row(TV, 0) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select row 0'); stop; end;
+  if UTableView_Select_Row(TV, 2) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select row 2'); stop; end;
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_selection: tv count after two selects'); stop; end;
-  call UTABLEVIEW_CLEAR_SELECTION(TV);
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  call UTableView_Clear_Selection(TV);
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: tv count after clear'); stop; end;
 
   /* selectAll: selects all 3 rows */
-  if UTABLEVIEW_SELECT_ALL(TV) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select all'); stop; end;
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  if UTableView_Select_All(TV) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv select all'); stop; end;
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 3 then do; put skip list('FAIL t_utmodelview_view_selection: tv count after select all'); stop; end;
-  IS = UTABLEVIEW_IS_ROW_SELECTED(TV, 0);
+  IS = UTableView_Is_Row_Selected(TV, 0);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv isrow 0 after select all'); stop; end;
-  IS = UTABLEVIEW_IS_ROW_SELECTED(TV, 1);
+  IS = UTableView_Is_Row_Selected(TV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv isrow 1 after select all'); stop; end;
-  IS = UTABLEVIEW_IS_ROW_SELECTED(TV, 2);
+  IS = UTableView_Is_Row_Selected(TV, 2);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv isrow 2 after select all'); stop; end;
 
   /* cross-check: set via selection model directly, read via view getter */
-  call UTABLEVIEW_CLEAR_SELECTION(TV);
-  SEL = UTABLEVIEW_SELECTION_MODEL(TV);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 2);
-  IS = UTABLEVIEW_IS_ROW_SELECTED(TV, 2);
+  call UTableView_Clear_Selection(TV);
+  SEL = UTableView_Selection_Model(TV);
+  call UItemSelectionModel_Select_Row(SEL, 2);
+  IS = UTableView_Is_Row_Selected(TV, 2);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv cross-check isrow 2'); stop; end;
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: tv cross-check count'); stop; end;
 
   /* null view returns 0 */
-  CNT = UTABLEVIEW_SELECTED_COUNT(null());
+  CNT = UTableView_Selected_Count(null());
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: tv null view count'); stop; end;
-  IS = UTABLEVIEW_IS_ROW_SELECTED(null(), 0);
+  IS = UTableView_Is_Row_Selected(null(), 0);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: tv null view isrow'); stop; end;
 
-  call USTANDARDITEMMODEL_DELETE(SM);
-  call UTABLEVIEW_DELETE(TV);
+  call UStandardItemModel_Delete(SM);
+  call UTableView_Delete(TV);
 
   /* ---------- tree view selection on string list model ---------- */
-  TRV = UTREEVIEW_NEW(null());
+  TRV = UTreeView_New(null());
   if TRV = null() then do; put skip list('FAIL t_utmodelview_view_selection: trv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_selection: sl2 new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'root1');
-  call USTRINGLISTMODEL_APPEND(SL, 'root2');
+  call UStringListModel_Append(SL, 'root1');
+  call UStringListModel_Append(SL, 'root2');
 
-  call UTREEVIEW_SET_MODEL(TRV, SL);
+  call UTreeView_Set_Model(TRV, SL);
+  SEL = UTreeView_Selection_Model(TRV);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
 
   /* default selected count is 0 */
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: trv default count'); stop; end;
 
   /* select row 1 */
-  if UTREEVIEW_SELECT_ROW(TRV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv select row 1'); stop; end;
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  if UTreeView_Select_Row(TRV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv select row 1'); stop; end;
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv count after select'); stop; end;
-  IS = UTREEVIEW_IS_ROW_SELECTED(TRV, 1);
+  IS = UTreeView_Is_Row_Selected(TRV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv isrow 1'); stop; end;
 
   /* deselect row 1 */
-  if UTREEVIEW_DESELECT_ROW(TRV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv deselect row 1'); stop; end;
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  if UTreeView_Deselect_Row(TRV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv deselect row 1'); stop; end;
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: trv count after deselect'); stop; end;
 
   /* select row 0, then clear */
-  if UTREEVIEW_SELECT_ROW(TRV, 0) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv select row 0'); stop; end;
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  if UTreeView_Select_Row(TRV, 0) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv select row 0'); stop; end;
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv count after select'); stop; end;
-  call UTREEVIEW_CLEAR_SELECTION(TRV);
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  call UTreeView_Clear_Selection(TRV);
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: trv count after clear'); stop; end;
 
   /* selectAll: selects all 2 rows */
-  if UTREEVIEW_SELECT_ALL(TRV) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv select all'); stop; end;
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  if UTreeView_Select_All(TRV) ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv select all'); stop; end;
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_selection: trv count after select all'); stop; end;
-  IS = UTREEVIEW_IS_ROW_SELECTED(TRV, 0);
+  IS = UTreeView_Is_Row_Selected(TRV, 0);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv isrow 0 after select all'); stop; end;
-  IS = UTREEVIEW_IS_ROW_SELECTED(TRV, 1);
+  IS = UTreeView_Is_Row_Selected(TRV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv isrow 1 after select all'); stop; end;
 
   /* cross-check: set via selection model directly, read via view getter */
-  call UTREEVIEW_CLEAR_SELECTION(TRV);
-  SEL = UTREEVIEW_SELECTION_MODEL(TRV);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 1);
-  IS = UTREEVIEW_IS_ROW_SELECTED(TRV, 1);
+  call UTreeView_Clear_Selection(TRV);
+  SEL = UTreeView_Selection_Model(TRV);
+  call UItemSelectionModel_Select_Row(SEL, 1);
+  IS = UTreeView_Is_Row_Selected(TRV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv cross-check isrow 1'); stop; end;
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_view_selection: trv cross-check count'); stop; end;
 
   /* null view returns 0 */
-  CNT = UTREEVIEW_SELECTED_COUNT(null());
+  CNT = UTreeView_Selected_Count(null());
   if CNT ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: trv null view count'); stop; end;
-  IS = UTREEVIEW_IS_ROW_SELECTED(null(), 0);
+  IS = UTreeView_Is_Row_Selected(null(), 0);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_view_selection: trv null view isrow'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call UTREEVIEW_DELETE(TRV);
+  call UStringListModel_Delete(SL);
+  call UTreeView_Delete(TRV);
 
   put skip list('PASS t_utmodelview_view_selection');
   return;

@@ -25,7 +25,7 @@ from .specio import Spec
 
 SEMVER = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 IDENT = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
-UPPER_NAME = re.compile(r"^(?:U|PAL)[A-Z0-9_]+$")
+UPPER_NAME = re.compile(r"^(?:U|PAL)[A-Za-z0-9_]+$")
 PAL_NAME = re.compile(r"^PAL[A-Z0-9_]+$")
 TYPE_NAME = re.compile(r"^U[A-Za-z0-9_]+$")
 PAL_TYPE_NAME = re.compile(r"^(?:U|PAL)[A-Za-z0-9_]+$")
@@ -386,8 +386,8 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
                 pal_exception = collection == "procedures" and module == "pal" and PAL_NAME.match(name)
                 if not pal_exception and not UPPER_NAME.match(name):
                     add(LintIssue("L021", "error", w(f"{collection}[{index}].name"),
-                                  f"{name!r} is not an uppercase U name (PAL_* is the pal-module exception)",
-                                  "Use ^U[A-Z0-9_]+$ or PAL_* in specs/pal.json."))
+                                  f"{name!r} is not a valid U name (PAL_* is the pal-module exception)",
+                                  "Use ^(U|PAL)[A-Za-z0-9_]+$ or PAL_* in specs/pal.json."))
         for collection in ("signals", "properties"):
             for index, item in enumerate(data.get(collection, [])):
                 if not LOWER_CAMEL.match(str(item.get("name", ""))):

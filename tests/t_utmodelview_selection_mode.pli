@@ -13,28 +13,28 @@ T_UTMODELVIEW_SELECTION_MODE: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_selection_mode'); stop; end;
 
   /* default mode is single */
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
 
-  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
-  if MODE ^= USELECTION_SINGLE then do; put skip list('FAIL default mode'); stop; end;
+  MODE = UItemSelectionModel_Selection_Mode(SEL);
+  if MODE ^= USelection_Single then do; put skip list('FAIL default mode'); stop; end;
 
   /* set multi */
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_MULTI);
-  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
-  if MODE ^= USELECTION_MULTI then do; put skip list('FAIL multi mode'); stop; end;
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
+  MODE = UItemSelectionModel_Selection_Mode(SEL);
+  if MODE ^= USelection_Multi then do; put skip list('FAIL multi mode'); stop; end;
 
   /* set extended */
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_EXTENDED);
-  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
-  if MODE ^= USELECTION_EXTENDED then do; put skip list('FAIL extended mode'); stop; end;
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Extended);
+  MODE = UItemSelectionModel_Selection_Mode(SEL);
+  if MODE ^= USelection_Extended then do; put skip list('FAIL extended mode'); stop; end;
 
   /* back to single */
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_SINGLE);
-  MODE = UITEMSELECTIONMODEL_SELECTION_MODE(SEL);
-  if MODE ^= USELECTION_SINGLE then do; put skip list('FAIL single mode'); stop; end;
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Single);
+  MODE = UItemSelectionModel_Selection_Mode(SEL);
+  if MODE ^= USelection_Single then do; put skip list('FAIL single mode'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   put skip list('PASS t_utmodelview_selection_mode');
   return;

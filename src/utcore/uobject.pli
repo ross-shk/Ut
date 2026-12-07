@@ -1,13 +1,13 @@
 /* utcore/uobject.pli — UObject core: header, parent/child, name, signals, delete.
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uobject_*.pli. */
-UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
-    UOBJECT_CONNECT, UOBJECT_DISCONNECT, UOBJECT_DISCONNECT_ALL, UOBJECT_EMIT,
-    UOBJECT_EMIT_QUEUED, UOBJECT_PROCESS_QUEUED,
-    UOBJECT_PARENT, UOBJECT_SET_PARENT, UOBJECT_OBJECT_NAME,
-    UOBJECT_SET_OBJECT_NAME, UOBJECT_REGISTER, UOBJECT_UNREGISTER,
-    UOBJECT_ABI_VERSION, UOBJECT_HAS_CAPABILITY,
-    UOBJECT_PROPERTY_GET, UOBJECT_PROPERTY_SET, UOBJECT_PROPERTY_NAMES,
-    UCORE_SET_ALLOC_FAIL);
+UOBJECT: package exports(UObject_New, UObject_Delete, UObject_Tag, UMem_Stats,
+    UObject_Connect, UObject_Disconnect, UObject_Disconnect_All, UObject_Emit,
+    UObject_Emit_Queued, UObject_Process_Queued,
+    UObject_Parent, UObject_Set_Parent, UObject_Object_Name,
+    UObject_Set_Object_Name, UObject_Register, UObject_Unregister,
+    UObject_Abi_Version, UObject_Has_Capability,
+    UObject_Property_Get, UObject_Property_Set, UObject_Property_Names,
+    UCore_Set_Alloc_Fail);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -15,15 +15,15 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       entry(pointer, pointer, pointer) variable) external;
   dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer, pointer) external;
 
-  dcl UVARIANT_NEW_INT entry(fixed bin(31)) returns(pointer) external;
-  dcl UVARIANT_NEW_FLOAT entry(float) returns(pointer) external;
-  dcl UVARIANT_NEW_BOOL entry(fixed bin(31)) returns(pointer) external;
-  dcl UVARIANT_NEW_STRING entry(pointer) returns(pointer) external;
-  dcl UVARIANT_NEW_POINTER entry(pointer) returns(pointer) external;
-  dcl UVARIANT_TYPE entry(pointer) returns(fixed bin(31)) external;
-  dcl UVARIANT_INT entry(pointer) returns(fixed bin(31)) external;
-  dcl UVARIANT_DELETE entry(pointer) external;
-  dcl UERROR_SET entry(fixed bin(31)) external;
+  dcl UVariant_New_Int entry(fixed bin(31)) returns(pointer) external;
+  dcl UVariant_New_Float entry(float) returns(pointer) external;
+  dcl UVariant_New_Bool entry(fixed bin(31)) returns(pointer) external;
+  dcl UVariant_New_String entry(pointer) returns(pointer) external;
+  dcl UVariant_New_Pointer entry(pointer) returns(pointer) external;
+  dcl UVariant_Type entry(pointer) returns(fixed bin(31)) external;
+  dcl UVariant_Int entry(pointer) returns(fixed bin(31)) external;
+  dcl UVariant_Delete entry(pointer) external;
+  dcl UError_Set entry(fixed bin(31)) external;
 
   dcl UOBJ_REG_HEAD pointer static;
   dcl UPROP_HEAD pointer static;
@@ -34,7 +34,7 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
   dcl UEMIT_DEPTH fixed bin(31) static initial(0);
   dcl UALLOC_FAIL_COUNT fixed bin(31) static initial(0);
 
-  UOBJECT_NEW: procedure(PARENT) returns(pointer);
+  UObject_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl PP pointer;
@@ -63,11 +63,11 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
 
     if UALLOC_FAIL_COUNT > 0 then do;
       UALLOC_FAIL_COUNT = UALLOC_FAIL_COUNT - 1;
-      call UERROR_SET(-1);
+      call UError_Set(-1);
       return(null());
     end;
     on error begin;
-      call UERROR_SET(-1);
+      call UError_Set(-1);
       revert error;
     end;
     allocate UOBJ set(H);
@@ -104,9 +104,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       end;
     end;
     return(H);
-  end UOBJECT_NEW;
+  end UObject_New;
 
-  UOBJECT_DELETE: procedure(H) recursive;
+  UObject_Delete: procedure(H) recursive;
     dcl H pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
@@ -206,16 +206,16 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     CH = UOBJ.FIRST_CHILD;
     do while (CH ^= null());
       NEXT_CH = UC.CHILD_NEXT2;
-      call UOBJECT_DELETE(CH);
+      call UObject_Delete(CH);
       CH = NEXT_CH;
     end;
 
     allocate UA set(AP);
     UA.OBJECT = H;
-    call UOBJECT_EMIT(H, 1, AP);
+    call UObject_Emit(H, 1, AP);
     free UA;
 
-    call UOBJECT_DISCONNECT_ALL(H);
+    call UObject_Disconnect_All(H);
 
     PP = UOBJ.PARENT2;
     if PP ^= null() then do;
@@ -282,7 +282,7 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
         NEXTPP = PROP.NEXT2;
         if PROP.OBJ2 = H then do;
           VP = PROP.VARIANT2;
-          if VP ^= null() then call UVARIANT_DELETE(VP);
+          if VP ^= null() then call UVariant_Delete(VP);
           if PREVPP = null() then
             UPROP_HEAD = NEXTPP;
           else
@@ -298,9 +298,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UMEM_LIVE_OBJECTS = UMEM_LIVE_OBJECTS - 1;
     UMEM_LIVE_BYTES = UMEM_LIVE_BYTES - 128;
     free UOBJ;
-  end UOBJECT_DELETE;
+  end UObject_Delete;
 
-  UOBJECT_TAG: procedure(H) returns(fixed bin(31));
+  UObject_Tag: procedure(H) returns(fixed bin(31));
     dcl H pointer;
     dcl 1 UOBJ based(H),
         2 TAG fixed bin(31),
@@ -312,9 +312,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
 
     if H = null() then return(0);
     return(UOBJ.TAG);
-  end UOBJECT_TAG;
+  end UObject_Tag;
 
-  UOBJECT_PARENT: procedure(H) returns(pointer);
+  UObject_Parent: procedure(H) returns(pointer);
     dcl H pointer;
     dcl 1 UOBJ based(H),
         2 TAG fixed bin(31),
@@ -326,9 +326,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
 
     if H = null() then return(null());
     return(UOBJ.PARENT2);
-  end UOBJECT_PARENT;
+  end UObject_Parent;
 
-  UOBJECT_SET_PARENT: procedure(OBJ, PARENT) returns(fixed bin(31));
+  UObject_Set_Parent: procedure(OBJ, PARENT) returns(fixed bin(31));
     dcl OBJ pointer;
     dcl PARENT pointer;
     dcl OLD pointer;
@@ -413,9 +413,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     end;
     UO.CHILD_NEXT = null();
     return(0);
-  end UOBJECT_SET_PARENT;
+  end UObject_Set_Parent;
 
-  UOBJECT_CONNECT: procedure(SENDER, SIGNAL_ID, RECEIVER, CB)
+  UObject_Connect: procedure(SENDER, SIGNAL_ID, RECEIVER, CB)
       returns(fixed bin(31));
     dcl SENDER pointer;
     dcl SIGNAL_ID fixed bin(31);
@@ -448,9 +448,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UCONN.FLAGS = 0;
     UOBJ.FIRST_CONN = CP;
     return(0);
-  end UOBJECT_CONNECT;
+  end UObject_Connect;
 
-  UOBJECT_DISCONNECT: procedure(SENDER, SIGNAL_ID, RECEIVER) returns(fixed bin(31));
+  UObject_Disconnect: procedure(SENDER, SIGNAL_ID, RECEIVER) returns(fixed bin(31));
     dcl SENDER pointer;
     dcl SIGNAL_ID fixed bin(31);
     dcl RECEIVER pointer;
@@ -500,9 +500,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       CP = NEXT_CP;
     end;
     return(0);
-  end UOBJECT_DISCONNECT;
+  end UObject_Disconnect;
 
-  UOBJECT_DISCONNECT_ALL: procedure(OBJ);
+  UObject_Disconnect_All: procedure(OBJ);
     dcl OBJ pointer;
     dcl CURP pointer;
     dcl 1 UREG based(CURP),
@@ -511,17 +511,17 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     dcl SENDER pointer;
 
     if OBJ = null() then return;
-    call UOBJECT_DISCONNECT(OBJ, 0, null());
+    call UObject_Disconnect(OBJ, 0, null());
     CURP = UOBJ_REG_HEAD;
     do while (CURP ^= null());
       SENDER = UREG.O;
       if SENDER ^= OBJ then
-        call UOBJECT_DISCONNECT(SENDER, 0, OBJ);
+        call UObject_Disconnect(SENDER, 0, OBJ);
       CURP = UREG.NEXT;
     end;
-  end UOBJECT_DISCONNECT_ALL;
+  end UObject_Disconnect_All;
 
-  UOBJECT_EMIT: procedure(SENDER, SIGNAL_ID, ARGS);
+  UObject_Emit: procedure(SENDER, SIGNAL_ID, ARGS);
     dcl SENDER pointer;
     dcl SIGNAL_ID fixed bin(31);
     dcl ARGS pointer;
@@ -574,9 +574,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     end;
     end;
     UEMIT_DEPTH = UEMIT_DEPTH - 1;
-  end UOBJECT_EMIT;
+  end UObject_Emit;
 
-  UOBJECT_OBJECT_NAME: procedure(H) returns(char(*) varying);
+  UObject_Object_Name: procedure(H) returns(char(*) varying);
     dcl H pointer;
     dcl 1 UOBJ based(H),
         2 TAG fixed bin(31),
@@ -588,9 +588,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
 
     if H = null() then return('');
     return(UOBJ.NAME);
-  end UOBJECT_OBJECT_NAME;
+  end UObject_Object_Name;
 
-  UOBJECT_SET_OBJECT_NAME: procedure(H, NAME) returns(fixed bin(31));
+  UObject_Set_Object_Name: procedure(H, NAME) returns(fixed bin(31));
     dcl H pointer;
     dcl NAME char(*) varying;
     dcl 1 UOBJ based(H),
@@ -604,9 +604,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     if H = null() then return(-3);
     UOBJ.NAME2 = NAME;
     return(0);
-  end UOBJECT_SET_OBJECT_NAME;
+  end UObject_Set_Object_Name;
 
-  UOBJECT_REGISTER: procedure(OBJ);
+  UObject_Register: procedure(OBJ);
     dcl OBJ pointer;
     dcl REGP pointer;
     dcl 1 UREG based(REGP),
@@ -618,9 +618,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UREG.OBJ2 = OBJ;
     UREG.NEXT = UOBJ_REG_HEAD;
     UOBJ_REG_HEAD = REGP;
-  end UOBJECT_REGISTER;
+  end UObject_Register;
 
-  UOBJECT_UNREGISTER: procedure(OBJ);
+  UObject_Unregister: procedure(OBJ);
     dcl OBJ pointer;
     dcl CURP pointer;
     dcl PREVP pointer;
@@ -645,9 +645,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       PREVP = CURP;
       CURP = UREG.NEXT;
     end;
-  end UOBJECT_UNREGISTER;
+  end UObject_Unregister;
 
-  UMEM_STATS: procedure(LIVE_OBJECTS, LIVE_BYTES);
+  UMem_Stats: procedure(LIVE_OBJECTS, LIVE_BYTES);
     dcl LIVE_OBJECTS pointer;
     dcl LIVE_BYTES pointer;
     dcl LO fixed bin(31) based(LIVE_OBJECTS);
@@ -655,10 +655,10 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
 
     if LIVE_OBJECTS ^= null() then LO = UMEM_LIVE_OBJECTS;
     if LIVE_BYTES ^= null() then LB = UMEM_LIVE_BYTES;
-  end UMEM_STATS;
+  end UMem_Stats;
 
 
-  UOBJECT_EMIT_QUEUED: procedure(SENDER, SIGNAL_ID, ARGS, ARGS_SIZE);
+  UObject_Emit_Queued: procedure(SENDER, SIGNAL_ID, ARGS, ARGS_SIZE);
     dcl SENDER pointer;
     dcl SIGNAL_ID fixed bin(31);
     dcl ARGS pointer;
@@ -703,9 +703,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       TN.NEXTN = QP;
       UQUEUED_TAIL = QP;
     end;
-  end UOBJECT_EMIT_QUEUED;
+  end UObject_Emit_Queued;
 
-  UOBJECT_PROCESS_QUEUED: procedure();
+  UObject_Process_Queued: procedure();
     dcl QP pointer;
     dcl NEXT_QP pointer;
     dcl DP pointer;
@@ -777,20 +777,20 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       end;
       free QP -> QNODE;
     end;
-  end UOBJECT_PROCESS_QUEUED;
+  end UObject_Process_Queued;
 
-  UOBJECT_ABI_VERSION: procedure() returns(fixed bin(31));
+  UObject_Abi_Version: procedure() returns(fixed bin(31));
     return(2);
-  end UOBJECT_ABI_VERSION;
+  end UObject_Abi_Version;
 
-  UOBJECT_HAS_CAPABILITY: procedure(NAME) returns(fixed bin(31));
+  UObject_Has_Capability: procedure(NAME) returns(fixed bin(31));
     dcl NAME char(*) varying;
     if NAME = 'queued-signals' then return(1);
     if NAME = 'abi-versioning' then return(1);
     return(0);
-  end UOBJECT_HAS_CAPABILITY;
+  end UObject_Has_Capability;
 
-  UOBJECT_PROPERTY_GET: procedure(OBJ, NAME) returns(pointer);
+  UObject_Property_Get: procedure(OBJ, NAME) returns(pointer);
     dcl OBJ pointer;
     dcl NAME char(*) varying;
     dcl PP pointer;
@@ -813,21 +813,21 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       if PROP.OBJ2 = OBJ & PROP.NAME2 = NAME then do;
         VP = PROP.VARIANT2;
         if VP = null() then return(null());
-        VT = UVARIANT_TYPE(VP);
-        if VT = 1 then VP = UVARIANT_NEW_INT(SV.SINTV);
-        else if VT = 2 then VP = UVARIANT_NEW_FLOAT(SV.SFLT);
-        else if VT = 3 then VP = UVARIANT_NEW_BOOL(SV.SBOOLV);
-        else if VT = 4 then VP = UVARIANT_NEW_STRING(SV.SSTRV);
-        else if VT = 5 then VP = UVARIANT_NEW_POINTER(SV.SSTRV);
+        VT = UVariant_Type(VP);
+        if VT = 1 then VP = UVariant_New_Int(SV.SINTV);
+        else if VT = 2 then VP = UVariant_New_Float(SV.SFLT);
+        else if VT = 3 then VP = UVariant_New_Bool(SV.SBOOLV);
+        else if VT = 4 then VP = UVariant_New_String(SV.SSTRV);
+        else if VT = 5 then VP = UVariant_New_Pointer(SV.SSTRV);
         else VP = null();
         return(VP);
       end;
       PP = PROP.NEXT2;
     end;
     return(null());
-  end UOBJECT_PROPERTY_GET;
+  end UObject_Property_Get;
 
-  UOBJECT_PROPERTY_SET: procedure(OBJ, NAME, VALUE) returns(fixed bin(31));
+  UObject_Property_Set: procedure(OBJ, NAME, VALUE) returns(fixed bin(31));
     dcl OBJ pointer;
     dcl NAME char(*) varying;
     dcl VALUE pointer;
@@ -860,13 +860,13 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     do while (PP ^= null());
       if PROP.OBJ2 = OBJ & PROP.NAME2 = NAME then do;
         VP = PROP.VARIANT2;
-        if VP ^= null() then call UVARIANT_DELETE(VP);
-        VT = UVARIANT_TYPE(VALUE);
-        if VT = 1 then PROP.VARIANT2 = UVARIANT_NEW_INT(SV.SINTV);
-        else if VT = 2 then PROP.VARIANT2 = UVARIANT_NEW_FLOAT(SV.SFLT);
-        else if VT = 3 then PROP.VARIANT2 = UVARIANT_NEW_BOOL(SV.SBOOLV);
-        else if VT = 4 then PROP.VARIANT2 = UVARIANT_NEW_STRING(SV.SSTRV);
-        else if VT = 5 then PROP.VARIANT2 = UVARIANT_NEW_POINTER(SV.SSTRV);
+        if VP ^= null() then call UVariant_Delete(VP);
+        VT = UVariant_Type(VALUE);
+        if VT = 1 then PROP.VARIANT2 = UVariant_New_Int(SV.SINTV);
+        else if VT = 2 then PROP.VARIANT2 = UVariant_New_Float(SV.SFLT);
+        else if VT = 3 then PROP.VARIANT2 = UVariant_New_Bool(SV.SBOOLV);
+        else if VT = 4 then PROP.VARIANT2 = UVariant_New_String(SV.SSTRV);
+        else if VT = 5 then PROP.VARIANT2 = UVariant_New_Pointer(SV.SSTRV);
         else PROP.VARIANT2 = null();
         if PROP.VARIANT2 = null() then return(-1);
         return(0);
@@ -879,12 +879,12 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     PROP.NEXT2 = null();
     PROP.OBJ2 = OBJ;
     PROP.NAME2 = NAME;
-    VT = UVARIANT_TYPE(VALUE);
-    if VT = 1 then PROP.VARIANT2 = UVARIANT_NEW_INT(SV.SINTV);
-    else if VT = 2 then PROP.VARIANT2 = UVARIANT_NEW_FLOAT(SV.SFLT);
-    else if VT = 3 then PROP.VARIANT2 = UVARIANT_NEW_BOOL(SV.SBOOLV);
-    else if VT = 4 then PROP.VARIANT2 = UVARIANT_NEW_STRING(SV.SSTRV);
-    else if VT = 5 then PROP.VARIANT2 = UVARIANT_NEW_POINTER(SV.SSTRV);
+    VT = UVariant_Type(VALUE);
+    if VT = 1 then PROP.VARIANT2 = UVariant_New_Int(SV.SINTV);
+    else if VT = 2 then PROP.VARIANT2 = UVariant_New_Float(SV.SFLT);
+    else if VT = 3 then PROP.VARIANT2 = UVariant_New_Bool(SV.SBOOLV);
+    else if VT = 4 then PROP.VARIANT2 = UVariant_New_String(SV.SSTRV);
+    else if VT = 5 then PROP.VARIANT2 = UVariant_New_Pointer(SV.SSTRV);
     else PROP.VARIANT2 = null();
     if PROP.VARIANT2 = null() then do;
       free PP -> PROP;
@@ -895,9 +895,9 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     else
       PROPPREV.NEXT3 = PP;
     return(0);
-  end UOBJECT_PROPERTY_SET;
+  end UObject_Property_Set;
 
-  UOBJECT_PROPERTY_NAMES: procedure(OBJ) returns(pointer);
+  UObject_Property_Names: procedure(OBJ) returns(pointer);
     dcl OBJ pointer;
     dcl PP pointer;
     dcl US pointer;
@@ -941,11 +941,11 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     end;
 
     return(US);
-  end UOBJECT_PROPERTY_NAMES;
+  end UObject_Property_Names;
 
-  UCORE_SET_ALLOC_FAIL: procedure(COUNT);
+  UCore_Set_Alloc_Fail: procedure(COUNT);
     dcl COUNT fixed bin(31);
     UALLOC_FAIL_COUNT = COUNT;
-  end UCORE_SET_ALLOC_FAIL;
+  end UCore_Set_Alloc_Fail;
 
 end UOBJECT;

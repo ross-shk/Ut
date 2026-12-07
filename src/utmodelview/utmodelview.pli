@@ -1,63 +1,63 @@
 /* utmodelview/utmodelview.pli — Item models and model/view widgets. */
-UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
-    USTRINGLISTMODEL_NEW, USTRINGLISTMODEL_DELETE, USTRINGLISTMODEL_ROW_COUNT,
-    USTRINGLISTMODEL_APPEND, USTRINGLISTMODEL_DATA, USTRINGLISTMODEL_SET_DATA,
-    USTRINGLISTMODEL_CLEAR, USTRINGLISTMODEL_REMOVE_ROW,
-    USTRINGLISTMODEL_INSERT_ROW, USTRINGLISTMODEL_HEADER_DATA,
-    USTRINGLISTMODEL_SET_HEADER_DATA,
-    USTANDARDITEMMODEL_NEW, USTANDARDITEMMODEL_DELETE, USTANDARDITEMMODEL_ROW_COUNT,
-    USTANDARDITEMMODEL_COLUMN_COUNT, USTANDARDITEMMODEL_DATA,
-    USTANDARDITEMMODEL_SET_DATA, USTANDARDITEMMODEL_CLEAR,
-    USTANDARDITEMMODEL_INSERT_ROW, USTANDARDITEMMODEL_REMOVE_ROW,
-    USTANDARDITEMMODEL_INSERT_COLUMN, USTANDARDITEMMODEL_REMOVE_COLUMN,
-    USTANDARDITEMMODEL_HEADER_DATA, USTANDARDITEMMODEL_SET_HEADER_DATA,
-    USTRINGLISTMODEL_SORT, USTANDARDITEMMODEL_SORT,
-    UMODELINDEX_ROW, UMODELINDEX_COLUMN, UMODELINDEX_IS_VALID,
-    ULISTVIEW_NEW, ULISTVIEW_DELETE, ULISTVIEW_SET_MODEL, ULISTVIEW_MODEL,
-    ULISTVIEW_ROW_COUNT, ULISTVIEW_CURRENT_ROW, ULISTVIEW_SET_CURRENT_ROW,
-    ULISTVIEW_DATA, ULISTVIEW_SELECTION_MODEL,
-    ULISTVIEW_INSERT_ROW, ULISTVIEW_REMOVE_ROW,
-    ULISTVIEW_HEADER_DATA, ULISTVIEW_SET_HEADER_DATA,
-    ULISTVIEW_SELECT_ROW, ULISTVIEW_DESELECT_ROW, ULISTVIEW_CLEAR_SELECTION,
-    ULISTVIEW_SELECT_ALL, ULISTVIEW_IS_ROW_SELECTED, ULISTVIEW_SELECTED_COUNT,
-    ULISTVIEW_SET_DATA, ULISTVIEW_SET_SELECTION_MODEL,
-    UTABLEVIEW_NEW, UTABLEVIEW_DELETE, UTABLEVIEW_SET_MODEL, UTABLEVIEW_MODEL,
-    UTABLEVIEW_ROW_COUNT, UTABLEVIEW_COLUMN_COUNT, UTABLEVIEW_CURRENT_ROW,
-    UTABLEVIEW_CURRENT_COLUMN, UTABLEVIEW_SET_CURRENT_CELL, UTABLEVIEW_DATA,
-    UTABLEVIEW_SELECTION_MODEL,
-    UTABLEVIEW_INSERT_ROW, UTABLEVIEW_REMOVE_ROW,
-    UTABLEVIEW_INSERT_COLUMN, UTABLEVIEW_REMOVE_COLUMN,
-    UTABLEVIEW_HEADER_DATA, UTABLEVIEW_SET_HEADER_DATA,
-    UTABLEVIEW_SELECT_ROW, UTABLEVIEW_DESELECT_ROW, UTABLEVIEW_CLEAR_SELECTION,
-    UTABLEVIEW_SELECT_ALL, UTABLEVIEW_IS_ROW_SELECTED, UTABLEVIEW_SELECTED_COUNT,
-    UTABLEVIEW_SET_DATA, UTABLEVIEW_SET_SELECTION_MODEL,
-    UTREEVIEW_NEW, UTREEVIEW_DELETE, UTREEVIEW_SET_MODEL, UTREEVIEW_MODEL,
-    UTREEVIEW_ROW_COUNT, UTREEVIEW_CURRENT_ROW, UTREEVIEW_SET_CURRENT_ROW,
-    UTREEVIEW_DATA, UTREEVIEW_SELECTION_MODEL,
-    UTREEVIEW_INSERT_ROW, UTREEVIEW_REMOVE_ROW,
-    UTREEVIEW_HEADER_DATA, UTREEVIEW_SET_HEADER_DATA,
-    UTREEVIEW_SELECT_ROW, UTREEVIEW_DESELECT_ROW, UTREEVIEW_CLEAR_SELECTION,
-    UTREEVIEW_SELECT_ALL, UTREEVIEW_IS_ROW_SELECTED, UTREEVIEW_SELECTED_COUNT,
-    UTREEVIEW_SET_DATA, UTREEVIEW_SET_SELECTION_MODEL,
-    UITEMSELECTIONMODEL_NEW, UITEMSELECTIONMODEL_DELETE,
-    UITEMSELECTIONMODEL_CURRENT_ROW, UITEMSELECTIONMODEL_CURRENT_COLUMN,
-    UITEMSELECTIONMODEL_SET_CURRENT,
-    UITEMSELECTIONMODEL_SET_SELECTION_MODE, UITEMSELECTIONMODEL_SELECTION_MODE,
-    UITEMSELECTIONMODEL_SELECT_ROW, UITEMSELECTIONMODEL_DESELECT_ROW,
-    UITEMSELECTIONMODEL_CLEAR_SELECTION, UITEMSELECTIONMODEL_HAS_SELECTION,
-    UITEMSELECTIONMODEL_SELECTED_COUNT, UITEMSELECTIONMODEL_SELECT_ALL,
-    UITEMSELECTIONMODEL_IS_ROW_SELECTED, UITEMSELECTIONMODEL_SELECT_ROWS,
-    UITEMSELECTIONMODEL_DESELECT_ROWS, UITEMSELECTIONMODEL_SELECTED_INDEXES,
-    UITEMSELECTIONMODEL_TOGGLE_ROW,
-    USORTFILTERPROXYMODEL_NEW, USORTFILTERPROXYMODEL_DELETE,
-    USORTFILTERPROXYMODEL_SET_SOURCE_MODEL, USORTFILTERPROXYMODEL_SOURCE_MODEL,
-    USORTFILTERPROXYMODEL_ROW_COUNT, USORTFILTERPROXYMODEL_COLUMN_COUNT,
-    USORTFILTERPROXYMODEL_DATA, USORTFILTERPROXYMODEL_SET_FILTER_REGEXP,
-    USORTFILTERPROXYMODEL_FILTER_REGEXP, USORTFILTERPROXYMODEL_INVALIDATE,
-    USORTFILTERPROXYMODEL_SET_SORT, USORTFILTERPROXYMODEL_SORT_COLUMN,
-    USORTFILTERPROXYMODEL_SORT_ORDER,
-    USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY,
-    USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY);
+UTMODELVIEW: package exports(UAbstractItemModel_Delete,
+    UStringListModel_New, UStringListModel_Delete, UStringListModel_Row_Count,
+    UStringListModel_Append, UStringListModel_Data, UStringListModel_Set_Data,
+    UStringListModel_Clear, UStringListModel_Remove_Row,
+    UStringListModel_Insert_Row, UStringListModel_Header_Data,
+    UStringListModel_Set_Header_Data,
+    UStandardItemModel_New, UStandardItemModel_Delete, UStandardItemModel_Row_Count,
+    UStandardItemModel_Column_Count, UStandardItemModel_Data,
+    UStandardItemModel_Set_Data, UStandardItemModel_Clear,
+    UStandardItemModel_Insert_Row, UStandardItemModel_Remove_Row,
+    UStandardItemModel_Insert_Column, UStandardItemModel_Remove_Column,
+    UStandardItemModel_Header_Data, UStandardItemModel_Set_Header_Data,
+    UStringListModel_Sort, UStandardItemModel_Sort,
+    UModelIndex_Row, UModelIndex_Column, UModelIndex_Is_Valid,
+    UListView_New, UListView_Delete, UListView_Set_Model, UListView_Model,
+    UListView_Row_Count, UListView_Current_Row, UListView_Set_Current_Row,
+    UListView_Data, UListView_Selection_Model,
+    UListView_Insert_Row, UListView_Remove_Row,
+    UListView_Header_Data, UListView_Set_Header_Data,
+    UListView_Select_Row, UListView_Deselect_Row, UListView_Clear_Selection,
+    UListView_Select_All, UListView_Is_Row_Selected, UListView_Selected_Count,
+    UListView_Set_Data, UListView_Set_Selection_Model,
+    UTableView_New, UTableView_Delete, UTableView_Set_Model, UTableView_Model,
+    UTableView_Row_Count, UTableView_Column_Count, UTableView_Current_Row,
+    UTableView_Current_Column, UTableView_Set_Current_Cell, UTableView_Data,
+    UTableView_Selection_Model,
+    UTableView_Insert_Row, UTableView_Remove_Row,
+    UTableView_Insert_Column, UTableView_Remove_Column,
+    UTableView_Header_Data, UTableView_Set_Header_Data,
+    UTableView_Select_Row, UTableView_Deselect_Row, UTableView_Clear_Selection,
+    UTableView_Select_All, UTableView_Is_Row_Selected, UTableView_Selected_Count,
+    UTableView_Set_Data, UTableView_Set_Selection_Model,
+    UTreeView_New, UTreeView_Delete, UTreeView_Set_Model, UTreeView_Model,
+    UTreeView_Row_Count, UTreeView_Current_Row, UTreeView_Set_Current_Row,
+    UTreeView_Data, UTreeView_Selection_Model,
+    UTreeView_Insert_Row, UTreeView_Remove_Row,
+    UTreeView_Header_Data, UTreeView_Set_Header_Data,
+    UTreeView_Select_Row, UTreeView_Deselect_Row, UTreeView_Clear_Selection,
+    UTreeView_Select_All, UTreeView_Is_Row_Selected, UTreeView_Selected_Count,
+    UTreeView_Set_Data, UTreeView_Set_Selection_Model,
+    UItemSelectionModel_New, UItemSelectionModel_Delete,
+    UItemSelectionModel_Current_Row, UItemSelectionModel_Current_Column,
+    UItemSelectionModel_Set_Current,
+    UItemSelectionModel_Set_Selection_Mode, UItemSelectionModel_Selection_Mode,
+    UItemSelectionModel_Select_Row, UItemSelectionModel_Deselect_Row,
+    UItemSelectionModel_Clear_Selection, UItemSelectionModel_Has_Selection,
+    UItemSelectionModel_Selected_Count, UItemSelectionModel_Select_All,
+    UItemSelectionModel_Is_Row_Selected, UItemSelectionModel_Select_Rows,
+    UItemSelectionModel_Deselect_Rows, UItemSelectionModel_Selected_Indexes,
+    UItemSelectionModel_Toggle_Row,
+    USortFilterProxyModel_New, USortFilterProxyModel_Delete,
+    USortFilterProxyModel_Set_Source_Model, USortFilterProxyModel_Source_Model,
+    USortFilterProxyModel_Row_Count, USortFilterProxyModel_Column_Count,
+    USortFilterProxyModel_Data, USortFilterProxyModel_Set_Filter_Regexp,
+    USortFilterProxyModel_Filter_Regexp, USortFilterProxyModel_Invalidate,
+    USortFilterProxyModel_Set_Sort, USortFilterProxyModel_Sort_Column,
+    USortFilterProxyModel_Sort_Order,
+    USortFilterProxyModel_Set_Filter_Case_Sensitivity,
+    USortFilterProxyModel_Filter_Case_Sensitivity);
 
   %xinclude gen_utmodelview_ids;
   %xinclude gen_utmodelview_types;
@@ -126,6 +126,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl M pointer;
     dcl 1 SL based(M),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -144,6 +149,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl M pointer;
     dcl 1 SM based(M),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -161,18 +171,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
 
   /* ---------- abstract model ---------- */
 
-  UABSTRACTITEMMODEL_DELETE: procedure(MODEL);
+  UAbstractItemModel_Delete: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 AM based(MODEL), 2 TAG fixed bin(31);
     if MODEL ^= null() then free AM;
-  end UABSTRACTITEMMODEL_DELETE;
+  end UAbstractItemModel_Delete;
 
   /* ---------- string list model ---------- */
 
-  USTRINGLISTMODEL_NEW: procedure() returns(pointer);
+  UStringListModel_New: procedure() returns(pointer);
     dcl H pointer;
     dcl 1 SL based(H),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer,
@@ -181,7 +196,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 HORIZ_COUNT fixed bin(31),
         2 VERT_COUNT fixed bin(31);
     allocate SL set(H);
-    SL.TAG = UOBJ_TAG_STRINGLISTMODEL;
+    SL.TAG = UObj_Tag_StringListModel;
+    SL.PARENT2 = null();
+    SL.FIRST_CHILD = null();
+    SL.CHILD_NEXT = null();
+    SL.FIRST_CONN = null();
+    SL.NAME = '';
     SL.COUNT = 0;
     SL.CAPACITY = 0;
     SL.ITEMS = null();
@@ -189,13 +209,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     SL.VERT_HEADERS = null();
     SL.HORIZ_COUNT = 0;
     SL.VERT_COUNT = 0;
+    call UObject_Register(H);
     return(H);
-  end USTRINGLISTMODEL_NEW;
+  end UStringListModel_New;
 
-  USTRINGLISTMODEL_DELETE: procedure(MODEL);
+  UStringListModel_Delete: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer,
@@ -206,6 +232,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl DP pointer;
     dcl 1 A(*) char(256) varying based(DP);
     if MODEL = null() then return;
+    call UObject_Disconnect_All(MODEL);
+    call UObject_Unregister(MODEL);
     call SL_FREE_ITEMS(MODEL);
     DP = SL.HORIZ_HEADERS;
     if DP ^= null() then do;
@@ -220,24 +248,34 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       SL.VERT_COUNT = 0;
     end;
     free SL;
-  end USTRINGLISTMODEL_DELETE;
+  end UStringListModel_Delete;
 
-  USTRINGLISTMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
+  UStringListModel_Row_Count: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
     if MODEL = null() then return(0);
     return(SL.COUNT);
-  end USTRINGLISTMODEL_ROW_COUNT;
+  end UStringListModel_Row_Count;
 
-  USTRINGLISTMODEL_APPEND: procedure(MODEL, TEXT);
+  UStringListModel_Append: procedure(MODEL, TEXT);
     dcl MODEL pointer;
     dcl TEXT char(*) varying;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -268,13 +306,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     SL.COUNT = SL.COUNT + 1;
     OLDDP = SL.ITEMS;
     OLDA(SL.COUNT) = TEXT;
-  end USTRINGLISTMODEL_APPEND;
+  end UStringListModel_Append;
 
-  USTRINGLISTMODEL_DATA: procedure(MODEL, ROW) returns(char(*) varying);
+  UStringListModel_Data: procedure(MODEL, ROW) returns(char(*) varying);
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -283,16 +326,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if MODEL = null() then return('');
     if ROW < 0 | ROW >= SL.COUNT then return('');
     DP = SL.ITEMS;
-    if UOBJECT_TAG(MODEL) ^= UOBJ_TAG_STRINGLISTMODEL then return('');
+    if UObject_Tag(MODEL) ^= UObj_Tag_StringListModel then return('');
     return(A(ROW + 1));
-  end USTRINGLISTMODEL_DATA;
+  end UStringListModel_Data;
 
-  USTRINGLISTMODEL_SET_DATA: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));
+  UStringListModel_Set_Data: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl TEXT char(*) varying;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -309,29 +357,39 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.BOTTOM = ROW;
     ARGS.LEFT = 0;
     ARGS.RIGHT = 0;
-    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, AP);
+    call UObject_Emit(MODEL, UStringListModel_Sig_Data_Changed, AP);
     free ARGS;
     return(1);
-  end USTRINGLISTMODEL_SET_DATA;
+  end UStringListModel_Set_Data;
 
-  USTRINGLISTMODEL_CLEAR: procedure(MODEL);
+  UStringListModel_Clear: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
     if MODEL = null() then return;
     call SL_FREE_ITEMS(MODEL);
     SL.COUNT = 0;
-    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, null());
-  end USTRINGLISTMODEL_CLEAR;
+    call UObject_Emit(MODEL, UStringListModel_Sig_Model_Reset, null());
+  end UStringListModel_Clear;
 
-  USTRINGLISTMODEL_REMOVE_ROW: procedure(MODEL, ROW) returns(fixed bin(31));
+  UStringListModel_Remove_Row: procedure(MODEL, ROW) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -350,19 +408,24 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRST = ROW;
     ARGS.LAST = ROW;
-    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, AP);
+    call UObject_Emit(MODEL, UStringListModel_Sig_Rows_Removed, AP);
     free ARGS;
     return(1);
-  end USTRINGLISTMODEL_REMOVE_ROW;
+  end UStringListModel_Remove_Row;
 
   /* ---------- standard item model ---------- */
 
-  USTANDARDITEMMODEL_NEW: procedure(ROWS, COLUMNS) returns(pointer);
+  UStandardItemModel_New: procedure(ROWS, COLUMNS) returns(pointer);
     dcl ROWS fixed bin(31);
     dcl COLUMNS fixed bin(31);
     dcl H pointer;
     dcl 1 SM based(H),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer,
@@ -377,7 +440,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   if ROWS < 0 then ROWS = 0;
   if COLUMNS < 0 then COLUMNS = 0;
   allocate SM set(H);
-  SM.TAG = UOBJ_TAG_STANDARDITEMMODEL;
+  SM.TAG = UObj_Tag_StandardItemModel;
+  SM.PARENT2 = null();
+  SM.FIRST_CHILD = null();
+  SM.CHILD_NEXT = null();
+  SM.FIRST_CONN = null();
+  SM.NAME = '';
   SM.ROWS = ROWS;
   SM.COLS = COLUMNS;
   SM.ITEMS = null();
@@ -392,13 +460,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       end;
       SM.ITEMS = DP;
     end;
+    call UObject_Register(H);
     return(H);
-  end USTANDARDITEMMODEL_NEW;
+  end UStandardItemModel_New;
 
-  USTANDARDITEMMODEL_DELETE: procedure(MODEL);
+  UStandardItemModel_Delete: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer,
@@ -409,6 +483,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl DP pointer;
   dcl 1 A(*) char(256) varying based(DP);
   if MODEL = null() then return;
+  call UObject_Disconnect_All(MODEL);
+  call UObject_Unregister(MODEL);
   call SM_FREE_ITEMS(MODEL);
   DP = SM.HORIZ_HEADERS;
   if DP ^= null() then do;
@@ -423,36 +499,51 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     SM.VERT_COUNT = 0;
   end;
   free SM;
-  end USTANDARDITEMMODEL_DELETE;
+  end UStandardItemModel_Delete;
 
-  USTANDARDITEMMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
+  UStandardItemModel_Row_Count: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
     if MODEL = null() then return(0);
     return(SM.ROWS);
-  end USTANDARDITEMMODEL_ROW_COUNT;
+  end UStandardItemModel_Row_Count;
 
-  USTANDARDITEMMODEL_COLUMN_COUNT: procedure(MODEL) returns(fixed bin(31));
+  UStandardItemModel_Column_Count: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
     if MODEL = null() then return(0);
     return(SM.COLS);
-  end USTANDARDITEMMODEL_COLUMN_COUNT;
+  end UStandardItemModel_Column_Count;
 
-  USTANDARDITEMMODEL_DATA: procedure(MODEL, ROW, COLUMN) returns(char(*) varying);
+  UStandardItemModel_Data: procedure(MODEL, ROW, COLUMN) returns(char(*) varying);
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -465,17 +556,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if SM.ITEMS = null() then return('');
     IDX = ROW * SM.COLS + COLUMN + 1;
     DP = SM.ITEMS;
-    if UOBJECT_TAG(MODEL) ^= UOBJ_TAG_STANDARDITEMMODEL then return('');
+    if UObject_Tag(MODEL) ^= UObj_Tag_StandardItemModel then return('');
     return(A(IDX));
-  end USTANDARDITEMMODEL_DATA;
+  end UStandardItemModel_Data;
 
-  USTANDARDITEMMODEL_SET_DATA: procedure(MODEL, ROW, COLUMN, TEXT) returns(fixed bin(31));
+  UStandardItemModel_Set_Data: procedure(MODEL, ROW, COLUMN, TEXT) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
     dcl TEXT char(*) varying;
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -522,15 +618,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.BOTTOM = ROW;
     ARGS.LEFT = COLUMN;
     ARGS.RIGHT = COLUMN;
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, AP);
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Data_Changed, AP);
     free ARGS;
     return(1);
-  end USTANDARDITEMMODEL_SET_DATA;
+  end UStandardItemModel_Set_Data;
 
-  USTANDARDITEMMODEL_CLEAR: procedure(MODEL);
+  UStandardItemModel_Clear: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -538,37 +639,37 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     call SM_FREE_ITEMS(MODEL);
     SM.ROWS = 0;
     SM.COLS = 0;
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, null());
-  end USTANDARDITEMMODEL_CLEAR;
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Model_Reset, null());
+  end UStandardItemModel_Clear;
 
   /* ---------- model index helpers ---------- */
 
-  UMODELINDEX_ROW: procedure(INDEXP) returns(fixed bin(31));
+  UModelIndex_Row: procedure(INDEXP) returns(fixed bin(31));
     dcl INDEXP pointer;
     dcl 1 I based(INDEXP) like UMODELINDEX;
     if INDEXP = null() then return(-1);
     return(I.ROW);
-  end UMODELINDEX_ROW;
+  end UModelIndex_Row;
 
-  UMODELINDEX_COLUMN: procedure(INDEXP) returns(fixed bin(31));
+  UModelIndex_Column: procedure(INDEXP) returns(fixed bin(31));
     dcl INDEXP pointer;
     dcl 1 I based(INDEXP) like UMODELINDEX;
     if INDEXP = null() then return(-1);
     return(I.COLUMN);
-  end UMODELINDEX_COLUMN;
+  end UModelIndex_Column;
 
-  UMODELINDEX_IS_VALID: procedure(INDEXP) returns(fixed bin(31));
+  UModelIndex_Is_Valid: procedure(INDEXP) returns(fixed bin(31));
     dcl INDEXP pointer;
     dcl 1 I based(INDEXP) like UMODELINDEX;
     if INDEXP = null() then return(0);
     if I.ROW < 0 then return(0);
     if I.COLUMN < 0 then return(0);
     return(1);
-  end UMODELINDEX_IS_VALID;
+  end UModelIndex_Is_Valid;
 
   /* ---------- list view ---------- */
 
-  ULISTVIEW_NEW: procedure(PARENT) returns(pointer);
+  UListView_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl W pointer;
     dcl VP pointer;
@@ -579,11 +680,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_ROW fixed bin(31),
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
-    W = UWIDGET_NEW(PARENT);
+    W = UWidget_New(PARENT);
     if W = null() then return(null());
     begin;
       dcl 1 UW based(W), 2 TAG fixed bin(31);
-      UW.TAG = UOBJ_TAG_LISTVIEW;
+      UW.TAG = UObj_Tag_ListView;
     end;
     allocate VR set(VP);
     VR.WIDGET = W;
@@ -594,15 +695,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VR.NEXT = VIEW_REG_HEAD;
     VIEW_REG_HEAD = VP;
     return(W);
-  end ULISTVIEW_NEW;
+  end UListView_New;
 
-  ULISTVIEW_DELETE: procedure(VIEW);
+  UListView_Delete: procedure(VIEW);
     dcl VIEW pointer;
     call REMOVE_VIEW(VIEW);
-    call UWIDGET_DELETE(VIEW);
-  end ULISTVIEW_DELETE;
+    call UWidget_Delete(VIEW);
+  end UListView_Delete;
 
-  ULISTVIEW_SET_MODEL: procedure(VIEW, MODEL);
+  UListView_Set_Model: procedure(VIEW, MODEL);
     dcl VIEW pointer;
     dcl MODEL pointer;
     dcl VP pointer;
@@ -619,29 +720,29 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     if VR.MODEL ^= null() & VR.MODEL ^= MODEL then
-      call UOBJECT_DISCONNECT(VR.MODEL, 0, VIEW);
+      call UObject_Disconnect(VR.MODEL, 0, VIEW);
     VR.MODEL = MODEL;
     VR.CURRENT_ROW = -1;
     if VR.SELECTION ^= null() then
-      call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+      call UItemSelectionModel_Set_Current(VR.SELECTION, -1, -1);
     if MODEL ^= null() then do;
       MTAG = MOBJ.TAG;
-      if MTAG = UOBJ_TAG_STRINGLISTMODEL then do;
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, VIEW, CB_LV_DATA_CHANGED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, VIEW, CB_LV_ROWS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, VIEW, CB_LV_ROWS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, VIEW, CB_LV_MODEL_RESET);
+      if MTAG = UObj_Tag_StringListModel then do;
+        call UObject_Connect(MODEL, UStringListModel_Sig_Data_Changed, VIEW, CB_LV_DATA_CHANGED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Rows_Inserted, VIEW, CB_LV_ROWS_INSERTED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Rows_Removed, VIEW, CB_LV_ROWS_REMOVED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Model_Reset, VIEW, CB_LV_MODEL_RESET);
       end;
-      if MTAG = UOBJ_TAG_STANDARDITEMMODEL then do;
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, VIEW, CB_LV_DATA_CHANGED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, VIEW, CB_LV_ROWS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, VIEW, CB_LV_ROWS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, VIEW, CB_LV_MODEL_RESET);
+      if MTAG = UObj_Tag_StandardItemModel then do;
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Data_Changed, VIEW, CB_LV_DATA_CHANGED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Rows_Inserted, VIEW, CB_LV_ROWS_INSERTED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Rows_Removed, VIEW, CB_LV_ROWS_REMOVED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Model_Reset, VIEW, CB_LV_MODEL_RESET);
       end;
     end;
-  end ULISTVIEW_SET_MODEL;
+  end UListView_Set_Model;
 
-  ULISTVIEW_MODEL: procedure(VIEW) returns(pointer);
+  UListView_Model: procedure(VIEW) returns(pointer);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -654,9 +755,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(null());
     return(VR.MODEL);
-  end ULISTVIEW_MODEL;
+  end UListView_Model;
 
-  ULISTVIEW_ROW_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UListView_Row_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -671,14 +772,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
-      return(USTRINGLISTMODEL_ROW_COUNT(M));
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_ROW_COUNT(M));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then
+      return(UStringListModel_Row_Count(M));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Row_Count(M));
     return(0);
-  end ULISTVIEW_ROW_COUNT;
+  end UListView_Row_Count;
 
-  ULISTVIEW_CURRENT_ROW: procedure(VIEW) returns(fixed bin(31));
+  UListView_Current_Row: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -691,10 +792,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
     if VR.SELECTION = null() then return(-1);
-    return(UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION));
-  end ULISTVIEW_CURRENT_ROW;
+    return(UItemSelectionModel_Current_Row(VR.SELECTION));
+  end UListView_Current_Row;
 
-  ULISTVIEW_SET_CURRENT_ROW: procedure(VIEW, ROW);
+  UListView_Set_Current_Row: procedure(VIEW, ROW);
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -711,21 +812,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 A based(AP) like ULISTVIEW_SELECTION_CHANGED_ARGS;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
-    RC = ULISTVIEW_ROW_COUNT(VIEW);
+    RC = UListView_Row_Count(VIEW);
     if ROW < 0 | ROW >= RC then
       CR = -1;
     else
       CR = ROW;
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, -1);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Set_Current(VR.SELECTION, CR, -1);
     allocate A set(AP);
     A.CURRENTROW = CR;
-    call UOBJECT_EMIT(VIEW, ULISTVIEW_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(VIEW, UListView_Sig_Selection_Changed, AP);
     free A;
-  end ULISTVIEW_SET_CURRENT_ROW;
+  end UListView_Set_Current_Row;
 
-  ULISTVIEW_DATA: procedure(VIEW, ROW) returns(char(*) varying);
+  UListView_Data: procedure(VIEW, ROW) returns(char(*) varying);
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -741,15 +842,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      return(USTRINGLISTMODEL_DATA(M, ROW));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      return(UStringListModel_Data(M, ROW));
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_DATA(M, ROW, 0));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Data(M, ROW, 0));
     return('');
-  end ULISTVIEW_DATA;
+  end UListView_Data;
 
-  ULISTVIEW_SELECTION_MODEL: procedure(VIEW) returns(pointer);
+  UListView_Selection_Model: procedure(VIEW) returns(pointer);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -762,11 +863,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(null());
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
     return(VR.SELECTION);
-  end ULISTVIEW_SELECTION_MODEL;
+  end UListView_Selection_Model;
 
-  ULISTVIEW_SET_SELECTION_MODEL: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
+  UListView_Set_Selection_Model: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl SELECTIONMODEL pointer;
     dcl VP pointer;
@@ -781,11 +882,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     VR.SELECTION = SELECTIONMODEL;
     return(1);
-  end ULISTVIEW_SET_SELECTION_MODEL;
+  end UListView_Set_Selection_Model;
 
   /* ---------- table view ---------- */
 
-  UTABLEVIEW_NEW: procedure(PARENT) returns(pointer);
+  UTableView_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl W pointer;
     dcl VP pointer;
@@ -796,11 +897,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_ROW fixed bin(31),
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
-    W = UWIDGET_NEW(PARENT);
+    W = UWidget_New(PARENT);
     if W = null() then return(null());
     begin;
       dcl 1 UW based(W), 2 TAG fixed bin(31);
-      UW.TAG = UOBJ_TAG_TABLEVIEW;
+      UW.TAG = UObj_Tag_TableView;
     end;
     allocate VR set(VP);
     VR.WIDGET = W;
@@ -811,15 +912,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VR.NEXT = VIEW_REG_HEAD;
     VIEW_REG_HEAD = VP;
     return(W);
-  end UTABLEVIEW_NEW;
+  end UTableView_New;
 
-  UTABLEVIEW_DELETE: procedure(VIEW);
+  UTableView_Delete: procedure(VIEW);
     dcl VIEW pointer;
     call REMOVE_VIEW(VIEW);
-    call UWIDGET_DELETE(VIEW);
-  end UTABLEVIEW_DELETE;
+    call UWidget_Delete(VIEW);
+  end UTableView_Delete;
 
-  UTABLEVIEW_SET_MODEL: procedure(VIEW, MODEL);
+  UTableView_Set_Model: procedure(VIEW, MODEL);
     dcl VIEW pointer;
     dcl MODEL pointer;
     dcl VP pointer;
@@ -836,33 +937,33 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     if VR.MODEL ^= null() & VR.MODEL ^= MODEL then
-      call UOBJECT_DISCONNECT(VR.MODEL, 0, VIEW);
+      call UObject_Disconnect(VR.MODEL, 0, VIEW);
     VR.MODEL = MODEL;
     VR.CURRENT_ROW = -1;
     VR.CURRENT_COL = -1;
     if VR.SELECTION ^= null() then
-      call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+      call UItemSelectionModel_Set_Current(VR.SELECTION, -1, -1);
     if MODEL ^= null() then do;
       MTAG = MOBJ.TAG;
-      if MTAG = UOBJ_TAG_STRINGLISTMODEL then do;
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, VIEW, CB_TV_DATA_CHANGED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, VIEW, CB_TV_ROWS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, VIEW, CB_TV_ROWS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, VIEW, CB_TV_MODEL_RESET);
+      if MTAG = UObj_Tag_StringListModel then do;
+        call UObject_Connect(MODEL, UStringListModel_Sig_Data_Changed, VIEW, CB_TV_DATA_CHANGED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Rows_Inserted, VIEW, CB_TV_ROWS_INSERTED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Rows_Removed, VIEW, CB_TV_ROWS_REMOVED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Model_Reset, VIEW, CB_TV_MODEL_RESET);
       end;
-      if MTAG = UOBJ_TAG_STANDARDITEMMODEL then do;
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, VIEW, CB_TV_DATA_CHANGED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, VIEW, CB_TV_ROWS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, VIEW, CB_TV_ROWS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, VIEW, CB_TV_MODEL_RESET);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED, VIEW, CB_TV_COLUMNS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED, VIEW, CB_TV_COLUMNS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED, VIEW, CB_TV_HEADER_DATA_CHANGED);
+      if MTAG = UObj_Tag_StandardItemModel then do;
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Data_Changed, VIEW, CB_TV_DATA_CHANGED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Rows_Inserted, VIEW, CB_TV_ROWS_INSERTED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Rows_Removed, VIEW, CB_TV_ROWS_REMOVED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Model_Reset, VIEW, CB_TV_MODEL_RESET);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Columns_Inserted, VIEW, CB_TV_COLUMNS_INSERTED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Columns_Removed, VIEW, CB_TV_COLUMNS_REMOVED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Header_Data_Changed, VIEW, CB_TV_HEADER_DATA_CHANGED);
       end;
     end;
-  end UTABLEVIEW_SET_MODEL;
+  end UTableView_Set_Model;
 
-  UTABLEVIEW_MODEL: procedure(VIEW) returns(pointer);
+  UTableView_Model: procedure(VIEW) returns(pointer);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -875,9 +976,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(null());
     return(VR.MODEL);
-  end UTABLEVIEW_MODEL;
+  end UTableView_Model;
 
-  UTABLEVIEW_ROW_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UTableView_Row_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -892,14 +993,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_ROW_COUNT(M));
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
-      return(USTRINGLISTMODEL_ROW_COUNT(M));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Row_Count(M));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then
+      return(UStringListModel_Row_Count(M));
     return(0);
-  end UTABLEVIEW_ROW_COUNT;
+  end UTableView_Row_Count;
 
-  UTABLEVIEW_COLUMN_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UTableView_Column_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -914,14 +1015,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_COLUMN_COUNT(M));
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Column_Count(M));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then
       return(1);
     return(0);
-  end UTABLEVIEW_COLUMN_COUNT;
+  end UTableView_Column_Count;
 
-  UTABLEVIEW_CURRENT_ROW: procedure(VIEW) returns(fixed bin(31));
+  UTableView_Current_Row: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -934,10 +1035,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
     if VR.SELECTION = null() then return(-1);
-    return(UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION));
-  end UTABLEVIEW_CURRENT_ROW;
+    return(UItemSelectionModel_Current_Row(VR.SELECTION));
+  end UTableView_Current_Row;
 
-  UTABLEVIEW_CURRENT_COLUMN: procedure(VIEW) returns(fixed bin(31));
+  UTableView_Current_Column: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -950,10 +1051,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
     if VR.SELECTION = null() then return(-1);
-    return(UITEMSELECTIONMODEL_CURRENT_COLUMN(VR.SELECTION));
-  end UTABLEVIEW_CURRENT_COLUMN;
+    return(UItemSelectionModel_Current_Column(VR.SELECTION));
+  end UTableView_Current_Column;
 
-  UTABLEVIEW_SET_CURRENT_CELL: procedure(VIEW, ROW, COLUMN);
+  UTableView_Set_Current_Cell: procedure(VIEW, ROW, COLUMN);
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
@@ -973,30 +1074,28 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 A based(AP) like UTABLEVIEW_SELECTION_CHANGED_ARGS;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
-    RC = UTABLEVIEW_ROW_COUNT(VIEW);
-    CC = UTABLEVIEW_COLUMN_COUNT(VIEW);
-    if ROW < 0 | ROW >= RC then do;
+    RC = UTableView_Row_Count(VIEW);
+    CC = UTableView_Column_Count(VIEW);
+    if ROW < 0 | ROW >= RC |
+        COLUMN < 0 | COLUMN >= CC then do;
       CR = -1;
       CX = -1;
     end;
     else do;
       CR = ROW;
-      if COLUMN < 0 | COLUMN >= CC then
-        CX = -1;
-      else
-        CX = COLUMN;
+      CX = COLUMN;
     end;
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, CX);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Set_Current(VR.SELECTION, CR, CX);
     allocate A set(AP);
     A.CURRENTROW = CR;
     A.CURRENTCOLUMN = CX;
-    call UOBJECT_EMIT(VIEW, UTABLEVIEW_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(VIEW, UTableView_Sig_Selection_Changed, AP);
     free A;
-  end UTABLEVIEW_SET_CURRENT_CELL;
+  end UTableView_Set_Current_Cell;
 
-  UTABLEVIEW_DATA: procedure(VIEW, ROW, COLUMN) returns(char(*) varying);
+  UTableView_Data: procedure(VIEW, ROW, COLUMN) returns(char(*) varying);
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
@@ -1013,17 +1112,17 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      return(USTANDARDITEMMODEL_DATA(M, ROW, COLUMN));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      return(UStandardItemModel_Data(M, ROW, COLUMN));
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
       if COLUMN ^= 0 then return('');
-      return(USTRINGLISTMODEL_DATA(M, ROW));
+      return(UStringListModel_Data(M, ROW));
     end;
     return('');
-  end UTABLEVIEW_DATA;
+  end UTableView_Data;
 
-  UTABLEVIEW_SELECTION_MODEL: procedure(VIEW) returns(pointer);
+  UTableView_Selection_Model: procedure(VIEW) returns(pointer);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -1036,11 +1135,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(null());
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
     return(VR.SELECTION);
-  end UTABLEVIEW_SELECTION_MODEL;
+  end UTableView_Selection_Model;
 
-  UTABLEVIEW_SET_SELECTION_MODEL: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
+  UTableView_Set_Selection_Model: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl SELECTIONMODEL pointer;
     dcl VP pointer;
@@ -1055,15 +1154,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     VR.SELECTION = SELECTIONMODEL;
     return(1);
-  end UTABLEVIEW_SET_SELECTION_MODEL;
+  end UTableView_Set_Selection_Model;
 
   /* ---------- selection model ---------- */
 
-  UITEMSELECTIONMODEL_NEW: procedure(MODEL) returns(pointer);
+  UItemSelectionModel_New: procedure(MODEL) returns(pointer);
     dcl MODEL pointer;
     dcl S pointer;
     dcl 1 SEL based(S),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
@@ -1072,21 +1176,32 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 SELECTED_CAP fixed bin(31),
         2 SELECTED_ROWS pointer;
     allocate SEL set(S);
-    SEL.TAG = UOBJ_TAG_ITEMSELECTIONMODEL;
+    SEL.TAG = UObj_Tag_ItemSelectionModel;
+    SEL.PARENT2 = null();
+    SEL.FIRST_CHILD = null();
+    SEL.CHILD_NEXT = null();
+    SEL.FIRST_CONN = null();
+    SEL.NAME = '';
     SEL.MODEL = MODEL;
     SEL.ROW = -1;
     SEL.COL = -1;
-    SEL.SELECTION_MODE = USELECTION_SINGLE;
+    SEL.SELECTION_MODE = USelection_Single;
     SEL.SELECTED_COUNT = 0;
     SEL.SELECTED_CAP = 0;
     SEL.SELECTED_ROWS = null();
+    call UObject_Register(S);
     return(S);
-  end UITEMSELECTIONMODEL_NEW;
+  end UItemSelectionModel_New;
 
-  UITEMSELECTIONMODEL_DELETE: procedure(SELECTION);
+  UItemSelectionModel_Delete: procedure(SELECTION);
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
@@ -1097,40 +1212,57 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl DP pointer;
     dcl 1 A(*) fixed bin(31) based(DP);
     if SELECTION ^= null() then do;
+      call UObject_Disconnect_All(SELECTION);
+      call UObject_Unregister(SELECTION);
       DP = SEL.SELECTED_ROWS;
       if DP ^= null() then free DP -> A;
       free SEL;
     end;
-  end UITEMSELECTIONMODEL_DELETE;
+  end UItemSelectionModel_Delete;
 
-  UITEMSELECTIONMODEL_CURRENT_ROW: procedure(SELECTION) returns(fixed bin(31));
+  UItemSelectionModel_Current_Row: procedure(SELECTION) returns(fixed bin(31));
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31);
     if SELECTION = null() then return(-1);
     return(SEL.ROW);
-  end UITEMSELECTIONMODEL_CURRENT_ROW;
+  end UItemSelectionModel_Current_Row;
 
-  UITEMSELECTIONMODEL_CURRENT_COLUMN: procedure(SELECTION) returns(fixed bin(31));
+  UItemSelectionModel_Current_Column: procedure(SELECTION) returns(fixed bin(31));
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31);
     if SELECTION = null() then return(-1);
     return(SEL.COL);
-  end UITEMSELECTIONMODEL_CURRENT_COLUMN;
+  end UItemSelectionModel_Current_Column;
 
-  UITEMSELECTIONMODEL_SET_CURRENT: procedure(SELECTION, ROW, COLUMN);
+  UItemSelectionModel_Set_Current: procedure(SELECTION, ROW, COLUMN);
     dcl SELECTION pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31);
@@ -1151,13 +1283,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if ROW ^= PREV_ROW then do;
         allocate ARGS_ROW set(AP_ROW);
         ARGS_ROW.CURRENTROW = ROW;
-        call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_CURRENT_ROW_CHANGED, AP_ROW);
+        call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Current_Row_Changed, AP_ROW);
         free ARGS_ROW;
     end;
     if COLUMN ^= PREV_COL then do;
         allocate ARGS_COL set(AP_COL);
         ARGS_COL.CURRENTCOLUMN = COLUMN;
-        call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_CURRENT_COLUMN_CHANGED, AP_COL);
+        call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Current_Column_Changed, AP_COL);
         free ARGS_COL;
     end;
     allocate ARGS set(AP);
@@ -1165,40 +1297,55 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.CURRENTCOLUMN = COLUMN;
     ARGS.PREVIOUSROW = PREV_ROW;
     ARGS.PREVIOUSCOLUMN = PREV_COL;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_CURRENT_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Current_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_SET_CURRENT;
+  end UItemSelectionModel_Set_Current;
 
-  UITEMSELECTIONMODEL_SET_SELECTION_MODE: procedure(SELECTION, MODE);
+  UItemSelectionModel_Set_Selection_Mode: procedure(SELECTION, MODE);
     dcl SELECTION pointer;
     dcl MODE fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
         2 SELECTION_MODE fixed bin(31);
     if SELECTION = null() then return;
     SEL.SELECTION_MODE = MODE;
-  end UITEMSELECTIONMODEL_SET_SELECTION_MODE;
+  end UItemSelectionModel_Set_Selection_Mode;
 
-  UITEMSELECTIONMODEL_SELECTION_MODE: procedure(SELECTION) returns(fixed bin(31));
+  UItemSelectionModel_Selection_Mode: procedure(SELECTION) returns(fixed bin(31));
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
         2 SELECTION_MODE fixed bin(31);
     if SELECTION = null() then return(0);
     return(SEL.SELECTION_MODE);
-  end UITEMSELECTIONMODEL_SELECTION_MODE;
+  end UItemSelectionModel_Selection_Mode;
 
-  UITEMSELECTIONMODEL_SELECT_ROW: procedure(SELECTION, ROW);
+  UItemSelectionModel_Select_Row: procedure(SELECTION, ROW);
     dcl SELECTION pointer;
     dcl ROW fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1219,7 +1366,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
     if SELECTION = null() then return;
     /* in single mode, clear existing selection first */
-    if SEL.SELECTION_MODE = USELECTION_SINGLE then
+    if SEL.SELECTION_MODE = USelection_Single then
       SEL.SELECTED_COUNT = 0;
     /* check if row already selected */
     DP = SEL.SELECTED_ROWS;
@@ -1257,15 +1404,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = ROW;
     ARGS.LASTROW = ROW;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_SELECT_ROW;
+  end UItemSelectionModel_Select_Row;
 
-  UITEMSELECTIONMODEL_DESELECT_ROW: procedure(SELECTION, ROW);
+  UItemSelectionModel_Deselect_Row: procedure(SELECTION, ROW);
     dcl SELECTION pointer;
     dcl ROW fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1298,14 +1450,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = ROW;
     ARGS.LASTROW = ROW;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_DESELECT_ROW;
+  end UItemSelectionModel_Deselect_Row;
 
-  UITEMSELECTIONMODEL_CLEAR_SELECTION: procedure(SELECTION);
+  UItemSelectionModel_Clear_Selection: procedure(SELECTION);
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
@@ -1320,14 +1477,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = -1;
     ARGS.LASTROW = -1;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_CLEAR_SELECTION;
+  end UItemSelectionModel_Clear_Selection;
 
-  UITEMSELECTIONMODEL_HAS_SELECTION: procedure(SELECTION) returns(fixed bin(31));
+  UItemSelectionModel_Has_Selection: procedure(SELECTION) returns(fixed bin(31));
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
@@ -1338,12 +1500,17 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if SELECTION = null() then return(0);
     if SEL.SELECTED_COUNT > 0 then return(1);
     return(0);
-  end UITEMSELECTIONMODEL_HAS_SELECTION;
+  end UItemSelectionModel_Has_Selection;
 
-  UITEMSELECTIONMODEL_SELECTED_COUNT: procedure(SELECTION) returns(fixed bin(31));
+  UItemSelectionModel_Selected_Count: procedure(SELECTION) returns(fixed bin(31));
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW fixed bin(31),
         2 COL fixed bin(31),
@@ -1353,13 +1520,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 SELECTED_ROWS pointer;
     if SELECTION = null() then return(0);
     return(SEL.SELECTED_COUNT);
-  end UITEMSELECTIONMODEL_SELECTED_COUNT;
+  end UItemSelectionModel_Selected_Count;
 
-  UITEMSELECTIONMODEL_TOGGLE_ROW: procedure(SELECTION, ROW);
+  UItemSelectionModel_Toggle_Row: procedure(SELECTION, ROW);
     dcl SELECTION pointer;
     dcl ROW fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1424,14 +1596,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = ROW;
     ARGS.LASTROW = ROW;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_TOGGLE_ROW;
+  end UItemSelectionModel_Toggle_Row;
 
-  UITEMSELECTIONMODEL_SELECTED_INDEXES: procedure(SELECTION) returns(pointer);
+  UItemSelectionModel_Selected_Indexes: procedure(SELECTION) returns(pointer);
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1460,13 +1637,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     R(SEL.SELECTED_COUNT + 1) = null();
     return(RESULT);
-  end UITEMSELECTIONMODEL_SELECTED_INDEXES;
+  end UItemSelectionModel_Selected_Indexes;
 
-  UITEMSELECTIONMODEL_IS_ROW_SELECTED: procedure(SELECTION, ROW) returns(fixed bin(31));
+  UItemSelectionModel_Is_Row_Selected: procedure(SELECTION, ROW) returns(fixed bin(31));
     dcl SELECTION pointer;
     dcl ROW fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1484,14 +1666,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       if A(I) = ROW then return(1);
     end;
     return(0);
-  end UITEMSELECTIONMODEL_IS_ROW_SELECTED;
+  end UItemSelectionModel_Is_Row_Selected;
 
-  UITEMSELECTIONMODEL_SELECT_ROWS: procedure(SELECTION, FIRST, LAST);
+  UItemSelectionModel_Select_Rows: procedure(SELECTION, FIRST, LAST);
     dcl SELECTION pointer;
     dcl FIRST fixed bin(31);
     dcl LAST fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1518,7 +1705,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     if FIRST < 0 then FIRST = 0;
     /* in single mode, clear existing and select only the first row in the range */
-    if SEL.SELECTION_MODE = USELECTION_SINGLE then do;
+    if SEL.SELECTION_MODE = USelection_Single then do;
       SEL.SELECTED_COUNT = 0;
       DP = SEL.SELECTED_ROWS;
       if SEL.SELECTED_CAP < 1 then do;
@@ -1574,16 +1761,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = FIRST;
     ARGS.LASTROW = LAST;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_SELECT_ROWS;
+  end UItemSelectionModel_Select_Rows;
 
-  UITEMSELECTIONMODEL_DESELECT_ROWS: procedure(SELECTION, FIRST, LAST);
+  UItemSelectionModel_Deselect_Rows: procedure(SELECTION, FIRST, LAST);
     dcl SELECTION pointer;
     dcl FIRST fixed bin(31);
     dcl LAST fixed bin(31);
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1615,7 +1807,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       allocate ARGS set(AP);
       ARGS.FIRSTROW = FIRST;
       ARGS.LASTROW = LAST;
-      call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+      call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
       free ARGS;
       return;
     end;
@@ -1636,14 +1828,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = FIRST;
     ARGS.LASTROW = LAST;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_DESELECT_ROWS;
+  end UItemSelectionModel_Deselect_Rows;
 
-  UITEMSELECTIONMODEL_SELECT_ALL: procedure(SELECTION);
+  UItemSelectionModel_Select_All: procedure(SELECTION);
     dcl SELECTION pointer;
     dcl 1 SEL based(SELECTION),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 MODEL pointer,
         2 ROW2 fixed bin(31),
         2 COL fixed bin(31),
@@ -1664,15 +1861,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if SELECTION = null() then return;
     if SEL.MODEL = null() then return;
     /* determine model row count */
-    if UOBJECT_TAG(SEL.MODEL) = UOBJ_TAG_STRINGLISTMODEL then
-      RCNT = USTRINGLISTMODEL_ROW_COUNT(SEL.MODEL);
-    else if UOBJECT_TAG(SEL.MODEL) = UOBJ_TAG_STANDARDITEMMODEL then
-      RCNT = USTANDARDITEMMODEL_ROW_COUNT(SEL.MODEL);
+    if UObject_Tag(SEL.MODEL) = UObj_Tag_StringListModel then
+      RCNT = UStringListModel_Row_Count(SEL.MODEL);
+    else if UObject_Tag(SEL.MODEL) = UObj_Tag_StandardItemModel then
+      RCNT = UStandardItemModel_Row_Count(SEL.MODEL);
     else
       return;
     if RCNT <= 0 then return;
     /* in single mode, only select the first row */
-    if SEL.SELECTION_MODE = USELECTION_SINGLE then
+    if SEL.SELECTION_MODE = USelection_Single then
       RCNT = 1;
     /* clear existing selection first (selectAll replaces the entire selection) */
     SEL.SELECTED_COUNT = 0;
@@ -1705,18 +1902,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRSTROW = 0;
     ARGS.LASTROW = RCNT - 1;
-    call UOBJECT_EMIT(SELECTION, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
     free ARGS;
-  end UITEMSELECTIONMODEL_SELECT_ALL;
+  end UItemSelectionModel_Select_All;
 
   /* ---------- insert / remove (v1.1.0) ---------- */
 
-  USTRINGLISTMODEL_INSERT_ROW: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));
+  UStringListModel_Insert_Row: procedure(MODEL, ROW, TEXT) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl TEXT char(*) varying;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -1757,16 +1959,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRST = ROW;
     ARGS.LAST = ROW;
-    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, AP);
+    call UObject_Emit(MODEL, UStringListModel_Sig_Rows_Inserted, AP);
     free ARGS;
     return(1);
-  end USTRINGLISTMODEL_INSERT_ROW;
+  end UStringListModel_Insert_Row;
 
-  USTANDARDITEMMODEL_INSERT_ROW: procedure(MODEL, ROW) returns(fixed bin(31));
+  UStandardItemModel_Insert_Row: procedure(MODEL, ROW) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -1806,16 +2013,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRST = ROW;
     ARGS.LAST = ROW;
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, AP);
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Rows_Inserted, AP);
     free ARGS;
     return(1);
-  end USTANDARDITEMMODEL_INSERT_ROW;
+  end UStandardItemModel_Insert_Row;
 
-  USTANDARDITEMMODEL_REMOVE_ROW: procedure(MODEL, ROW) returns(fixed bin(31));
+  UStandardItemModel_Remove_Row: procedure(MODEL, ROW) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -1838,16 +2050,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate ARGS set(AP);
     ARGS.FIRST = ROW;
     ARGS.LAST = ROW;
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, AP);
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Rows_Removed, AP);
     free ARGS;
     return(1);
-  end USTANDARDITEMMODEL_REMOVE_ROW;
+  end UStandardItemModel_Remove_Row;
 
-  USTANDARDITEMMODEL_INSERT_COLUMN: procedure(MODEL, COLUMN) returns(fixed bin(31));
+  UStandardItemModel_Insert_Column: procedure(MODEL, COLUMN) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl COLUMN fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
@@ -1888,22 +2105,28 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.FIRST = COLUMN;
     ARGS.LAST = COLUMN;
     ARGS.PARENT = null();
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED, AP);
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Columns_Inserted, AP);
     free ARGS;
     return(1);
-  end USTANDARDITEMMODEL_INSERT_COLUMN;
+  end UStandardItemModel_Insert_Column;
 
-  USTANDARDITEMMODEL_REMOVE_COLUMN: procedure(MODEL, COLUMN) returns(fixed bin(31));
+  UStandardItemModel_Remove_Column: procedure(MODEL, COLUMN) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl COLUMN fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer;
     dcl DP pointer;
     dcl R fixed bin(31);
     dcl C fixed bin(31);
+    dcl K fixed bin(31);
     dcl 1 A(*) char(256) varying based(DP);
     dcl AP pointer;
     dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_COLUMNS_REMOVED_ARGS;
@@ -1911,9 +2134,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if COLUMN < 0 | COLUMN >= SM.COLS then return(0);
     if SM.ITEMS = null() then return(0);
     DP = SM.ITEMS;
-    do R = 1 to SM.ROWS;
-      do C = COLUMN + 2 to SM.COLS;
-        A((R - 1) * SM.COLS + C - 1) = A((R - 1) * SM.COLS + C);
+    K = 0;
+    do R = 0 to SM.ROWS - 1;
+      do C = 0 to SM.COLS - 1;
+        if C ^= COLUMN then do;
+          K = K + 1;
+          A(K) = A(R * SM.COLS + C + 1);
+        end;
       end;
     end;
     SM.COLS = SM.COLS - 1;
@@ -1921,19 +2148,24 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.FIRST = COLUMN;
     ARGS.LAST = COLUMN;
     ARGS.PARENT = null();
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED, AP);
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Columns_Removed, AP);
     free ARGS;
     return(1);
-  end USTANDARDITEMMODEL_REMOVE_COLUMN;
+  end UStandardItemModel_Remove_Column;
 
   /* ---------- header data (v1.2.0) ---------- */
 
-  USTRINGLISTMODEL_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION) returns(char(*) varying);
+  UStringListModel_Header_Data: procedure(MODEL, SECTION, ORIENTATION) returns(char(*) varying);
     dcl MODEL pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer,
@@ -1946,7 +2178,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl DP pointer;
     dcl 1 H(*) char(256) varying based(DP);
     if MODEL = null() then return('');
-    if ORIENTATION = UHEADER_HORIZONTAL then do;
+    if ORIENTATION = UHeader_Horizontal then do;
       HP = SL.HORIZ_HEADERS;
       HC = SL.HORIZ_COUNT;
     end;
@@ -1958,15 +2190,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if SECTION < 0 | SECTION >= HC then return('');
     DP = HP;
     return(H(SECTION + 1));
-  end USTRINGLISTMODEL_HEADER_DATA;
+  end UStringListModel_Header_Data;
 
-  USTRINGLISTMODEL_SET_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+  UStringListModel_Set_Header_Data: procedure(MODEL, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
     dcl TEXT char(*) varying;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer,
@@ -1986,7 +2223,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 ARGS based(AP) like USTRINGLISTMODEL_HEADER_DATA_CHANGED_ARGS;
     if MODEL = null() then return(0);
     if SECTION < 0 then return(0);
-    if ORIENTATION = UHEADER_HORIZONTAL then do;
+    if ORIENTATION = UHeader_Horizontal then do;
       HP = SL.HORIZ_HEADERS;
       HC = SL.HORIZ_COUNT;
     end;
@@ -2010,7 +2247,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       do I = HC + 1 to NEWCAP;
         NEWA(I) = '';
       end;
-      if ORIENTATION = UHEADER_HORIZONTAL then do;
+      if ORIENTATION = UHeader_Horizontal then do;
         SL.HORIZ_HEADERS = NEWDP;
         SL.HORIZ_COUNT = NEWCAP;
       end;
@@ -2027,17 +2264,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.ORIENTATION = ORIENTATION;
     ARGS.FIRST = SECTION;
     ARGS.LAST = SECTION;
-    call UOBJECT_EMIT(MODEL, USTRINGLISTMODEL_SIG_HEADER_DATA_CHANGED, AP);
+    call UObject_Emit(MODEL, UStringListModel_Sig_Header_Data_Changed, AP);
     free ARGS;
     return(1);
-  end USTRINGLISTMODEL_SET_HEADER_DATA;
+  end UStringListModel_Set_Header_Data;
 
-  USTANDARDITEMMODEL_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION) returns(char(*) varying);
+  UStandardItemModel_Header_Data: procedure(MODEL, SECTION, ORIENTATION) returns(char(*) varying);
     dcl MODEL pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer,
@@ -2050,7 +2292,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl DP pointer;
     dcl 1 H(*) char(256) varying based(DP);
     if MODEL = null() then return('');
-    if ORIENTATION = UHEADER_HORIZONTAL then do;
+    if ORIENTATION = UHeader_Horizontal then do;
       HP = SM.HORIZ_HEADERS;
       HC = SM.HORIZ_COUNT;
     end;
@@ -2062,15 +2304,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if SECTION < 0 | SECTION >= HC then return('');
     DP = HP;
     return(H(SECTION + 1));
-  end USTANDARDITEMMODEL_HEADER_DATA;
+  end UStandardItemModel_Header_Data;
 
-  USTANDARDITEMMODEL_SET_HEADER_DATA: procedure(MODEL, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+  UStandardItemModel_Set_Header_Data: procedure(MODEL, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
     dcl TEXT char(*) varying;
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer,
@@ -2090,7 +2337,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 ARGS based(AP) like USTANDARDITEMMODEL_HEADER_DATA_CHANGED_ARGS;
     if MODEL = null() then return(0);
     if SECTION < 0 then return(0);
-    if ORIENTATION = UHEADER_HORIZONTAL then do;
+    if ORIENTATION = UHeader_Horizontal then do;
       HP = SM.HORIZ_HEADERS;
       HC = SM.HORIZ_COUNT;
     end;
@@ -2114,7 +2361,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       do I = HC + 1 to NEWCAP;
         NEWA(I) = '';
       end;
-      if ORIENTATION = UHEADER_HORIZONTAL then do;
+      if ORIENTATION = UHeader_Horizontal then do;
         SM.HORIZ_HEADERS = NEWDP;
         SM.HORIZ_COUNT = NEWCAP;
       end;
@@ -2131,17 +2378,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     ARGS.ORIENTATION = ORIENTATION;
     ARGS.FIRST = SECTION;
     ARGS.LAST = SECTION;
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED, AP);
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Header_Data_Changed, AP);
     free ARGS;
     return(1);
-  end USTANDARDITEMMODEL_SET_HEADER_DATA;
+  end UStandardItemModel_Set_Header_Data;
 
   /* ---------- sort (v1.6.0) ---------- */
 
-  USTRINGLISTMODEL_SORT: procedure(MODEL);
+  UStringListModel_Sort: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 SL based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 COUNT fixed bin(31),
         2 CAPACITY fixed bin(31),
         2 ITEMS pointer;
@@ -2163,13 +2415,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       end;
       A(J + 1) = TEMP;
     end;
-  end USTRINGLISTMODEL_SORT;
+  end UStringListModel_Sort;
 
-  USTANDARDITEMMODEL_SORT: procedure(MODEL, COLUMN);
+  UStandardItemModel_Sort: procedure(MODEL, COLUMN);
     dcl MODEL pointer;
     dcl COLUMN fixed bin(31);
     dcl 1 SM based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 ROWS fixed bin(31),
         2 COLS fixed bin(31),
         2 ITEMS pointer,
@@ -2201,12 +2458,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         J = J - 1;
       end;
     end;
-    call UOBJECT_EMIT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, null());
-  end USTANDARDITEMMODEL_SORT;
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Model_Reset, null());
+  end UStandardItemModel_Sort;
 
   /* ---------- view setData (v1.17.0) ---------- */
 
-  ULISTVIEW_SET_DATA: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
+  UListView_Set_Data: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl TEXT char(*) varying;
@@ -2224,20 +2481,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      if ROW < 0 | ROW >= USTRINGLISTMODEL_ROW_COUNT(M) then return(0);
-      RC = USTRINGLISTMODEL_SET_DATA(M, ROW, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      if ROW < 0 | ROW >= UStringListModel_Row_Count(M) then return(0);
+      RC = UStringListModel_Set_Data(M, ROW, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      if ROW < 0 | ROW >= USTANDARDITEMMODEL_ROW_COUNT(M) then return(0);
-      RC = USTANDARDITEMMODEL_SET_DATA(M, ROW, 0, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      if ROW < 0 | ROW >= UStandardItemModel_Row_Count(M) then return(0);
+      RC = UStandardItemModel_Set_Data(M, ROW, 0, TEXT);
       return(RC);
     end;
     return(0);
-  end ULISTVIEW_SET_DATA;
+  end UListView_Set_Data;
 
-  UTABLEVIEW_SET_DATA: procedure(VIEW, ROW, COLUMN, TEXT) returns(fixed bin(31));
+  UTableView_Set_Data: procedure(VIEW, ROW, COLUMN, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
@@ -2256,16 +2513,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
       if ROW < 0 | COLUMN < 0 then return(0);
-      if ROW >= USTANDARDITEMMODEL_ROW_COUNT(M) | COLUMN >= USTANDARDITEMMODEL_COLUMN_COUNT(M) then return(0);
-      RC = USTANDARDITEMMODEL_SET_DATA(M, ROW, COLUMN, TEXT);
+      if ROW >= UStandardItemModel_Row_Count(M) | COLUMN >= UStandardItemModel_Column_Count(M) then return(0);
+      RC = UStandardItemModel_Set_Data(M, ROW, COLUMN, TEXT);
       return(RC);
     end;
     return(0);
-  end UTABLEVIEW_SET_DATA;
+  end UTableView_Set_Data;
 
-  UTREEVIEW_SET_DATA: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
+  UTreeView_Set_Data: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl TEXT char(*) varying;
@@ -2283,20 +2540,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      if ROW < 0 | ROW >= USTRINGLISTMODEL_ROW_COUNT(M) then return(0);
-      RC = USTRINGLISTMODEL_SET_DATA(M, ROW, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      if ROW < 0 | ROW >= UStringListModel_Row_Count(M) then return(0);
+      RC = UStringListModel_Set_Data(M, ROW, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      if ROW < 0 | ROW >= USTANDARDITEMMODEL_ROW_COUNT(M) then return(0);
-      RC = USTANDARDITEMMODEL_SET_DATA(M, ROW, 0, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      if ROW < 0 | ROW >= UStandardItemModel_Row_Count(M) then return(0);
+      RC = UStandardItemModel_Set_Data(M, ROW, 0, TEXT);
       return(RC);
     end;
     return(0);
-  end UTREEVIEW_SET_DATA;
+  end UTreeView_Set_Data;
 
-  ULISTVIEW_INSERT_ROW: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
+  UListView_Insert_Row: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl TEXT char(*) varying;
@@ -2314,18 +2571,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_INSERT_ROW(M, ROW, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Insert_Row(M, ROW, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_INSERT_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Insert_Row(M, ROW);
       return(RC);
     end;
     return(0);
-  end ULISTVIEW_INSERT_ROW;
+  end UListView_Insert_Row;
 
-  ULISTVIEW_REMOVE_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UListView_Remove_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2342,18 +2599,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_REMOVE_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Remove_Row(M, ROW);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_REMOVE_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Remove_Row(M, ROW);
       return(RC);
     end;
     return(0);
-  end ULISTVIEW_REMOVE_ROW;
+  end UListView_Remove_Row;
 
-  UTABLEVIEW_INSERT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTableView_Insert_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2370,14 +2627,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_INSERT_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Insert_Row(M, ROW);
       return(RC);
     end;
     return(0);
-  end UTABLEVIEW_INSERT_ROW;
+  end UTableView_Insert_Row;
 
-  UTABLEVIEW_REMOVE_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTableView_Remove_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2394,14 +2651,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_REMOVE_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Remove_Row(M, ROW);
       return(RC);
     end;
     return(0);
-  end UTABLEVIEW_REMOVE_ROW;
+  end UTableView_Remove_Row;
 
-  UTREEVIEW_INSERT_ROW: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
+  UTreeView_Insert_Row: procedure(VIEW, ROW, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl TEXT char(*) varying;
@@ -2419,18 +2676,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_INSERT_ROW(M, ROW, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Insert_Row(M, ROW, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_INSERT_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Insert_Row(M, ROW);
       return(RC);
     end;
     return(0);
-  end UTREEVIEW_INSERT_ROW;
+  end UTreeView_Insert_Row;
 
-  UTREEVIEW_REMOVE_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTreeView_Remove_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2447,18 +2704,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_REMOVE_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Remove_Row(M, ROW);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_REMOVE_ROW(M, ROW);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Remove_Row(M, ROW);
       return(RC);
     end;
     return(0);
-  end UTREEVIEW_REMOVE_ROW;
+  end UTreeView_Remove_Row;
 
-  UTABLEVIEW_INSERT_COLUMN: procedure(VIEW, COLUMN) returns(fixed bin(31));
+  UTableView_Insert_Column: procedure(VIEW, COLUMN) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl COLUMN fixed bin(31);
     dcl VP pointer;
@@ -2475,14 +2732,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_INSERT_COLUMN(M, COLUMN);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Insert_Column(M, COLUMN);
       return(RC);
     end;
     return(0);
-  end UTABLEVIEW_INSERT_COLUMN;
+  end UTableView_Insert_Column;
 
-  UTABLEVIEW_REMOVE_COLUMN: procedure(VIEW, COLUMN) returns(fixed bin(31));
+  UTableView_Remove_Column: procedure(VIEW, COLUMN) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl COLUMN fixed bin(31);
     dcl VP pointer;
@@ -2499,16 +2756,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_REMOVE_COLUMN(M, COLUMN);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Remove_Column(M, COLUMN);
       return(RC);
     end;
     return(0);
-  end UTABLEVIEW_REMOVE_COLUMN;
+  end UTableView_Remove_Column;
 
   /* ---------- view header data (v1.20.0) ---------- */
 
-  ULISTVIEW_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
+  UListView_Header_Data: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
     dcl VIEW pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
@@ -2525,16 +2782,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      return(USTRINGLISTMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      return(UStringListModel_Header_Data(M, SECTION, ORIENTATION));
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      return(USTANDARDITEMMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      return(UStandardItemModel_Header_Data(M, SECTION, ORIENTATION));
     end;
     return('');
-  end ULISTVIEW_HEADER_DATA;
+  end UListView_Header_Data;
 
-  ULISTVIEW_SET_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+  UListView_Set_Header_Data: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
@@ -2553,18 +2810,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Set_Header_Data(M, SECTION, ORIENTATION, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Set_Header_Data(M, SECTION, ORIENTATION, TEXT);
       return(RC);
     end;
     return(0);
-  end ULISTVIEW_SET_HEADER_DATA;
+  end UListView_Set_Header_Data;
 
-  UTABLEVIEW_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
+  UTableView_Header_Data: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
     dcl VIEW pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
@@ -2581,16 +2838,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      return(USTRINGLISTMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      return(UStringListModel_Header_Data(M, SECTION, ORIENTATION));
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      return(USTANDARDITEMMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      return(UStandardItemModel_Header_Data(M, SECTION, ORIENTATION));
     end;
     return('');
-  end UTABLEVIEW_HEADER_DATA;
+  end UTableView_Header_Data;
 
-  UTABLEVIEW_SET_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+  UTableView_Set_Header_Data: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
@@ -2609,18 +2866,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Set_Header_Data(M, SECTION, ORIENTATION, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Set_Header_Data(M, SECTION, ORIENTATION, TEXT);
       return(RC);
     end;
     return(0);
-  end UTABLEVIEW_SET_HEADER_DATA;
+  end UTableView_Set_Header_Data;
 
-  UTREEVIEW_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
+  UTreeView_Header_Data: procedure(VIEW, SECTION, ORIENTATION) returns(char(*) varying);
     dcl VIEW pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
@@ -2637,16 +2894,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      return(USTRINGLISTMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      return(UStringListModel_Header_Data(M, SECTION, ORIENTATION));
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      return(USTANDARDITEMMODEL_HEADER_DATA(M, SECTION, ORIENTATION));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      return(UStandardItemModel_Header_Data(M, SECTION, ORIENTATION));
     end;
     return('');
-  end UTREEVIEW_HEADER_DATA;
+  end UTreeView_Header_Data;
 
-  UTREEVIEW_SET_HEADER_DATA: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
+  UTreeView_Set_Header_Data: procedure(VIEW, SECTION, ORIENTATION, TEXT) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl SECTION fixed bin(31);
     dcl ORIENTATION fixed bin(31);
@@ -2665,20 +2922,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      RC = USTRINGLISTMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      RC = UStringListModel_Set_Header_Data(M, SECTION, ORIENTATION, TEXT);
       return(RC);
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then do;
-      RC = USTANDARDITEMMODEL_SET_HEADER_DATA(M, SECTION, ORIENTATION, TEXT);
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then do;
+      RC = UStandardItemModel_Set_Header_Data(M, SECTION, ORIENTATION, TEXT);
       return(RC);
     end;
     return(0);
-  end UTREEVIEW_SET_HEADER_DATA;
+  end UTreeView_Set_Header_Data;
 
   /* ---------- tree view (v1.3.0) ---------- */
 
-  UTREEVIEW_NEW: procedure(PARENT) returns(pointer);
+  UTreeView_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl W pointer;
     dcl VP pointer;
@@ -2689,11 +2946,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 CURRENT_ROW fixed bin(31),
         2 CURRENT_COL fixed bin(31),
         2 NEXT pointer;
-    W = UWIDGET_NEW(PARENT);
+    W = UWidget_New(PARENT);
     if W = null() then return(null());
     begin;
       dcl 1 UW based(W), 2 TAG fixed bin(31);
-      UW.TAG = UOBJ_TAG_TREEVIEW;
+      UW.TAG = UObj_Tag_TreeView;
     end;
     allocate VR set(VP);
     VR.WIDGET = W;
@@ -2704,15 +2961,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VR.NEXT = VIEW_REG_HEAD;
     VIEW_REG_HEAD = VP;
     return(W);
-  end UTREEVIEW_NEW;
+  end UTreeView_New;
 
-  UTREEVIEW_DELETE: procedure(VIEW);
+  UTreeView_Delete: procedure(VIEW);
     dcl VIEW pointer;
     call REMOVE_VIEW(VIEW);
-    call UWIDGET_DELETE(VIEW);
-  end UTREEVIEW_DELETE;
+    call UWidget_Delete(VIEW);
+  end UTreeView_Delete;
 
-  UTREEVIEW_SET_MODEL: procedure(VIEW, MODEL);
+  UTreeView_Set_Model: procedure(VIEW, MODEL);
     dcl VIEW pointer;
     dcl MODEL pointer;
     dcl VP pointer;
@@ -2729,30 +2986,30 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     if VR.MODEL ^= null() & VR.MODEL ^= MODEL then
-      call UOBJECT_DISCONNECT(VR.MODEL, 0, VIEW);
+      call UObject_Disconnect(VR.MODEL, 0, VIEW);
     VR.MODEL = MODEL;
     VR.CURRENT_ROW = -1;
     VR.CURRENT_COL = -1;
     if VR.SELECTION ^= null() then
-      call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, -1, -1);
+      call UItemSelectionModel_Set_Current(VR.SELECTION, -1, -1);
     if MODEL ^= null() then do;
       MTAG = MOBJ.TAG;
-      if MTAG = UOBJ_TAG_STRINGLISTMODEL then do;
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_DATA_CHANGED, VIEW, CB_TREE_DATA_CHANGED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_INSERTED, VIEW, CB_TREE_ROWS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_ROWS_REMOVED, VIEW, CB_TREE_ROWS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTRINGLISTMODEL_SIG_MODEL_RESET, VIEW, CB_TREE_MODEL_RESET);
+      if MTAG = UObj_Tag_StringListModel then do;
+        call UObject_Connect(MODEL, UStringListModel_Sig_Data_Changed, VIEW, CB_TREE_DATA_CHANGED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Rows_Inserted, VIEW, CB_TREE_ROWS_INSERTED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Rows_Removed, VIEW, CB_TREE_ROWS_REMOVED);
+        call UObject_Connect(MODEL, UStringListModel_Sig_Model_Reset, VIEW, CB_TREE_MODEL_RESET);
       end;
-      if MTAG = UOBJ_TAG_STANDARDITEMMODEL then do;
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_DATA_CHANGED, VIEW, CB_TREE_DATA_CHANGED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_INSERTED, VIEW, CB_TREE_ROWS_INSERTED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_ROWS_REMOVED, VIEW, CB_TREE_ROWS_REMOVED);
-        call UOBJECT_CONNECT(MODEL, USTANDARDITEMMODEL_SIG_MODEL_RESET, VIEW, CB_TREE_MODEL_RESET);
+      if MTAG = UObj_Tag_StandardItemModel then do;
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Data_Changed, VIEW, CB_TREE_DATA_CHANGED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Rows_Inserted, VIEW, CB_TREE_ROWS_INSERTED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Rows_Removed, VIEW, CB_TREE_ROWS_REMOVED);
+        call UObject_Connect(MODEL, UStandardItemModel_Sig_Model_Reset, VIEW, CB_TREE_MODEL_RESET);
       end;
     end;
-  end UTREEVIEW_SET_MODEL;
+  end UTreeView_Set_Model;
 
-  UTREEVIEW_MODEL: procedure(VIEW) returns(pointer);
+  UTreeView_Model: procedure(VIEW) returns(pointer);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2765,9 +3022,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(null());
     return(VR.MODEL);
-  end UTREEVIEW_MODEL;
+  end UTreeView_Model;
 
-  UTREEVIEW_ROW_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UTreeView_Row_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2782,14 +3039,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     M = VR.MODEL;
     if M = null() then return(0);
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_ROW_COUNT(M));
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then
-      return(USTRINGLISTMODEL_ROW_COUNT(M));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Row_Count(M));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then
+      return(UStringListModel_Row_Count(M));
     return(0);
-  end UTREEVIEW_ROW_COUNT;
+  end UTreeView_Row_Count;
 
-  UTREEVIEW_CURRENT_ROW: procedure(VIEW) returns(fixed bin(31));
+  UTreeView_Current_Row: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2802,10 +3059,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(-1);
     if VR.SELECTION = null() then return(-1);
-    return(UITEMSELECTIONMODEL_CURRENT_ROW(VR.SELECTION));
-  end UTREEVIEW_CURRENT_ROW;
+    return(UItemSelectionModel_Current_Row(VR.SELECTION));
+  end UTreeView_Current_Row;
 
-  UTREEVIEW_SET_CURRENT_ROW: procedure(VIEW, ROW);
+  UTreeView_Set_Current_Row: procedure(VIEW, ROW);
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2822,21 +3079,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 A based(AP) like UTREEVIEW_SELECTION_CHANGED_ARGS;
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
-    RC = UTREEVIEW_ROW_COUNT(VIEW);
+    RC = UTreeView_Row_Count(VIEW);
     if ROW < 0 | ROW >= RC then
       CR = -1;
     else
       CR = ROW;
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, -1);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Set_Current(VR.SELECTION, CR, -1);
     allocate A set(AP);
     A.CURRENTROW = CR;
-    call UOBJECT_EMIT(VIEW, UTREEVIEW_SIG_SELECTION_CHANGED, AP);
+    call UObject_Emit(VIEW, UTreeView_Sig_Selection_Changed, AP);
     free A;
-  end UTREEVIEW_SET_CURRENT_ROW;
+  end UTreeView_Set_Current_Row;
 
-  UTREEVIEW_DATA: procedure(VIEW, ROW) returns(char(*) varying);
+  UTreeView_Data: procedure(VIEW, ROW) returns(char(*) varying);
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2852,15 +3109,15 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return('');
     M = VR.MODEL;
     if M = null() then return('');
-    if UOBJECT_TAG(M) = UOBJ_TAG_STRINGLISTMODEL then do;
-      return(USTRINGLISTMODEL_DATA(M, ROW));
+    if UObject_Tag(M) = UObj_Tag_StringListModel then do;
+      return(UStringListModel_Data(M, ROW));
     end;
-    if UOBJECT_TAG(M) = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_DATA(M, ROW, 0));
+    if UObject_Tag(M) = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Data(M, ROW, 0));
     return('');
-  end UTREEVIEW_DATA;
+  end UTreeView_Data;
 
-  UTREEVIEW_SELECTION_MODEL: procedure(VIEW) returns(pointer);
+  UTreeView_Selection_Model: procedure(VIEW) returns(pointer);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2873,11 +3130,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(null());
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
     return(VR.SELECTION);
-  end UTREEVIEW_SELECTION_MODEL;
+  end UTreeView_Selection_Model;
 
-  UTREEVIEW_SET_SELECTION_MODEL: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
+  UTreeView_Set_Selection_Model: procedure(VIEW, SELECTIONMODEL) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl SELECTIONMODEL pointer;
     dcl VP pointer;
@@ -2892,9 +3149,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return(0);
     VR.SELECTION = SELECTIONMODEL;
     return(1);
-  end UTREEVIEW_SET_SELECTION_MODEL;
+  end UTreeView_Set_Selection_Model;
 
-  ULISTVIEW_SELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UListView_Select_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2908,12 +3165,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SELECT_ROW(VR.SELECTION, ROW);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Select_Row(VR.SELECTION, ROW);
     return(1);
-  end ULISTVIEW_SELECT_ROW;
+  end UListView_Select_Row;
 
-  ULISTVIEW_DESELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UListView_Deselect_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2927,11 +3184,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    call UITEMSELECTIONMODEL_DESELECT_ROW(VR.SELECTION, ROW);
+    call UItemSelectionModel_Deselect_Row(VR.SELECTION, ROW);
     return(1);
-  end ULISTVIEW_DESELECT_ROW;
+  end UListView_Deselect_Row;
 
-  ULISTVIEW_CLEAR_SELECTION: procedure(VIEW);
+  UListView_Clear_Selection: procedure(VIEW);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2944,11 +3201,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_CLEAR_SELECTION(VR.SELECTION);
-  end ULISTVIEW_CLEAR_SELECTION;
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Clear_Selection(VR.SELECTION);
+  end UListView_Clear_Selection;
 
-  ULISTVIEW_SELECT_ALL: procedure(VIEW) returns(fixed bin(31));
+  UListView_Select_All: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2961,12 +3218,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SELECT_ALL(VR.SELECTION);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Select_All(VR.SELECTION);
     return(1);
-  end ULISTVIEW_SELECT_ALL;
+  end UListView_Select_All;
 
-  ULISTVIEW_IS_ROW_SELECTED: procedure(VIEW, ROW) returns(fixed bin(31));
+  UListView_Is_Row_Selected: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -2980,10 +3237,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    return(UITEMSELECTIONMODEL_IS_ROW_SELECTED(VR.SELECTION, ROW));
-  end ULISTVIEW_IS_ROW_SELECTED;
+    return(UItemSelectionModel_Is_Row_Selected(VR.SELECTION, ROW));
+  end UListView_Is_Row_Selected;
 
-  ULISTVIEW_SELECTED_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UListView_Selected_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -2996,10 +3253,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    return(UITEMSELECTIONMODEL_SELECTED_COUNT(VR.SELECTION));
-  end ULISTVIEW_SELECTED_COUNT;
+    return(UItemSelectionModel_Selected_Count(VR.SELECTION));
+  end UListView_Selected_Count;
 
-  UTABLEVIEW_SELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTableView_Select_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -3013,12 +3270,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SELECT_ROW(VR.SELECTION, ROW);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Select_Row(VR.SELECTION, ROW);
     return(1);
-  end UTABLEVIEW_SELECT_ROW;
+  end UTableView_Select_Row;
 
-  UTABLEVIEW_DESELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTableView_Deselect_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -3032,11 +3289,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    call UITEMSELECTIONMODEL_DESELECT_ROW(VR.SELECTION, ROW);
+    call UItemSelectionModel_Deselect_Row(VR.SELECTION, ROW);
     return(1);
-  end UTABLEVIEW_DESELECT_ROW;
+  end UTableView_Deselect_Row;
 
-  UTABLEVIEW_CLEAR_SELECTION: procedure(VIEW);
+  UTableView_Clear_Selection: procedure(VIEW);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -3049,11 +3306,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_CLEAR_SELECTION(VR.SELECTION);
-  end UTABLEVIEW_CLEAR_SELECTION;
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Clear_Selection(VR.SELECTION);
+  end UTableView_Clear_Selection;
 
-  UTABLEVIEW_SELECT_ALL: procedure(VIEW) returns(fixed bin(31));
+  UTableView_Select_All: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -3066,12 +3323,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SELECT_ALL(VR.SELECTION);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Select_All(VR.SELECTION);
     return(1);
-  end UTABLEVIEW_SELECT_ALL;
+  end UTableView_Select_All;
 
-  UTABLEVIEW_IS_ROW_SELECTED: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTableView_Is_Row_Selected: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -3085,10 +3342,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    return(UITEMSELECTIONMODEL_IS_ROW_SELECTED(VR.SELECTION, ROW));
-  end UTABLEVIEW_IS_ROW_SELECTED;
+    return(UItemSelectionModel_Is_Row_Selected(VR.SELECTION, ROW));
+  end UTableView_Is_Row_Selected;
 
-  UTABLEVIEW_SELECTED_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UTableView_Selected_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -3101,10 +3358,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    return(UITEMSELECTIONMODEL_SELECTED_COUNT(VR.SELECTION));
-  end UTABLEVIEW_SELECTED_COUNT;
+    return(UItemSelectionModel_Selected_Count(VR.SELECTION));
+  end UTableView_Selected_Count;
 
-  UTREEVIEW_SELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTreeView_Select_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -3118,12 +3375,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SELECT_ROW(VR.SELECTION, ROW);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Select_Row(VR.SELECTION, ROW);
     return(1);
-  end UTREEVIEW_SELECT_ROW;
+  end UTreeView_Select_Row;
 
-  UTREEVIEW_DESELECT_ROW: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTreeView_Deselect_Row: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -3137,11 +3394,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    call UITEMSELECTIONMODEL_DESELECT_ROW(VR.SELECTION, ROW);
+    call UItemSelectionModel_Deselect_Row(VR.SELECTION, ROW);
     return(1);
-  end UTREEVIEW_DESELECT_ROW;
+  end UTreeView_Deselect_Row;
 
-  UTREEVIEW_CLEAR_SELECTION: procedure(VIEW);
+  UTreeView_Clear_Selection: procedure(VIEW);
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -3154,11 +3411,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return;
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_CLEAR_SELECTION(VR.SELECTION);
-  end UTREEVIEW_CLEAR_SELECTION;
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Clear_Selection(VR.SELECTION);
+  end UTreeView_Clear_Selection;
 
-  UTREEVIEW_SELECT_ALL: procedure(VIEW) returns(fixed bin(31));
+  UTreeView_Select_All: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -3171,12 +3428,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then
-      VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
-    call UITEMSELECTIONMODEL_SELECT_ALL(VR.SELECTION);
+      VR.SELECTION = UItemSelectionModel_New(VR.MODEL);
+    call UItemSelectionModel_Select_All(VR.SELECTION);
     return(1);
-  end UTREEVIEW_SELECT_ALL;
+  end UTreeView_Select_All;
 
-  UTREEVIEW_IS_ROW_SELECTED: procedure(VIEW, ROW) returns(fixed bin(31));
+  UTreeView_Is_Row_Selected: procedure(VIEW, ROW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl ROW fixed bin(31);
     dcl VP pointer;
@@ -3190,10 +3447,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    return(UITEMSELECTIONMODEL_IS_ROW_SELECTED(VR.SELECTION, ROW));
-  end UTREEVIEW_IS_ROW_SELECTED;
+    return(UItemSelectionModel_Is_Row_Selected(VR.SELECTION, ROW));
+  end UTreeView_Is_Row_Selected;
 
-  UTREEVIEW_SELECTED_COUNT: procedure(VIEW) returns(fixed bin(31));
+  UTreeView_Selected_Count: procedure(VIEW) returns(fixed bin(31));
     dcl VIEW pointer;
     dcl VP pointer;
     dcl 1 VR based(VP),
@@ -3206,8 +3463,8 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     VP = FIND_VIEW(VIEW);
     if VP = null() then return(0);
     if VR.SELECTION = null() then return(0);
-    return(UITEMSELECTIONMODEL_SELECTED_COUNT(VR.SELECTION));
-  end UTREEVIEW_SELECTED_COUNT;
+    return(UItemSelectionModel_Selected_Count(VR.SELECTION));
+  end UTreeView_Selected_Count;
 
   /* ---------- View signal proxy callbacks ---------- */
 
@@ -3216,22 +3473,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 M based(A),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl 1 V based(VAP),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl VAP pointer;
     allocate V set(VAP);
     V.TOP = M.TOP;
     V.BOTTOM = M.BOTTOM;
     V.LEFT = M.LEFT;
     V.RIGHT = M.RIGHT;
-    call UOBJECT_EMIT(R, ULISTVIEW_SIG_DATA_CHANGED, VAP);
+    call UObject_Emit(R, UListView_Sig_Data_Changed, VAP);
     free V;
   end CB_LV_DATA_CHANGED;
 
@@ -3252,7 +3509,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, ULISTVIEW_SIG_ROWS_INSERTED, VAP);
+    call UObject_Emit(R, UListView_Sig_Rows_Inserted, VAP);
     free V;
   end CB_LV_ROWS_INSERTED;
 
@@ -3273,7 +3530,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, ULISTVIEW_SIG_ROWS_REMOVED, VAP);
+    call UObject_Emit(R, UListView_Sig_Rows_Removed, VAP);
     free V;
   end CB_LV_ROWS_REMOVED;
 
@@ -3281,7 +3538,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call UOBJECT_EMIT(R, ULISTVIEW_SIG_MODEL_RESET, null());
+    call UObject_Emit(R, UListView_Sig_Model_Reset, null());
   end CB_LV_MODEL_RESET;
 
   CB_TV_DATA_CHANGED: procedure(R, S, A);
@@ -3289,22 +3546,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 M based(A),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl 1 V based(VAP),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl VAP pointer;
     allocate V set(VAP);
     V.TOP = M.TOP;
     V.BOTTOM = M.BOTTOM;
     V.LEFT = M.LEFT;
     V.RIGHT = M.RIGHT;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_DATA_CHANGED, VAP);
+    call UObject_Emit(R, UTableView_Sig_Data_Changed, VAP);
     free V;
   end CB_TV_DATA_CHANGED;
 
@@ -3325,7 +3582,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_ROWS_INSERTED, VAP);
+    call UObject_Emit(R, UTableView_Sig_Rows_Inserted, VAP);
     free V;
   end CB_TV_ROWS_INSERTED;
 
@@ -3346,7 +3603,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_ROWS_REMOVED, VAP);
+    call UObject_Emit(R, UTableView_Sig_Rows_Removed, VAP);
     free V;
   end CB_TV_ROWS_REMOVED;
 
@@ -3354,7 +3611,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_MODEL_RESET, null());
+    call UObject_Emit(R, UTableView_Sig_Model_Reset, null());
   end CB_TV_MODEL_RESET;
 
   CB_TV_COLUMNS_INSERTED: procedure(R, S, A);
@@ -3374,7 +3631,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_COLUMNS_INSERTED, VAP);
+    call UObject_Emit(R, UTableView_Sig_Columns_Inserted, VAP);
     free V;
   end CB_TV_COLUMNS_INSERTED;
 
@@ -3395,7 +3652,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_COLUMNS_REMOVED, VAP);
+    call UObject_Emit(R, UTableView_Sig_Columns_Removed, VAP);
     free V;
   end CB_TV_COLUMNS_REMOVED;
 
@@ -3404,19 +3661,19 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 M based(A),
-        2 ORIENTATION fixed bin(31),
         2 FIRST fixed bin(31),
-        2 LAST fixed bin(31);
+        2 LAST fixed bin(31),
+        2 ORIENTATION fixed bin(31);
     dcl 1 V based(VAP),
-        2 ORIENTATION fixed bin(31),
         2 FIRST fixed bin(31),
-        2 LAST fixed bin(31);
+        2 LAST fixed bin(31),
+        2 ORIENTATION fixed bin(31);
     dcl VAP pointer;
     allocate V set(VAP);
     V.ORIENTATION = M.ORIENTATION;
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
-    call UOBJECT_EMIT(R, UTABLEVIEW_SIG_HEADER_DATA_CHANGED, VAP);
+    call UObject_Emit(R, UTableView_Sig_Header_Data_Changed, VAP);
     free V;
   end CB_TV_HEADER_DATA_CHANGED;
 
@@ -3425,22 +3682,22 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 M based(A),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl 1 V based(VAP),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl VAP pointer;
     allocate V set(VAP);
     V.TOP = M.TOP;
     V.BOTTOM = M.BOTTOM;
     V.LEFT = M.LEFT;
     V.RIGHT = M.RIGHT;
-    call UOBJECT_EMIT(R, UTREEVIEW_SIG_DATA_CHANGED, VAP);
+    call UObject_Emit(R, UTreeView_Sig_Data_Changed, VAP);
     free V;
   end CB_TREE_DATA_CHANGED;
 
@@ -3461,7 +3718,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, UTREEVIEW_SIG_ROWS_INSERTED, VAP);
+    call UObject_Emit(R, UTreeView_Sig_Rows_Inserted, VAP);
     free V;
   end CB_TREE_ROWS_INSERTED;
 
@@ -3482,7 +3739,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     V.FIRST = M.FIRST;
     V.LAST = M.LAST;
     V.PARENT = M.PARENT;
-    call UOBJECT_EMIT(R, UTREEVIEW_SIG_ROWS_REMOVED, VAP);
+    call UObject_Emit(R, UTreeView_Sig_Rows_Removed, VAP);
     free V;
   end CB_TREE_ROWS_REMOVED;
 
@@ -3490,7 +3747,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call UOBJECT_EMIT(R, UTREEVIEW_SIG_MODEL_RESET, null());
+    call UObject_Emit(R, UTreeView_Sig_Model_Reset, null());
   end CB_TREE_MODEL_RESET;
 
   /* ---------- sort/filter proxy model ---------- */
@@ -3499,10 +3756,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl M pointer;
     dcl 1 P based(M),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer;
@@ -3540,10 +3799,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl M pointer;
     dcl 1 P based(M),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3569,17 +3830,20 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
     /* Determine source model type and row count */
     dcl 1 AM based(SRC), 2 STAG fixed bin(31);
-    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
-      RCNT = USTRINGLISTMODEL_ROW_COUNT(SRC);
-    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
-      RCNT = USTANDARDITEMMODEL_ROW_COUNT(SRC);
+    if AM.STAG = UObj_Tag_StringListModel then
+      RCNT = UStringListModel_Row_Count(SRC);
+    else if AM.STAG = UObj_Tag_StandardItemModel then
+      RCNT = UStandardItemModel_Row_Count(SRC);
     else
       RCNT = 0;
     /* Grow map array if needed */
-    if P.MAP_CAP = 0 then
-      NEWCAP = 4;
-    else if P.MAP_COUNT > P.MAP_CAP then
-      NEWCAP = P.MAP_CAP * 2;
+    if RCNT > P.MAP_CAP then do;
+      NEWCAP = P.MAP_CAP;
+      if NEWCAP = 0 then NEWCAP = 4;
+      do while (NEWCAP < RCNT);
+        NEWCAP = NEWCAP * 2;
+      end;
+    end;
     else
       NEWCAP = 0;
     if NEWCAP > 0 then do;
@@ -3598,10 +3862,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     NEWDP = P.MAP;
     J = 0;
     do I = 0 to RCNT - 1;
-      if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
-        TXT = USTRINGLISTMODEL_DATA(SRC, I);
-      else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
-        TXT = USTANDARDITEMMODEL_DATA(SRC, I, 0);
+      if AM.STAG = UObj_Tag_StringListModel then
+        TXT = UStringListModel_Data(SRC, I);
+      else if AM.STAG = UObj_Tag_StandardItemModel then
+        TXT = UStandardItemModel_Data(SRC, I, 0);
       else
         TXT = '';
       if PM_MATCHES_FILTER(P.FILTER, P.CASE_SENS, TXT) = 1 then do;
@@ -3615,14 +3879,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       call PM_SORT_MAP(M);
   end PM_REBUILD;
 
-  USORTFILTERPROXYMODEL_NEW: procedure() returns(pointer);
+  USortFilterProxyModel_New: procedure() returns(pointer);
     dcl H pointer;
     dcl 1 P based(H),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3631,29 +3897,34 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 SORT_COLUMN fixed bin(31),
         2 SORT_ORDER fixed bin(31);
     allocate P set(H);
-    P.TAG = UOBJ_TAG_SORTFILTERPROXYMODEL;
-    P.SOURCE = null();
+    P.TAG = UObj_Tag_SortFilterProxyModel;
+    P.PARENT2 = null();
     P.FIRST_CHILD = null();
     P.CHILD_NEXT = null();
     P.FIRST_CONN = null();
+    P.NAME = '';
+    P.SOURCE = null();
     P.FILTER = '';
-    P.CASE_SENS = USORT_FILTER_CASE_SENSITIVE;
+    P.CASE_SENS = USort_Filter_Case_Sensitive;
     P.MAP = null();
     P.MAP_COUNT = 0;
     P.MAP_CAP = 0;
     P.SORT_COLUMN = -1;
-    P.SORT_ORDER = USORT_ASCENDING;
+    P.SORT_ORDER = USort_Ascending;
+    call UObject_Register(H);
     return(H);
-  end USORTFILTERPROXYMODEL_NEW;
+  end USortFilterProxyModel_New;
 
-  USORTFILTERPROXYMODEL_DELETE: procedure(MODEL);
+  USortFilterProxyModel_Delete: procedure(MODEL);
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3662,19 +3933,23 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 SORT_COLUMN fixed bin(31),
         2 SORT_ORDER fixed bin(31);
     if MODEL = null() then return;
+    call UObject_Disconnect_All(MODEL);
+    call UObject_Unregister(MODEL);
     call PM_FREE_MAP(MODEL);
     free P;
-  end USORTFILTERPROXYMODEL_DELETE;
+  end USortFilterProxyModel_Delete;
 
-  USORTFILTERPROXYMODEL_SET_SOURCE_MODEL: procedure(MODEL, SOURCEMODEL) returns(fixed bin(31));
+  USortFilterProxyModel_Set_Source_Model: procedure(MODEL, SOURCEMODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl SOURCEMODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3687,77 +3962,91 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if MODEL = null() then return(0);
     /* Disconnect from old source */
     if P.SOURCE ^= null() then do;
-      call UOBJECT_DISCONNECT(P.SOURCE, 0, MODEL);
+      call UObject_Disconnect(P.SOURCE, 0, MODEL);
     end;
     P.SOURCE = SOURCEMODEL;
     /* Connect to new source */
     if P.SOURCE ^= null() then do;
-      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_DATA_CHANGED, MODEL, CB_PM_DATA_CHANGED);
-      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_ROWS_INSERTED, MODEL, CB_PM_ROWS_INSERTED);
-      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_ROWS_REMOVED, MODEL, CB_PM_ROWS_REMOVED);
-      call UOBJECT_CONNECT(P.SOURCE, USTRINGLISTMODEL_SIG_MODEL_RESET, MODEL, CB_PM_MODEL_RESET);
+      call UObject_Connect(P.SOURCE, UStringListModel_Sig_Data_Changed, MODEL, CB_PM_DATA_CHANGED);
+      call UObject_Connect(P.SOURCE, UStringListModel_Sig_Rows_Inserted, MODEL, CB_PM_ROWS_INSERTED);
+      call UObject_Connect(P.SOURCE, UStringListModel_Sig_Rows_Removed, MODEL, CB_PM_ROWS_REMOVED);
+      call UObject_Connect(P.SOURCE, UStringListModel_Sig_Model_Reset, MODEL, CB_PM_MODEL_RESET);
     end;
     /* Rebuild mapping */
     call PM_REBUILD(MODEL);
     /* Emit modelReset */
     allocate ARGS set(AP);
-    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, AP);
     free ARGS;
     return(1);
-  end USORTFILTERPROXYMODEL_SET_SOURCE_MODEL;
+  end USortFilterProxyModel_Set_Source_Model;
 
-  USORTFILTERPROXYMODEL_SOURCE_MODEL: procedure(MODEL) returns(pointer);
+  USortFilterProxyModel_Source_Model: procedure(MODEL) returns(pointer);
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer;
-    if MODEL = null() then return(null());
-    return(P.SOURCE);
-  end USORTFILTERPROXYMODEL_SOURCE_MODEL;
-
-  USORTFILTERPROXYMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
-    dcl MODEL pointer;
-    dcl 1 P based(MODEL),
-        2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer;
+    if MODEL = null() then return(null());
+    return(P.SOURCE);
+  end USortFilterProxyModel_Source_Model;
+
+  USortFilterProxyModel_Row_Count: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     if MODEL = null() then return(0);
     return(P.MAP_COUNT);
-  end USORTFILTERPROXYMODEL_ROW_COUNT;
+  end USortFilterProxyModel_Row_Count;
 
-  USORTFILTERPROXYMODEL_COLUMN_COUNT: procedure(MODEL) returns(fixed bin(31));
+  USortFilterProxyModel_Column_Count: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
         2 SOURCE pointer;
     dcl SRC pointer;
     dcl 1 AM based(SRC), 2 STAG fixed bin(31);
     if MODEL = null() then return(0);
     SRC = P.SOURCE;
     if SRC = null() then return(0);
-    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
+    if AM.STAG = UObj_Tag_StringListModel then
       return(1);
-    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_COLUMN_COUNT(SRC));
+    else if AM.STAG = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Column_Count(SRC));
     return(0);
-  end USORTFILTERPROXYMODEL_COLUMN_COUNT;
+  end USortFilterProxyModel_Column_Count;
 
-  USORTFILTERPROXYMODEL_DATA: procedure(MODEL, ROW, COLUMN) returns(char(*) varying);
+  USortFilterProxyModel_Data: procedure(MODEL, ROW, COLUMN) returns(char(*) varying);
     dcl MODEL pointer;
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3773,51 +4062,55 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if ROW < 0 | ROW >= P.MAP_COUNT then return('');
     DP = P.MAP;
     SRCROW = MAPA(ROW + 1);
-    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
-      return(USTRINGLISTMODEL_DATA(SRC, SRCROW));
-    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_DATA(SRC, SRCROW, COLUMN));
+    if AM.STAG = UObj_Tag_StringListModel then
+      return(UStringListModel_Data(SRC, SRCROW));
+    else if AM.STAG = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Data(SRC, SRCROW, COLUMN));
     return('');
-  end USORTFILTERPROXYMODEL_DATA;
+  end USortFilterProxyModel_Data;
 
-  USORTFILTERPROXYMODEL_SET_FILTER_REGEXP: procedure(MODEL, PATTERN);
+  USortFilterProxyModel_Set_Filter_Regexp: procedure(MODEL, PATTERN);
     dcl MODEL pointer;
     dcl PATTERN char(*) varying;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying;
     if MODEL = null() then return;
     P.FILTER = PATTERN;
     call PM_REBUILD(MODEL);
-  end USORTFILTERPROXYMODEL_SET_FILTER_REGEXP;
+  end USortFilterProxyModel_Set_Filter_Regexp;
 
-  USORTFILTERPROXYMODEL_FILTER_REGEXP: procedure(MODEL) returns(char(*) varying);
+  USortFilterProxyModel_Filter_Regexp: procedure(MODEL) returns(char(*) varying);
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying;
     if MODEL = null() then return('');
     return(P.FILTER);
-  end USORTFILTERPROXYMODEL_FILTER_REGEXP;
+  end USortFilterProxyModel_Filter_Regexp;
 
-  USORTFILTERPROXYMODEL_INVALIDATE: procedure(MODEL);
+  USortFilterProxyModel_Invalidate: procedure(MODEL);
     dcl MODEL pointer;
     dcl AP pointer;
     dcl 1 ARGS based(AP);
     if MODEL = null() then return;
     call PM_REBUILD(MODEL);
     allocate ARGS set(AP);
-    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, AP);
     free ARGS;
-  end USORTFILTERPROXYMODEL_INVALIDATE;
+  end USortFilterProxyModel_Invalidate;
 
   /* ---------- proxy sort helpers ---------- */
 
@@ -3826,10 +4119,10 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
     dcl 1 AM based(SRC), 2 STAG fixed bin(31);
-    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then
-      return(USTRINGLISTMODEL_DATA(SRC, ROW));
-    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then
-      return(USTANDARDITEMMODEL_DATA(SRC, ROW, COLUMN));
+    if AM.STAG = UObj_Tag_StringListModel then
+      return(UStringListModel_Data(SRC, ROW));
+    else if AM.STAG = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Data(SRC, ROW, COLUMN));
     return('');
   end PM_SOURCE_DATA;
 
@@ -3837,10 +4130,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl M pointer;
     dcl 1 P based(M),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3866,11 +4161,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     DP = P.MAP;
     if DP = null() then return;
     /* Column validation by source model type */
-    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then do;
+    if AM.STAG = UObj_Tag_StringListModel then do;
       if P.SORT_COLUMN >= 1 then return;
     end;
-    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then do;
-      if P.SORT_COLUMN >= USTANDARDITEMMODEL_COLUMN_COUNT(SRC) then return;
+    else if AM.STAG = UObj_Tag_StandardItemModel then do;
+      if P.SORT_COLUMN >= UStandardItemModel_Column_Count(SRC) then return;
     end;
     else return;
     do I = 2 to P.MAP_COUNT;
@@ -3880,7 +4175,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         LVAL = PM_SOURCE_DATA(SRC, MAPA(J), P.SORT_COLUMN);
         RVAL = PM_SOURCE_DATA(SRC, TEMP, P.SORT_COLUMN);
         SWAP = 0;
-        if P.SORT_ORDER = USORT_ASCENDING then do;
+        if P.SORT_ORDER = USort_Ascending then do;
           if LVAL > RVAL then SWAP = 1;
         end;
         else do;
@@ -3894,16 +4189,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     end;
   end PM_SORT_MAP;
 
-  USORTFILTERPROXYMODEL_SET_SORT: procedure(MODEL, COLUMN, ORDER) returns(fixed bin(31));
+  USortFilterProxyModel_Set_Sort: procedure(MODEL, COLUMN, ORDER) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl COLUMN fixed bin(31);
     dcl ORDER fixed bin(31);
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3919,39 +4216,41 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     SRC = P.SOURCE;
     if COLUMN < 0 then do;
       P.SORT_COLUMN = -1;
-      P.SORT_ORDER = USORT_ASCENDING;
+      P.SORT_ORDER = USort_Ascending;
       call PM_REBUILD(MODEL);
       allocate ARGS set(AP);
-      call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+      call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, AP);
       free ARGS;
       return(1);
     end;
     /* COLUMN >= 0: validate against source model */
     if SRC = null() then return(1);
-    if AM.STAG = UOBJ_TAG_STRINGLISTMODEL then do;
+    if AM.STAG = UObj_Tag_StringListModel then do;
       if COLUMN >= 1 then return(1);
     end;
-    else if AM.STAG = UOBJ_TAG_STANDARDITEMMODEL then do;
-      if COLUMN >= USTANDARDITEMMODEL_COLUMN_COUNT(SRC) then return(1);
+    else if AM.STAG = UObj_Tag_StandardItemModel then do;
+      if COLUMN >= UStandardItemModel_Column_Count(SRC) then return(1);
     end;
     else return(1);
     P.SORT_COLUMN = COLUMN;
     P.SORT_ORDER = ORDER;
     call PM_REBUILD(MODEL);
     allocate ARGS set(AP);
-    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, AP);
     free ARGS;
     return(1);
-  end USORTFILTERPROXYMODEL_SET_SORT;
+  end USortFilterProxyModel_Set_Sort;
 
-  USORTFILTERPROXYMODEL_SORT_COLUMN: procedure(MODEL) returns(fixed bin(31));
+  USortFilterProxyModel_Sort_Column: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3960,16 +4259,18 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 SORT_COLUMN fixed bin(31);
     if MODEL = null() then return(-1);
     return(P.SORT_COLUMN);
-  end USORTFILTERPROXYMODEL_SORT_COLUMN;
+  end USortFilterProxyModel_Sort_Column;
 
-  USORTFILTERPROXYMODEL_SORT_ORDER: procedure(MODEL) returns(fixed bin(31));
+  USortFilterProxyModel_Sort_Order: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3977,19 +4278,21 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
         2 SORT_ORDER fixed bin(31);
-    if MODEL = null() then return(USORT_ASCENDING);
+    if MODEL = null() then return(USort_Ascending);
     return(P.SORT_ORDER);
-  end USORTFILTERPROXYMODEL_SORT_ORDER;
+  end USortFilterProxyModel_Sort_Order;
 
-  USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY: procedure(MODEL, CASE_SENS) returns(fixed bin(31));
+  USortFilterProxyModel_Set_Filter_Case_Sensitivity: procedure(MODEL, CASE_SENS) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl CASE_SENS fixed bin(31);
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31);
     dcl AP pointer;
@@ -3998,24 +4301,26 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     P.CASE_SENS = CASE_SENS;
     call PM_REBUILD(MODEL);
     allocate ARGS set(AP);
-    call UOBJECT_EMIT(MODEL, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, AP);
     free ARGS;
     return(1);
-  end USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY;
+  end USortFilterProxyModel_Set_Filter_Case_Sensitivity;
 
-  USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY: procedure(MODEL) returns(fixed bin(31));
+  USortFilterProxyModel_Filter_Case_Sensitivity: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31);
-    if MODEL = null() then return(USORT_FILTER_CASE_SENSITIVE);
+    if MODEL = null() then return(USort_Filter_Case_Sensitive);
     return(P.CASE_SENS);
-  end USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY;
+  end USortFilterProxyModel_Filter_Case_Sensitivity;
 
   /* ---------- proxy signal callbacks ---------- */
 
@@ -4025,24 +4330,26 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl A pointer;
     dcl 1 P based(R),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     dcl 1 MARGS based(A),
-        2 TOP fixed bin(31),
         2 BOTTOM fixed bin(31),
         2 LEFT fixed bin(31),
-        2 RIGHT fixed bin(31);
+        2 RIGHT fixed bin(31),
+        2 TOP fixed bin(31);
     dcl 1 PARGS based(PAP),
-        2 PTOP fixed bin(31),
         2 PBOTTOM fixed bin(31),
         2 PLEFT fixed bin(31),
-        2 PRIGHT fixed bin(31);
+        2 PRIGHT fixed bin(31),
+        2 PTOP fixed bin(31);
     dcl DP pointer;
     dcl 1 MAPA(*) fixed bin(31) based(DP);
     dcl PAP pointer;
@@ -4078,7 +4385,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       PARGS.PBOTTOM = MAXP;
       PARGS.PLEFT = MARGS.LEFT;
       PARGS.PRIGHT = MARGS.RIGHT;
-      call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_DATA_CHANGED, PAP);
+      call UObject_Emit(R, USortFilterProxyModel_Sig_Data_Changed, PAP);
       free PARGS;
     end;
   end CB_PM_DATA_CHANGED;
@@ -4089,10 +4396,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl A pointer;
     dcl 1 P based(R),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -4129,7 +4438,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       PARGS.PFIRST = INSERT_POS;
       PARGS.PLAST = INSERT_POS + INSERT_COUNT - 1;
       PARGS.PPARENT = null();
-      call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_ROWS_INSERTED, PAP);
+      call UObject_Emit(R, USortFilterProxyModel_Sig_Rows_Inserted, PAP);
       free PARGS;
     end;
   end CB_PM_ROWS_INSERTED;
@@ -4140,10 +4449,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl A pointer;
     dcl 1 P based(R),
         2 TAG fixed bin(31),
-        2 SOURCE pointer,
+        2 PARENT2 pointer,
         2 FIRST_CHILD pointer,
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 SOURCE pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -4180,7 +4491,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
       PARGS.PFIRST = REMOVE_POS;
       PARGS.PLAST = REMOVE_POS + REMOVE_COUNT - 1;
       PARGS.PPARENT = null();
-      call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_ROWS_REMOVED, PAP);
+      call UObject_Emit(R, USortFilterProxyModel_Sig_Rows_Removed, PAP);
       free PARGS;
     end;
   end CB_PM_ROWS_REMOVED;
@@ -4194,7 +4505,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if R = null() then return;
     call PM_REBUILD(R);
     allocate PARGS set(AP);
-    call UOBJECT_EMIT(R, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, AP);
+    call UObject_Emit(R, USortFilterProxyModel_Sig_Model_Reset, AP);
     free PARGS;
   end CB_PM_MODEL_RESET;
 

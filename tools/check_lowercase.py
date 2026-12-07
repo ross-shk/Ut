@@ -49,9 +49,12 @@ for pat in ("src/**/*.pli", "platform/**/*.pli", "tests/**/*.pli", "examples/**/
             # remove string literals (single-quoted, '' = escaped quote)
             s = re.sub(r"('(?:''|[^'])*')", "''", line)
             for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", s):
-                if tok != tok.lower() and tok != tok.upper():
-                    bad.append(f"{path}:{lineno}: mixed-case identifier '{tok}'")
-                    break
+                if tok == tok.lower() or tok == tok.upper():
+                    continue  # uniform case: fine
+                if tok.startswith("U"):
+                    continue  # PascalCase public U identifier (e.g. UItemSelectionModel_Select_Row)
+                bad.append(f"{path}:{lineno}: mixed-case identifier '{tok}'")
+                break
 
 if bad:
     for p in bad:

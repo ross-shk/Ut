@@ -10,20 +10,20 @@ T_UTXML_BASIC: procedure options(MAIN);
 
   on error begin; put skip list('FAIL xml'); stop; end;
 
-  D = UXMLDOCUMENT_PARSE('<?xml version="1.0"?><root a="1"><child>hello</child><child2/></root>');
+  D = UXmlDocument_Parse('<?xml version="1.0"?><root a="1"><child>hello</child><child2/></root>');
   if D = null() then do; put skip list('FAIL parse'); stop; end;
-  E = UXMLDOCUMENT_ROOT_ELEMENT(D);
+  E = UXmlDocument_Root_Element(D);
   if E = null() then do; put skip list('FAIL root'); stop; end;
-  if UXMLELEMENT_NAME(E) ^= 'root' then do; put skip list('FAIL root name'); stop; end;
-  if UXMLELEMENT_ATTRIBUTE(E, 'a') ^= '1' then do; put skip list('FAIL attr'); stop; end;
-  if UXMLELEMENT_CHILD_COUNT(E) ^= 2 then do; put skip list('FAIL child count'); stop; end;
-  C = UXMLELEMENT_FIRST_CHILD(E);
-  if C = null() | UXMLELEMENT_NAME(C) ^= 'child' then do; put skip list('FAIL first child'); stop; end;
-  if UXMLELEMENT_TEXT(C) ^= 'hello' then do; put skip list('FAIL text'); stop; end;
-  C = UXMLELEMENT_NEXT_SIBLING(C);
-  if C = null() | UXMLELEMENT_NAME(C) ^= 'child2' then do; put skip list('FAIL sibling'); stop; end;
+  if UXmlElement_Name(E) ^= 'root' then do; put skip list('FAIL root name'); stop; end;
+  if UXmlElement_Attribute(E, 'a') ^= '1' then do; put skip list('FAIL attr'); stop; end;
+  if UXmlElement_Child_Count(E) ^= 2 then do; put skip list('FAIL child count'); stop; end;
+  C = UXmlElement_First_Child(E);
+  if C = null() | UXmlElement_Name(C) ^= 'child' then do; put skip list('FAIL first child'); stop; end;
+  if UXmlElement_Text(C) ^= 'hello' then do; put skip list('FAIL text'); stop; end;
+  C = UXmlElement_Next_Sibling(C);
+  if C = null() | UXmlElement_Name(C) ^= 'child2' then do; put skip list('FAIL sibling'); stop; end;
 
-  call UXMLDOCUMENT_DELETE(D);
+  call UXmlDocument_Delete(D);
   put skip list('PASS t_utxml_basic');
   return;
 end T_UTXML_BASIC;

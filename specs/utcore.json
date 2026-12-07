@@ -15,7 +15,7 @@
             "name": "UObject",
             "kind": "handle",
             "tag": 1,
-            "destructor": "UOBJECT_DELETE",
+            "destructor": "UObject_Delete",
             "parentOwned": true,
             "description": "Base object header; every Ut object starts with this layout.",
             "since": "0.1.0"
@@ -24,7 +24,7 @@
             "name": "UString",
             "kind": "handle",
             "tag": 2,
-            "destructor": "USTRING_DELETE",
+            "destructor": "UString_Delete",
             "parentOwned": false,
             "description": "UTF-8 byte string handle with an explicit byte length.",
             "since": "0.1.0"
@@ -49,7 +49,7 @@
             "name": "UVariant",
             "kind": "handle",
             "tag": 3,
-            "destructor": "UVARIANT_DELETE",
+            "destructor": "UVariant_Delete",
             "parentOwned": false,
             "description": "Tagged value container.",
             "since": "0.1.0"
@@ -98,7 +98,7 @@
             "name": "UApplication",
             "kind": "handle",
             "tag": 4,
-            "destructor": "UAPPLICATION_DELETE",
+            "destructor": "UApplication_Delete",
             "parentOwned": false,
             "description": "Application and event loop.",
             "since": "0.1.0"
@@ -107,7 +107,7 @@
             "name": "UMap",
             "kind": "handle",
             "tag": 8,
-            "destructor": "UMAP_DELETE",
+            "destructor": "UMap_Delete",
             "parentOwned": false,
             "description": "Ordered string-to-string map, O(n) lookup.",
             "since": "1.2.0"
@@ -116,7 +116,7 @@
             "name": "UList",
             "kind": "handle",
             "tag": 9,
-            "destructor": "ULIST_DELETE",
+            "destructor": "UList_Delete",
             "parentOwned": false,
             "description": "Ordered list of opaque item pointers, O(1) append, O(n) indexed access.",
             "since": "1.3.0"
@@ -125,7 +125,7 @@
             "name": "UVector",
             "kind": "handle",
             "tag": 10,
-            "destructor": "UVECTOR_DELETE",
+            "destructor": "UVector_Delete",
             "parentOwned": false,
             "description": "Growable array of opaque item pointers, O(1) random access, amortized O(1) append.",
             "since": "1.3.0"
@@ -133,7 +133,7 @@
     ],
     "procedures": [
         {
-            "name": "UOBJECT_NEW",
+            "name": "UObject_New",
             "summary": "Create a UObject.",
             "description": "The first utcore exemplar: spec, generated declarations, implementation, and test.",
             "params": [
@@ -153,7 +153,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -184,7 +184,7 @@
             "complexity": "O(n) in the parent's child count."
         },
         {
-            "name": "UOBJECT_DELETE",
+            "name": "UObject_Delete",
             "summary": "Delete an object and its children.",
             "params": [
                 {
@@ -214,7 +214,7 @@
             ]
         },
         {
-            "name": "UOBJECT_TAG",
+            "name": "UObject_Tag",
             "summary": "Return the object's type tag.",
             "params": [
                 {
@@ -242,7 +242,7 @@
             ]
         },
         {
-            "name": "UOBJECT_CONNECT",
+            "name": "UObject_Connect",
             "summary": "Connect a signal to a callback.",
             "params": [
                 {
@@ -272,7 +272,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_NO_SLOT",
+                    "code": "UErr_No_Slot",
                     "description": "The global slot pool is exhausted."
                 }
             ],
@@ -291,7 +291,7 @@
             ]
         },
         {
-            "name": "UOBJECT_EMIT",
+            "name": "UObject_Emit",
             "summary": "Emit a signal to connected receivers.",
             "params": [
                 {
@@ -330,7 +330,7 @@
             ]
         },
         {
-            "name": "UOBJECT_OBJECT_NAME",
+            "name": "UObject_Object_Name",
             "summary": "Return the object name.",
             "params": [
                 {
@@ -360,7 +360,7 @@
             ]
         },
         {
-            "name": "UOBJECT_SET_OBJECT_NAME",
+            "name": "UObject_Set_Object_Name",
             "summary": "Set the object name.",
             "params": [
                 {
@@ -394,7 +394,7 @@
             ]
         },
         {
-            "name": "USTRING_FROM_UTF8",
+            "name": "UString_From_Utf8",
             "summary": "Create a string from UTF-8 bytes.",
             "description": "The second utcore exemplar: byte-counted strings, ownership, and a nullable constructor.",
             "params": [
@@ -413,7 +413,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -436,7 +436,7 @@
             "complexity": "O(n) in the byte length."
         },
         {
-            "name": "USTRING_DELETE",
+            "name": "UString_Delete",
             "summary": "Delete a string handle.",
             "params": [
                 {
@@ -464,7 +464,7 @@
             ]
         },
         {
-            "name": "USTRING_LENGTH",
+            "name": "UString_Length",
             "summary": "Return the byte length of a string.",
             "params": [
                 {
@@ -492,7 +492,7 @@
             ]
         },
         {
-            "name": "USTRING_COPY_TO",
+            "name": "UString_Copy_To",
             "summary": "Copy string bytes into a caller buffer.",
             "params": [
                 {
@@ -526,7 +526,7 @@
             ]
         },
         {
-            "name": "UOBJECT_PARENT",
+            "name": "UObject_Parent",
             "summary": "Return the parent of an object.",
             "params": [
                 {
@@ -560,7 +560,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UOBJECT_SET_PARENT",
+            "name": "UObject_Set_Parent",
             "summary": "Reparent an object.",
             "params": [
                 {
@@ -584,7 +584,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_INVALID_ARGUMENT",
+                    "code": "UErr_Invalid_Argument",
                     "description": "object is NULL()."
                 }
             ],
@@ -605,7 +605,7 @@
             "complexity": "O(n)"
         },
         {
-            "name": "UOBJECT_DISCONNECT",
+            "name": "UObject_Disconnect",
             "summary": "Disconnect matching connections.",
             "params": [
                 {
@@ -649,7 +649,7 @@
             "complexity": "O(n)"
         },
         {
-            "name": "UOBJECT_DISCONNECT_ALL",
+            "name": "UObject_Disconnect_All",
             "summary": "Disconnect all connections involving an object.",
             "params": [
                 {
@@ -680,7 +680,7 @@
             "complexity": "O(n)"
         },
         {
-            "name": "UERROR_LAST",
+            "name": "UError_Last",
             "summary": "Return last error code for current thread.",
             "params": [],
             "returns": {
@@ -704,7 +704,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UERROR_SET",
+            "name": "UError_Set",
             "summary": "Set last error code.",
             "params": [
                 {
@@ -733,7 +733,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UERROR_TEXT",
+            "name": "UError_Text",
             "summary": "Human-readable text for an error code.",
             "params": [
                 {
@@ -763,7 +763,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMEM_STATS",
+            "name": "UMem_Stats",
             "summary": "Return live object/byte counters.",
             "params": [
                 {
@@ -800,7 +800,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UCORE_SET_ALLOC_FAIL",
+            "name": "UCore_Set_Alloc_Fail",
             "summary": "Set allocation-failure injection count.",
             "params": [
                 {
@@ -828,7 +828,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_NEW_INT",
+            "name": "UVariant_New_Int",
             "summary": "Create an int variant.",
             "params": [
                 {
@@ -845,7 +845,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -866,7 +866,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_NEW_FLOAT",
+            "name": "UVariant_New_Float",
             "summary": "Create a float variant.",
             "params": [
                 {
@@ -883,7 +883,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -903,7 +903,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_NEW_BOOL",
+            "name": "UVariant_New_Bool",
             "summary": "Create a bool variant.",
             "params": [
                 {
@@ -920,7 +920,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -940,7 +940,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_NEW_STRING",
+            "name": "UVariant_New_String",
             "summary": "Create a string variant.",
             "params": [
                 {
@@ -959,7 +959,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -979,7 +979,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_TYPE",
+            "name": "UVariant_Type",
             "summary": "Return variant type tag.",
             "params": [
                 {
@@ -1011,7 +1011,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_INT",
+            "name": "UVariant_Int",
             "summary": "Return int value.",
             "params": [
                 {
@@ -1043,7 +1043,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_DELETE",
+            "name": "UVariant_Delete",
             "summary": "Delete a variant.",
             "params": [
                 {
@@ -1074,7 +1074,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UOBJECT_REGISTER",
+            "name": "UObject_Register",
             "summary": "Register an object in the global object list.",
             "params": [
                 {
@@ -1102,7 +1102,7 @@
             ]
         },
         {
-            "name": "UOBJECT_UNREGISTER",
+            "name": "UObject_Unregister",
             "summary": "Unregister an object from the global object list.",
             "params": [
                 {
@@ -1130,7 +1130,7 @@
             ]
         },
         {
-            "name": "UAPPLICATION_NEW",
+            "name": "UApplication_New",
             "summary": "Create an application.",
             "params": [],
             "returns": {
@@ -1140,7 +1140,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "any",
@@ -1164,7 +1164,7 @@
             ]
         },
         {
-            "name": "UAPPLICATION_DELETE",
+            "name": "UApplication_Delete",
             "summary": "Delete an application.",
             "params": [
                 {
@@ -1192,7 +1192,7 @@
             ]
         },
         {
-            "name": "UAPPLICATION_EXEC",
+            "name": "UApplication_Exec",
             "summary": "Run the event loop.",
             "params": [
                 {
@@ -1220,7 +1220,7 @@
             ]
         },
         {
-            "name": "UAPPLICATION_QUIT",
+            "name": "UApplication_Quit",
             "summary": "Request application termination.",
             "params": [
                 {
@@ -1248,7 +1248,7 @@
             ]
         },
         {
-            "name": "UAPPLICATION_PROCESS_EVENTS",
+            "name": "UApplication_Process_Events",
             "summary": "Process pending events.",
             "params": [
                 {
@@ -1280,7 +1280,7 @@
             ]
         },
         {
-            "name": "UOBJECT_EMIT_QUEUED",
+            "name": "UObject_Emit_Queued",
             "summary": "UOBJECT_EMIT_QUEUED",
             "params": [
                 {
@@ -1331,7 +1331,7 @@
             ]
         },
         {
-            "name": "UOBJECT_PROCESS_QUEUED",
+            "name": "UObject_Process_Queued",
             "summary": "UOBJECT_PROCESS_QUEUED",
             "params": [],
             "returns": {
@@ -1353,7 +1353,7 @@
             ]
         },
         {
-            "name": "UOBJECT_ABI_VERSION",
+            "name": "UObject_Abi_Version",
             "summary": "UOBJECT_ABI_VERSION",
             "params": [],
             "returns": {
@@ -1376,7 +1376,7 @@
             ]
         },
         {
-            "name": "UOBJECT_HAS_CAPABILITY",
+            "name": "UObject_Has_Capability",
             "summary": "UOBJECT_HAS_CAPABILITY",
             "params": [
                 {
@@ -1405,7 +1405,7 @@
             ]
         },
         {
-            "name": "UOBJECT_PROPERTY_GET",
+            "name": "UObject_Property_Get",
             "summary": "Get an object property value.",
             "params": [
                 {
@@ -1430,7 +1430,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -1450,7 +1450,7 @@
             "complexity": "O(n) in the property count."
         },
         {
-            "name": "UOBJECT_PROPERTY_SET",
+            "name": "UObject_Property_Set",
             "summary": "Set an object property value.",
             "params": [
                 {
@@ -1480,7 +1480,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -1500,7 +1500,7 @@
             "complexity": "O(n) in the property count."
         },
         {
-            "name": "UOBJECT_PROPERTY_NAMES",
+            "name": "UObject_Property_Names",
             "summary": "Return the object's property names.",
             "params": [
                 {
@@ -1532,7 +1532,7 @@
             "complexity": "O(n) in the property count."
         },
         {
-            "name": "USTRING_APPEND",
+            "name": "UString_Append",
             "summary": "Append UTF-8 bytes to a string.",
             "params": [
                 {
@@ -1555,7 +1555,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -1575,7 +1575,7 @@
             "complexity": "O(n) in the appended byte count."
         },
         {
-            "name": "USTRING_COMPARE",
+            "name": "UString_Compare",
             "summary": "Compare two strings byte by byte.",
             "params": [
                 {
@@ -1611,7 +1611,7 @@
             "complexity": "O(min(n1, n2))."
         },
         {
-            "name": "USTRING_TO_UTF8",
+            "name": "UString_To_Utf8",
             "summary": "Return string bytes as a varying character string.",
             "params": [
                 {
@@ -1642,7 +1642,7 @@
             "complexity": "O(n)."
         },
         {
-            "name": "UVARIANT_NEW_POINTER",
+            "name": "UVariant_New_Pointer",
             "summary": "Create a pointer variant.",
             "params": [
                 {
@@ -1659,7 +1659,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -1679,7 +1679,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVARIANT_STRING",
+            "name": "UVariant_String",
             "summary": "Return string value from a variant.",
             "params": [
                 {
@@ -1711,7 +1711,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTIMER_NEW",
+            "name": "UTimer_New",
             "summary": "Create a timer.",
             "params": [
                 {
@@ -1733,7 +1733,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -1753,7 +1753,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTIMER_DELETE",
+            "name": "UTimer_Delete",
             "summary": "Delete a timer.",
             "params": [
                 {
@@ -1782,7 +1782,7 @@
             ]
         },
         {
-            "name": "UTIMER_START",
+            "name": "UTimer_Start",
             "summary": "Start a timer.",
             "params": [
                 {
@@ -1812,7 +1812,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTIMER_STOP",
+            "name": "UTimer_Stop",
             "summary": "Stop a timer.",
             "params": [
                 {
@@ -1842,7 +1842,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTIMER_ACTIVE",
+            "name": "UTimer_Active",
             "summary": "Check whether a timer is active.",
             "params": [
                 {
@@ -1872,7 +1872,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTIMER_SET_INTERVAL",
+            "name": "UTimer_Set_Interval",
             "summary": "Set the timer interval.",
             "params": [
                 {
@@ -1907,7 +1907,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTIMER_SET_SINGLE_SHOT",
+            "name": "UTimer_Set_Single_Shot",
             "summary": "Set the timer single-shot flag.",
             "params": [
                 {
@@ -1941,7 +1941,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMAP_NEW",
+            "name": "UMap_New",
             "summary": "Create an empty ordered string-to-string map.",
             "params": [],
             "returns": {
@@ -1952,7 +1952,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -1972,7 +1972,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMAP_DELETE",
+            "name": "UMap_Delete",
             "summary": "Delete a map and all its entries.",
             "params": [
                 {
@@ -2001,7 +2001,7 @@
             ]
         },
         {
-            "name": "UMAP_SET",
+            "name": "UMap_Set",
             "summary": "Set a key-value pair in the map.",
             "params": [
                 {
@@ -2032,7 +2032,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -2052,7 +2052,7 @@
             "complexity": "O(n) in entry count."
         },
         {
-            "name": "UMAP_GET",
+            "name": "UMap_Get",
             "summary": "Get the value for a key.",
             "params": [
                 {
@@ -2092,7 +2092,7 @@
             "complexity": "O(n) in entry count."
         },
         {
-            "name": "UMAP_REMOVE",
+            "name": "UMap_Remove",
             "summary": "Remove a key-value pair by key.",
             "params": [
                 {
@@ -2116,7 +2116,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_INVALID_ARGUMENT",
+                    "code": "UErr_Invalid_Argument",
                     "description": "Key not found."
                 }
             ],
@@ -2136,7 +2136,7 @@
             "complexity": "O(n) in entry count."
         },
         {
-            "name": "UMAP_CLEAR",
+            "name": "UMap_Clear",
             "summary": "Remove all entries from the map.",
             "params": [
                 {
@@ -2165,7 +2165,7 @@
             ]
         },
         {
-            "name": "UMAP_COUNT",
+            "name": "UMap_Count",
             "summary": "Return the number of entries.",
             "params": [
                 {
@@ -2196,7 +2196,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULIST_NEW",
+            "name": "UList_New",
             "summary": "Create an empty ordered list.",
             "params": [],
             "returns": {
@@ -2207,7 +2207,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -2227,7 +2227,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULIST_DELETE",
+            "name": "UList_Delete",
             "summary": "Delete a list and all its nodes.",
             "params": [
                 {
@@ -2256,7 +2256,7 @@
             ]
         },
         {
-            "name": "ULIST_COUNT",
+            "name": "UList_Count",
             "summary": "Return the number of items in the list.",
             "params": [
                 {
@@ -2287,7 +2287,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULIST_AT",
+            "name": "UList_At",
             "summary": "Return the item at a zero-based index.",
             "params": [
                 {
@@ -2325,7 +2325,7 @@
             "complexity": "O(n) in index."
         },
         {
-            "name": "ULIST_APPEND",
+            "name": "UList_Append",
             "summary": "Append an item to the end of the list.",
             "params": [
                 {
@@ -2349,7 +2349,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -2369,7 +2369,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULIST_REMOVE",
+            "name": "UList_Remove",
             "summary": "Remove the item at a zero-based index.",
             "params": [
                 {
@@ -2391,7 +2391,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_INVALID_ARGUMENT",
+                    "code": "UErr_Invalid_Argument",
                     "description": "Index out of bounds or list is NULL()."
                 }
             ],
@@ -2411,7 +2411,7 @@
             "complexity": "O(n) in index."
         },
         {
-            "name": "ULIST_CLEAR",
+            "name": "UList_Clear",
             "summary": "Remove all items from the list.",
             "params": [
                 {
@@ -2440,7 +2440,7 @@
             ]
         },
         {
-            "name": "UVECTOR_NEW",
+            "name": "UVector_New",
             "summary": "Create an empty growable vector.",
             "params": [],
             "returns": {
@@ -2451,7 +2451,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -2471,7 +2471,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVECTOR_DELETE",
+            "name": "UVector_Delete",
             "summary": "Delete a vector and its data array.",
             "params": [
                 {
@@ -2500,7 +2500,7 @@
             ]
         },
         {
-            "name": "UVECTOR_COUNT",
+            "name": "UVector_Count",
             "summary": "Return the number of items in the vector.",
             "params": [
                 {
@@ -2531,7 +2531,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVECTOR_AT",
+            "name": "UVector_At",
             "summary": "Return the item at a zero-based index.",
             "params": [
                 {
@@ -2569,7 +2569,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UVECTOR_APPEND",
+            "name": "UVector_Append",
             "summary": "Append an item to the end of the vector.",
             "params": [
                 {
@@ -2593,7 +2593,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -2613,7 +2613,7 @@
             "complexity": "Amortized O(1)"
         },
         {
-            "name": "UVECTOR_REMOVE",
+            "name": "UVector_Remove",
             "summary": "Remove the item at a zero-based index.",
             "params": [
                 {
@@ -2635,7 +2635,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_INVALID_ARGUMENT",
+                    "code": "UErr_Invalid_Argument",
                     "description": "Index out of bounds or vector is NULL()."
                 }
             ],
@@ -2655,7 +2655,7 @@
             "complexity": "O(n) in count minus index."
         },
         {
-            "name": "UVECTOR_CLEAR",
+            "name": "UVector_Clear",
             "summary": "Remove all items from the vector.",
             "params": [
                 {
@@ -2684,7 +2684,7 @@
             ]
         },
         {
-            "name": "UVECTOR_RESERVE",
+            "name": "UVector_Reserve",
             "summary": "Ensure the vector can hold at least a given number of items.",
             "params": [
                 {
@@ -2706,7 +2706,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -2726,7 +2726,7 @@
             "complexity": "O(n) in count."
         },
         {
-            "name": "UVECTOR_CAPACITY",
+            "name": "UVector_Capacity",
             "summary": "Return the current capacity of the vector.",
             "params": [
                 {
@@ -2781,8 +2781,8 @@
             "name": "objectName",
             "owner": "UObject",
             "type": "string",
-            "getter": "UOBJECT_OBJECT_NAME",
-            "setter": "UOBJECT_SET_OBJECT_NAME",
+            "getter": "UObject_Object_Name",
+            "setter": "UObject_Set_Object_Name",
             "notify": null,
             "default": "",
             "readOnly": false,
@@ -2792,31 +2792,31 @@
     ],
     "constants": [
         {
-            "name": "UERR_NONE",
+            "name": "UErr_None",
             "type": "int32",
             "value": 0,
             "description": "No error."
         },
         {
-            "name": "UERR_OUT_OF_MEMORY",
+            "name": "UErr_Out_Of_Memory",
             "type": "int32",
             "value": -1,
             "description": "Allocation failed."
         },
         {
-            "name": "UERR_INVALID_ARGUMENT",
+            "name": "UErr_Invalid_Argument",
             "type": "int32",
             "value": -3,
             "description": "Invalid handle or argument."
         },
         {
-            "name": "UERR_NO_SLOT",
+            "name": "UErr_No_Slot",
             "type": "int32",
             "value": -4,
             "description": "Slot pool exhausted."
         },
         {
-            "name": "UABI_VERSION",
+            "name": "UAbi_Version",
             "type": "int32",
             "value": 2,
             "description": "Ut ABI version."

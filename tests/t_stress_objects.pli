@@ -18,20 +18,20 @@ T_STRESS_OBJECTS: procedure options(MAIN);
   on error begin; put skip list('FAIL t_stress_objects'); stop; end;
 
   CB = HND;
-  call UMEM_STATS(addr(BEFORE_O), addr(BEFORE_B));
+  call UMem_Stats(addr(BEFORE_O), addr(BEFORE_B));
   START = PAL_NOW_MS();
   do I = 1 to 1000;
-    H = UOBJECT_NEW(null());
+    H = UObject_New(null());
     if H = null() then do; put skip list('FAIL alloc'); stop; end;
-    C = UOBJECT_NEW(H);
-    if UOBJECT_CONNECT(H, UOBJECT_SIG_DESTROYED, C, CB) ^= 0 then do;
+    C = UObject_New(H);
+    if UObject_Connect(H, UObject_Sig_Destroyed, C, CB) ^= 0 then do;
       put skip list('FAIL connect'); stop;
     end;
-    call UOBJECT_EMIT(H, UOBJECT_SIG_DESTROYED, null());
-    call UOBJECT_DELETE(H);
+    call UObject_Emit(H, UObject_Sig_Destroyed, null());
+    call UObject_Delete(H);
   end;
 
-  call UMEM_STATS(addr(AFTER_O), addr(AFTER_B));
+  call UMem_Stats(addr(AFTER_O), addr(AFTER_B));
   ELAPSED = PAL_NOW_MS() - START;
   if ELAPSED > 5000 then do; put skip list('FAIL t_stress_objects: elapsed', ELAPSED); stop; end;
   if AFTER_O ^= BEFORE_O | AFTER_B ^= BEFORE_B then do;

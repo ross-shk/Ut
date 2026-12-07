@@ -22,8 +22,8 @@ T_FUZZ_XML: procedure options(MAIN);
 
   do I = 1 to 100;
     do J = 1 to 6;
-      D = UXMLDOCUMENT_PARSE(INPUTS(J));
-      if D ^= null() then call UXMLDOCUMENT_DELETE(D);
+      D = UXmlDocument_Parse(INPUTS(J));
+      if D ^= null() then call UXmlDocument_Delete(D);
     end;
   end;
 

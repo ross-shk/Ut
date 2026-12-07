@@ -16,38 +16,38 @@ T_UTGUI_BASIC: procedure options(MAIN);
     stop;
   end;
 
-  if UCOLOR_RED(UCOLOR_RGB(10,20,30)) ^= 10 then do; put skip list('FAIL color red'); stop; end;
-  if UCOLOR_GREEN(UCOLOR_RGB(10,20,30)) ^= 20 then do; put skip list('FAIL color green'); stop; end;
-  if UCOLOR_BLUE(UCOLOR_RGB(10,20,30)) ^= 30 then do; put skip list('FAIL color blue'); stop; end;
+  if UColor_Red(UColor_Rgb(10,20,30)) ^= 10 then do; put skip list('FAIL color red'); stop; end;
+  if UColor_Green(UColor_Rgb(10,20,30)) ^= 20 then do; put skip list('FAIL color green'); stop; end;
+  if UColor_Blue(UColor_Rgb(10,20,30)) ^= 30 then do; put skip list('FAIL color blue'); stop; end;
 
-  F = UFONT_NEW('Sans', 12);
+  F = UFont_New('Sans', 12);
   if F = null() then do; put skip list('FAIL font'); stop; end;
-  if UFONT_POINT_SIZE(F) ^= 12 then do; put skip list('FAIL fontsize'); stop; end;
-  call UFONT_DELETE(F);
+  if UFont_Point_Size(F) ^= 12 then do; put skip list('FAIL fontsize'); stop; end;
+  call UFont_Delete(F);
 
-  IM = UIMAGE_NEW(4, 3);
+  IM = UImage_New(4, 3);
   if IM = null() then do; put skip list('FAIL image'); stop; end;
-  if UIMAGE_WIDTH(IM) ^= 4 | UIMAGE_HEIGHT(IM) ^= 3 then do; put skip list('FAIL dims'); stop; end;
-  call UIMAGE_FILL(IM, UCOLOR_RGB(1,2,3));
-  BITS = UIMAGE_BITS(IM);
+  if UImage_Width(IM) ^= 4 | UImage_Height(IM) ^= 3 then do; put skip list('FAIL dims'); stop; end;
+  call UImage_Fill(IM, UColor_Rgb(1,2,3));
+  BITS = UImage_Bits(IM);
   if BITS = null() then do; put skip list('FAIL bits'); stop; end;
 
-  PEN = UPEN_NEW(UCOLOR_RGB(4,5,6), 2);
-  BRUSH = UBRUSH_NEW(UCOLOR_RGB(7,8,9));
-  P = UPAINTER_BEGIN(IM);
+  PEN = UPen_New(UColor_Rgb(4,5,6), 2);
+  BRUSH = UBrush_New(UColor_Rgb(7,8,9));
+  P = UPainter_Begin(IM);
   if P = null() then do; put skip list('FAIL painter'); stop; end;
-  call UPAINTER_SET_PEN(P, PEN);
-  call UPAINTER_SET_BRUSH(P, BRUSH);
-  call UPAINTER_FILL_RECT(P, 0, 0, 2, 2);
-  call UPAINTER_DRAW_LINE(P, 0, 0, 3, 2);
-  call UPAINTER_DRAW_TEXT(P, 'Hi', 0, 0);
-  call UPAINTER_END(P);
-  call UPEN_DELETE(PEN);
-  call UBRUSH_DELETE(BRUSH);
-  call UIMAGE_DELETE(IM);
+  call UPainter_Set_Pen(P, PEN);
+  call UPainter_Set_Brush(P, BRUSH);
+  call UPainter_Fill_Rect(P, 0, 0, 2, 2);
+  call UPainter_Draw_Line(P, 0, 0, 3, 2);
+  call UPainter_Draw_Text(P, 'Hi', 0, 0);
+  call UPainter_End(P);
+  call UPen_Delete(PEN);
+  call UBrush_Delete(BRUSH);
+  call UImage_Delete(IM);
 
-  if UTEXT_WIDTH('abcd', 8) ^= 32 then do; put skip list('FAIL textwidth'); stop; end;
-  if UTEXT_HEIGHT('abcd', 8) ^= 8 then do; put skip list('FAIL textheight'); stop; end;
+  if UText_Width('abcd', 8) ^= 32 then do; put skip list('FAIL textwidth'); stop; end;
+  if UText_Height('abcd', 8) ^= 8 then do; put skip list('FAIL textheight'); stop; end;
 
   put skip list('PASS t_utgui_basic');
 end T_UTGUI_BASIC;

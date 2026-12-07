@@ -1,71 +1,71 @@
 /* utwidgets/uwidget.pli — Base widget, push button, and label. */
-UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HIDE,
-    UWIDGET_IS_VISIBLE, UWIDGET_SET_GEOMETRY, UWIDGET_X, UWIDGET_Y, UWIDGET_WIDTH,
-    UWIDGET_HEIGHT, UWIDGET_PARENT, UWIDGET_UPDATE, UPUSHBUTTON_NEW,
-    UPUSHBUTTON_SET_TEXT, UPUSHBUTTON_TEXT, UPUSHBUTTON_CLICK, ULABEL_NEW,
-    ULABEL_SET_TEXT, ULABEL_TEXT, UBOXLAYOUT_NEW, UGRIDLAYOUT_NEW,
-    UFORMLAYOUT_NEW, ULAYOUT_DELETE, ULAYOUT_ADD_WIDGET, UGRIDLAYOUT_ADD_WIDGET,
-    ULAYOUT_ADD_LAYOUT,
-    ULAYOUT_SET_CONTENTS_MARGINS, ULAYOUT_SET_SPACING, ULAYOUT_ACTIVATE,
-    ULAYOUT_SIZE_HINT, ULAYOUT_MINIMUM_SIZE,
-    UACTION_NEW, UACTION_NEW_WITH_PARENT, UACTION_DELETE, UACTION_TEXT,
-    UACTION_SET_TEXT, UACTION_SET_CHECKABLE, UACTION_IS_CHECKABLE,
-    UACTION_SET_CHECKED, UACTION_IS_CHECKED, UACTION_SET_ENABLED,
-    UACTION_IS_ENABLED, UACTION_TRIGGER,
-    UMENU_NEW, UMENU_NEW_WITH_PARENT, UMENU_DELETE, UMENU_TITLE, UMENU_SET_TITLE,
-    UMENU_ADD_ACTION, UMENU_ADD_MENU, UMENU_ADD_SEPARATOR, UMENU_ACTION_COUNT,
-    UMENU_ACTION_AT, UMENU_CLEAR,
-    UMENUBAR_NEW, UMENUBAR_DELETE, UMENUBAR_ADD_MENU, UMENUBAR_MENU_COUNT,
-    UMENUBAR_MENU_AT, UMENUBAR_SET_NATIVE, UMENUBAR_IS_NATIVE,
-    UTOOLBAR_NEW, UTOOLBAR_NEW_WITH_PARENT, UTOOLBAR_DELETE, UTOOLBAR_TITLE,
-    UTOOLBAR_SET_TITLE, UTOOLBAR_ADD_ACTION, UTOOLBAR_ADD_WIDGET,
-    UTOOLBAR_ACTION_COUNT,
-    USTATUSBAR_NEW, USTATUSBAR_DELETE, USTATUSBAR_SHOW_MESSAGE,
-    USTATUSBAR_CURRENT_MESSAGE, USTATUSBAR_CLEAR_MESSAGE,
-    UMAINWINDOW_NEW, UMAINWINDOW_DELETE, UMAINWINDOW_SET_CENTRAL_WIDGET,
-    UMAINWINDOW_CENTRAL_WIDGET, UMAINWINDOW_MENU_BAR, UMAINWINDOW_STATUS_BAR,
-    UMAINWINDOW_ADD_TOOL_BAR,     UMAINWINDOW_SET_WINDOW_TITLE,
-    UMAINWINDOW_WINDOW_TITLE, UMAINWINDOW_SHOW,
-    UCHECKBOX_NEW, UCHECKBOX_SET_TEXT, UCHECKBOX_TEXT,
-    UCHECKBOX_SET_CHECKED, UCHECKBOX_IS_CHECKED,
-    URADIOBUTTON_NEW, URADIOBUTTON_SET_TEXT, URADIOBUTTON_TEXT, URADIOBUTTON_SET_CHECKED, URADIOBUTTON_IS_CHECKED,
-    ULINEEDIT_NEW, ULINEEDIT_SET_TEXT, ULINEEDIT_TEXT, ULINEEDIT_SET_READ_ONLY, ULINEEDIT_IS_READ_ONLY,
-    UTEXTEDIT_NEW, UTEXTEDIT_SET_TEXT, UTEXTEDIT_TEXT, UTEXTEDIT_APPEND,
-    UCOMBOBOX_NEW, UCOMBOBOX_SET_TEXT, UCOMBOBOX_TEXT, UCOMBOBOX_ADD_ITEM,
-    UCOMBOBOX_CURRENT_INDEX, UCOMBOBOX_SET_CURRENT_INDEX,
-    USPINBOX_NEW, USPINBOX_SET_VALUE, USPINBOX_VALUE, USPINBOX_SET_RANGE,
-    USLIDER_NEW, USLIDER_SET_VALUE, USLIDER_VALUE, USLIDER_SET_RANGE,
-    UPROGRESSBAR_NEW, UPROGRESSBAR_SET_VALUE, UPROGRESSBAR_VALUE, UPROGRESSBAR_SET_RANGE,
-    UFRAME_NEW, UFRAME_SET_TEXT, UFRAME_TEXT, UFRAME_SET_LINE_WIDTH, UFRAME_LINE_WIDTH,
-    UGROUPBOX_NEW, UGROUPBOX_SET_TEXT, UGROUPBOX_TEXT, UGROUPBOX_SET_FLAT, UGROUPBOX_IS_FLAT,
-    UTABWIDGET_NEW, UTABWIDGET_ADD_TAB, UTABWIDGET_COUNT, UTABWIDGET_CURRENT_INDEX,
-    UTABWIDGET_SET_CURRENT_INDEX, UTABWIDGET_TAB_TEXT, UTABWIDGET_SET_TAB_TEXT,
-    USPLITTER_NEW, USPLITTER_ADD_WIDGET, USPLITTER_COUNT, USPLITTER_SET_ORIENTATION, USPLITTER_ORIENTATION,
-    USCROLLAREA_NEW, USCROLLAREA_SET_WIDGET, USCROLLAREA_WIDGET, USCROLLAREA_SET_WIDGET_RESIZABLE, USCROLLAREA_WIDGET_RESIZABLE,
-    UDIALOG_NEW, UDIALOG_EXEC, UDIALOG_ACCEPT, UDIALOG_REJECT, UDIALOG_RESULT,
-    UMESSAGEBOX_NEW, UMESSAGEBOX_SET_TEXT, UMESSAGEBOX_TEXT, UMESSAGEBOX_SET_INFORMATIVE_TEXT,
-    UMESSAGEBOX_INFORMATIVE_TEXT, UMESSAGEBOX_SET_STANDARD_BUTTONS, UMESSAGEBOX_STANDARD_BUTTONS,
-    UMESSAGEBOX_EXEC, UMESSAGEBOX_RESULT, UMESSAGEBOX_QUESTION, UMESSAGEBOX_INFORMATION,
-    UMESSAGEBOX_WARNING, UMESSAGEBOX_CRITICAL,
-    UFILEDIALOG_NEW, UFILEDIALOG_GET_OPEN_FILE_NAME, UFILEDIALOG_GET_SAVE_FILE_NAME,
-    UFILEDIALOG_EXEC, UFILEDIALOG_SELECTED_FILES);
+UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hide,
+    UWidget_Is_Visible, UWidget_Set_Geometry, UWidget_X, UWidget_Y, UWidget_Width,
+    UWidget_Height, UWidget_Parent, UWidget_Update, UPushButton_New,
+    UPushButton_Set_Text, UPushButton_Text, UPushButton_Click, ULabel_New,
+    ULabel_Set_Text, ULabel_Text, UBoxlayout_New, UGridlayout_New,
+    UFormlayout_New, ULayout_Delete, ULayout_Add_Widget, UGridlayout_Add_Widget,
+    ULayout_Add_Layout,
+    ULayout_Set_Contents_Margins, ULayout_Set_Spacing, ULayout_Activate,
+    ULayout_Size_Hint, ULayout_Minimum_Size,
+    UAction_New, UAction_New_With_Parent, UAction_Delete, UAction_Text,
+    UAction_Set_Text, UAction_Set_Checkable, UAction_Is_Checkable,
+    UAction_Set_Checked, UAction_Is_Checked, UAction_Set_Enabled,
+    UAction_Is_Enabled, UAction_Trigger,
+    UMenu_New, UMenu_New_With_Parent, UMenu_Delete, UMenu_Title, UMenu_Set_Title,
+    UMenu_Add_Action, UMenu_Add_Menu, UMenu_Add_Separator, UMenu_Action_Count,
+    UMenu_Action_At, UMenu_Clear,
+    UMenuBar_New, UMenuBar_Delete, UMenuBar_Add_Menu, UMenuBar_Menu_Count,
+    UMenuBar_Menu_At, UMenuBar_Set_Native, UMenuBar_Is_Native,
+    UToolBar_New, UToolBar_New_With_Parent, UToolBar_Delete, UToolBar_Title,
+    UToolBar_Set_Title, UToolBar_Add_Action, UToolBar_Add_Widget,
+    UToolBar_Action_Count,
+    UStatusBar_New, UStatusBar_Delete, UStatusBar_Show_Message,
+    UStatusBar_Current_Message, UStatusBar_Clear_Message,
+    UMainWindow_New, UMainWindow_Delete, UMainWindow_Set_Central_Widget,
+    UMainWindow_Central_Widget, UMainWindow_Menu_Bar, UMainWindow_Status_Bar,
+    UMainWindow_Add_Tool_Bar,     UMainWindow_Set_Window_Title,
+    UMainWindow_Window_Title, UMainWindow_Show,
+    UCheckbox_New, UCheckbox_Set_Text, UCheckbox_Text,
+    UCheckbox_Set_Checked, UCheckbox_Is_Checked,
+    URadioButton_New, URadioButton_Set_Text, URadioButton_Text, URadioButton_Set_Checked, URadioButton_Is_Checked,
+    ULineEdit_New, ULineEdit_Set_Text, ULineEdit_Text, ULineEdit_Set_Read_Only, ULineEdit_Is_Read_Only,
+    UTextEdit_New, UTextEdit_Set_Text, UTextEdit_Text, UTextEdit_Append,
+    UComboBox_New, UComboBox_Set_Text, UComboBox_Text, UComboBox_Add_Item,
+    UComboBox_Current_Index, UComboBox_Set_Current_Index,
+    USpinBox_New, USpinBox_Set_Value, USpinBox_Value, USpinBox_Set_Range,
+    USlider_New, USlider_Set_Value, USlider_Value, USlider_Set_Range,
+    UProgressBar_New, UProgressBar_Set_Value, UProgressBar_Value, UProgressBar_Set_Range,
+    UFrame_New, UFrame_Set_Text, UFrame_Text, UFrame_Set_Line_Width, UFrame_Line_Width,
+    UGroupBox_New, UGroupBox_Set_Text, UGroupBox_Text, UGroupBox_Set_Flat, UGroupBox_Is_Flat,
+    UTabWidget_New, UTabWidget_Add_Tab, UTabWidget_Count, UTabWidget_Current_Index,
+    UTabWidget_Set_Current_Index, UTabWidget_Tab_Text, UTabWidget_Set_Tab_Text,
+    USplitter_New, USplitter_Add_Widget, USplitter_Count, USplitter_Set_Orientation, USplitter_Orientation,
+    UScrollArea_New, UScrollArea_Set_Widget, UScrollArea_Widget, UScrollArea_Set_Widget_Resizable, UScrollArea_Widget_Resizable,
+    UDialog_New, UDialog_Exec, UDialog_Accept, UDialog_Reject, UDialog_Result,
+    UMessageBox_New, UMessageBox_Set_Text, UMessageBox_Text, UMessageBox_Set_Informative_Text,
+    UMessageBox_Informative_Text, UMessageBox_Set_Standard_Buttons, UMessageBox_Standard_Buttons,
+    UMessageBox_Exec, UMessageBox_Result, UMessageBox_Question, UMessageBox_Information,
+    UMessageBox_Warning, UMessageBox_Critical,
+    UFileDialog_New, UFileDialog_Get_Open_File_Name, UFileDialog_Get_Save_File_Name,
+    UFileDialog_Exec, UFileDialog_Selected_Files);
 
   %xinclude gen_utwidgets_ids;
 
   dcl MW_REG_HEAD pointer static;
 
-  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
-  dcl UOBJECT_DELETE entry(pointer) external;
-  dcl UOBJECT_TAG entry(pointer) returns(fixed bin(31)) external;
-  dcl UOBJECT_CONNECT entry(pointer, fixed bin(31), pointer,
+  dcl UObject_New entry(pointer) returns(pointer) external;
+  dcl UObject_Delete entry(pointer) external;
+  dcl UObject_Tag entry(pointer) returns(fixed bin(31)) external;
+  dcl UObject_Connect entry(pointer, fixed bin(31), pointer,
       entry(pointer, pointer, pointer) variable) returns(fixed bin(31)) external;
-  dcl UOBJECT_DISCONNECT entry(pointer, fixed bin(31), pointer) returns(fixed bin(31)) external;
-  dcl UOBJECT_DISCONNECT_ALL entry(pointer) external;
-  dcl UOBJECT_EMIT entry(pointer, fixed bin(31), pointer) external;
-  dcl UOBJECT_PARENT entry(pointer) returns(pointer) external;
-  dcl UOBJECT_SET_PARENT entry(pointer, pointer) returns(fixed bin(31)) external;
-  dcl UOBJECT_REGISTER entry(pointer) external;
-  dcl UOBJECT_UNREGISTER entry(pointer) external;
+  dcl UObject_Disconnect entry(pointer, fixed bin(31), pointer) returns(fixed bin(31)) external;
+  dcl UObject_Disconnect_All entry(pointer) external;
+  dcl UObject_Emit entry(pointer, fixed bin(31), pointer) external;
+  dcl UObject_Parent entry(pointer) returns(pointer) external;
+  dcl UObject_Set_Parent entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UObject_Register entry(pointer) external;
+  dcl UObject_Unregister entry(pointer) external;
   dcl UAPPLICATION_SET_PAINT_HANDLER entry(entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -79,20 +79,20 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
   dcl PAL_HIDE_WINDOW entry(pointer) external;
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
   dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), pointer) external;
-  dcl UIMAGE_NEW entry(fixed bin(31), fixed bin(31)) returns(pointer) external;
-  dcl UIMAGE_DELETE entry(pointer) external;
-  dcl UIMAGE_BITS entry(pointer) returns(pointer) external;
-  dcl UIMAGE_STRIDE entry(pointer) returns(fixed bin(31)) external;
-  dcl UPAINTER_BEGIN entry(pointer) returns(pointer) external;
-  dcl UPAINTER_END entry(pointer) external;
-  dcl UPAINTER_TRANSLATE entry(pointer, fixed bin(31), fixed bin(31)) external;
-  dcl UPAINTER_FILL_RECT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl UPAINTER_DRAW_TEXT entry(pointer, char(*) varying, fixed bin(31), fixed bin(31)) external;
-  dcl UCOLOR_RGB entry(fixed bin(31), fixed bin(31), fixed bin(31)) returns(fixed bin(31)) external;
-  dcl UBRUSH_NEW entry(fixed bin(31)) returns(pointer) external;
-  dcl UBRUSH_DELETE entry(pointer) external;
-  dcl UBRUSH_SET_COLOR entry(pointer, fixed bin(31)) external;
-  dcl UPAINTER_SET_BRUSH entry(pointer, pointer) external;
+  dcl UImage_New entry(fixed bin(31), fixed bin(31)) returns(pointer) external;
+  dcl UImage_Delete entry(pointer) external;
+  dcl UImage_Bits entry(pointer) returns(pointer) external;
+  dcl UImage_Stride entry(pointer) returns(fixed bin(31)) external;
+  dcl UPainter_Begin entry(pointer) returns(pointer) external;
+  dcl UPainter_End entry(pointer) external;
+  dcl UPainter_Translate entry(pointer, fixed bin(31), fixed bin(31)) external;
+  dcl UPainter_Fill_Rect entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  dcl UPainter_Draw_Text entry(pointer, char(*) varying, fixed bin(31), fixed bin(31)) external;
+  dcl UColor_Rgb entry(fixed bin(31), fixed bin(31), fixed bin(31)) returns(fixed bin(31)) external;
+  dcl UBrush_New entry(fixed bin(31)) returns(pointer) external;
+  dcl UBrush_Delete entry(pointer) external;
+  dcl UBrush_Set_Color entry(pointer, fixed bin(31)) external;
+  dcl UPainter_Set_Brush entry(pointer, pointer) external;
   dcl PAINT_REG_HEAD pointer static;
 
   WIDGET_ALLOC: procedure(PARENT, TAGV) returns(pointer);
@@ -163,7 +163,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UW.PALWIN = null();
     UW.DIRTY = 0;
 
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
 
     if PARENT ^= null() then do;
       PP = PARENT;
@@ -231,18 +231,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
 
     if H = null() then return;
-    call UOBJECT_UNREGISTER(H);
+    call UObject_Unregister(H);
     if UW.PALWIN ^= null() then
       call PAL_DESTROY_WINDOW(UW.PALWIN);
     free UW;
   end WIDGET_FREE;
 
-  UWIDGET_NEW: procedure(PARENT) returns(pointer);
+  UWidget_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
-    return(WIDGET_ALLOC(PARENT, UOBJ_TAG_WIDGET));
-  end UWIDGET_NEW;
+    return(WIDGET_ALLOC(PARENT, UObj_Tag_Widget));
+  end UWidget_New;
 
-  UWIDGET_DELETE: procedure(W) recursive;
+  UWidget_Delete: procedure(W) recursive;
     dcl W pointer;
     dcl CH pointer;
     dcl NEXT_CH pointer;
@@ -347,12 +347,12 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 OBJECT pointer;
     allocate UA set(AP);
     UA.OBJECT = W;
-    call UOBJECT_EMIT(W, 1, AP);
+    call UObject_Emit(W, 1, AP);
     free UA;
 
-    call UOBJECT_DISCONNECT_ALL(W);
+    call UObject_Disconnect_All(W);
 
-    if UOBJECT_TAG(W) = UOBJ_TAG_MAINWINDOW then do;
+    if UObject_Tag(W) = UObj_Tag_MainWindow then do;
       PREV = null();
       R = MW_REG_HEAD;
       do while (R ^= null());
@@ -360,11 +360,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
           CURTB = MWREG.FIRST_TOOLBAR;
           do while (CURTB ^= null());
             NEXTTB = UTB.NEXT_TOOLBAR;
-            call UTOOLBAR_DELETE(CURTB);
+            call UToolBar_Delete(CURTB);
             CURTB = NEXTTB;
           end;
-          if MWREG.MENUBAR ^= null() then call UMENUBAR_DELETE(MWREG.MENUBAR);
-          if MWREG.STATUSBAR ^= null() then call USTATUSBAR_DELETE(MWREG.STATUSBAR);
+          if MWREG.MENUBAR ^= null() then call UMenuBar_Delete(MWREG.MENUBAR);
+          if MWREG.STATUSBAR ^= null() then call UStatusBar_Delete(MWREG.STATUSBAR);
           if PREV = null() then MW_REG_HEAD = MWREG.NEXT;
           else MWP.NEXTP = MWREG.NEXT;
           free MWREG;
@@ -378,10 +378,10 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     CH = UW.FIRST_CHILD;
     do while (CH ^= null());
       NEXT_CH = UC.CHILD_NEXT2;
-      if UOBJECT_TAG(CH) >= UOBJ_TAG_WIDGET then
-        call UWIDGET_DELETE(CH);
+      if UObject_Tag(CH) >= UObj_Tag_Widget then
+        call UWidget_Delete(CH);
       else
-        call UOBJECT_DELETE(CH);
+        call UObject_Delete(CH);
       CH = NEXT_CH;
     end;
 
@@ -403,9 +403,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     end;
 
     call WIDGET_FREE(W);
-  end UWIDGET_DELETE;
+  end UWidget_Delete;
 
-  UWIDGET_SHOW: procedure(W);
+  UWidget_Show: procedure(W);
     dcl W pointer;
     dcl 1 UW based(W),
         2 TAG fixed bin(31),
@@ -434,9 +434,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       call PAINT_REGISTER(W, UW.PALWIN);
       call PAL_SHOW_WINDOW(UW.PALWIN);
     end;
-  end UWIDGET_SHOW;
+  end UWidget_Show;
 
-  UWIDGET_HIDE: procedure(W);
+  UWidget_Hide: procedure(W);
     dcl W pointer;
     dcl 1 UW based(W),
         2 TAG fixed bin(31),
@@ -458,9 +458,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UW.VISIBLE = 0;
     if UW.PALWIN ^= null() then
       call PAL_HIDE_WINDOW(UW.PALWIN);
-  end UWIDGET_HIDE;
+  end UWidget_Hide;
 
-  UWIDGET_IS_VISIBLE: procedure(W) returns(fixed bin(31));
+  UWidget_Is_Visible: procedure(W) returns(fixed bin(31));
     dcl W pointer;
     dcl 1 UW based(W),
         2 TAG fixed bin(31),
@@ -472,9 +472,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 VISIBLE fixed bin(31);
     if W = null() then return(0);
     return(UW.VISIBLE);
-  end UWIDGET_IS_VISIBLE;
+  end UWidget_Is_Visible;
 
-  UWIDGET_SET_GEOMETRY: procedure(W, X, Y, WIDTH, HEIGHT);
+  UWidget_Set_Geometry: procedure(W, X, Y, WIDTH, HEIGHT);
     dcl W pointer;
     dcl X fixed bin(31); dcl Y fixed bin(31); dcl WIDTH fixed bin(31); dcl HEIGHT fixed bin(31);
     dcl 1 UW based(W),
@@ -494,56 +494,56 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UW.Y2 = Y;
     UW.WIDTH2 = WIDTH;
     UW.HEIGHT2 = HEIGHT;
-  end UWIDGET_SET_GEOMETRY;
+  end UWidget_Set_Geometry;
 
-  UWIDGET_X: procedure(W) returns(fixed bin(31));
+  UWidget_X: procedure(W) returns(fixed bin(31));
     dcl W pointer;
     dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31);
     if W = null() then return(0);
     return(UW.X2);
-  end UWIDGET_X;
+  end UWidget_X;
 
-  UWIDGET_Y: procedure(W) returns(fixed bin(31));
+  UWidget_Y: procedure(W) returns(fixed bin(31));
     dcl W pointer;
     dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31), 2 Y2 fixed bin(31);
     if W = null() then return(0);
     return(UW.Y2);
-  end UWIDGET_Y;
+  end UWidget_Y;
 
-  UWIDGET_WIDTH: procedure(W) returns(fixed bin(31));
+  UWidget_Width: procedure(W) returns(fixed bin(31));
     dcl W pointer;
     dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31), 2 Y2 fixed bin(31), 2 WIDTH2 fixed bin(31);
     if W = null() then return(0);
     return(UW.WIDTH2);
-  end UWIDGET_WIDTH;
+  end UWidget_Width;
 
-  UWIDGET_HEIGHT: procedure(W) returns(fixed bin(31));
+  UWidget_Height: procedure(W) returns(fixed bin(31));
     dcl W pointer;
     dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer, 2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying, 2 VISIBLE fixed bin(31), 2 X2 fixed bin(31), 2 Y2 fixed bin(31), 2 WIDTH2 fixed bin(31), 2 HEIGHT2 fixed bin(31);
     if W = null() then return(0);
     return(UW.HEIGHT2);
-  end UWIDGET_HEIGHT;
+  end UWidget_Height;
 
-  UWIDGET_PARENT: procedure(W) returns(pointer);
+  UWidget_Parent: procedure(W) returns(pointer);
     dcl W pointer;
     dcl 1 UW based(W), 2 TAG fixed bin(31), 2 PARENT2 pointer;
     if W = null() then return(null());
     return(UW.PARENT2);
-  end UWIDGET_PARENT;
+  end UWidget_Parent;
 
-  UWIDGET_UPDATE: procedure(W);
+  UWidget_Update: procedure(W);
     dcl W pointer;
     if W = null() then return;
-  end UWIDGET_UPDATE;
+  end UWidget_Update;
 
-  UPUSHBUTTON_NEW: procedure(PARENT) returns(pointer);
+  UPushButton_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
-    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_PUSHBUTTON);
+    H = WIDGET_ALLOC(PARENT, UObj_Tag_PushButton);
     return(H);
-  end UPUSHBUTTON_NEW;
+  end UPushButton_New;
 
-  UPUSHBUTTON_SET_TEXT: procedure(B, TEXT) returns(fixed bin(31));
+  UPushButton_Set_Text: procedure(B, TEXT) returns(fixed bin(31));
     dcl B pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(B),
@@ -563,11 +563,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if B = null() then return(-3);
     UW.TEXT2 = TEXT;
-    call UOBJECT_EMIT(B, UPUSHBUTTON_SIG_TEXT_CHANGED, null());
+    call UObject_Emit(B, UPushButton_Sig_Text_Changed, null());
     return(0);
-  end UPUSHBUTTON_SET_TEXT;
+  end UPushButton_Set_Text;
 
-  UPUSHBUTTON_TEXT: procedure(B) returns(char(*) varying);
+  UPushButton_Text: procedure(B) returns(char(*) varying);
     dcl B pointer;
     dcl 1 UW based(B),
         2 TAG fixed bin(31),
@@ -586,9 +586,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if B = null() then return('');
     return(UW.TEXT2);
-  end UPUSHBUTTON_TEXT;
+  end UPushButton_Text;
 
-  UPUSHBUTTON_CLICK: procedure(B);
+  UPushButton_Click: procedure(B);
     dcl B pointer;
     dcl AP pointer;
     dcl 1 UA based(AP),
@@ -596,18 +596,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if B = null() then return;
     allocate UA set(AP);
     UA.CHECKED = 0;
-    call UOBJECT_EMIT(B, UPUSHBUTTON_SIG_CLICKED, AP);
+    call UObject_Emit(B, UPushButton_Sig_Clicked, AP);
     free UA;
-  end UPUSHBUTTON_CLICK;
+  end UPushButton_Click;
 
-  ULABEL_NEW: procedure(PARENT) returns(pointer);
+  ULabel_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
-    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_LABEL);
+    H = WIDGET_ALLOC(PARENT, UObj_Tag_Label);
     return(H);
-  end ULABEL_NEW;
+  end ULabel_New;
 
-  ULABEL_SET_TEXT: procedure(L, TEXT) returns(fixed bin(31));
+  ULabel_Set_Text: procedure(L, TEXT) returns(fixed bin(31));
     dcl L pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(L),
@@ -628,9 +628,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if L = null() then return(-3);
     UW.TEXT2 = TEXT;
     return(0);
-  end ULABEL_SET_TEXT;
+  end ULabel_Set_Text;
 
-  ULABEL_TEXT: procedure(L) returns(char(*) varying);
+  ULabel_Text: procedure(L) returns(char(*) varying);
     dcl L pointer;
     dcl 1 UW based(L),
         2 TAG fixed bin(31),
@@ -649,7 +649,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if L = null() then return('');
     return(UW.TEXT2);
-  end ULABEL_TEXT;
+  end ULabel_Text;
 
 
   WIDGET_SIZE_HINT: procedure(W, WID, HEI);
@@ -674,8 +674,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
 
     if W = null() then do; WID = 0; HEI = 0; return; end;
-    T = UOBJECT_TAG(W);
-    if T = UOBJ_TAG_PUSHBUTTON | T = UOBJ_TAG_LABEL | T = UOBJ_TAG_CHECKBOX then do;
+    T = UObject_Tag(W);
+    if T = UObj_Tag_PushButton | T = UObj_Tag_Label | T = UObj_Tag_Checkbox then do;
       WID = length(UW.TEXT2) * 8 + 16;
       if WID < 40 then WID = 40;
       HEI = 24;
@@ -830,7 +830,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     H = BASEH + UL.MT + UL.MB;
   end LAYOUT_BASE_SIZE;
 
-  UBOXLAYOUT_NEW: procedure(PARENT) returns(pointer);
+  UBoxlayout_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UL based(H),
@@ -848,7 +848,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ACTIVATED fixed bin(31);
 
     allocate UL set(H);
-    UL.TAG = UOBJ_TAG_LAYOUT;
+    UL.TAG = UObj_Tag_Layout;
     UL.KIND = 1;
     if PARENT = null() then
       UL.PARENTW = null();
@@ -864,9 +864,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.SPACING = 0;
     UL.ACTIVATED = 0;
     return(H);
-  end UBOXLAYOUT_NEW;
+  end UBoxlayout_New;
 
-  UGRIDLAYOUT_NEW: procedure(PARENT) returns(pointer);
+  UGridlayout_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UL based(H),
@@ -884,7 +884,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ACTIVATED fixed bin(31);
 
     allocate UL set(H);
-    UL.TAG = UOBJ_TAG_LAYOUT;
+    UL.TAG = UObj_Tag_Layout;
     UL.KIND = 2;
     if PARENT = null() then
       UL.PARENTW = null();
@@ -900,9 +900,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.ORIENT = 0;
     UL.ACTIVATED = 0;
     return(H);
-  end UGRIDLAYOUT_NEW;
+  end UGridlayout_New;
 
-  UFORMLAYOUT_NEW: procedure(PARENT) returns(pointer);
+  UFormlayout_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UL based(H),
@@ -920,7 +920,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ACTIVATED fixed bin(31);
 
     allocate UL set(H);
-    UL.TAG = UOBJ_TAG_LAYOUT;
+    UL.TAG = UObj_Tag_Layout;
     UL.KIND = 3;
     if PARENT = null() then
       UL.PARENTW = null();
@@ -936,9 +936,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.ORIENT = 0;
     UL.ACTIVATED = 0;
     return(H);
-  end UFORMLAYOUT_NEW;
+  end UFormlayout_New;
 
-  ULAYOUT_DELETE: procedure(L) recursive;
+  ULayout_Delete: procedure(L) recursive;
     dcl L pointer;
     dcl 1 UL based(L),
         2 TAG fixed bin(31),
@@ -967,19 +967,19 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 COLSPAN fixed bin(31);
 
     if L = null() then return;
-    call UOBJECT_UNREGISTER(L);
+    call UObject_Unregister(L);
     ITEM = UL.FIRST_ITEM;
     do while (ITEM ^= null());
       NEXT = UI.NEXT2;
       if UI.ITEM_KIND = 1 & UI.CHILD ^= null() then
-        call ULAYOUT_DELETE(UI.CHILD);
+        call ULayout_Delete(UI.CHILD);
       free UI;
       ITEM = NEXT;
     end;
     free UL;
-  end ULAYOUT_DELETE;
+  end ULayout_Delete;
 
-  ULAYOUT_ADD_WIDGET: procedure(L, W, STRETCH);
+  ULayout_Add_Widget: procedure(L, W, STRETCH);
     dcl L pointer;
     dcl W pointer;
     dcl STRETCH fixed bin(31);
@@ -1045,9 +1045,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       UP.NEXT = ITEM;
       UL.LAST_ITEM = ITEM;
     end;
-  end ULAYOUT_ADD_WIDGET;
+  end ULayout_Add_Widget;
 
-  UGRIDLAYOUT_ADD_WIDGET: procedure(L, W, ROW, COL, ROWSPAN, COLSPAN);
+  UGridlayout_Add_Widget: procedure(L, W, ROW, COL, ROWSPAN, COLSPAN);
     dcl L pointer;
     dcl W pointer;
     dcl ROW fixed bin(31);
@@ -1108,9 +1108,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       UP.NEXTV = ITEM;
       UL.LAST_ITEM = ITEM;
     end;
-  end UGRIDLAYOUT_ADD_WIDGET;
+  end UGridlayout_Add_Widget;
 
-  ULAYOUT_ADD_LAYOUT: procedure(L, CHILD, STRETCH);
+  ULayout_Add_Layout: procedure(L, CHILD, STRETCH);
     dcl L pointer;
     dcl CHILD pointer;
     dcl STRETCH fixed bin(31);
@@ -1164,9 +1164,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       UP.NEXT = ITEM;
       UL.LAST_ITEM = ITEM;
     end;
-  end ULAYOUT_ADD_LAYOUT;
+  end ULayout_Add_Layout;
 
-  ULAYOUT_SET_CONTENTS_MARGINS: procedure(L, LEFT, TOP, RIGHT, BOTTOM);
+  ULayout_Set_Contents_Margins: procedure(L, LEFT, TOP, RIGHT, BOTTOM);
     dcl L pointer;
     dcl LEFT fixed bin(31);
     dcl TOP fixed bin(31);
@@ -1190,9 +1190,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.MT = TOP;
     UL.MR = RIGHT;
     UL.MB = BOTTOM;
-  end ULAYOUT_SET_CONTENTS_MARGINS;
+  end ULayout_Set_Contents_Margins;
 
-  ULAYOUT_SET_SPACING: procedure(L, SPACING);
+  ULayout_Set_Spacing: procedure(L, SPACING);
     dcl L pointer;
     dcl SPACING fixed bin(31);
     dcl 1 UL based(L),
@@ -1210,9 +1210,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ACTIVATED fixed bin(31);
     if L = null() then return;
     UL.SPACING2 = SPACING;
-  end ULAYOUT_SET_SPACING;
+  end ULayout_Set_Spacing;
 
-  ULAYOUT_ACTIVATE: procedure(L);
+  ULayout_Activate: procedure(L);
     dcl L pointer;
     dcl 1 UL based(L),
         2 TAG fixed bin(31),
@@ -1298,8 +1298,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     else do;
       OFFX = 0;
       OFFY = 0;
-      AVAILW = UWIDGET_WIDTH(P) - UL.ML - UL.MR;
-      AVAILH = UWIDGET_HEIGHT(P) - UL.MT - UL.MB;
+      AVAILW = UWidget_Width(P) - UL.ML - UL.MR;
+      AVAILH = UWidget_Height(P) - UL.MT - UL.MB;
     end;
     if AVAILW < 0 then AVAILW = 0;
     if AVAILH < 0 then AVAILH = 0;
@@ -1353,7 +1353,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
             ITEMW = IW;
           if ITEMW < IW then ITEMW = IW;
           if UI.ITEM_KIND = 0 & UI.WIDGET ^= null() then
-            call UWIDGET_SET_GEOMETRY(UI.WIDGET, X, OFFY + UL.MT + (AVAILH - IH) / 2, ITEMW, IH);
+            call UWidget_Set_Geometry(UI.WIDGET, X, OFFY + UL.MT + (AVAILH - IH) / 2, ITEMW, IH);
           X = X + ITEMW + UL.SPACING;
           ITEM = UI.NEXT;
         end;
@@ -1373,7 +1373,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
             ITEMH = IH;
           if ITEMH < IH then ITEMH = IH;
           if UI.ITEM_KIND = 0 & UI.WIDGET ^= null() then
-            call UWIDGET_SET_GEOMETRY(UI.WIDGET, OFFX + UL.ML + (AVAILW - IW) / 2, Y, IW, ITEMH);
+            call UWidget_Set_Geometry(UI.WIDGET, OFFX + UL.ML + (AVAILW - IW) / 2, Y, IW, ITEMH);
           Y = Y + ITEMH + UL.SPACING;
           ITEM = UI.NEXT;
         end;
@@ -1452,13 +1452,13 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         end;
         if UI.ROWSPAN > 1 then
           ITEMH = ITEMH + UL.SPACING * (UI.ROWSPAN - 1);
-        call UWIDGET_SET_GEOMETRY(UI.WIDGET, CX(UI.COL + 1), CY(UI.ROW + 1), ITEMW, ITEMH);
+        call UWidget_Set_Geometry(UI.WIDGET, CX(UI.COL + 1), CY(UI.ROW + 1), ITEMW, ITEMH);
       end;
       ITEM = UI.NEXT;
     end;
-  end ULAYOUT_ACTIVATE;
+  end ULayout_Activate;
 
-  ULAYOUT_SIZE_HINT: procedure(L, WIDTH, HEIGHT);
+  ULayout_Size_Hint: procedure(L, WIDTH, HEIGHT);
     dcl L pointer;
     dcl WIDTH fixed bin(31);
     dcl HEIGHT fixed bin(31);
@@ -1467,9 +1467,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     call LAYOUT_BASE_SIZE(L, BASEW, BASEH);
     WIDTH = BASEW;
     HEIGHT = BASEH;
-  end ULAYOUT_SIZE_HINT;
+  end ULayout_Size_Hint;
 
-  ULAYOUT_MINIMUM_SIZE: procedure(L, WIDTH, HEIGHT);
+  ULayout_Minimum_Size: procedure(L, WIDTH, HEIGHT);
     dcl L pointer;
     dcl WIDTH fixed bin(31);
     dcl HEIGHT fixed bin(31);
@@ -1478,11 +1478,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     call LAYOUT_BASE_SIZE(L, BASEW, BASEH);
     WIDTH = BASEW;
     HEIGHT = BASEH;
-  end ULAYOUT_MINIMUM_SIZE;
+  end ULayout_Minimum_Size;
 
   /* Phase 5: actions, menus, toolbars, status bars, main windows. */
 
-  UACTION_NEW: procedure(TEXT) returns(pointer);
+  UAction_New: procedure(TEXT) returns(pointer);
     dcl TEXT char(*) varying;
     dcl H pointer;
     dcl 1 UA based(H),
@@ -1498,7 +1498,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31),
         2 NEXT_ACTION pointer;
     allocate UA set(H);
-    UA.TAG = UOBJ_TAG_ACTION;
+    UA.TAG = UObj_Tag_Action;
     UA.PARENT = null();
     UA.FIRST_CHILD = null();
     UA.CHILD_NEXT = null();
@@ -1509,22 +1509,22 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UA.CHECKED = 0;
     UA.ENABLED = 1;
     UA.NEXT_ACTION = null();
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UACTION_NEW;
+  end UAction_New;
 
-  UACTION_NEW_WITH_PARENT: procedure(PARENT, TEXT) returns(pointer);
+  UAction_New_With_Parent: procedure(PARENT, TEXT) returns(pointer);
     dcl PARENT pointer;
     dcl TEXT char(*) varying;
     dcl H pointer;
     dcl 1 UAA based(H), 2 TAG fixed bin(31), 2 PARENT2 pointer;
-    H = UACTION_NEW(TEXT);
+    H = UAction_New(TEXT);
     if H ^= null() & PARENT ^= null() then
       UAA.PARENT2 = PARENT;
     return(H);
-  end UACTION_NEW_WITH_PARENT;
+  end UAction_New_With_Parent;
 
-  UACTION_DELETE: procedure(ACTION);
+  UAction_Delete: procedure(ACTION);
     dcl ACTION pointer;
     dcl 1 UA based(ACTION),
         2 TAG fixed bin(31),
@@ -1539,11 +1539,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31),
         2 NEXT_ACTION pointer;
     if ACTION = null() then return;
-    call UOBJECT_UNREGISTER(ACTION);
+    call UObject_Unregister(ACTION);
     free UA;
-  end UACTION_DELETE;
+  end UAction_Delete;
 
-  UACTION_TEXT: procedure(ACTION) returns(char(256) varying);
+  UAction_Text: procedure(ACTION) returns(char(256) varying);
     dcl ACTION pointer;
     dcl 1 UA based(ACTION),
         2 TAG fixed bin(31),
@@ -1558,9 +1558,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31);
     if ACTION = null() then return('');
     return(UA.TEXT2);
-  end UACTION_TEXT;
+  end UAction_Text;
 
-  UACTION_SET_TEXT: procedure(ACTION, TEXT) returns(fixed bin(31));
+  UAction_Set_Text: procedure(ACTION, TEXT) returns(fixed bin(31));
     dcl ACTION pointer;
     dcl TEXT char(*) varying;
     dcl 1 UA based(ACTION),
@@ -1577,9 +1577,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if ACTION = null() then return(-3);
     UA.TEXT2 = TEXT;
     return(0);
-  end UACTION_SET_TEXT;
+  end UAction_Set_Text;
 
-  UACTION_SET_CHECKABLE: procedure(ACTION, CHECKABLE);
+  UAction_Set_Checkable: procedure(ACTION, CHECKABLE);
     dcl ACTION pointer;
     dcl CHECKABLE fixed bin(31);
     dcl 1 UA based(ACTION),
@@ -1595,9 +1595,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31);
     if ACTION = null() then return;
     UA.CHECKABLE2 = CHECKABLE;
-  end UACTION_SET_CHECKABLE;
+  end UAction_Set_Checkable;
 
-  UACTION_IS_CHECKABLE: procedure(ACTION) returns(fixed bin(31));
+  UAction_Is_Checkable: procedure(ACTION) returns(fixed bin(31));
     dcl ACTION pointer;
     dcl 1 UA based(ACTION),
         2 TAG fixed bin(31),
@@ -1612,9 +1612,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31);
     if ACTION = null() then return(0);
     return(UA.CHECKABLE);
-  end UACTION_IS_CHECKABLE;
+  end UAction_Is_Checkable;
 
-  UACTION_SET_CHECKED: procedure(ACTION, CHECKED);
+  UAction_Set_Checked: procedure(ACTION, CHECKED);
     dcl ACTION pointer;
     dcl CHECKED fixed bin(31);
     dcl 1 UA based(ACTION),
@@ -1636,12 +1636,12 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if UA.CHECKABLE = 1 then do;
       allocate A set(ARGS);
       A.CHECKEDV = CHECKED;
-      call UOBJECT_EMIT(ACTION, UACTION_SIG_TOGGLED, ARGS);
+      call UObject_Emit(ACTION, UAction_Sig_Toggled, ARGS);
       free A;
     end;
-  end UACTION_SET_CHECKED;
+  end UAction_Set_Checked;
 
-  UACTION_IS_CHECKED: procedure(ACTION) returns(fixed bin(31));
+  UAction_Is_Checked: procedure(ACTION) returns(fixed bin(31));
     dcl ACTION pointer;
     dcl 1 UA based(ACTION),
         2 TAG fixed bin(31),
@@ -1656,9 +1656,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31);
     if ACTION = null() then return(0);
     return(UA.CHECKED);
-  end UACTION_IS_CHECKED;
+  end UAction_Is_Checked;
 
-  UACTION_SET_ENABLED: procedure(ACTION, ENABLED);
+  UAction_Set_Enabled: procedure(ACTION, ENABLED);
     dcl ACTION pointer;
     dcl ENABLED fixed bin(31);
     dcl 1 UA based(ACTION),
@@ -1674,9 +1674,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED2 fixed bin(31);
     if ACTION = null() then return;
     UA.ENABLED2 = ENABLED;
-  end UACTION_SET_ENABLED;
+  end UAction_Set_Enabled;
 
-  UACTION_IS_ENABLED: procedure(ACTION) returns(fixed bin(31));
+  UAction_Is_Enabled: procedure(ACTION) returns(fixed bin(31));
     dcl ACTION pointer;
     dcl 1 UA based(ACTION),
         2 TAG fixed bin(31),
@@ -1691,9 +1691,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ENABLED fixed bin(31);
     if ACTION = null() then return(0);
     return(UA.ENABLED);
-  end UACTION_IS_ENABLED;
+  end UAction_Is_Enabled;
 
-  UACTION_TRIGGER: procedure(ACTION);
+  UAction_Trigger: procedure(ACTION);
     dcl ACTION pointer;
     dcl 1 UA based(ACTION),
         2 TAG fixed bin(31),
@@ -1712,11 +1712,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if ACTION = null() then return;
     allocate A set(ARGS);
     A.CHECKEDV = UA.CHECKED;
-    call UOBJECT_EMIT(ACTION, UACTION_SIG_TRIGGERED, ARGS);
+    call UObject_Emit(ACTION, UAction_Sig_Triggered, ARGS);
     free A;
-  end UACTION_TRIGGER;
+  end UAction_Trigger;
 
-  UMENU_NEW: procedure(TITLE) returns(pointer);
+  UMenu_New: procedure(TITLE) returns(pointer);
     dcl TITLE char(*) varying;
     dcl H pointer;
     dcl 1 UM based(H),
@@ -1735,7 +1735,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NEXT_SUBMENU pointer,
         2 NEXT_MENUBAR pointer;
     allocate UM set(H);
-    UM.TAG = UOBJ_TAG_MENU;
+    UM.TAG = UObj_Tag_Menu;
     UM.PARENT = null();
     UM.FIRST_CHILD = null();
     UM.CHILD_NEXT = null();
@@ -1749,22 +1749,22 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UM.NEXT_ACTION = null();
     UM.NEXT_SUBMENU = null();
     UM.NEXT_MENUBAR = null();
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UMENU_NEW;
+  end UMenu_New;
 
-  UMENU_NEW_WITH_PARENT: procedure(PARENT, TITLE) returns(pointer);
+  UMenu_New_With_Parent: procedure(PARENT, TITLE) returns(pointer);
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl H pointer;
     dcl 1 UMA based(H), 2 TAG fixed bin(31), 2 PARENT2 pointer;
-    H = UMENU_NEW(TITLE);
+    H = UMenu_New(TITLE);
     if H ^= null() & PARENT ^= null() then
       UMA.PARENT2 = PARENT;
     return(H);
-  end UMENU_NEW_WITH_PARENT;
+  end UMenu_New_With_Parent;
 
-  UMENU_DELETE: procedure(MENU);
+  UMenu_Delete: procedure(MENU);
     dcl MENU pointer;
     dcl 1 UM based(MENU),
         2 TAG fixed bin(31),
@@ -1782,11 +1782,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NEXT_SUBMENU pointer,
         2 NEXT_MENUBAR pointer;
     if MENU = null() then return;
-    call UOBJECT_UNREGISTER(MENU);
+    call UObject_Unregister(MENU);
     free UM;
-  end UMENU_DELETE;
+  end UMenu_Delete;
 
-  UMENU_TITLE: procedure(MENU) returns(char(256) varying);
+  UMenu_Title: procedure(MENU) returns(char(256) varying);
     dcl MENU pointer;
     dcl 1 UM based(MENU),
         2 TAG fixed bin(31),
@@ -1805,9 +1805,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NEXT_MENUBAR pointer;
     if MENU = null() then return('');
     return(UM.TITLE2);
-  end UMENU_TITLE;
+  end UMenu_Title;
 
-  UMENU_SET_TITLE: procedure(MENU, TITLE);
+  UMenu_Set_Title: procedure(MENU, TITLE);
     dcl MENU pointer;
     dcl TITLE char(*) varying;
     dcl 1 UM based(MENU),
@@ -1827,9 +1827,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NEXT_MENUBAR pointer;
     if MENU = null() then return;
     UM.TITLE2 = TITLE;
-  end UMENU_SET_TITLE;
+  end UMenu_Set_Title;
 
-  UMENU_ADD_ACTION: procedure(MENU, ACTION);
+  UMenu_Add_Action: procedure(MENU, ACTION);
     dcl MENU pointer;
     dcl ACTION pointer;
     dcl 1 UM based(MENU),
@@ -1883,9 +1883,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       UM.LAST_ACTION = ACTION;
     end;
     UA.NEXT_ACTION = null();
-  end UMENU_ADD_ACTION;
+  end UMenu_Add_Action;
 
-  UMENU_ADD_MENU: procedure(MENU, SUBMENU);
+  UMenu_Add_Menu: procedure(MENU, SUBMENU);
     dcl MENU pointer;
     dcl SUBMENU pointer;
     dcl 1 UM based(MENU),
@@ -1945,13 +1945,13 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       UM.LAST_SUBMENU = SUBMENU;
     end;
     US.NEXT_SUBMENU = null();
-  end UMENU_ADD_MENU;
+  end UMenu_Add_Menu;
 
-  UMENU_ADD_SEPARATOR: procedure(MENU);
+  UMenu_Add_Separator: procedure(MENU);
     dcl MENU pointer;
-  end UMENU_ADD_SEPARATOR;
+  end UMenu_Add_Separator;
 
-  UMENU_ACTION_COUNT: procedure(MENU) returns(fixed bin(31));
+  UMenu_Action_Count: procedure(MENU) returns(fixed bin(31));
     dcl MENU pointer;
     dcl 1 UM based(MENU),
         2 TAG fixed bin(31),
@@ -1990,9 +1990,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       CUR = UC.NEXT_ACTION;
     end;
     return(COUNT);
-  end UMENU_ACTION_COUNT;
+  end UMenu_Action_Count;
 
-  UMENU_ACTION_AT: procedure(MENU, INDEX) returns(pointer);
+  UMenu_Action_At: procedure(MENU, INDEX) returns(pointer);
     dcl MENU pointer;
     dcl INDEX fixed bin(31);
     dcl 1 UM based(MENU),
@@ -2033,9 +2033,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       CUR = UC.NEXT_ACTION;
     end;
     return(null());
-  end UMENU_ACTION_AT;
+  end UMenu_Action_At;
 
-  UMENU_CLEAR: procedure(MENU);
+  UMenu_Clear: procedure(MENU);
     dcl MENU pointer;
     dcl 1 UM based(MENU),
         2 TAG fixed bin(31),
@@ -2054,9 +2054,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UM.LAST_ACTION = null();
     UM.FIRST_SUBMENU = null();
     UM.LAST_SUBMENU = null();
-  end UMENU_CLEAR;
+  end UMenu_Clear;
 
-  UMENUBAR_NEW: procedure(PARENT) returns(pointer);
+  UMenuBar_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 MB based(H),
@@ -2070,7 +2070,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 LAST_MENU pointer,
         2 NATIVE_FLAG fixed bin(31);
     allocate MB set(H);
-    MB.TAG = UOBJ_TAG_MENUBAR;
+    MB.TAG = UObj_Tag_MenuBar;
     MB.PARENT2 = PARENT;
     MB.FIRST_CHILD = null();
     MB.CHILD_NEXT = null();
@@ -2079,11 +2079,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     MB.FIRST_MENU = null();
     MB.LAST_MENU = null();
     MB.NATIVE_FLAG = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UMENUBAR_NEW;
+  end UMenuBar_New;
 
-  UMENUBAR_DELETE: procedure(MENUBAR);
+  UMenuBar_Delete: procedure(MENUBAR);
     dcl MENUBAR pointer;
     dcl 1 MB based(MENUBAR),
         2 TAG fixed bin(31),
@@ -2096,11 +2096,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 LAST_MENU pointer,
         2 NATIVE_FLAG fixed bin(31);
     if MENUBAR = null() then return;
-    call UOBJECT_UNREGISTER(MENUBAR);
+    call UObject_Unregister(MENUBAR);
     free MB;
-  end UMENUBAR_DELETE;
+  end UMenuBar_Delete;
 
-  UMENUBAR_ADD_MENU: procedure(MENUBAR, MENU);
+  UMenuBar_Add_Menu: procedure(MENUBAR, MENU);
     dcl MENUBAR pointer;
     dcl MENU pointer;
     dcl 1 MB based(MENUBAR),
@@ -2155,9 +2155,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       MB.LAST_MENU = MENU;
     end;
     UM.NEXT_MENUBAR = null();
-  end UMENUBAR_ADD_MENU;
+  end UMenuBar_Add_Menu;
 
-  UMENUBAR_MENU_COUNT: procedure(MENUBAR) returns(fixed bin(31));
+  UMenuBar_Menu_Count: procedure(MENUBAR) returns(fixed bin(31));
     dcl MENUBAR pointer;
     dcl 1 MB based(MENUBAR),
         2 TAG fixed bin(31),
@@ -2194,9 +2194,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       CUR = UC.NEXT_MENUBAR;
     end;
     return(COUNT);
-  end UMENUBAR_MENU_COUNT;
+  end UMenuBar_Menu_Count;
 
-  UMENUBAR_MENU_AT: procedure(MENUBAR, INDEX) returns(pointer);
+  UMenuBar_Menu_At: procedure(MENUBAR, INDEX) returns(pointer);
     dcl MENUBAR pointer;
     dcl INDEX fixed bin(31);
     dcl 1 MB based(MENUBAR),
@@ -2235,9 +2235,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       CUR = UC.NEXT_MENUBAR;
     end;
     return(null());
-  end UMENUBAR_MENU_AT;
+  end UMenuBar_Menu_At;
 
-  UMENUBAR_SET_NATIVE: procedure(MENUBAR, NATIVE) returns(fixed bin(31));
+  UMenuBar_Set_Native: procedure(MENUBAR, NATIVE) returns(fixed bin(31));
     dcl MENUBAR pointer;
     dcl NATIVE fixed bin(31);
     dcl 1 MB based(MENUBAR),
@@ -2254,9 +2254,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if NATIVE ^= 0 & NATIVE ^= 1 then return(-3);
     MB.NATIVE_FLAG = NATIVE;
     return(0);
-  end UMENUBAR_SET_NATIVE;
+  end UMenuBar_Set_Native;
 
-  UMENUBAR_IS_NATIVE: procedure(MENUBAR) returns(fixed bin(31));
+  UMenuBar_Is_Native: procedure(MENUBAR) returns(fixed bin(31));
     dcl MENUBAR pointer;
     dcl 1 MB based(MENUBAR),
         2 TAG fixed bin(31),
@@ -2270,9 +2270,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NATIVE_FLAG fixed bin(31);
     if MENUBAR = null() then return(0);
     return(MB.NATIVE_FLAG);
-  end UMENUBAR_IS_NATIVE;
+  end UMenuBar_Is_Native;
 
-  UTOOLBAR_NEW: procedure(TITLE) returns(pointer);
+  UToolBar_New: procedure(TITLE) returns(pointer);
     dcl TITLE char(*) varying;
     dcl H pointer;
     dcl 1 UT based(H),
@@ -2287,7 +2287,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 LAST_ITEM pointer,
         2 NEXT_TOOLBAR pointer;
     allocate UT set(H);
-    UT.TAG = UOBJ_TAG_TOOLBAR;
+    UT.TAG = UObj_Tag_ToolBar;
     UT.PARENT = null();
     UT.FIRST_CHILD = null();
     UT.CHILD_NEXT = null();
@@ -2297,22 +2297,22 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UT.FIRST_ITEM = null();
     UT.LAST_ITEM = null();
     UT.NEXT_TOOLBAR = null();
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UTOOLBAR_NEW;
+  end UToolBar_New;
 
-  UTOOLBAR_NEW_WITH_PARENT: procedure(PARENT, TITLE) returns(pointer);
+  UToolBar_New_With_Parent: procedure(PARENT, TITLE) returns(pointer);
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl H pointer;
     dcl 1 UTA based(H), 2 TAG fixed bin(31), 2 PARENT2 pointer;
-    H = UTOOLBAR_NEW(TITLE);
+    H = UToolBar_New(TITLE);
     if H ^= null() & PARENT ^= null() then
       UTA.PARENT2 = PARENT;
     return(H);
-  end UTOOLBAR_NEW_WITH_PARENT;
+  end UToolBar_New_With_Parent;
 
-  UTOOLBAR_DELETE: procedure(TOOLBAR);
+  UToolBar_Delete: procedure(TOOLBAR);
     dcl TOOLBAR pointer;
     dcl 1 UT based(TOOLBAR),
         2 TAG fixed bin(31),
@@ -2326,11 +2326,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 LAST_ITEM pointer,
         2 NEXT_TOOLBAR pointer;
     if TOOLBAR = null() then return;
-    call UOBJECT_UNREGISTER(TOOLBAR);
+    call UObject_Unregister(TOOLBAR);
     free UT;
-  end UTOOLBAR_DELETE;
+  end UToolBar_Delete;
 
-  UTOOLBAR_TITLE: procedure(TOOLBAR) returns(char(256) varying);
+  UToolBar_Title: procedure(TOOLBAR) returns(char(256) varying);
     dcl TOOLBAR pointer;
     dcl 1 UT based(TOOLBAR),
         2 TAG fixed bin(31),
@@ -2345,9 +2345,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NEXT_TOOLBAR pointer;
     if TOOLBAR = null() then return('');
     return(UT.TITLE2);
-  end UTOOLBAR_TITLE;
+  end UToolBar_Title;
 
-  UTOOLBAR_SET_TITLE: procedure(TOOLBAR, TITLE);
+  UToolBar_Set_Title: procedure(TOOLBAR, TITLE);
     dcl TOOLBAR pointer;
     dcl TITLE char(*) varying;
     dcl 1 UT based(TOOLBAR),
@@ -2363,9 +2363,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NEXT_TOOLBAR pointer;
     if TOOLBAR = null() then return;
     UT.TITLE2 = TITLE;
-  end UTOOLBAR_SET_TITLE;
+  end UToolBar_Set_Title;
 
-  UTOOLBAR_ADD_ACTION: procedure(TOOLBAR, ACTION);
+  UToolBar_Add_Action: procedure(TOOLBAR, ACTION);
     dcl TOOLBAR pointer;
     dcl ACTION pointer;
     dcl ITEM pointer;
@@ -2406,9 +2406,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       TL.NEXT2 = ITEM;
       UT.LAST_ITEM = ITEM;
     end;
-  end UTOOLBAR_ADD_ACTION;
+  end UToolBar_Add_Action;
 
-  UTOOLBAR_ADD_WIDGET: procedure(TOOLBAR, WIDGET);
+  UToolBar_Add_Widget: procedure(TOOLBAR, WIDGET);
     dcl TOOLBAR pointer;
     dcl WIDGET pointer;
     dcl ITEM pointer;
@@ -2449,9 +2449,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       TL.NEXT2 = ITEM;
       UT.LAST_ITEM = ITEM;
     end;
-  end UTOOLBAR_ADD_WIDGET;
+  end UToolBar_Add_Widget;
 
-  UTOOLBAR_ACTION_COUNT: procedure(TOOLBAR) returns(fixed bin(31));
+  UToolBar_Action_Count: procedure(TOOLBAR) returns(fixed bin(31));
     dcl TOOLBAR pointer;
     dcl 1 UT based(TOOLBAR),
         2 TAG fixed bin(31),
@@ -2479,9 +2479,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       CUR = TI.NEXT;
     end;
     return(COUNT);
-  end UTOOLBAR_ACTION_COUNT;
+  end UToolBar_Action_Count;
 
-  USTATUSBAR_NEW: procedure(PARENT) returns(pointer);
+  UStatusBar_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 US based(H),
@@ -2493,18 +2493,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NAME char(64) varying,
         2 MESSAGE char(256) varying;
     allocate US set(H);
-    US.TAG = UOBJ_TAG_STATUSBAR;
+    US.TAG = UObj_Tag_StatusBar;
     US.PARENT2 = PARENT;
     US.FIRST_CHILD = null();
     US.CHILD_NEXT = null();
     US.FIRST_CONN = null();
     US.NAME = '';
     US.MESSAGE = '';
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end USTATUSBAR_NEW;
+  end UStatusBar_New;
 
-  USTATUSBAR_DELETE: procedure(STATUSBAR);
+  UStatusBar_Delete: procedure(STATUSBAR);
     dcl STATUSBAR pointer;
     dcl 1 US based(STATUSBAR),
         2 TAG fixed bin(31),
@@ -2515,11 +2515,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NAME char(64) varying,
         2 MESSAGE char(256) varying;
     if STATUSBAR = null() then return;
-    call UOBJECT_UNREGISTER(STATUSBAR);
+    call UObject_Unregister(STATUSBAR);
     free US;
-  end USTATUSBAR_DELETE;
+  end UStatusBar_Delete;
 
-  USTATUSBAR_SHOW_MESSAGE: procedure(STATUSBAR, MESSAGE);
+  UStatusBar_Show_Message: procedure(STATUSBAR, MESSAGE);
     dcl STATUSBAR pointer;
     dcl MESSAGE char(*) varying;
     dcl 1 US based(STATUSBAR),
@@ -2532,9 +2532,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MESSAGE2 char(256) varying;
     if STATUSBAR = null() then return;
     US.MESSAGE2 = MESSAGE;
-  end USTATUSBAR_SHOW_MESSAGE;
+  end UStatusBar_Show_Message;
 
-  USTATUSBAR_CURRENT_MESSAGE: procedure(STATUSBAR) returns(char(256) varying);
+  UStatusBar_Current_Message: procedure(STATUSBAR) returns(char(256) varying);
     dcl STATUSBAR pointer;
     dcl 1 US based(STATUSBAR),
         2 TAG fixed bin(31),
@@ -2546,9 +2546,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MESSAGE char(256) varying;
     if STATUSBAR = null() then return('');
     return(US.MESSAGE);
-  end USTATUSBAR_CURRENT_MESSAGE;
+  end UStatusBar_Current_Message;
 
-  USTATUSBAR_CLEAR_MESSAGE: procedure(STATUSBAR);
+  UStatusBar_Clear_Message: procedure(STATUSBAR);
     dcl STATUSBAR pointer;
     dcl 1 US based(STATUSBAR),
         2 TAG fixed bin(31),
@@ -2560,10 +2560,10 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MESSAGE char(256) varying;
     if STATUSBAR = null() then return;
     US.MESSAGE = '';
-  end USTATUSBAR_CLEAR_MESSAGE;
+  end UStatusBar_Clear_Message;
 
   /* Main window registry helpers. */
-  UMAINWINDOW_NEW: procedure() returns(pointer);
+  UMainWindow_New: procedure() returns(pointer);
     dcl H pointer;
     dcl R pointer;
     dcl 1 MWREG based(R),
@@ -2576,9 +2576,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 TITLE char(256) varying,
         2 NEXT pointer;
     dcl 1 UWT based(H), 2 TAG fixed bin(31);
-    H = UWIDGET_NEW(null());
+    H = UWidget_New(null());
     if H = null() then return(null());
-    UWT.TAG = UOBJ_TAG_MAINWINDOW;
+    UWT.TAG = UObj_Tag_MainWindow;
     allocate MWREG set(R);
     MWREG.WIDGET = H;
     MWREG.MENUBAR = null();
@@ -2590,14 +2590,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     MWREG.NEXT = MW_REG_HEAD;
     MW_REG_HEAD = R;
     return(H);
-  end UMAINWINDOW_NEW;
+  end UMainWindow_New;
 
-  UMAINWINDOW_DELETE: procedure(WINDOW);
+  UMainWindow_Delete: procedure(WINDOW);
     dcl WINDOW pointer;
-    call UWIDGET_DELETE(WINDOW);
-  end UMAINWINDOW_DELETE;
+    call UWidget_Delete(WINDOW);
+  end UMainWindow_Delete;
 
-  UMAINWINDOW_SET_CENTRAL_WIDGET: procedure(WINDOW, WIDGET);
+  UMainWindow_Set_Central_Widget: procedure(WINDOW, WIDGET);
     dcl WINDOW pointer;
     dcl WIDGET pointer;
     dcl R pointer;
@@ -2614,14 +2614,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     do while (R ^= null());
       if MWREG.WIDGET2 = WINDOW then do;
         MWREG.CENTRAL = WIDGET;
-        if WIDGET ^= null() then call UOBJECT_SET_PARENT(WIDGET, WINDOW);
+        if WIDGET ^= null() then call UObject_Set_Parent(WIDGET, WINDOW);
         return;
       end;
       R = MWREG.NEXT;
     end;
-  end UMAINWINDOW_SET_CENTRAL_WIDGET;
+  end UMainWindow_Set_Central_Widget;
 
-  UMAINWINDOW_CENTRAL_WIDGET: procedure(WINDOW) returns(pointer);
+  UMainWindow_Central_Widget: procedure(WINDOW) returns(pointer);
     dcl WINDOW pointer;
     dcl R pointer;
     dcl 1 MWREG based(R),
@@ -2639,9 +2639,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       R = MWREG.NEXT;
     end;
     return(null());
-  end UMAINWINDOW_CENTRAL_WIDGET;
+  end UMainWindow_Central_Widget;
 
-  UMAINWINDOW_MENU_BAR: procedure(WINDOW) returns(pointer);
+  UMainWindow_Menu_Bar: procedure(WINDOW) returns(pointer);
     dcl WINDOW pointer;
     dcl R pointer;
     dcl 1 MWREG based(R),
@@ -2657,15 +2657,15 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     do while (R ^= null());
       if MWREG.WIDGET2 = WINDOW then do;
         if MWREG.MENUBAR = null() then
-          MWREG.MENUBAR = UMENUBAR_NEW(null());
+          MWREG.MENUBAR = UMenuBar_New(null());
         return(MWREG.MENUBAR);
       end;
       R = MWREG.NEXT;
     end;
     return(null());
-  end UMAINWINDOW_MENU_BAR;
+  end UMainWindow_Menu_Bar;
 
-  UMAINWINDOW_STATUS_BAR: procedure(WINDOW) returns(pointer);
+  UMainWindow_Status_Bar: procedure(WINDOW) returns(pointer);
     dcl WINDOW pointer;
     dcl R pointer;
     dcl 1 MWREG based(R),
@@ -2681,15 +2681,15 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     do while (R ^= null());
       if MWREG.WIDGET2 = WINDOW then do;
         if MWREG.STATUSBAR = null() then
-          MWREG.STATUSBAR = USTATUSBAR_NEW(null());
+          MWREG.STATUSBAR = UStatusBar_New(null());
         return(MWREG.STATUSBAR);
       end;
       R = MWREG.NEXT;
     end;
     return(null());
-  end UMAINWINDOW_STATUS_BAR;
+  end UMainWindow_Status_Bar;
 
-  UMAINWINDOW_ADD_TOOL_BAR: procedure(WINDOW, TOOLBAR);
+  UMainWindow_Add_Tool_Bar: procedure(WINDOW, TOOLBAR);
     dcl WINDOW pointer;
     dcl TOOLBAR pointer;
     dcl R pointer;
@@ -2742,9 +2742,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       end;
       R = MWREG.NEXT;
     end;
-  end UMAINWINDOW_ADD_TOOL_BAR;
+  end UMainWindow_Add_Tool_Bar;
 
-  UMAINWINDOW_SET_WINDOW_TITLE: procedure(WINDOW, TITLE);
+  UMainWindow_Set_Window_Title: procedure(WINDOW, TITLE);
     dcl WINDOW pointer;
     dcl TITLE char(*) varying;
     dcl R pointer;
@@ -2765,9 +2765,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       end;
       R = MWREG.NEXT;
     end;
-  end UMAINWINDOW_SET_WINDOW_TITLE;
+  end UMainWindow_Set_Window_Title;
 
-  UMAINWINDOW_WINDOW_TITLE: procedure(WINDOW) returns(char(256) varying);
+  UMainWindow_Window_Title: procedure(WINDOW) returns(char(256) varying);
     dcl WINDOW pointer;
     dcl R pointer;
     dcl 1 MWREG based(R),
@@ -2785,9 +2785,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       R = MWREG.NEXT;
     end;
     return('');
-  end UMAINWINDOW_WINDOW_TITLE;
+  end UMainWindow_Window_Title;
 
-  UMAINWINDOW_SHOW: procedure(WINDOW);
+  UMainWindow_Show: procedure(WINDOW);
     dcl WINDOW pointer;
     dcl R pointer;
     dcl 1 MWREG based(R),
@@ -2816,7 +2816,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
 
     call MAYBE_REGISTER_PAINT_HANDLER();
-    call UWIDGET_SHOW(WINDOW);
+    call UWidget_Show(WINDOW);
     if UW.PALWIN = null() then return;
     R = MW_REG_HEAD;
     do while (R ^= null());
@@ -2826,16 +2826,16 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       end;
       R = MWREG.NEXT;
     end;
-  end UMAINWINDOW_SHOW;
+  end UMainWindow_Show;
 
-  UCHECKBOX_NEW: procedure(PARENT) returns(pointer);
+  UCheckbox_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
-    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_CHECKBOX);
+    H = WIDGET_ALLOC(PARENT, UObj_Tag_Checkbox);
     return(H);
-  end UCHECKBOX_NEW;
+  end UCheckbox_New;
 
-  UCHECKBOX_SET_TEXT: procedure(C, TEXT) returns(fixed bin(31));
+  UCheckbox_Set_Text: procedure(C, TEXT) returns(fixed bin(31));
     dcl C pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(C),
@@ -2856,9 +2856,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if C = null() then return(-3);
     UW.TEXT2 = TEXT;
     return(0);
-  end UCHECKBOX_SET_TEXT;
+  end UCheckbox_Set_Text;
 
-  UCHECKBOX_TEXT: procedure(C) returns(char(*) varying);
+  UCheckbox_Text: procedure(C) returns(char(*) varying);
     dcl C pointer;
     dcl 1 UW based(C),
         2 TAG fixed bin(31),
@@ -2877,9 +2877,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if C = null() then return('');
     return(UW.TEXT2);
-  end UCHECKBOX_TEXT;
+  end UCheckbox_Text;
 
-  UCHECKBOX_SET_CHECKED: procedure(C, CHECKED);
+  UCheckbox_Set_Checked: procedure(C, CHECKED);
     dcl C pointer;
     dcl CHECKED fixed bin(31);
     dcl AP pointer;
@@ -2904,11 +2904,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UW.DIRTY = CHECKED;
     allocate UA set(AP);
     UA.CHECKED2 = CHECKED;
-    call UOBJECT_EMIT(C, UCHECKBOX_SIG_TOGGLED, AP);
+    call UObject_Emit(C, UCheckbox_Sig_Toggled, AP);
     free UA;
-  end UCHECKBOX_SET_CHECKED;
+  end UCheckbox_Set_Checked;
 
-  UCHECKBOX_IS_CHECKED: procedure(C) returns(fixed bin(31));
+  UCheckbox_Is_Checked: procedure(C) returns(fixed bin(31));
     dcl C pointer;
     dcl 1 UW based(C),
         2 TAG fixed bin(31),
@@ -2927,16 +2927,16 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if C = null() then return(0);
     return(UW.DIRTY);
-  end UCHECKBOX_IS_CHECKED;
+  end UCheckbox_Is_Checked;
 
-  URADIOBUTTON_NEW: procedure(PARENT) returns(pointer);
+  URadioButton_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
-    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_RADIOBUTTON);
+    H = WIDGET_ALLOC(PARENT, UObj_Tag_RadioButton);
     return(H);
-  end URADIOBUTTON_NEW;
+  end URadioButton_New;
 
-  URADIOBUTTON_SET_TEXT: procedure(R, TEXT) returns(fixed bin(31));
+  URadioButton_Set_Text: procedure(R, TEXT) returns(fixed bin(31));
     dcl R pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(R),
@@ -2957,9 +2957,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if R = null() then return(-3);
     UW.TEXT2 = TEXT;
     return(0);
-  end URADIOBUTTON_SET_TEXT;
+  end URadioButton_Set_Text;
 
-  URADIOBUTTON_TEXT: procedure(R) returns(char(*) varying);
+  URadioButton_Text: procedure(R) returns(char(*) varying);
     dcl R pointer;
     dcl 1 UW based(R),
         2 TAG fixed bin(31),
@@ -2978,9 +2978,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if R = null() then return('');
     return(UW.TEXT2);
-  end URADIOBUTTON_TEXT;
+  end URadioButton_Text;
 
-  URADIOBUTTON_SET_CHECKED: procedure(R, CHECKED);
+  URadioButton_Set_Checked: procedure(R, CHECKED);
     dcl R pointer;
     dcl CHECKED fixed bin(31);
     dcl AP pointer;
@@ -3005,11 +3005,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UW.DIRTY = CHECKED;
     allocate UA set(AP);
     UA.CHECKED2 = CHECKED;
-    call UOBJECT_EMIT(R, URADIOBUTTON_SIG_TOGGLED, AP);
+    call UObject_Emit(R, URadioButton_Sig_Toggled, AP);
     free UA;
-  end URADIOBUTTON_SET_CHECKED;
+  end URadioButton_Set_Checked;
 
-  URADIOBUTTON_IS_CHECKED: procedure(R) returns(fixed bin(31));
+  URadioButton_Is_Checked: procedure(R) returns(fixed bin(31));
     dcl R pointer;
     dcl 1 UW based(R),
         2 TAG fixed bin(31),
@@ -3028,16 +3028,16 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if R = null() then return(0);
     return(UW.DIRTY);
-  end URADIOBUTTON_IS_CHECKED;
+  end URadioButton_Is_Checked;
 
-  ULINEEDIT_NEW: procedure(PARENT) returns(pointer);
+  ULineEdit_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
-    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_LINEEDIT);
+    H = WIDGET_ALLOC(PARENT, UObj_Tag_LineEdit);
     return(H);
-  end ULINEEDIT_NEW;
+  end ULineEdit_New;
 
-  ULINEEDIT_SET_TEXT: procedure(E, TEXT) returns(fixed bin(31));
+  ULineEdit_Set_Text: procedure(E, TEXT) returns(fixed bin(31));
     dcl E pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(E),
@@ -3057,11 +3057,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if E = null() then return(-3);
     UW.TEXT2 = TEXT;
-    call UOBJECT_EMIT(E, ULINEEDIT_SIG_TEXT_CHANGED, null());
+    call UObject_Emit(E, ULineEdit_Sig_Text_Changed, null());
     return(0);
-  end ULINEEDIT_SET_TEXT;
+  end ULineEdit_Set_Text;
 
-  ULINEEDIT_TEXT: procedure(E) returns(char(*) varying);
+  ULineEdit_Text: procedure(E) returns(char(*) varying);
     dcl E pointer;
     dcl 1 UW based(E),
         2 TAG fixed bin(31),
@@ -3080,9 +3080,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if E = null() then return('');
     return(UW.TEXT2);
-  end ULINEEDIT_TEXT;
+  end ULineEdit_Text;
 
-  ULINEEDIT_SET_READ_ONLY: procedure(E, READ_ONLY);
+  ULineEdit_Set_Read_Only: procedure(E, READ_ONLY);
     dcl E pointer;
     dcl READ_ONLY fixed bin(31);
     dcl 1 UW based(E),
@@ -3102,9 +3102,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if E = null() then return;
     UW.DIRTY = READ_ONLY;
-  end ULINEEDIT_SET_READ_ONLY;
+  end ULineEdit_Set_Read_Only;
 
-  ULINEEDIT_IS_READ_ONLY: procedure(E) returns(fixed bin(31));
+  ULineEdit_Is_Read_Only: procedure(E) returns(fixed bin(31));
     dcl E pointer;
     dcl 1 UW based(E),
         2 TAG fixed bin(31),
@@ -3123,16 +3123,16 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if E = null() then return(0);
     return(UW.DIRTY);
-  end ULINEEDIT_IS_READ_ONLY;
+  end ULineEdit_Is_Read_Only;
 
-  UTEXTEDIT_NEW: procedure(PARENT) returns(pointer);
+  UTextEdit_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
-    H = WIDGET_ALLOC(PARENT, UOBJ_TAG_TEXTEDIT);
+    H = WIDGET_ALLOC(PARENT, UObj_Tag_TextEdit);
     return(H);
-  end UTEXTEDIT_NEW;
+  end UTextEdit_New;
 
-  UTEXTEDIT_SET_TEXT: procedure(T, TEXT) returns(fixed bin(31));
+  UTextEdit_Set_Text: procedure(T, TEXT) returns(fixed bin(31));
     dcl T pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(T),
@@ -3152,11 +3152,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if T = null() then return(-3);
     UW.TEXT2 = TEXT;
-    call UOBJECT_EMIT(T, UTEXTEDIT_SIG_TEXT_CHANGED, null());
+    call UObject_Emit(T, UTextEdit_Sig_Text_Changed, null());
     return(0);
-  end UTEXTEDIT_SET_TEXT;
+  end UTextEdit_Set_Text;
 
-  UTEXTEDIT_TEXT: procedure(T) returns(char(*) varying);
+  UTextEdit_Text: procedure(T) returns(char(*) varying);
     dcl T pointer;
     dcl 1 UW based(T),
         2 TAG fixed bin(31),
@@ -3175,9 +3175,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if T = null() then return('');
     return(UW.TEXT2);
-  end UTEXTEDIT_TEXT;
+  end UTextEdit_Text;
 
-  UTEXTEDIT_APPEND: procedure(T, TEXT) returns(fixed bin(31));
+  UTextEdit_Append: procedure(T, TEXT) returns(fixed bin(31));
     dcl T pointer;
     dcl TEXT char(*) varying;
     dcl 1 UW based(T),
@@ -3197,11 +3197,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 DIRTY fixed bin(31);
     if T = null() then return(-3);
     UW.TEXT2 = UW.TEXT2 || TEXT;
-    call UOBJECT_EMIT(T, UTEXTEDIT_SIG_TEXT_CHANGED, null());
+    call UObject_Emit(T, UTextEdit_Sig_Text_Changed, null());
     return(0);
-  end UTEXTEDIT_APPEND;
+  end UTextEdit_Append;
 
-  UCOMBOBOX_NEW: procedure(PARENT) returns(pointer);
+  UComboBox_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UC based(H),
@@ -3222,7 +3222,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     allocate UC set(H);
-    UC.TAG = UOBJ_TAG_COMBOBOX;
+    UC.TAG = UObj_Tag_ComboBox;
     UC.PARENT2 = PARENT;
     UC.FIRST_CHILD = null();
     UC.CHILD_NEXT = null();
@@ -3238,12 +3238,12 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UC.DIRTY = 0;
     UC.CURRENT_INDEX = -1;
     UC.ITEM_COUNT = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     call WIDGET_LINK(H, PARENT);
     return(H);
-  end UCOMBOBOX_NEW;
+  end UComboBox_New;
 
-  UCOMBOBOX_SET_TEXT: procedure(C, TEXT) returns(fixed bin(31));
+  UComboBox_Set_Text: procedure(C, TEXT) returns(fixed bin(31));
     dcl C pointer;
     dcl TEXT char(*) varying;
     dcl 1 UC based(C),
@@ -3266,9 +3266,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if C = null() then return(-3);
     UC.TEXT = TEXT;
     return(0);
-  end UCOMBOBOX_SET_TEXT;
+  end UComboBox_Set_Text;
 
-  UCOMBOBOX_TEXT: procedure(C) returns(char(*) varying);
+  UComboBox_Text: procedure(C) returns(char(*) varying);
     dcl C pointer;
     dcl 1 UC based(C),
         2 TAG fixed bin(31),
@@ -3289,9 +3289,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return('');
     return(UC.TEXT);
-  end UCOMBOBOX_TEXT;
+  end UComboBox_Text;
 
-  UCOMBOBOX_ADD_ITEM: procedure(C, TEXT);
+  UComboBox_Add_Item: procedure(C, TEXT);
     dcl C pointer;
     dcl TEXT char(*) varying;
     dcl 1 UC based(C),
@@ -3315,9 +3315,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UC.ITEM_COUNT = UC.ITEM_COUNT + 1;
     if UC.CURRENT_INDEX = -1 then
       UC.CURRENT_INDEX = 0;
-  end UCOMBOBOX_ADD_ITEM;
+  end UComboBox_Add_Item;
 
-  UCOMBOBOX_CURRENT_INDEX: procedure(C) returns(fixed bin(31));
+  UComboBox_Current_Index: procedure(C) returns(fixed bin(31));
     dcl C pointer;
     dcl 1 UC based(C),
         2 TAG fixed bin(31),
@@ -3338,9 +3338,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return(-1);
     return(UC.CURRENT_INDEX);
-  end UCOMBOBOX_CURRENT_INDEX;
+  end UComboBox_Current_Index;
 
-  UCOMBOBOX_SET_CURRENT_INDEX: procedure(C, INDEX);
+  UComboBox_Set_Current_Index: procedure(C, INDEX);
     dcl C pointer;
     dcl INDEX fixed bin(31);
     dcl AP pointer;
@@ -3367,11 +3367,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UC.CURRENT_INDEX = INDEX;
     allocate UA set(AP);
     UA.INDEXV = INDEX;
-    call UOBJECT_EMIT(C, UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED, AP);
+    call UObject_Emit(C, UComboBox_Sig_Current_Index_Changed, AP);
     free UA;
-  end UCOMBOBOX_SET_CURRENT_INDEX;
+  end UComboBox_Set_Current_Index;
 
-  USPINBOX_NEW: procedure(PARENT) returns(pointer);
+  USpinBox_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 US based(H),
@@ -3385,7 +3385,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
     allocate US set(H);
-    US.TAG = UOBJ_TAG_SPINBOX;
+    US.TAG = UObj_Tag_SpinBox;
     US.PARENT2 = PARENT;
     US.FIRST_CHILD = null();
     US.CHILD_NEXT = null();
@@ -3394,11 +3394,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     US.VALUE = 0;
     US.MINV = 0;
     US.MAXV = 99;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end USPINBOX_NEW;
+  end USpinBox_New;
 
-  USPINBOX_SET_VALUE: procedure(S, VALUE);
+  USpinBox_Set_Value: procedure(S, VALUE);
     dcl S pointer;
     dcl VALUE fixed bin(31);
     dcl AP pointer;
@@ -3420,11 +3420,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     US.VALUE = VALUE;
     allocate UA set(AP);
     UA.VALUEV = VALUE;
-    call UOBJECT_EMIT(S, USPINBOX_SIG_VALUE_CHANGED, AP);
+    call UObject_Emit(S, USpinBox_Sig_Value_Changed, AP);
     free UA;
-  end USPINBOX_SET_VALUE;
+  end USpinBox_Set_Value;
 
-  USPINBOX_VALUE: procedure(S) returns(fixed bin(31));
+  USpinBox_Value: procedure(S) returns(fixed bin(31));
     dcl S pointer;
     dcl 1 US based(S),
         2 TAG fixed bin(31),
@@ -3438,9 +3438,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MAXV fixed bin(31);
     if S = null() then return(0);
     return(US.VALUE);
-  end USPINBOX_VALUE;
+  end USpinBox_Value;
 
-  USPINBOX_SET_RANGE: procedure(S, MINV, MAXV);
+  USpinBox_Set_Range: procedure(S, MINV, MAXV);
     dcl S pointer;
     dcl MINV fixed bin(31);
     dcl MAXV fixed bin(31);
@@ -3465,9 +3465,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     end;
     if US.VALUE < US.MINV then US.VALUE = US.MINV;
     if US.VALUE > US.MAXV then US.VALUE = US.MAXV;
-  end USPINBOX_SET_RANGE;
+  end USpinBox_Set_Range;
 
-  USLIDER_NEW: procedure(PARENT) returns(pointer);
+  USlider_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UL based(H),
@@ -3489,7 +3489,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
     allocate UL set(H);
-    UL.TAG = UOBJ_TAG_SLIDER;
+    UL.TAG = UObj_Tag_Slider;
     UL.PARENT2 = PARENT;
     UL.FIRST_CHILD = null();
     UL.CHILD_NEXT = null();
@@ -3506,12 +3506,12 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.VALUE = 0;
     UL.MINV = 0;
     UL.MAXV = 99;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     call WIDGET_LINK(H, PARENT);
     return(H);
-  end USLIDER_NEW;
+  end USlider_New;
 
-  USLIDER_SET_VALUE: procedure(L, VALUE);
+  USlider_Set_Value: procedure(L, VALUE);
     dcl L pointer;
     dcl VALUE fixed bin(31);
     dcl AP pointer;
@@ -3541,11 +3541,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.VALUE = VALUE;
     allocate UA set(AP);
     UA.VALUEV = VALUE;
-    call UOBJECT_EMIT(L, USLIDER_SIG_VALUE_CHANGED, AP);
+    call UObject_Emit(L, USlider_Sig_Value_Changed, AP);
     free UA;
-  end USLIDER_SET_VALUE;
+  end USlider_Set_Value;
 
-  USLIDER_VALUE: procedure(L) returns(fixed bin(31));
+  USlider_Value: procedure(L) returns(fixed bin(31));
     dcl L pointer;
     dcl 1 UL based(L),
         2 TAG fixed bin(31),
@@ -3567,9 +3567,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MAXV fixed bin(31);
     if L = null() then return(0);
     return(UL.VALUE);
-  end USLIDER_VALUE;
+  end USlider_Value;
 
-  USLIDER_SET_RANGE: procedure(L, MINV, MAXV);
+  USlider_Set_Range: procedure(L, MINV, MAXV);
     dcl L pointer;
     dcl MINV fixed bin(31);
     dcl MAXV fixed bin(31);
@@ -3602,9 +3602,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     end;
     if UL.VALUE < UL.MINV then UL.VALUE = UL.MINV;
     if UL.VALUE > UL.MAXV then UL.VALUE = UL.MAXV;
-  end USLIDER_SET_RANGE;
+  end USlider_Set_Range;
 
-  UPROGRESSBAR_NEW: procedure(PARENT) returns(pointer);
+  UProgressBar_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UP based(H),
@@ -3618,7 +3618,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
     allocate UP set(H);
-    UP.TAG = UOBJ_TAG_PROGRESSBAR;
+    UP.TAG = UObj_Tag_ProgressBar;
     UP.PARENT2 = PARENT;
     UP.FIRST_CHILD = null();
     UP.CHILD_NEXT = null();
@@ -3627,11 +3627,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UP.VALUE = 0;
     UP.MINV = 0;
     UP.MAXV = 100;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UPROGRESSBAR_NEW;
+  end UProgressBar_New;
 
-  UPROGRESSBAR_SET_VALUE: procedure(P, VALUE);
+  UProgressBar_Set_Value: procedure(P, VALUE);
     dcl P pointer;
     dcl VALUE fixed bin(31);
     dcl 1 UP based(P),
@@ -3648,9 +3648,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if VALUE < UP.MINV then VALUE = UP.MINV;
     if VALUE > UP.MAXV then VALUE = UP.MAXV;
     UP.VALUE = VALUE;
-  end UPROGRESSBAR_SET_VALUE;
+  end UProgressBar_Set_Value;
 
-  UPROGRESSBAR_VALUE: procedure(P) returns(fixed bin(31));
+  UProgressBar_Value: procedure(P) returns(fixed bin(31));
     dcl P pointer;
     dcl 1 UP based(P),
         2 TAG fixed bin(31),
@@ -3664,9 +3664,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MAXV fixed bin(31);
     if P = null() then return(0);
     return(UP.VALUE);
-  end UPROGRESSBAR_VALUE;
+  end UProgressBar_Value;
 
-  UPROGRESSBAR_SET_RANGE: procedure(P, MINV, MAXV);
+  UProgressBar_Set_Range: procedure(P, MINV, MAXV);
     dcl P pointer;
     dcl MINV fixed bin(31);
     dcl MAXV fixed bin(31);
@@ -3691,9 +3691,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     end;
     if UP.VALUE < UP.MINV then UP.VALUE = UP.MINV;
     if UP.VALUE > UP.MAXV then UP.VALUE = UP.MAXV;
-  end UPROGRESSBAR_SET_RANGE;
+  end UProgressBar_Set_Range;
 
-  UFRAME_NEW: procedure(PARENT) returns(pointer);
+  UFrame_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UF based(H),
@@ -3706,7 +3706,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 TEXT2 char(256) varying,
         2 LINE_WIDTH fixed bin(31);
     allocate UF set(H);
-    UF.TAG = UOBJ_TAG_FRAME;
+    UF.TAG = UObj_Tag_Frame;
     UF.PARENT2 = PARENT;
     UF.FIRST_CHILD = null();
     UF.CHILD_NEXT = null();
@@ -3714,11 +3714,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UF.NAME = '';
     UF.TEXT2 = '';
     UF.LINE_WIDTH = 1;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UFRAME_NEW;
+  end UFrame_New;
 
-  UFRAME_SET_TEXT: procedure(F, TEXT) returns(fixed bin(31));
+  UFrame_Set_Text: procedure(F, TEXT) returns(fixed bin(31));
     dcl F pointer;
     dcl TEXT char(*) varying;
     dcl 1 UF based(F),
@@ -3733,9 +3733,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if F = null() then return(-3);
     UF.TEXT2 = TEXT;
     return(0);
-  end UFRAME_SET_TEXT;
+  end UFrame_Set_Text;
 
-  UFRAME_TEXT: procedure(F) returns(char(*) varying);
+  UFrame_Text: procedure(F) returns(char(*) varying);
     dcl F pointer;
     dcl 1 UF based(F),
         2 TAG fixed bin(31),
@@ -3748,9 +3748,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 LINE_WIDTH fixed bin(31);
     if F = null() then return('');
     return(UF.TEXT2);
-  end UFRAME_TEXT;
+  end UFrame_Text;
 
-  UFRAME_SET_LINE_WIDTH: procedure(F, WIDTH) returns(fixed bin(31));
+  UFrame_Set_Line_Width: procedure(F, WIDTH) returns(fixed bin(31));
     dcl F pointer;
     dcl WIDTH fixed bin(31);
     dcl 1 UF based(F),
@@ -3766,9 +3766,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if WIDTH < 0 then WIDTH = 0;
     UF.LINE_WIDTH = WIDTH;
     return(0);
-  end UFRAME_SET_LINE_WIDTH;
+  end UFrame_Set_Line_Width;
 
-  UFRAME_LINE_WIDTH: procedure(F) returns(fixed bin(31));
+  UFrame_Line_Width: procedure(F) returns(fixed bin(31));
     dcl F pointer;
     dcl 1 UF based(F),
         2 TAG fixed bin(31),
@@ -3781,9 +3781,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 LINE_WIDTH fixed bin(31);
     if F = null() then return(0);
     return(UF.LINE_WIDTH);
-  end UFRAME_LINE_WIDTH;
+  end UFrame_Line_Width;
 
-  UGROUPBOX_NEW: procedure(PARENT) returns(pointer);
+  UGroupBox_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UG based(H),
@@ -3796,7 +3796,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 TEXT2 char(256) varying,
         2 FLAT fixed bin(31);
     allocate UG set(H);
-    UG.TAG = UOBJ_TAG_GROUPBOX;
+    UG.TAG = UObj_Tag_GroupBox;
     UG.PARENT2 = PARENT;
     UG.FIRST_CHILD = null();
     UG.CHILD_NEXT = null();
@@ -3804,11 +3804,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UG.NAME = '';
     UG.TEXT2 = '';
     UG.FLAT = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UGROUPBOX_NEW;
+  end UGroupBox_New;
 
-  UGROUPBOX_SET_TEXT: procedure(G, TEXT) returns(fixed bin(31));
+  UGroupBox_Set_Text: procedure(G, TEXT) returns(fixed bin(31));
     dcl G pointer;
     dcl TEXT char(*) varying;
     dcl 1 UG based(G),
@@ -3823,9 +3823,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if G = null() then return(-3);
     UG.TEXT2 = TEXT;
     return(0);
-  end UGROUPBOX_SET_TEXT;
+  end UGroupBox_Set_Text;
 
-  UGROUPBOX_TEXT: procedure(G) returns(char(*) varying);
+  UGroupBox_Text: procedure(G) returns(char(*) varying);
     dcl G pointer;
     dcl 1 UG based(G),
         2 TAG fixed bin(31),
@@ -3838,9 +3838,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FLAT fixed bin(31);
     if G = null() then return('');
     return(UG.TEXT2);
-  end UGROUPBOX_TEXT;
+  end UGroupBox_Text;
 
-  UGROUPBOX_SET_FLAT: procedure(G, FLAT) returns(fixed bin(31));
+  UGroupBox_Set_Flat: procedure(G, FLAT) returns(fixed bin(31));
     dcl G pointer;
     dcl FLAT fixed bin(31);
     dcl 1 UG based(G),
@@ -3855,9 +3855,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if G = null() then return(-3);
     UG.FLAT2 = FLAT;
     return(0);
-  end UGROUPBOX_SET_FLAT;
+  end UGroupBox_Set_Flat;
 
-  UGROUPBOX_IS_FLAT: procedure(G) returns(fixed bin(31));
+  UGroupBox_Is_Flat: procedure(G) returns(fixed bin(31));
     dcl G pointer;
     dcl 1 UG based(G),
         2 TAG fixed bin(31),
@@ -3870,9 +3870,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 FLAT fixed bin(31);
     if G = null() then return(0);
     return(UG.FLAT);
-  end UGROUPBOX_IS_FLAT;
+  end UGroupBox_Is_Flat;
 
-  UTABWIDGET_NEW: procedure(PARENT) returns(pointer);
+  UTabWidget_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UT based(H),
@@ -3885,7 +3885,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CURRENT_INDEX fixed bin(31),
         2 TAB_COUNT fixed bin(31);
     allocate UT set(H);
-    UT.TAG = UOBJ_TAG_TABWIDGET;
+    UT.TAG = UObj_Tag_TabWidget;
     UT.PARENT2 = PARENT;
     UT.FIRST_CHILD = null();
     UT.CHILD_NEXT = null();
@@ -3893,11 +3893,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UT.NAME = '';
     UT.CURRENT_INDEX = -1;
     UT.TAB_COUNT = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UTABWIDGET_NEW;
+  end UTabWidget_New;
 
-  UTABWIDGET_ADD_TAB: procedure(T, PAGE, LABEL) returns(fixed bin(31));
+  UTabWidget_Add_Tab: procedure(T, PAGE, LABEL) returns(fixed bin(31));
     dcl T pointer;
     dcl PAGE pointer;
     dcl LABEL char(*) varying;
@@ -3920,12 +3920,12 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       UT.CURRENT_INDEX = 0;
     allocate UA set(AP);
     UA.INDEXV = UT.CURRENT_INDEX;
-    call UOBJECT_EMIT(T, UTABWIDGET_SIG_CURRENT_CHANGED, AP);
+    call UObject_Emit(T, UTabWidget_Sig_Current_Changed, AP);
     free UA;
     return(UT.TAB_COUNT - 1);
-  end UTABWIDGET_ADD_TAB;
+  end UTabWidget_Add_Tab;
 
-  UTABWIDGET_COUNT: procedure(T) returns(fixed bin(31));
+  UTabWidget_Count: procedure(T) returns(fixed bin(31));
     dcl T pointer;
     dcl 1 UT based(T),
         2 TAG fixed bin(31),
@@ -3938,9 +3938,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 TAB_COUNT fixed bin(31);
     if T = null() then return(0);
     return(UT.TAB_COUNT);
-  end UTABWIDGET_COUNT;
+  end UTabWidget_Count;
 
-  UTABWIDGET_CURRENT_INDEX: procedure(T) returns(fixed bin(31));
+  UTabWidget_Current_Index: procedure(T) returns(fixed bin(31));
     dcl T pointer;
     dcl 1 UT based(T),
         2 TAG fixed bin(31),
@@ -3953,9 +3953,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 TAB_COUNT fixed bin(31);
     if T = null() then return(-1);
     return(UT.CURRENT_INDEX);
-  end UTABWIDGET_CURRENT_INDEX;
+  end UTabWidget_Current_Index;
 
-  UTABWIDGET_SET_CURRENT_INDEX: procedure(T, INDEX);
+  UTabWidget_Set_Current_Index: procedure(T, INDEX);
     dcl T pointer;
     dcl INDEX fixed bin(31);
     dcl AP pointer;
@@ -3977,11 +3977,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UT.CURRENT_INDEX = INDEX;
     allocate UA set(AP);
     UA.INDEXV = INDEX;
-    call UOBJECT_EMIT(T, UTABWIDGET_SIG_CURRENT_CHANGED, AP);
+    call UObject_Emit(T, UTabWidget_Sig_Current_Changed, AP);
     free UA;
-  end UTABWIDGET_SET_CURRENT_INDEX;
+  end UTabWidget_Set_Current_Index;
 
-  UTABWIDGET_TAB_TEXT: procedure(T, INDEX) returns(char(*) varying);
+  UTabWidget_Tab_Text: procedure(T, INDEX) returns(char(*) varying);
     dcl T pointer;
     dcl INDEX fixed bin(31);
     dcl 1 UT based(T),
@@ -3996,9 +3996,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if T = null() then return('');
     if INDEX < 0 | INDEX >= UT.TAB_COUNT then return('');
     return(UT.NAME);
-  end UTABWIDGET_TAB_TEXT;
+  end UTabWidget_Tab_Text;
 
-  UTABWIDGET_SET_TAB_TEXT: procedure(T, INDEX, LABEL) returns(fixed bin(31));
+  UTabWidget_Set_Tab_Text: procedure(T, INDEX, LABEL) returns(fixed bin(31));
     dcl T pointer;
     dcl INDEX fixed bin(31);
     dcl LABEL char(*) varying;
@@ -4015,9 +4015,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if INDEX < 0 | INDEX >= UT.TAB_COUNT then return(-3);
     UT.NAME = LABEL;
     return(0);
-  end UTABWIDGET_SET_TAB_TEXT;
+  end UTabWidget_Set_Tab_Text;
 
-  USPLITTER_NEW: procedure(PARENT) returns(pointer);
+  USplitter_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 US based(H),
@@ -4030,7 +4030,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 ORIENTATION fixed bin(31),
         2 CHILD_COUNT fixed bin(31);
     allocate US set(H);
-    US.TAG = UOBJ_TAG_SPLITTER;
+    US.TAG = UObj_Tag_Splitter;
     US.PARENT2 = PARENT;
     US.FIRST_CHILD = null();
     US.CHILD_NEXT = null();
@@ -4038,11 +4038,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     US.NAME = '';
     US.ORIENTATION = 0;
     US.CHILD_COUNT = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end USPLITTER_NEW;
+  end USplitter_New;
 
-  USPLITTER_ADD_WIDGET: procedure(S, WIDGET) returns(fixed bin(31));
+  USplitter_Add_Widget: procedure(S, WIDGET) returns(fixed bin(31));
     dcl S pointer;
     dcl WIDGET pointer;
     dcl 1 US based(S),
@@ -4058,9 +4058,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if WIDGET = null() then return(-3);
     US.CHILD_COUNT = US.CHILD_COUNT + 1;
     return(0);
-  end USPLITTER_ADD_WIDGET;
+  end USplitter_Add_Widget;
 
-  USPLITTER_COUNT: procedure(S) returns(fixed bin(31));
+  USplitter_Count: procedure(S) returns(fixed bin(31));
     dcl S pointer;
     dcl 1 US based(S),
         2 TAG fixed bin(31),
@@ -4073,9 +4073,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_COUNT fixed bin(31);
     if S = null() then return(0);
     return(US.CHILD_COUNT);
-  end USPLITTER_COUNT;
+  end USplitter_Count;
 
-  USPLITTER_SET_ORIENTATION: procedure(S, ORIENTATION) returns(fixed bin(31));
+  USplitter_Set_Orientation: procedure(S, ORIENTATION) returns(fixed bin(31));
     dcl S pointer;
     dcl ORIENTATION fixed bin(31);
     dcl 1 US based(S),
@@ -4090,9 +4090,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if S = null() then return(-3);
     US.ORIENTATION2 = ORIENTATION;
     return(0);
-  end USPLITTER_SET_ORIENTATION;
+  end USplitter_Set_Orientation;
 
-  USPLITTER_ORIENTATION: procedure(S) returns(fixed bin(31));
+  USplitter_Orientation: procedure(S) returns(fixed bin(31));
     dcl S pointer;
     dcl 1 US based(S),
         2 TAG fixed bin(31),
@@ -4105,9 +4105,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_COUNT fixed bin(31);
     if S = null() then return(0);
     return(US.ORIENTATION);
-  end USPLITTER_ORIENTATION;
+  end USplitter_Orientation;
 
-  USCROLLAREA_NEW: procedure(PARENT) returns(pointer);
+  UScrollArea_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UA based(H),
@@ -4120,7 +4120,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 WIDGET_PTR pointer,
         2 WIDGET_RESIZABLE fixed bin(31);
     allocate UA set(H);
-    UA.TAG = UOBJ_TAG_SCROLLAREA;
+    UA.TAG = UObj_Tag_ScrollArea;
     UA.PARENT2 = PARENT;
     UA.FIRST_CHILD = null();
     UA.CHILD_NEXT = null();
@@ -4128,11 +4128,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UA.NAME = '';
     UA.WIDGET_PTR = null();
     UA.WIDGET_RESIZABLE = 1;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end USCROLLAREA_NEW;
+  end UScrollArea_New;
 
-  USCROLLAREA_SET_WIDGET: procedure(SA, WIDGET) returns(fixed bin(31));
+  UScrollArea_Set_Widget: procedure(SA, WIDGET) returns(fixed bin(31));
     dcl SA pointer;
     dcl WIDGET pointer;
     dcl 1 UA based(SA),
@@ -4147,9 +4147,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if SA = null() then return(-3);
     UA.WIDGET_PTR = WIDGET;
     return(0);
-  end USCROLLAREA_SET_WIDGET;
+  end UScrollArea_Set_Widget;
 
-  USCROLLAREA_WIDGET: procedure(SA) returns(pointer);
+  UScrollArea_Widget: procedure(SA) returns(pointer);
     dcl SA pointer;
     dcl 1 UA based(SA),
         2 TAG fixed bin(31),
@@ -4162,9 +4162,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 WIDGET_RESIZABLE fixed bin(31);
     if SA = null() then return(null());
     return(UA.WIDGET_PTR);
-  end USCROLLAREA_WIDGET;
+  end UScrollArea_Widget;
 
-  USCROLLAREA_SET_WIDGET_RESIZABLE: procedure(SA, RESIZABLE) returns(fixed bin(31));
+  UScrollArea_Set_Widget_Resizable: procedure(SA, RESIZABLE) returns(fixed bin(31));
     dcl SA pointer;
     dcl RESIZABLE fixed bin(31);
     dcl 1 UA based(SA),
@@ -4179,9 +4179,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if SA = null() then return(-3);
     UA.WIDGET_RESIZABLE = RESIZABLE;
     return(0);
-  end USCROLLAREA_SET_WIDGET_RESIZABLE;
+  end UScrollArea_Set_Widget_Resizable;
 
-  USCROLLAREA_WIDGET_RESIZABLE: procedure(SA) returns(fixed bin(31));
+  UScrollArea_Widget_Resizable: procedure(SA) returns(fixed bin(31));
     dcl SA pointer;
     dcl 1 UA based(SA),
         2 TAG fixed bin(31),
@@ -4194,9 +4194,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 WIDGET_RESIZABLE fixed bin(31);
     if SA = null() then return(1);
     return(UA.WIDGET_RESIZABLE);
-  end USCROLLAREA_WIDGET_RESIZABLE;
+  end UScrollArea_Widget_Resizable;
 
-  UDIALOG_NEW: procedure(PARENT) returns(pointer);
+  UDialog_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UD based(H),
@@ -4208,18 +4208,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 NAME char(64) varying,
         2 RESULT fixed bin(31);
     allocate UD set(H);
-    UD.TAG = UOBJ_TAG_DIALOG;
+    UD.TAG = UObj_Tag_Dialog;
     UD.PARENT2 = PARENT;
     UD.FIRST_CHILD = null();
     UD.CHILD_NEXT = null();
     UD.FIRST_CONN = null();
     UD.NAME = '';
     UD.RESULT = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UDIALOG_NEW;
+  end UDialog_New;
 
-  UDIALOG_EXEC: procedure(D) returns(fixed bin(31));
+  UDialog_Exec: procedure(D) returns(fixed bin(31));
     dcl D pointer;
     dcl 1 UD based(D),
         2 TAG fixed bin(31),
@@ -4231,9 +4231,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if D = null() then return(-3);
     return(UD.RESULT);
-  end UDIALOG_EXEC;
+  end UDialog_Exec;
 
-  UDIALOG_ACCEPT: procedure(D) returns(fixed bin(31));
+  UDialog_Accept: procedure(D) returns(fixed bin(31));
     dcl D pointer;
     dcl 1 UD based(D),
         2 TAG fixed bin(31),
@@ -4246,9 +4246,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if D = null() then return(-3);
     UD.RESULT = 1;
     return(0);
-  end UDIALOG_ACCEPT;
+  end UDialog_Accept;
 
-  UDIALOG_REJECT: procedure(D) returns(fixed bin(31));
+  UDialog_Reject: procedure(D) returns(fixed bin(31));
     dcl D pointer;
     dcl 1 UD based(D),
         2 TAG fixed bin(31),
@@ -4261,9 +4261,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if D = null() then return(-3);
     UD.RESULT = 0;
     return(0);
-  end UDIALOG_REJECT;
+  end UDialog_Reject;
 
-  UDIALOG_RESULT: procedure(D) returns(fixed bin(31));
+  UDialog_Result: procedure(D) returns(fixed bin(31));
     dcl D pointer;
     dcl 1 UD based(D),
         2 TAG fixed bin(31),
@@ -4275,9 +4275,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if D = null() then return(-3);
     return(UD.RESULT);
-  end UDIALOG_RESULT;
+  end UDialog_Result;
 
-  UMESSAGEBOX_NEW: procedure(PARENT) returns(pointer);
+  UMessageBox_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UM based(H),
@@ -4292,7 +4292,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 STD_BUTTONS fixed bin(31),
         2 RESULT fixed bin(31);
     allocate UM set(H);
-    UM.TAG = UOBJ_TAG_MESSAGEBOX;
+    UM.TAG = UObj_Tag_MessageBox;
     UM.PARENT2 = PARENT;
     UM.FIRST_CHILD = null();
     UM.CHILD_NEXT = null();
@@ -4302,11 +4302,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UM.INFO_TEXT = '';
     UM.STD_BUTTONS = 1;
     UM.RESULT = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UMESSAGEBOX_NEW;
+  end UMessageBox_New;
 
-  UMESSAGEBOX_SET_TEXT: procedure(M, TEXT) returns(fixed bin(31));
+  UMessageBox_Set_Text: procedure(M, TEXT) returns(fixed bin(31));
     dcl M pointer;
     dcl TEXT char(*) varying;
     dcl 1 UM based(M),
@@ -4323,9 +4323,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if M = null() then return(-3);
     UM.TEXT2 = TEXT;
     return(0);
-  end UMESSAGEBOX_SET_TEXT;
+  end UMessageBox_Set_Text;
 
-  UMESSAGEBOX_TEXT: procedure(M) returns(char(*) varying);
+  UMessageBox_Text: procedure(M) returns(char(*) varying);
     dcl M pointer;
     dcl 1 UM based(M),
         2 TAG fixed bin(31),
@@ -4340,9 +4340,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if M = null() then return('');
     return(UM.TEXT2);
-  end UMESSAGEBOX_TEXT;
+  end UMessageBox_Text;
 
-  UMESSAGEBOX_SET_INFORMATIVE_TEXT: procedure(M, TEXT) returns(fixed bin(31));
+  UMessageBox_Set_Informative_Text: procedure(M, TEXT) returns(fixed bin(31));
     dcl M pointer;
     dcl TEXT char(*) varying;
     dcl 1 UM based(M),
@@ -4359,9 +4359,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if M = null() then return(-3);
     UM.INFO_TEXT = TEXT;
     return(0);
-  end UMESSAGEBOX_SET_INFORMATIVE_TEXT;
+  end UMessageBox_Set_Informative_Text;
 
-  UMESSAGEBOX_INFORMATIVE_TEXT: procedure(M) returns(char(*) varying);
+  UMessageBox_Informative_Text: procedure(M) returns(char(*) varying);
     dcl M pointer;
     dcl 1 UM based(M),
         2 TAG fixed bin(31),
@@ -4376,9 +4376,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if M = null() then return('');
     return(UM.INFO_TEXT);
-  end UMESSAGEBOX_INFORMATIVE_TEXT;
+  end UMessageBox_Informative_Text;
 
-  UMESSAGEBOX_SET_STANDARD_BUTTONS: procedure(M, BUTTONS) returns(fixed bin(31));
+  UMessageBox_Set_Standard_Buttons: procedure(M, BUTTONS) returns(fixed bin(31));
     dcl M pointer;
     dcl BUTTONS fixed bin(31);
     dcl 1 UM based(M),
@@ -4395,9 +4395,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if M = null() then return(-3);
     UM.STD_BUTTONS = BUTTONS;
     return(0);
-  end UMESSAGEBOX_SET_STANDARD_BUTTONS;
+  end UMessageBox_Set_Standard_Buttons;
 
-  UMESSAGEBOX_STANDARD_BUTTONS: procedure(M) returns(fixed bin(31));
+  UMessageBox_Standard_Buttons: procedure(M) returns(fixed bin(31));
     dcl M pointer;
     dcl 1 UM based(M),
         2 TAG fixed bin(31),
@@ -4412,9 +4412,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if M = null() then return(0);
     return(UM.STD_BUTTONS);
-  end UMESSAGEBOX_STANDARD_BUTTONS;
+  end UMessageBox_Standard_Buttons;
 
-  UMESSAGEBOX_EXEC: procedure(M) returns(fixed bin(31));
+  UMessageBox_Exec: procedure(M) returns(fixed bin(31));
     dcl M pointer;
     dcl 1 UM based(M),
         2 TAG fixed bin(31),
@@ -4429,9 +4429,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if M = null() then return(-3);
     return(UM.RESULT);
-  end UMESSAGEBOX_EXEC;
+  end UMessageBox_Exec;
 
-  UMESSAGEBOX_RESULT: procedure(M) returns(fixed bin(31));
+  UMessageBox_Result: procedure(M) returns(fixed bin(31));
     dcl M pointer;
     dcl 1 UM based(M),
         2 TAG fixed bin(31),
@@ -4446,73 +4446,73 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 RESULT fixed bin(31);
     if M = null() then return(0);
     return(UM.RESULT);
-  end UMESSAGEBOX_RESULT;
+  end UMessageBox_Result;
 
-  UMESSAGEBOX_QUESTION: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+  UMessageBox_Question: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl TEXT char(*) varying;
     dcl BUTTONS fixed bin(31);
     dcl M pointer;
     dcl RC fixed bin(31);
-    M = UMESSAGEBOX_NEW(PARENT);
+    M = UMessageBox_New(PARENT);
     if M = null() then return(-3);
-    call UMESSAGEBOX_SET_TEXT(M, TEXT);
-    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
-    RC = UMESSAGEBOX_EXEC(M);
-    call UWIDGET_DELETE(M);
+    call UMessageBox_Set_Text(M, TEXT);
+    call UMessageBox_Set_Standard_Buttons(M, BUTTONS);
+    RC = UMessageBox_Exec(M);
+    call UWidget_Delete(M);
     return(RC);
-  end UMESSAGEBOX_QUESTION;
+  end UMessageBox_Question;
 
-  UMESSAGEBOX_INFORMATION: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+  UMessageBox_Information: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl TEXT char(*) varying;
     dcl BUTTONS fixed bin(31);
     dcl M pointer;
     dcl RC fixed bin(31);
-    M = UMESSAGEBOX_NEW(PARENT);
+    M = UMessageBox_New(PARENT);
     if M = null() then return(-3);
-    call UMESSAGEBOX_SET_TEXT(M, TEXT);
-    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
-    RC = UMESSAGEBOX_EXEC(M);
-    call UWIDGET_DELETE(M);
+    call UMessageBox_Set_Text(M, TEXT);
+    call UMessageBox_Set_Standard_Buttons(M, BUTTONS);
+    RC = UMessageBox_Exec(M);
+    call UWidget_Delete(M);
     return(RC);
-  end UMESSAGEBOX_INFORMATION;
+  end UMessageBox_Information;
 
-  UMESSAGEBOX_WARNING: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+  UMessageBox_Warning: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl TEXT char(*) varying;
     dcl BUTTONS fixed bin(31);
     dcl M pointer;
     dcl RC fixed bin(31);
-    M = UMESSAGEBOX_NEW(PARENT);
+    M = UMessageBox_New(PARENT);
     if M = null() then return(-3);
-    call UMESSAGEBOX_SET_TEXT(M, TEXT);
-    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
-    RC = UMESSAGEBOX_EXEC(M);
-    call UWIDGET_DELETE(M);
+    call UMessageBox_Set_Text(M, TEXT);
+    call UMessageBox_Set_Standard_Buttons(M, BUTTONS);
+    RC = UMessageBox_Exec(M);
+    call UWidget_Delete(M);
     return(RC);
-  end UMESSAGEBOX_WARNING;
+  end UMessageBox_Warning;
 
-  UMESSAGEBOX_CRITICAL: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
+  UMessageBox_Critical: procedure(PARENT, TITLE, TEXT, BUTTONS) returns(fixed bin(31));
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl TEXT char(*) varying;
     dcl BUTTONS fixed bin(31);
     dcl M pointer;
     dcl RC fixed bin(31);
-    M = UMESSAGEBOX_NEW(PARENT);
+    M = UMessageBox_New(PARENT);
     if M = null() then return(-3);
-    call UMESSAGEBOX_SET_TEXT(M, TEXT);
-    call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, BUTTONS);
-    RC = UMESSAGEBOX_EXEC(M);
-    call UWIDGET_DELETE(M);
+    call UMessageBox_Set_Text(M, TEXT);
+    call UMessageBox_Set_Standard_Buttons(M, BUTTONS);
+    RC = UMessageBox_Exec(M);
+    call UWidget_Delete(M);
     return(RC);
-  end UMESSAGEBOX_CRITICAL;
+  end UMessageBox_Critical;
 
-  UFILEDIALOG_NEW: procedure(PARENT) returns(pointer);
+  UFileDialog_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
     dcl H pointer;
     dcl 1 UF based(H),
@@ -4525,7 +4525,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 SELECTED_FILE char(256) varying,
         2 MODE fixed bin(31);
     allocate UF set(H);
-    UF.TAG = UOBJ_TAG_FILEDIALOG;
+    UF.TAG = UObj_Tag_FileDialog;
     UF.PARENT2 = PARENT;
     UF.FIRST_CHILD = null();
     UF.CHILD_NEXT = null();
@@ -4533,11 +4533,11 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UF.NAME = '';
     UF.SELECTED_FILE = '';
     UF.MODE = 0;
-    call UOBJECT_REGISTER(H);
+    call UObject_Register(H);
     return(H);
-  end UFILEDIALOG_NEW;
+  end UFileDialog_New;
 
-  UFILEDIALOG_GET_OPEN_FILE_NAME: procedure(PARENT, TITLE, DIR, FILTER) returns(char(*) varying);
+  UFileDialog_Get_Open_File_Name: procedure(PARENT, TITLE, DIR, FILTER) returns(char(*) varying);
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl DIR char(*) varying;
@@ -4545,20 +4545,20 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     dcl FD pointer;
     dcl RC fixed bin(31);
     dcl PATH char(256) varying;
-    FD = UFILEDIALOG_NEW(PARENT);
+    FD = UFileDialog_New(PARENT);
     if FD = null() then return('');
-    RC = UFILEDIALOG_EXEC(FD);
+    RC = UFileDialog_Exec(FD);
     if RC = 1 then do;
-      PATH = UFILEDIALOG_SELECTED_FILES(FD);
+      PATH = UFileDialog_Selected_Files(FD);
     end;
     else do;
       PATH = '';
     end;
-    call UWIDGET_DELETE(FD);
+    call UWidget_Delete(FD);
     return(PATH);
-  end UFILEDIALOG_GET_OPEN_FILE_NAME;
+  end UFileDialog_Get_Open_File_Name;
 
-  UFILEDIALOG_GET_SAVE_FILE_NAME: procedure(PARENT, TITLE, DIR, FILTER) returns(char(*) varying);
+  UFileDialog_Get_Save_File_Name: procedure(PARENT, TITLE, DIR, FILTER) returns(char(*) varying);
     dcl PARENT pointer;
     dcl TITLE char(*) varying;
     dcl DIR char(*) varying;
@@ -4566,20 +4566,20 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     dcl FD pointer;
     dcl RC fixed bin(31);
     dcl PATH char(256) varying;
-    FD = UFILEDIALOG_NEW(PARENT);
+    FD = UFileDialog_New(PARENT);
     if FD = null() then return('');
-    RC = UFILEDIALOG_EXEC(FD);
+    RC = UFileDialog_Exec(FD);
     if RC = 1 then do;
-      PATH = UFILEDIALOG_SELECTED_FILES(FD);
+      PATH = UFileDialog_Selected_Files(FD);
     end;
     else do;
       PATH = '';
     end;
-    call UWIDGET_DELETE(FD);
+    call UWidget_Delete(FD);
     return(PATH);
-  end UFILEDIALOG_GET_SAVE_FILE_NAME;
+  end UFileDialog_Get_Save_File_Name;
 
-  UFILEDIALOG_EXEC: procedure(FD) returns(fixed bin(31));
+  UFileDialog_Exec: procedure(FD) returns(fixed bin(31));
     dcl FD pointer;
     dcl 1 UF based(FD),
         2 TAG fixed bin(31),
@@ -4592,9 +4592,9 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MODE fixed bin(31);
     if FD = null() then return(-3);
     return(0);
-  end UFILEDIALOG_EXEC;
+  end UFileDialog_Exec;
 
-  UFILEDIALOG_SELECTED_FILES: procedure(FD) returns(char(*) varying);
+  UFileDialog_Selected_Files: procedure(FD) returns(char(*) varying);
     dcl FD pointer;
     dcl 1 UF based(FD),
         2 TAG fixed bin(31),
@@ -4607,7 +4607,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 MODE fixed bin(31);
     if FD = null() then return('');
     return(UF.SELECTED_FILE);
-  end UFILEDIALOG_SELECTED_FILES;
+  end UFileDialog_Selected_Files;
 
   /* Paint handling */
 
@@ -4724,82 +4724,82 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if UW.VISIBLE = 0 then return;
 
     /* Paint this widget */
-    call UPAINTER_TRANSLATE(P, OFFX + UW.X, OFFY + UW.Y);
+    call UPainter_Translate(P, OFFX + UW.X, OFFY + UW.Y);
 
     if UW.WIDTH2 > 0 & UW.HEIGHT2 > 0 then do;
       /* Background */
-      BRUSH = UBRUSH_NEW(0);
-      call UBRUSH_SET_COLOR(BRUSH, UCOLOR_RGB(240, 240, 240));
-      call UPAINTER_SET_BRUSH(P, BRUSH);
-      call UPAINTER_FILL_RECT(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
-      call UBRUSH_DELETE(BRUSH);
+      BRUSH = UBrush_New(0);
+      call UBrush_Set_Color(BRUSH, UColor_Rgb(240, 240, 240));
+      call UPainter_Set_Brush(P, BRUSH);
+      call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
+      call UBrush_Delete(BRUSH);
 
       /* White interior for text controls */
-      if UW.TAG = UOBJ_TAG_LINEEDIT | UW.TAG = UOBJ_TAG_COMBOBOX |
-         UW.TAG = UOBJ_TAG_SPINBOX then do;
-        BRUSH2 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH2, UCOLOR_RGB(255, 255, 255));
-        call UPAINTER_SET_BRUSH(P, BRUSH2);
-        call UPAINTER_FILL_RECT(P, 1, 1, UW.WIDTH2 - 2,
+      if UW.TAG = UObj_Tag_LineEdit | UW.TAG = UObj_Tag_ComboBox |
+         UW.TAG = UObj_Tag_SpinBox then do;
+        BRUSH2 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH2, UColor_Rgb(255, 255, 255));
+        call UPainter_Set_Brush(P, BRUSH2);
+        call UPainter_Fill_Rect(P, 1, 1, UW.WIDTH2 - 2,
             UW.HEIGHT2 - 2);
-        call UBRUSH_DELETE(BRUSH2);
+        call UBrush_Delete(BRUSH2);
       end;
 
       /* Border */
-      if UW.TAG = UOBJ_TAG_PUSHBUTTON | UW.TAG = UOBJ_TAG_LINEEDIT |
-         UW.TAG = UOBJ_TAG_COMBOBOX | UW.TAG = UOBJ_TAG_SPINBOX |
-         UW.TAG = UOBJ_TAG_SLIDER | UW.TAG = UOBJ_TAG_PROGRESSBAR |
-         UW.TAG = UOBJ_TAG_CHECKBOX | UW.TAG = UOBJ_TAG_RADIOBUTTON |
-         UW.TAG = UOBJ_TAG_TABWIDGET | UW.TAG = UOBJ_TAG_GROUPBOX |
-         UW.TAG = UOBJ_TAG_FRAME then do;
-        BRUSH2 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH2, UCOLOR_RGB(150, 150, 150));
-        call UPAINTER_SET_BRUSH(P, BRUSH2);
-        call UPAINTER_FILL_RECT(P, 0, 0, UW.WIDTH2, 1);
-        call UPAINTER_FILL_RECT(P, 0, UW.HEIGHT2 - 1, UW.WIDTH2, 1);
-        call UPAINTER_FILL_RECT(P, 0, 0, 1, UW.HEIGHT2);
-        call UPAINTER_FILL_RECT(P, UW.WIDTH2 - 1, 0, 1, UW.HEIGHT2);
-        call UBRUSH_DELETE(BRUSH2);
+      if UW.TAG = UObj_Tag_PushButton | UW.TAG = UObj_Tag_LineEdit |
+         UW.TAG = UObj_Tag_ComboBox | UW.TAG = UObj_Tag_SpinBox |
+         UW.TAG = UObj_Tag_Slider | UW.TAG = UObj_Tag_ProgressBar |
+         UW.TAG = UObj_Tag_Checkbox | UW.TAG = UObj_Tag_RadioButton |
+         UW.TAG = UObj_Tag_TabWidget | UW.TAG = UObj_Tag_GroupBox |
+         UW.TAG = UObj_Tag_Frame then do;
+        BRUSH2 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH2, UColor_Rgb(150, 150, 150));
+        call UPainter_Set_Brush(P, BRUSH2);
+        call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, 1);
+        call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 1, UW.WIDTH2, 1);
+        call UPainter_Fill_Rect(P, 0, 0, 1, UW.HEIGHT2);
+        call UPainter_Fill_Rect(P, UW.WIDTH2 - 1, 0, 1, UW.HEIGHT2);
+        call UBrush_Delete(BRUSH2);
       end;
 
       /* Checkbox and radio indicator */
-      if UW.TAG = UOBJ_TAG_CHECKBOX |
-         UW.TAG = UOBJ_TAG_RADIOBUTTON then do;
+      if UW.TAG = UObj_Tag_Checkbox |
+         UW.TAG = UObj_Tag_RadioButton then do;
         BOXW = 14;
         BOXH = 14;
         TX = 4;
         TY = (UW.HEIGHT2 - BOXH) / 2;
         if TY < 2 then TY = 2;
-        BRUSH3 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(255, 255, 255));
-        call UPAINTER_SET_BRUSH(P, BRUSH3);
-        call UPAINTER_FILL_RECT(P, TX, TY, BOXW, BOXH);
-        call UBRUSH_DELETE(BRUSH3);
-        BRUSH3 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(120, 120, 120));
-        call UPAINTER_SET_BRUSH(P, BRUSH3);
-        call UPAINTER_FILL_RECT(P, TX, TY, BOXW, 1);
-        call UPAINTER_FILL_RECT(P, TX, TY + BOXH - 1, BOXW, 1);
-        call UPAINTER_FILL_RECT(P, TX, TY, 1, BOXH);
-        call UPAINTER_FILL_RECT(P, TX + BOXW - 1, TY, 1, BOXH);
-        call UBRUSH_DELETE(BRUSH3);
-        if UCHECKBOX_IS_CHECKED(W) = 1 then do;
-          BRUSH3 = UBRUSH_NEW(0);
-          call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(0, 120, 215));
-          call UPAINTER_SET_BRUSH(P, BRUSH3);
-          call UPAINTER_FILL_RECT(P, TX + 4, TY + 4, 6, 6);
-          call UBRUSH_DELETE(BRUSH3);
+        BRUSH3 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH3, UColor_Rgb(255, 255, 255));
+        call UPainter_Set_Brush(P, BRUSH3);
+        call UPainter_Fill_Rect(P, TX, TY, BOXW, BOXH);
+        call UBrush_Delete(BRUSH3);
+        BRUSH3 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH3, UColor_Rgb(120, 120, 120));
+        call UPainter_Set_Brush(P, BRUSH3);
+        call UPainter_Fill_Rect(P, TX, TY, BOXW, 1);
+        call UPainter_Fill_Rect(P, TX, TY + BOXH - 1, BOXW, 1);
+        call UPainter_Fill_Rect(P, TX, TY, 1, BOXH);
+        call UPainter_Fill_Rect(P, TX + BOXW - 1, TY, 1, BOXH);
+        call UBrush_Delete(BRUSH3);
+        if UCheckbox_Is_Checked(W) = 1 then do;
+          BRUSH3 = UBrush_New(0);
+          call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
+          call UPainter_Set_Brush(P, BRUSH3);
+          call UPainter_Fill_Rect(P, TX + 4, TY + 4, 6, 6);
+          call UBrush_Delete(BRUSH3);
         end;
       end;
 
       /* Slider groove and handle */
-      if UW.TAG = UOBJ_TAG_SLIDER then do;
-        BRUSH3 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(200, 200, 200));
-        call UPAINTER_SET_BRUSH(P, BRUSH3);
-        call UPAINTER_FILL_RECT(P, 8, UW.HEIGHT2 / 2 - 2,
+      if UW.TAG = UObj_Tag_Slider then do;
+        BRUSH3 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH3, UColor_Rgb(200, 200, 200));
+        call UPainter_Set_Brush(P, BRUSH3);
+        call UPainter_Fill_Rect(P, 8, UW.HEIGHT2 / 2 - 2,
             UW.WIDTH2 - 16, 4);
-        call UBRUSH_DELETE(BRUSH3);
+        call UBrush_Delete(BRUSH3);
         VAL = UW.SVAL;
         MINV = UW.SMIN;
         MAXV = UW.SMAX;
@@ -4811,66 +4811,66 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         if HANDLEX < 2 then HANDLEX = 2;
         if HANDLEX > UW.WIDTH2 - HANDLEW - 2 then
           HANDLEX = UW.WIDTH2 - HANDLEW - 2;
-        BRUSH3 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(0, 120, 215));
-        call UPAINTER_SET_BRUSH(P, BRUSH3);
-        call UPAINTER_FILL_RECT(P, HANDLEX, 4, HANDLEW,
+        BRUSH3 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
+        call UPainter_Set_Brush(P, BRUSH3);
+        call UPainter_Fill_Rect(P, HANDLEX, 4, HANDLEW,
             UW.HEIGHT2 - 8);
-        call UBRUSH_DELETE(BRUSH3);
+        call UBrush_Delete(BRUSH3);
       end;
 
       /* Progress bar fill */
-      if UW.TAG = UOBJ_TAG_PROGRESSBAR then do;
+      if UW.TAG = UObj_Tag_ProgressBar then do;
         VAL = 50;
         MAXV = 100;
-        BRUSH3 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(0, 120, 215));
-        call UPAINTER_SET_BRUSH(P, BRUSH3);
-        call UPAINTER_FILL_RECT(P, 1, 1,
+        BRUSH3 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
+        call UPainter_Set_Brush(P, BRUSH3);
+        call UPainter_Fill_Rect(P, 1, 1,
             (UW.WIDTH2 - 2) * VAL / MAXV, UW.HEIGHT2 - 2);
-        call UBRUSH_DELETE(BRUSH3);
+        call UBrush_Delete(BRUSH3);
       end;
 
       /* Combo box drop-down arrow */
-      if UW.TAG = UOBJ_TAG_COMBOBOX then do;
-        BRUSH3 = UBRUSH_NEW(0);
-        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(80, 80, 80));
-        call UPAINTER_SET_BRUSH(P, BRUSH3);
+      if UW.TAG = UObj_Tag_ComboBox then do;
+        BRUSH3 = UBrush_New(0);
+        call UBrush_Set_Color(BRUSH3, UColor_Rgb(80, 80, 80));
+        call UPainter_Set_Brush(P, BRUSH3);
         TX = UW.WIDTH2 - 18;
         TY = UW.HEIGHT2 / 2 - 3;
-        call UPAINTER_FILL_RECT(P, TX, TY, 2, 2);
-        call UPAINTER_FILL_RECT(P, TX + 2, TY + 2, 2, 2);
-        call UPAINTER_FILL_RECT(P, TX + 4, TY, 2, 2);
-        call UBRUSH_DELETE(BRUSH3);
+        call UPainter_Fill_Rect(P, TX, TY, 2, 2);
+        call UPainter_Fill_Rect(P, TX + 2, TY + 2, 2, 2);
+        call UPainter_Fill_Rect(P, TX + 4, TY, 2, 2);
+        call UBrush_Delete(BRUSH3);
       end;
 
       /* Text */
       if UW.TEXT ^= '' then do;
-        if UW.TAG = UOBJ_TAG_CHECKBOX |
-           UW.TAG = UOBJ_TAG_RADIOBUTTON then
+        if UW.TAG = UObj_Tag_Checkbox |
+           UW.TAG = UObj_Tag_RadioButton then
           TX = 24;
-        else if UW.TAG = UOBJ_TAG_PUSHBUTTON |
-                UW.TAG = UOBJ_TAG_LINEEDIT |
-                UW.TAG = UOBJ_TAG_COMBOBOX |
-                UW.TAG = UOBJ_TAG_SPINBOX then
+        else if UW.TAG = UObj_Tag_PushButton |
+                UW.TAG = UObj_Tag_LineEdit |
+                UW.TAG = UObj_Tag_ComboBox |
+                UW.TAG = UObj_Tag_SpinBox then
           TX = 8;
         else
           TX = 4;
         TY = (UW.HEIGHT2 - 16) / 2;
         if TY < 2 then TY = 2;
-        call UPAINTER_DRAW_TEXT(P, UW.TEXT, TX, TY);
+        call UPainter_Draw_Text(P, UW.TEXT, TX, TY);
       end;
     end;
 
     /* Recurse into children */
     CH = UW.FIRST_CHILD;
     do while (CH ^= null());
-      if UOBJECT_TAG(CH) >= UOBJ_TAG_WIDGET then
+      if UObject_Tag(CH) >= UObj_Tag_Widget then
         call WIDGET_PAINT_RECURSIVE(CH, P, 0, 0);
       CH = UC.CHILD_NEXT2;
     end;
 
-    call UPAINTER_TRANSLATE(P, -(OFFX + UW.X), -(OFFY + UW.Y));
+    call UPainter_Translate(P, -(OFFX + UW.X), -(OFFY + UW.Y));
   end WIDGET_PAINT_RECURSIVE;
 
   WIDGET_PAINT_HANDLER: procedure(PALWIN, EVENT_TYPE) returns(fixed bin(31));
@@ -4904,22 +4904,22 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if UW.WIDTH2 <= 0 then UW.WIDTH2 = 400;
     if UW.HEIGHT2 <= 0 then UW.HEIGHT2 = 300;
 
-    IM = UIMAGE_NEW(UW.WIDTH2, UW.HEIGHT2);
+    IM = UImage_New(UW.WIDTH2, UW.HEIGHT2);
     if IM = null() then return(0);
 
-    P = UPAINTER_BEGIN(IM);
+    P = UPainter_Begin(IM);
     if P = null() then do;
-      call UIMAGE_DELETE(IM);
+      call UImage_Delete(IM);
       return(0);
     end;
 
     /* Clear background */
     dcl BRUSH_BG pointer;
-    BRUSH_BG = UBRUSH_NEW(0);
-    call UBRUSH_SET_COLOR(BRUSH_BG, UCOLOR_RGB(245, 245, 245));
-    call UPAINTER_SET_BRUSH(P, BRUSH_BG);
-    call UPAINTER_FILL_RECT(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
-    call UBRUSH_DELETE(BRUSH_BG);
+    BRUSH_BG = UBrush_New(0);
+    call UBrush_Set_Color(BRUSH_BG, UColor_Rgb(245, 245, 245));
+    call UPainter_Set_Brush(P, BRUSH_BG);
+    call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
+    call UBrush_Delete(BRUSH_BG);
 
     /* Paint children */
     dcl CH pointer;
@@ -4941,14 +4941,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
 
     CH = UW.FIRST_CHILD;
     do while (CH ^= null());
-      if UOBJECT_TAG(CH) >= UOBJ_TAG_WIDGET then
+      if UObject_Tag(CH) >= UObj_Tag_Widget then
         call WIDGET_PAINT_RECURSIVE(CH, P, 0, 0);
       CH = UC.CHILD_NEXT2;
     end;
 
-    call UPAINTER_END(P);
-    call PAL_PRESENT(UIMAGE_BITS(IM), UW.WIDTH2, UW.HEIGHT2, UIMAGE_STRIDE(IM), PALWIN);
-    call UIMAGE_DELETE(IM);
+    call UPainter_End(P);
+    call PAL_PRESENT(UImage_Bits(IM), UW.WIDTH2, UW.HEIGHT2, UImage_Stride(IM), PALWIN);
+    call UImage_Delete(IM);
     return(1);
   end WIDGET_PAINT_HANDLER;
 

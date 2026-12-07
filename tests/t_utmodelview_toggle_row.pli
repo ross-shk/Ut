@@ -21,21 +21,21 @@ T_UTMODELVIEW_TOGGLE_ROW: procedure options(MAIN);
 
   /* ---------- UItemSelectionModel toggleRow ---------- */
   call SIGNAL_RESET();
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
 
   /* default: no selection */
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 0 then do; put skip list('FAIL default count'); stop; end;
-  HAS = UITEMSELECTIONMODEL_HAS_SELECTION(SEL);
+  HAS = UItemSelectionModel_Has_Selection(SEL);
   if HAS ^= 0 then do; put skip list('FAIL default has'); stop; end;
 
   /* toggle row 3: not selected → selected */
-  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, SEL, CB_SC);
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 3);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UObject_Connect(SEL, UItemSelectionModel_Sig_Selection_Changed, SEL, CB_SC);
+  call UItemSelectionModel_Toggle_Row(SEL, 3);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 1 then do; put skip list('FAIL toggle select count'); stop; end;
-  HAS = UITEMSELECTIONMODEL_HAS_SELECTION(SEL);
+  HAS = UItemSelectionModel_Has_Selection(SEL);
   if HAS ^= 1 then do; put skip list('FAIL toggle select has'); stop; end;
   if SIGNAL_SELECTION_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL toggle select signal count'); stop; end;
@@ -45,10 +45,10 @@ T_UTMODELVIEW_TOGGLE_ROW: procedure options(MAIN);
     put skip list('FAIL toggle select lastRow'); stop; end;
 
   /* toggle row 3 again: selected → not selected */
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 3);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Toggle_Row(SEL, 3);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 0 then do; put skip list('FAIL toggle deselect count'); stop; end;
-  HAS = UITEMSELECTIONMODEL_HAS_SELECTION(SEL);
+  HAS = UItemSelectionModel_Has_Selection(SEL);
   if HAS ^= 0 then do; put skip list('FAIL toggle deselect has'); stop; end;
   if SIGNAL_SELECTION_CHANGED_COUNT() ^= 2 then do;
     put skip list('FAIL toggle deselect count'); stop; end;
@@ -58,29 +58,29 @@ T_UTMODELVIEW_TOGGLE_ROW: procedure options(MAIN);
     put skip list('FAIL toggle deselect lastRow'); stop; end;
 
   /* toggle rows 5 and 7: both selected */
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 5);
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 7);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Toggle_Row(SEL, 5);
+  call UItemSelectionModel_Toggle_Row(SEL, 7);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 2 then do; put skip list('FAIL toggle multi count'); stop; end;
 
   /* toggle row 5 again: selected → not selected */
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 5);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Toggle_Row(SEL, 5);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 1 then do; put skip list('FAIL toggle remove count'); stop; end;
 
   /* toggle row 3 again: not selected → selected */
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 3);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Toggle_Row(SEL, 3);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 2 then do; put skip list('FAIL toggle re-add count'); stop; end;
 
   /* toggle row 7 again: selected → not selected */
-  call UITEMSELECTIONMODEL_TOGGLE_ROW(SEL, 7);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Toggle_Row(SEL, 7);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 1 then do; put skip list('FAIL toggle final count'); stop; end;
-  HAS = UITEMSELECTIONMODEL_HAS_SELECTION(SEL);
+  HAS = UItemSelectionModel_Has_Selection(SEL);
   if HAS ^= 1 then do; put skip list('FAIL toggle final has'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   put skip list('PASS t_utmodelview_toggle_row');
   return;

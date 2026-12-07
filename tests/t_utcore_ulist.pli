@@ -1,15 +1,15 @@
 /* t_utcore_ulist.pli — UList ordered list test. */
 T_UTCORE_ULIST: procedure options(MAIN);
-  dcl ULIST_NEW entry() returns(pointer) external;
-  dcl ULIST_DELETE entry(pointer) external;
-  dcl ULIST_COUNT entry(pointer) returns(fixed bin(31)) external;
-  dcl ULIST_AT entry(pointer, fixed bin(31)) returns(pointer) external;
-  dcl ULIST_APPEND entry(pointer, pointer) returns(fixed bin(31)) external;
-  dcl ULIST_REMOVE entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
-  dcl ULIST_CLEAR entry(pointer) external;
-  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
-  dcl UOBJECT_DELETE entry(pointer) external;
-  dcl UERR_NONE fixed bin(31) initial(0);
+  dcl UList_New entry() returns(pointer) external;
+  dcl UList_Delete entry(pointer) external;
+  dcl UList_Count entry(pointer) returns(fixed bin(31)) external;
+  dcl UList_At entry(pointer, fixed bin(31)) returns(pointer) external;
+  dcl UList_Append entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UList_Remove entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl UList_Clear entry(pointer) external;
+  dcl UObject_New entry(pointer) returns(pointer) external;
+  dcl UObject_Delete entry(pointer) external;
+  dcl UErr_None fixed bin(31) initial(0);
 
   dcl L pointer;
   dcl N fixed bin(31);
@@ -21,59 +21,59 @@ T_UTCORE_ULIST: procedure options(MAIN);
 
   on error begin; put skip list('FAIL ulist'); stop; end;
 
-  L = ULIST_NEW();
+  L = UList_New();
   if L = null() then do; put skip list('FAIL ulist new'); stop; end;
-  if ULIST_COUNT(L) ^= 0 then do; put skip list('FAIL ulist count empty'); stop; end;
+  if UList_Count(L) ^= 0 then do; put skip list('FAIL ulist count empty'); stop; end;
 
-  H1 = UOBJECT_NEW(null());
+  H1 = UObject_New(null());
   if H1 = null() then do; put skip list('FAIL ulist item1'); stop; end;
-  H2 = UOBJECT_NEW(null());
+  H2 = UObject_New(null());
   if H2 = null() then do; put skip list('FAIL ulist item2'); stop; end;
-  H3 = UOBJECT_NEW(null());
+  H3 = UObject_New(null());
   if H3 = null() then do; put skip list('FAIL ulist item3'); stop; end;
 
-  RC = ULIST_APPEND(L, H1);
-  if RC ^= UERR_NONE then do; put skip list('FAIL ulist append 1'); stop; end;
-  if ULIST_COUNT(L) ^= 1 then do; put skip list('FAIL ulist count after append 1'); stop; end;
+  RC = UList_Append(L, H1);
+  if RC ^= UErr_None then do; put skip list('FAIL ulist append 1'); stop; end;
+  if UList_Count(L) ^= 1 then do; put skip list('FAIL ulist count after append 1'); stop; end;
 
-  RC = ULIST_APPEND(L, H2);
-  if RC ^= UERR_NONE then do; put skip list('FAIL ulist append 2'); stop; end;
-  RC = ULIST_APPEND(L, H3);
-  if RC ^= UERR_NONE then do; put skip list('FAIL ulist append 3'); stop; end;
-  if ULIST_COUNT(L) ^= 3 then do; put skip list('FAIL ulist count after append 3'); stop; end;
+  RC = UList_Append(L, H2);
+  if RC ^= UErr_None then do; put skip list('FAIL ulist append 2'); stop; end;
+  RC = UList_Append(L, H3);
+  if RC ^= UErr_None then do; put skip list('FAIL ulist append 3'); stop; end;
+  if UList_Count(L) ^= 3 then do; put skip list('FAIL ulist count after append 3'); stop; end;
 
-  ITEM = ULIST_AT(L, 0);
+  ITEM = UList_At(L, 0);
   if ITEM ^= H1 then do; put skip list('FAIL ulist at 0'); stop; end;
-  ITEM = ULIST_AT(L, 1);
+  ITEM = UList_At(L, 1);
   if ITEM ^= H2 then do; put skip list('FAIL ulist at 1'); stop; end;
-  ITEM = ULIST_AT(L, 2);
+  ITEM = UList_At(L, 2);
   if ITEM ^= H3 then do; put skip list('FAIL ulist at 2'); stop; end;
 
-  ITEM = ULIST_AT(L, 3);
+  ITEM = UList_At(L, 3);
   if ITEM ^= null() then do; put skip list('FAIL ulist at oob'); stop; end;
-  ITEM = ULIST_AT(L, -1);
+  ITEM = UList_At(L, -1);
   if ITEM ^= null() then do; put skip list('FAIL ulist at neg'); stop; end;
 
-  RC = ULIST_REMOVE(L, 1);
-  if RC ^= UERR_NONE then do; put skip list('FAIL ulist remove 1'); stop; end;
-  if ULIST_COUNT(L) ^= 2 then do; put skip list('FAIL ulist count after remove'); stop; end;
-  ITEM = ULIST_AT(L, 0);
+  RC = UList_Remove(L, 1);
+  if RC ^= UErr_None then do; put skip list('FAIL ulist remove 1'); stop; end;
+  if UList_Count(L) ^= 2 then do; put skip list('FAIL ulist count after remove'); stop; end;
+  ITEM = UList_At(L, 0);
   if ITEM ^= H1 then do; put skip list('FAIL ulist at 0 after remove'); stop; end;
-  ITEM = ULIST_AT(L, 1);
+  ITEM = UList_At(L, 1);
   if ITEM ^= H3 then do; put skip list('FAIL ulist at 1 after remove'); stop; end;
 
-  RC = ULIST_REMOVE(L, 5);
+  RC = UList_Remove(L, 5);
   if RC ^= -3 then do; put skip list('FAIL ulist remove oob'); stop; end;
 
-  call ULIST_CLEAR(L);
-  if ULIST_COUNT(L) ^= 0 then do; put skip list('FAIL ulist count after clear'); stop; end;
-  ITEM = ULIST_AT(L, 0);
+  call UList_Clear(L);
+  if UList_Count(L) ^= 0 then do; put skip list('FAIL ulist count after clear'); stop; end;
+  ITEM = UList_At(L, 0);
   if ITEM ^= null() then do; put skip list('FAIL ulist at after clear'); stop; end;
 
-  call ULIST_DELETE(L);
-  call UOBJECT_DELETE(H1);
-  call UOBJECT_DELETE(H2);
-  call UOBJECT_DELETE(H3);
+  call UList_Delete(L);
+  call UObject_Delete(H1);
+  call UObject_Delete(H2);
+  call UObject_Delete(H3);
 
   put skip list('PASS t_utcore_ulist');
   return;

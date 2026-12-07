@@ -13,36 +13,36 @@ T_UTWIDGETS_SLIDER: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  L = USLIDER_NEW(W);
+  L = USlider_New(W);
   if L = null() then do; put skip list('FAIL slider new'); stop; end;
-  if UOBJECT_TAG(L) ^= UOBJ_TAG_SLIDER then do; put skip list('FAIL slider tag'); stop; end;
-  if USLIDER_VALUE(L) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+  if UObject_Tag(L) ^= UObj_Tag_Slider then do; put skip list('FAIL slider tag'); stop; end;
+  if USlider_Value(L) ^= 0 then do; put skip list('FAIL default value'); stop; end;
 
-  call USLIDER_SET_VALUE(L, 50);
-  if USLIDER_VALUE(L) ^= 50 then do; put skip list('FAIL set value'); stop; end;
+  call USlider_Set_Value(L, 50);
+  if USlider_Value(L) ^= 50 then do; put skip list('FAIL set value'); stop; end;
 
   CB = VALUE_CHANGED_HANDLER;
-  call UOBJECT_CONNECT(L, USLIDER_SIG_VALUE_CHANGED, W, CB);
-  call USLIDER_SET_VALUE(L, 3);
-  if USLIDER_VALUE(L) ^= 3 then do; put skip list('FAIL set value 3'); stop; end;
-  if UOBJECT_OBJECT_NAME(W) ^= 'valueChanged' then do; put skip list('FAIL valueChanged signal'); stop; end;
+  call UObject_Connect(L, USlider_Sig_Value_Changed, W, CB);
+  call USlider_Set_Value(L, 3);
+  if USlider_Value(L) ^= 3 then do; put skip list('FAIL set value 3'); stop; end;
+  if UObject_Object_Name(W) ^= 'valueChanged' then do; put skip list('FAIL valueChanged signal'); stop; end;
 
-  call USLIDER_SET_RANGE(L, 100, 200);
-  call USLIDER_SET_VALUE(L, 50);
-  if USLIDER_VALUE(L) ^= 100 then do; put skip list('FAIL clamp min'); stop; end;
-  call USLIDER_SET_VALUE(L, 250);
-  if USLIDER_VALUE(L) ^= 200 then do; put skip list('FAIL clamp max'); stop; end;
+  call USlider_Set_Range(L, 100, 200);
+  call USlider_Set_Value(L, 50);
+  if USlider_Value(L) ^= 100 then do; put skip list('FAIL clamp min'); stop; end;
+  call USlider_Set_Value(L, 250);
+  if USlider_Value(L) ^= 200 then do; put skip list('FAIL clamp max'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_slider');
   return;
 end T_UTWIDGETS_SLIDER;
 
 VALUE_CHANGED_HANDLER: procedure(R, S, A);
   dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UOBJECT_SET_OBJECT_NAME(R, 'valueChanged');
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(R, 'valueChanged');
 end VALUE_CHANGED_HANDLER;

@@ -13,29 +13,29 @@ T_UTWIDGETS_MESSAGEBOX: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  M = UMESSAGEBOX_NEW(W);
+  M = UMessageBox_New(W);
   if M = null() then do; put skip list('FAIL messagebox new'); stop; end;
-  if UOBJECT_TAG(M) ^= UOBJ_TAG_MESSAGEBOX then do; put skip list('FAIL messagebox tag'); stop; end;
-  if UMESSAGEBOX_TEXT(M) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UMESSAGEBOX_INFORMATIVE_TEXT(M) ^= '' then do; put skip list('FAIL default informative text'); stop; end;
-  if UMESSAGEBOX_STANDARD_BUTTONS(M) ^= 1 then do; put skip list('FAIL default standard buttons'); stop; end;
+  if UObject_Tag(M) ^= UObj_Tag_MessageBox then do; put skip list('FAIL messagebox tag'); stop; end;
+  if UMessageBox_Text(M) ^= '' then do; put skip list('FAIL default text'); stop; end;
+  if UMessageBox_Informative_Text(M) ^= '' then do; put skip list('FAIL default informative text'); stop; end;
+  if UMessageBox_Standard_Buttons(M) ^= 1 then do; put skip list('FAIL default standard buttons'); stop; end;
 
-  call UMESSAGEBOX_SET_TEXT(M, 'Hello');
-  if UMESSAGEBOX_TEXT(M) ^= 'Hello' then do; put skip list('FAIL messagebox text'); stop; end;
+  call UMessageBox_Set_Text(M, 'Hello');
+  if UMessageBox_Text(M) ^= 'Hello' then do; put skip list('FAIL messagebox text'); stop; end;
 
-  call UMESSAGEBOX_SET_INFORMATIVE_TEXT(M, 'Details');
-  if UMESSAGEBOX_INFORMATIVE_TEXT(M) ^= 'Details' then do; put skip list('FAIL informative text'); stop; end;
+  call UMessageBox_Set_Informative_Text(M, 'Details');
+  if UMessageBox_Informative_Text(M) ^= 'Details' then do; put skip list('FAIL informative text'); stop; end;
 
-  call UMESSAGEBOX_SET_STANDARD_BUTTONS(M, 3);
-  if UMESSAGEBOX_STANDARD_BUTTONS(M) ^= 3 then do; put skip list('FAIL standard buttons'); stop; end;
+  call UMessageBox_Set_Standard_Buttons(M, 3);
+  if UMessageBox_Standard_Buttons(M) ^= 3 then do; put skip list('FAIL standard buttons'); stop; end;
 
-  call UMESSAGEBOX_EXEC(M);
-  RC = UMESSAGEBOX_RESULT(M);
+  call UMessageBox_Exec(M);
+  RC = UMessageBox_Result(M);
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_messagebox');
   return;
 end T_UTWIDGETS_MESSAGEBOX;

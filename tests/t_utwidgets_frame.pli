@@ -12,25 +12,25 @@ T_UTWIDGETS_FRAME: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  F = UFRAME_NEW(W);
+  F = UFrame_New(W);
   if F = null() then do; put skip list('FAIL frame new'); stop; end;
-  if UOBJECT_TAG(F) ^= UOBJ_TAG_FRAME then do; put skip list('FAIL frame tag'); stop; end;
-  if UFRAME_TEXT(F) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UFRAME_LINE_WIDTH(F) ^= 1 then do; put skip list('FAIL default line width'); stop; end;
+  if UObject_Tag(F) ^= UObj_Tag_Frame then do; put skip list('FAIL frame tag'); stop; end;
+  if UFrame_Text(F) ^= '' then do; put skip list('FAIL default text'); stop; end;
+  if UFrame_Line_Width(F) ^= 1 then do; put skip list('FAIL default line width'); stop; end;
 
-  call UFRAME_SET_TEXT(F, 'Frame Title');
-  if UFRAME_TEXT(F) ^= 'Frame Title' then do; put skip list('FAIL frame text'); stop; end;
+  call UFrame_Set_Text(F, 'Frame Title');
+  if UFrame_Text(F) ^= 'Frame Title' then do; put skip list('FAIL frame text'); stop; end;
 
-  call UFRAME_SET_LINE_WIDTH(F, 3);
-  if UFRAME_LINE_WIDTH(F) ^= 3 then do; put skip list('FAIL frame line width'); stop; end;
+  call UFrame_Set_Line_Width(F, 3);
+  if UFrame_Line_Width(F) ^= 3 then do; put skip list('FAIL frame line width'); stop; end;
 
-  call UFRAME_SET_LINE_WIDTH(F, -5);
-  if UFRAME_LINE_WIDTH(F) ^= 0 then do; put skip list('FAIL frame line width clamp'); stop; end;
+  call UFrame_Set_Line_Width(F, -5);
+  if UFrame_Line_Width(F) ^= 0 then do; put skip list('FAIL frame line width clamp'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_frame');
   return;
 end T_UTWIDGETS_FRAME;

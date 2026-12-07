@@ -1,10 +1,10 @@
 /* t_utcore_uobject_new.pli — first utcore exemplar test.
    Spec: specs/utcore.json. Prints PASS t_utcore_uobject_new on success. */
 T_UTCORE_UOBJECT_NEW: procedure options(MAIN);
-  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
-  dcl UOBJECT_DELETE entry(pointer) external;
-  dcl UOBJECT_TAG entry(pointer) returns(fixed bin(31)) external;
-  dcl UOBJ_TAG_OBJECT fixed bin(31) initial(1);
+  dcl UObject_New entry(pointer) returns(pointer) external;
+  dcl UObject_Delete entry(pointer) external;
+  dcl UObject_Tag entry(pointer) returns(fixed bin(31)) external;
+  dcl UObj_Tag_Object fixed bin(31) initial(1);
   dcl H pointer;
   dcl CHILD pointer;
 
@@ -13,24 +13,24 @@ T_UTCORE_UOBJECT_NEW: procedure options(MAIN);
     stop;
   end;
 
-  H = UOBJECT_NEW(null());
+  H = UObject_New(null());
   if H = null() then do;
     put skip list('FAIL t_utcore_uobject_new: null handle');
     stop;
   end;
-  if UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT then do;
+  if UObject_Tag(H) ^= UObj_Tag_Object then do;
     put skip list('FAIL t_utcore_uobject_new: wrong tag');
     stop;
   end;
-  CHILD = UOBJECT_NEW(H);
+  CHILD = UObject_New(H);
   if CHILD = null() then do;
     put skip list('FAIL t_utcore_uobject_new: null child');
     stop;
   end;
-  if UOBJECT_TAG(CHILD) ^= UOBJ_TAG_OBJECT then do;
+  if UObject_Tag(CHILD) ^= UObj_Tag_Object then do;
     put skip list('FAIL t_utcore_uobject_new: wrong child tag');
     stop;
   end;
-  call UOBJECT_DELETE(H);
+  call UObject_Delete(H);
   put skip list('PASS t_utcore_uobject_new');
 end T_UTCORE_UOBJECT_NEW;

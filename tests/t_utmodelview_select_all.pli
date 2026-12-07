@@ -8,6 +8,7 @@ T_UTMODELVIEW_SELECT_ALL: procedure options(MAIN);
   %xinclude gen_utcore_api;
 
   dcl SEL pointer;
+  dcl MODEL pointer;
   dcl MODE fixed bin(31);
   dcl CNT fixed bin(31);
   dcl I fixed bin(31);
@@ -16,65 +17,66 @@ T_UTMODELVIEW_SELECT_ALL: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_select_all'); stop; end;
 
   /* create selection model */
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  MODEL = UStandardItemModel_New(7, 1);
+  SEL = UItemSelectionModel_New(MODEL);
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
 
   /* set mode to multi for multi-select testing */
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_MULTI);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
 
   /* select rows 0, 2, 5 */
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 0);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 2);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 5);
+  call UItemSelectionModel_Select_Row(SEL, 0);
+  call UItemSelectionModel_Select_Row(SEL, 2);
+  call UItemSelectionModel_Select_Row(SEL, 5);
 
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 3 then do; put skip list('FAIL count after select'); stop; end;
 
   /* isRowSelected for selected and unselected rows */
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 0);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 0);
   if IS ^= 1 then do; put skip list('FAIL is selected 0'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 1);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 1);
   if IS ^= 0 then do; put skip list('FAIL is not selected 1'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 2);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 2);
   if IS ^= 1 then do; put skip list('FAIL is selected 2'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 5);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 5);
   if IS ^= 1 then do; put skip list('FAIL is selected 5'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 99);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 99);
   if IS ^= 0 then do; put skip list('FAIL is not selected 99'); stop; end;
 
-  /* select all: should add rows 1, 3, 4, 6+ (all rows in model range) */
-  /* We don't know the model row count, but selectAll should select all rows */
-  call UITEMSELECTIONMODEL_SELECT_ALL(SEL);
+  /* select all: replace the partial selection with all seven rows */
+  call UItemSelectionModel_Select_All(SEL);
 
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
-  if CNT = 0 then do; put skip list('FAIL select all count zero'); stop; end;
+  CNT = UItemSelectionModel_Selected_Count(SEL);
+  if CNT ^= 7 then do; put skip list('FAIL select all count'); stop; end;
 
   /* After selectAll, previously selected rows should still be selected */
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 0);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 0);
   if IS ^= 1 then do; put skip list('FAIL after select all 0'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 2);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 2);
   if IS ^= 1 then do; put skip list('FAIL after select all 2'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 5);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 5);
   if IS ^= 1 then do; put skip list('FAIL after select all 5'); stop; end;
 
   /* Clear and test selectAll from empty */
-  call UITEMSELECTIONMODEL_CLEAR_SELECTION(SEL);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Clear_Selection(SEL);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 0 then do; put skip list('FAIL count after clear'); stop; end;
 
-  call UITEMSELECTIONMODEL_SELECT_ALL(SEL);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
-  if CNT = 0 then do; put skip list('FAIL select all from empty'); stop; end;
+  call UItemSelectionModel_Select_All(SEL);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
+  if CNT ^= 7 then do; put skip list('FAIL select all from empty'); stop; end;
 
   /* Single mode: selectAll selects only the first row */
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_SINGLE);
-  call UITEMSELECTIONMODEL_SELECT_ALL(SEL);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Single);
+  call UItemSelectionModel_Select_All(SEL);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 1 then do; put skip list('FAIL single mode select all count'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 0);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 0);
   if IS ^= 1 then do; put skip list('FAIL single mode row 0 selected'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
+  call UStandardItemModel_Delete(MODEL);
 
   put skip list('PASS t_utmodelview_select_all');
   return;

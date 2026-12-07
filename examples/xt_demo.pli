@@ -3,23 +3,23 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
     XT_DEMO_TOGGLED, XT_DEMO_SLIDER, XT_DEMO_STYLE,
     XT_DEMO_CLEAR);
 
-  dcl ULINEEDIT_TEXT entry(pointer) returns(char(*) varying) external;
-  dcl ULINEEDIT_SET_TEXT entry(pointer, char(*) varying)
+  dcl ULineEdit_Text entry(pointer) returns(char(*) varying) external;
+  dcl ULineEdit_Set_Text entry(pointer, char(*) varying)
       returns(fixed bin(31)) external;
-  dcl ULABEL_SET_TEXT entry(pointer, char(*) varying)
+  dcl ULabel_Set_Text entry(pointer, char(*) varying)
       returns(fixed bin(31)) external;
-  dcl UCHECKBOX_IS_CHECKED entry(pointer) returns(fixed bin(31))
+  dcl UCheckbox_Is_Checked entry(pointer) returns(fixed bin(31))
       external;
-  dcl UCHECKBOX_SET_CHECKED entry(pointer, fixed bin(31)) external;
-  dcl USLIDER_VALUE entry(pointer) returns(fixed bin(31)) external;
-  dcl USLIDER_SET_VALUE entry(pointer, fixed bin(31)) external;
-  dcl UCOMBOBOX_CURRENT_INDEX entry(pointer) returns(fixed bin(31))
+  dcl UCheckbox_Set_Checked entry(pointer, fixed bin(31)) external;
+  dcl USlider_Value entry(pointer) returns(fixed bin(31)) external;
+  dcl USlider_Set_Value entry(pointer, fixed bin(31)) external;
+  dcl UComboBox_Current_Index entry(pointer) returns(fixed bin(31))
       external;
-  dcl UCOMBOBOX_SET_TEXT entry(pointer, char(*) varying)
+  dcl UComboBox_Set_Text entry(pointer, char(*) varying)
       returns(fixed bin(31)) external;
-  dcl UCOMBOBOX_SET_CURRENT_INDEX entry(pointer, fixed bin(31))
+  dcl UComboBox_Set_Current_Index entry(pointer, fixed bin(31))
       external;
-  dcl USTATUSBAR_SHOW_MESSAGE entry(pointer, char(*) varying)
+  dcl UStatusBar_Show_Message entry(pointer, char(*) varying)
       external;
 
   dcl NAME_EDIT pointer static;
@@ -55,9 +55,9 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
     dcl STYLE fixed bin(31);
     dcl EXCITED fixed bin(31);
 
-    NAME = ULINEEDIT_TEXT(NAME_EDIT);
+    NAME = ULineEdit_Text(NAME_EDIT);
 
-    if UCHECKBOX_IS_CHECKED(SHOUT_BOX) = 1 then
+    if UCheckbox_Is_Checked(SHOUT_BOX) = 1 then
       NAME = uppercase(NAME);
 
     do while (length(NAME) > 0);
@@ -67,7 +67,7 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
 
     if NAME = '' then NAME = 'world';
 
-    STYLE = UCOMBOBOX_CURRENT_INDEX(STYLE_COMBO);
+    STYLE = UComboBox_Current_Index(STYLE_COMBO);
     if STYLE = 1 then
       MSG = 'Hi, ' || NAME;
     else if STYLE = 2 then
@@ -75,28 +75,28 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
     else
       MSG = 'Hello, ' || NAME;
 
-    EXCITED = UCHECKBOX_IS_CHECKED(EXCITED_BOX);
+    EXCITED = UCheckbox_Is_Checked(EXCITED_BOX);
     if EXCITED = 1 then
       MSG = MSG || '!';
     else
       MSG = MSG || '.';
 
     if EXCITED = 1 then do;
-      N = USLIDER_VALUE(LEVEL_SLIDER);
+      N = USlider_Value(LEVEL_SLIDER);
       do I = 1 to N;
         MSG = MSG || '!';
       end;
     end;
 
     if STYLE = 1 then
-      call UCOMBOBOX_SET_TEXT(STYLE_COMBO, 'Hi');
+      call UComboBox_Set_Text(STYLE_COMBO, 'Hi');
     else if STYLE = 2 then
-      call UCOMBOBOX_SET_TEXT(STYLE_COMBO, 'Howdy');
+      call UComboBox_Set_Text(STYLE_COMBO, 'Howdy');
     else
-      call UCOMBOBOX_SET_TEXT(STYLE_COMBO, 'Hello');
+      call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
 
-    call ULABEL_SET_TEXT(OUTPUT_LABEL, MSG);
-    call USTATUSBAR_SHOW_MESSAGE(STATUS_BAR, 'Greeting updated');
+    call ULabel_Set_Text(OUTPUT_LABEL, MSG);
+    call UStatusBar_Show_Message(STATUS_BAR, 'Greeting updated');
   end XT_DEMO_REFRESH;
 
   XT_DEMO_GREET: procedure(R, S, A);
@@ -131,12 +131,12 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call ULINEEDIT_SET_TEXT(NAME_EDIT, 'Ada Lovelace');
-    call UCHECKBOX_SET_CHECKED(EXCITED_BOX, 1);
-    call UCHECKBOX_SET_CHECKED(SHOUT_BOX, 0);
-    call USLIDER_SET_VALUE(LEVEL_SLIDER, 2);
-    call UCOMBOBOX_SET_CURRENT_INDEX(STYLE_COMBO, 0);
-    call UCOMBOBOX_SET_TEXT(STYLE_COMBO, 'Hello');
+    call ULineEdit_Set_Text(NAME_EDIT, 'Ada Lovelace');
+    call UCheckbox_Set_Checked(EXCITED_BOX, 1);
+    call UCheckbox_Set_Checked(SHOUT_BOX, 0);
+    call USlider_Set_Value(LEVEL_SLIDER, 2);
+    call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
+    call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
     call XT_DEMO_REFRESH();
   end XT_DEMO_CLEAR;
 
@@ -184,139 +184,139 @@ XT_DEMO: procedure options(MAIN);
     stop;
   end;
 
-  APP = UAPPLICATION_NEW();
+  APP = UApplication_New();
   if APP = null() then do;
     put skip list('FAIL app');
     stop;
   end;
 
-  W = UMAINWINDOW_NEW();
+  W = UMainWindow_New();
   if W = null() then do;
     put skip list('FAIL window');
     stop;
   end;
-  call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Ut GUI Demo');
-  call UWIDGET_SET_GEOMETRY(W, 100, 80, 520, 440);
+  call UMainWindow_Set_Window_Title(W, 'Ut GUI Demo');
+  call UWidget_Set_Geometry(W, 100, 80, 520, 440);
 
-  STATUS_BAR = UMAINWINDOW_STATUS_BAR(W);
+  STATUS_BAR = UMainWindow_Status_Bar(W);
   if STATUS_BAR = null() then do;
     put skip list('FAIL status bar');
     stop;
   end;
-  call USTATUSBAR_SHOW_MESSAGE(STATUS_BAR, 'Ready');
+  call UStatusBar_Show_Message(STATUS_BAR, 'Ready');
 
-  LAYOUT = UGRIDLAYOUT_NEW(W);
+  LAYOUT = UGridlayout_New(W);
   if LAYOUT = null() then do;
     put skip list('FAIL layout');
     stop;
   end;
-  call ULAYOUT_SET_CONTENTS_MARGINS(LAYOUT, 12, 12, 12, 12);
-  call ULAYOUT_SET_SPACING(LAYOUT, 6);
+  call ULayout_Set_Contents_Margins(LAYOUT, 12, 12, 12, 12);
+  call ULayout_Set_Spacing(LAYOUT, 6);
 
-  HEADER = ULABEL_NEW(W);
+  HEADER = ULabel_New(W);
   if HEADER = null() then do;
     put skip list('FAIL header');
     stop;
   end;
-  call ULABEL_SET_TEXT(HEADER, 'Welcome to the Ut GUI demo');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, HEADER, 0, 0, 1, 1);
+  call ULabel_Set_Text(HEADER, 'Welcome to the Ut GUI demo');
+  call UGridlayout_Add_Widget(LAYOUT, HEADER, 0, 0, 1, 1);
 
-  NAME_LABEL = ULABEL_NEW(W);
+  NAME_LABEL = ULabel_New(W);
   if NAME_LABEL = null() then do;
     put skip list('FAIL name label');
     stop;
   end;
-  call ULABEL_SET_TEXT(NAME_LABEL, 'Your name:');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, NAME_LABEL, 1, 0, 1, 1);
+  call ULabel_Set_Text(NAME_LABEL, 'Your name:');
+  call UGridlayout_Add_Widget(LAYOUT, NAME_LABEL, 1, 0, 1, 1);
 
-  NAME_EDIT = ULINEEDIT_NEW(W);
+  NAME_EDIT = ULineEdit_New(W);
   if NAME_EDIT = null() then do;
     put skip list('FAIL line edit');
     stop;
   end;
-  call ULINEEDIT_SET_TEXT(NAME_EDIT, 'Ada Lovelace');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, NAME_EDIT, 2, 0, 1, 1);
+  call ULineEdit_Set_Text(NAME_EDIT, 'Ada Lovelace');
+  call UGridlayout_Add_Widget(LAYOUT, NAME_EDIT, 2, 0, 1, 1);
 
-  GREET_BUTTON = UPUSHBUTTON_NEW(W);
+  GREET_BUTTON = UPushButton_New(W);
   if GREET_BUTTON = null() then do;
     put skip list('FAIL button');
     stop;
   end;
-  call UPUSHBUTTON_SET_TEXT(GREET_BUTTON, 'Say hello');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, GREET_BUTTON, 3, 0, 1, 1);
+  call UPushButton_Set_Text(GREET_BUTTON, 'Say hello');
+  call UGridlayout_Add_Widget(LAYOUT, GREET_BUTTON, 3, 0, 1, 1);
 
-  EXCITED_BOX = UCHECKBOX_NEW(W);
+  EXCITED_BOX = UCheckbox_New(W);
   if EXCITED_BOX = null() then do;
     put skip list('FAIL checkbox');
     stop;
   end;
-  call UCHECKBOX_SET_TEXT(EXCITED_BOX, 'Excited');
-  call UCHECKBOX_SET_CHECKED(EXCITED_BOX, 1);
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, EXCITED_BOX, 4, 0, 1, 1);
+  call UCheckbox_Set_Text(EXCITED_BOX, 'Excited');
+  call UCheckbox_Set_Checked(EXCITED_BOX, 1);
+  call UGridlayout_Add_Widget(LAYOUT, EXCITED_BOX, 4, 0, 1, 1);
 
-  SHOUT_BOX = UCHECKBOX_NEW(W);
+  SHOUT_BOX = UCheckbox_New(W);
   if SHOUT_BOX = null() then do;
     put skip list('FAIL shout checkbox');
     stop;
   end;
-  call UCHECKBOX_SET_TEXT(SHOUT_BOX, 'Shout (uppercase)');
-  call UCHECKBOX_SET_CHECKED(SHOUT_BOX, 0);
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, SHOUT_BOX, 5, 0, 1, 1);
+  call UCheckbox_Set_Text(SHOUT_BOX, 'Shout (uppercase)');
+  call UCheckbox_Set_Checked(SHOUT_BOX, 0);
+  call UGridlayout_Add_Widget(LAYOUT, SHOUT_BOX, 5, 0, 1, 1);
 
-  STYLE_LABEL = ULABEL_NEW(W);
+  STYLE_LABEL = ULabel_New(W);
   if STYLE_LABEL = null() then do;
     put skip list('FAIL style label');
     stop;
   end;
-  call ULABEL_SET_TEXT(STYLE_LABEL, 'Greeting style');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, STYLE_LABEL, 6, 0, 1, 1);
+  call ULabel_Set_Text(STYLE_LABEL, 'Greeting style');
+  call UGridlayout_Add_Widget(LAYOUT, STYLE_LABEL, 6, 0, 1, 1);
 
-  STYLE_COMBO = UCOMBOBOX_NEW(W);
+  STYLE_COMBO = UComboBox_New(W);
   if STYLE_COMBO = null() then do;
     put skip list('FAIL style combo');
     stop;
   end;
-  call UCOMBOBOX_ADD_ITEM(STYLE_COMBO, 'Hello');
-  call UCOMBOBOX_ADD_ITEM(STYLE_COMBO, 'Hi');
-  call UCOMBOBOX_ADD_ITEM(STYLE_COMBO, 'Howdy');
-  call UCOMBOBOX_SET_CURRENT_INDEX(STYLE_COMBO, 0);
-  call UCOMBOBOX_SET_TEXT(STYLE_COMBO, 'Hello');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, STYLE_COMBO, 7, 0, 1, 1);
+  call UComboBox_Add_Item(STYLE_COMBO, 'Hello');
+  call UComboBox_Add_Item(STYLE_COMBO, 'Hi');
+  call UComboBox_Add_Item(STYLE_COMBO, 'Howdy');
+  call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
+  call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
+  call UGridlayout_Add_Widget(LAYOUT, STYLE_COMBO, 7, 0, 1, 1);
 
-  LEVEL_LABEL = ULABEL_NEW(W);
+  LEVEL_LABEL = ULabel_New(W);
   if LEVEL_LABEL = null() then do;
     put skip list('FAIL level label');
     stop;
   end;
-  call ULABEL_SET_TEXT(LEVEL_LABEL, 'Excitement level');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, LEVEL_LABEL, 8, 0, 1, 1);
+  call ULabel_Set_Text(LEVEL_LABEL, 'Excitement level');
+  call UGridlayout_Add_Widget(LAYOUT, LEVEL_LABEL, 8, 0, 1, 1);
 
-  LEVEL_SLIDER = USLIDER_NEW(W);
+  LEVEL_SLIDER = USlider_New(W);
   if LEVEL_SLIDER = null() then do;
     put skip list('FAIL slider');
     stop;
   end;
-  call USLIDER_SET_RANGE(LEVEL_SLIDER, 0, 5);
-  call USLIDER_SET_VALUE(LEVEL_SLIDER, 2);
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, LEVEL_SLIDER, 9, 0, 1, 1);
+  call USlider_Set_Range(LEVEL_SLIDER, 0, 5);
+  call USlider_Set_Value(LEVEL_SLIDER, 2);
+  call UGridlayout_Add_Widget(LAYOUT, LEVEL_SLIDER, 9, 0, 1, 1);
 
-  OUTPUT_LABEL = ULABEL_NEW(W);
+  OUTPUT_LABEL = ULabel_New(W);
   if OUTPUT_LABEL = null() then do;
     put skip list('FAIL output label');
     stop;
   end;
-  call ULABEL_SET_TEXT(OUTPUT_LABEL, 'Hello, Ada Lovelace!!!');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, OUTPUT_LABEL, 11, 0, 1, 1);
+  call ULabel_Set_Text(OUTPUT_LABEL, 'Hello, Ada Lovelace!!!');
+  call UGridlayout_Add_Widget(LAYOUT, OUTPUT_LABEL, 11, 0, 1, 1);
 
-  CLEAR_BUTTON = UPUSHBUTTON_NEW(W);
+  CLEAR_BUTTON = UPushButton_New(W);
   if CLEAR_BUTTON = null() then do;
     put skip list('FAIL clear button');
     stop;
   end;
-  call UPUSHBUTTON_SET_TEXT(CLEAR_BUTTON, 'Reset demo');
-  call UGRIDLAYOUT_ADD_WIDGET(LAYOUT, CLEAR_BUTTON, 10, 0, 1, 1);
+  call UPushButton_Set_Text(CLEAR_BUTTON, 'Reset demo');
+  call UGridlayout_Add_Widget(LAYOUT, CLEAR_BUTTON, 10, 0, 1, 1);
 
-  call ULAYOUT_ACTIVATE(LAYOUT);
+  call ULayout_Activate(LAYOUT);
 
   call XT_DEMO_INIT(NAME_EDIT, OUTPUT_LABEL, EXCITED_BOX,
       LEVEL_SLIDER, STATUS_BAR, STYLE_COMBO, SHOUT_BOX);
@@ -327,57 +327,57 @@ XT_DEMO: procedure options(MAIN);
   STYLE_CB = XT_DEMO_STYLE;
   CLEAR_CB = XT_DEMO_CLEAR;
 
-  if UOBJECT_CONNECT(GREET_BUTTON, UPUSHBUTTON_SIG_CLICKED,
-      GREET_BUTTON, GREET_CB) ^= UERR_NONE then do;
+  if UObject_Connect(GREET_BUTTON, UPushButton_Sig_Clicked,
+      GREET_BUTTON, GREET_CB) ^= UErr_None then do;
     put skip list('FAIL connect button');
     stop;
   end;
-  if UOBJECT_CONNECT(NAME_EDIT, ULINEEDIT_SIG_RETURN_PRESSED,
-      NAME_EDIT, GREET_CB) ^= UERR_NONE then do;
+  if UObject_Connect(NAME_EDIT, ULineEdit_Sig_Return_Pressed,
+      NAME_EDIT, GREET_CB) ^= UErr_None then do;
     put skip list('FAIL connect line edit');
     stop;
   end;
-  if UOBJECT_CONNECT(EXCITED_BOX, UCHECKBOX_SIG_TOGGLED,
-      EXCITED_BOX, TOGGLE_CB) ^= UERR_NONE then do;
+  if UObject_Connect(EXCITED_BOX, UCheckbox_Sig_Toggled,
+      EXCITED_BOX, TOGGLE_CB) ^= UErr_None then do;
     put skip list('FAIL connect checkbox');
     stop;
   end;
-  if UOBJECT_CONNECT(LEVEL_SLIDER, USLIDER_SIG_VALUE_CHANGED,
-      LEVEL_SLIDER, SLIDER_CB) ^= UERR_NONE then do;
+  if UObject_Connect(LEVEL_SLIDER, USlider_Sig_Value_Changed,
+      LEVEL_SLIDER, SLIDER_CB) ^= UErr_None then do;
     put skip list('FAIL connect slider');
     stop;
   end;
-  if UOBJECT_CONNECT(SHOUT_BOX, UCHECKBOX_SIG_TOGGLED,
-      SHOUT_BOX, TOGGLE_CB) ^= UERR_NONE then do;
+  if UObject_Connect(SHOUT_BOX, UCheckbox_Sig_Toggled,
+      SHOUT_BOX, TOGGLE_CB) ^= UErr_None then do;
     put skip list('FAIL connect shout');
     stop;
   end;
-  if UOBJECT_CONNECT(STYLE_COMBO,
-      UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED,
-      STYLE_COMBO, STYLE_CB) ^= UERR_NONE then do;
+  if UObject_Connect(STYLE_COMBO,
+      UComboBox_Sig_Current_Index_Changed,
+      STYLE_COMBO, STYLE_CB) ^= UErr_None then do;
     put skip list('FAIL connect style');
     stop;
   end;
-  if UOBJECT_CONNECT(CLEAR_BUTTON, UPUSHBUTTON_SIG_CLICKED,
-      CLEAR_BUTTON, CLEAR_CB) ^= UERR_NONE then do;
+  if UObject_Connect(CLEAR_BUTTON, UPushButton_Sig_Clicked,
+      CLEAR_BUTTON, CLEAR_CB) ^= UErr_None then do;
     put skip list('FAIL connect clear');
     stop;
   end;
 
-  call UMAINWINDOW_SHOW(W);
+  call UMainWindow_Show(W);
 
   put skip list('xt_demo running (window shows for 8 seconds)');
   do I = 1 to 80;
-    call UAPPLICATION_PROCESS_EVENTS(APP, 100);
+    call UApplication_Process_Events(APP, 100);
   end;
 
-  call UAPPLICATION_QUIT(APP);
-  if UAPPLICATION_EXEC(APP) ^= 0 then do;
+  call UApplication_Quit(APP);
+  if UApplication_Exec(APP) ^= 0 then do;
     put skip list('FAIL exec');
     stop;
   end;
 
-  call UMAINWINDOW_DELETE(W);
-  call UAPPLICATION_DELETE(APP);
+  call UMainWindow_Delete(W);
+  call UApplication_Delete(APP);
   put skip list('PASS xt_demo');
 end XT_DEMO;

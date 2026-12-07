@@ -13,27 +13,27 @@ T_UTWIDGETS_SCROLLAREA: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  SA = USCROLLAREA_NEW(W);
+  SA = UScrollArea_New(W);
   if SA = null() then do; put skip list('FAIL scrollarea new'); stop; end;
-  if UOBJECT_TAG(SA) ^= UOBJ_TAG_SCROLLAREA then do; put skip list('FAIL scrollarea tag'); stop; end;
-  if USCROLLAREA_WIDGET(SA) ^= null() then do; put skip list('FAIL default widget'); stop; end;
-  if USCROLLAREA_WIDGET_RESIZABLE(SA) ^= 1 then do; put skip list('FAIL default widget resizable'); stop; end;
+  if UObject_Tag(SA) ^= UObj_Tag_ScrollArea then do; put skip list('FAIL scrollarea tag'); stop; end;
+  if UScrollArea_Widget(SA) ^= null() then do; put skip list('FAIL default widget'); stop; end;
+  if UScrollArea_Widget_Resizable(SA) ^= 1 then do; put skip list('FAIL default widget resizable'); stop; end;
 
-  C = UWIDGET_NEW(SA);
+  C = UWidget_New(SA);
   if C = null() then do; put skip list('FAIL child new'); stop; end;
-  if USCROLLAREA_SET_WIDGET(SA, C) ^= 0 then do; put skip list('FAIL set widget'); stop; end;
-  if USCROLLAREA_WIDGET(SA) ^= C then do; put skip list('FAIL widget getter'); stop; end;
+  if UScrollArea_Set_Widget(SA, C) ^= 0 then do; put skip list('FAIL set widget'); stop; end;
+  if UScrollArea_Widget(SA) ^= C then do; put skip list('FAIL widget getter'); stop; end;
 
-  call USCROLLAREA_SET_WIDGET_RESIZABLE(SA, 0);
-  if USCROLLAREA_WIDGET_RESIZABLE(SA) ^= 0 then do; put skip list('FAIL set widget resizable'); stop; end;
+  call UScrollArea_Set_Widget_Resizable(SA, 0);
+  if UScrollArea_Widget_Resizable(SA) ^= 0 then do; put skip list('FAIL set widget resizable'); stop; end;
 
-  call USCROLLAREA_SET_WIDGET_RESIZABLE(SA, 1);
-  if USCROLLAREA_WIDGET_RESIZABLE(SA) ^= 1 then do; put skip list('FAIL set widget resizable back'); stop; end;
+  call UScrollArea_Set_Widget_Resizable(SA, 1);
+  if UScrollArea_Widget_Resizable(SA) ^= 1 then do; put skip list('FAIL set widget resizable back'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_scrollarea');
   return;
 end T_UTWIDGETS_SCROLLAREA;

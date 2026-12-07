@@ -55,24 +55,24 @@ T_UTMODELVIEW_VIEW_SIGNALS: procedure options(MAIN);
 
   /* ---------- UListView signals proxy UStringListModel signals ---------- */
   call SIGNAL_RESET();
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'red');
-  call USTRINGLISTMODEL_APPEND(SL, 'green');
+  call UStringListModel_Append(SL, 'red');
+  call UStringListModel_Append(SL, 'green');
 
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL lv new'); stop; end;
-  call ULISTVIEW_SET_MODEL(LV, SL);
-  if ULISTVIEW_MODEL(LV) ^= SL then do; put skip list('FAIL lv model'); stop; end;
+  call UListView_Set_Model(LV, SL);
+  if UListView_Model(LV) ^= SL then do; put skip list('FAIL lv model'); stop; end;
 
   /* Connect to view signals */
-  call UOBJECT_CONNECT(LV, ULISTVIEW_SIG_DATA_CHANGED, LV, CB_DC);
-  call UOBJECT_CONNECT(LV, ULISTVIEW_SIG_ROWS_INSERTED, LV, CB_RI);
-  call UOBJECT_CONNECT(LV, ULISTVIEW_SIG_ROWS_REMOVED, LV, CB_RR);
-  call UOBJECT_CONNECT(LV, ULISTVIEW_SIG_MODEL_RESET, LV, CB_MR);
+  call UObject_Connect(LV, UListView_Sig_Data_Changed, LV, CB_DC);
+  call UObject_Connect(LV, UListView_Sig_Rows_Inserted, LV, CB_RI);
+  call UObject_Connect(LV, UListView_Sig_Rows_Removed, LV, CB_RR);
+  call UObject_Connect(LV, UListView_Sig_Model_Reset, LV, CB_MR);
 
   /* dataChanged via view setData */
-  if ULISTVIEW_SET_DATA(LV, 0, 'blue') ^= 1 then do;
+  if UListView_Set_Data(LV, 0, 'blue') ^= 1 then do;
     put skip list('FAIL lv setData'); stop; end;
   if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL lv dataChanged count'); stop; end;
@@ -80,7 +80,7 @@ T_UTMODELVIEW_VIEW_SIGNALS: procedure options(MAIN);
     put skip list('FAIL lv dataChanged top'); stop; end;
 
   /* rowsInserted via view insertRow */
-  if ULISTVIEW_INSERT_ROW(LV, 1, 'yellow') ^= 1 then do;
+  if UListView_Insert_Row(LV, 1, 'yellow') ^= 1 then do;
     put skip list('FAIL lv insertRow'); stop; end;
   if SIGNAL_ROWS_INSERTED_COUNT() ^= 1 then do;
     put skip list('FAIL lv rowsInserted count'); stop; end;
@@ -88,7 +88,7 @@ T_UTMODELVIEW_VIEW_SIGNALS: procedure options(MAIN);
     put skip list('FAIL lv rowsInserted first'); stop; end;
 
   /* rowsRemoved via view removeRow */
-  if ULISTVIEW_REMOVE_ROW(LV, 0) ^= 1 then do;
+  if UListView_Remove_Row(LV, 0) ^= 1 then do;
     put skip list('FAIL lv removeRow'); stop; end;
   if SIGNAL_ROWS_REMOVED_COUNT() ^= 1 then do;
     put skip list('FAIL lv rowsRemoved count'); stop; end;
@@ -96,34 +96,34 @@ T_UTMODELVIEW_VIEW_SIGNALS: procedure options(MAIN);
     put skip list('FAIL lv rowsRemoved first'); stop; end;
 
   /* modelReset via view model clear */
-  call USTRINGLISTMODEL_CLEAR(SL);
+  call UStringListModel_Clear(SL);
   if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
     put skip list('FAIL lv modelReset count'); stop; end;
 
-  call ULISTVIEW_DELETE(LV);
-  call USTRINGLISTMODEL_DELETE(SL);
+  call UListView_Delete(LV);
+  call UStringListModel_Delete(SL);
 
   /* ---------- UTableView signals proxy UStandardItemModel signals ---------- */
   call SIGNAL_RESET();
-  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  SM = UStandardItemModel_New(2, 2);
   if SM = null() then do; put skip list('FAIL sm new'); stop; end;
 
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL tv new'); stop; end;
-  call UTABLEVIEW_SET_MODEL(TV, SM);
-  if UTABLEVIEW_MODEL(TV) ^= SM then do; put skip list('FAIL tv model'); stop; end;
+  call UTableView_Set_Model(TV, SM);
+  if UTableView_Model(TV) ^= SM then do; put skip list('FAIL tv model'); stop; end;
 
   /* Connect to view signals */
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_DATA_CHANGED, TV, CB_DC);
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_ROWS_INSERTED, TV, CB_RI);
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_ROWS_REMOVED, TV, CB_RR);
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_MODEL_RESET, TV, CB_MR);
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_COLUMNS_INSERTED, TV, CB_CI);
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_COLUMNS_REMOVED, TV, CB_CR);
-  call UOBJECT_CONNECT(TV, UTABLEVIEW_SIG_HEADER_DATA_CHANGED, TV, CB_HD);
+  call UObject_Connect(TV, UTableView_Sig_Data_Changed, TV, CB_DC);
+  call UObject_Connect(TV, UTableView_Sig_Rows_Inserted, TV, CB_RI);
+  call UObject_Connect(TV, UTableView_Sig_Rows_Removed, TV, CB_RR);
+  call UObject_Connect(TV, UTableView_Sig_Model_Reset, TV, CB_MR);
+  call UObject_Connect(TV, UTableView_Sig_Columns_Inserted, TV, CB_CI);
+  call UObject_Connect(TV, UTableView_Sig_Columns_Removed, TV, CB_CR);
+  call UObject_Connect(TV, UTableView_Sig_Header_Data_Changed, TV, CB_HD);
 
   /* dataChanged via view setData */
-  if UTABLEVIEW_SET_DATA(TV, 0, 0, 'a') ^= 1 then do;
+  if UTableView_Set_Data(TV, 0, 0, 'a') ^= 1 then do;
     put skip list('FAIL tv setData'); stop; end;
   if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL tv dataChanged count'); stop; end;
@@ -133,86 +133,86 @@ T_UTMODELVIEW_VIEW_SIGNALS: procedure options(MAIN);
     put skip list('FAIL tv dataChanged left'); stop; end;
 
   /* rowsInserted via view insertRow */
-  if UTABLEVIEW_INSERT_ROW(TV, 0) ^= 1 then do;
+  if UTableView_Insert_Row(TV, 0) ^= 1 then do;
     put skip list('FAIL tv insertRow'); stop; end;
   if SIGNAL_ROWS_INSERTED_COUNT() ^= 1 then do;
     put skip list('FAIL tv rowsInserted count'); stop; end;
 
   /* columnsInserted via view insertColumn */
-  if UTABLEVIEW_INSERT_COLUMN(TV, 1) ^= 1 then do;
+  if UTableView_Insert_Column(TV, 1) ^= 1 then do;
     put skip list('FAIL tv insertColumn'); stop; end;
   if SIGNAL_COLUMNS_INSERTED_COUNT() ^= 1 then do;
     put skip list('FAIL tv columnsInserted count'); stop; end;
 
   /* headerDataChanged via view setHeaderData */
-  if UTABLEVIEW_SET_HEADER_DATA(TV, 0, UHEADER_HORIZONTAL, 'h0') ^= 1 then do;
+  if UTableView_Set_Header_Data(TV, 0, UHeader_Horizontal, 'h0') ^= 1 then do;
     put skip list('FAIL tv setHeaderData'); stop; end;
   if SIGNAL_HEADER_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL tv headerDataChanged count'); stop; end;
 
   /* rowsRemoved via view removeRow */
-  if UTABLEVIEW_REMOVE_ROW(TV, 0) ^= 1 then do;
+  if UTableView_Remove_Row(TV, 0) ^= 1 then do;
     put skip list('FAIL tv removeRow'); stop; end;
   if SIGNAL_ROWS_REMOVED_COUNT() ^= 1 then do;
     put skip list('FAIL tv rowsRemoved count'); stop; end;
 
   /* columnsRemoved via view removeColumn */
-  if UTABLEVIEW_REMOVE_COLUMN(TV, 0) ^= 1 then do;
+  if UTableView_Remove_Column(TV, 0) ^= 1 then do;
     put skip list('FAIL tv removeColumn'); stop; end;
   if SIGNAL_COLUMNS_REMOVED_COUNT() ^= 1 then do;
     put skip list('FAIL tv columnsRemoved count'); stop; end;
 
   /* modelReset via model clear */
-  call USTANDARDITEMMODEL_CLEAR(SM);
+  call UStandardItemModel_Clear(SM);
   if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
     put skip list('FAIL tv modelReset count'); stop; end;
 
-  call UTABLEVIEW_DELETE(TV);
-  call USTANDARDITEMMODEL_DELETE(SM);
+  call UTableView_Delete(TV);
+  call UStandardItemModel_Delete(SM);
 
   /* ---------- UTreeView signals proxy UStringListModel signals ---------- */
   call SIGNAL_RESET();
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL sl2 new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
 
-  TV = UTREEVIEW_NEW(null());
+  TV = UTreeView_New(null());
   if TV = null() then do; put skip list('FAIL tree new'); stop; end;
-  call UTREEVIEW_SET_MODEL(TV, SL);
-  if UTREEVIEW_MODEL(TV) ^= SL then do; put skip list('FAIL tree model'); stop; end;
+  call UTreeView_Set_Model(TV, SL);
+  if UTreeView_Model(TV) ^= SL then do; put skip list('FAIL tree model'); stop; end;
 
   /* Connect to view signals */
-  call UOBJECT_CONNECT(TV, UTREEVIEW_SIG_DATA_CHANGED, TV, CB_DC);
-  call UOBJECT_CONNECT(TV, UTREEVIEW_SIG_ROWS_INSERTED, TV, CB_RI);
-  call UOBJECT_CONNECT(TV, UTREEVIEW_SIG_ROWS_REMOVED, TV, CB_RR);
-  call UOBJECT_CONNECT(TV, UTREEVIEW_SIG_MODEL_RESET, TV, CB_MR);
+  call UObject_Connect(TV, UTreeView_Sig_Data_Changed, TV, CB_DC);
+  call UObject_Connect(TV, UTreeView_Sig_Rows_Inserted, TV, CB_RI);
+  call UObject_Connect(TV, UTreeView_Sig_Rows_Removed, TV, CB_RR);
+  call UObject_Connect(TV, UTreeView_Sig_Model_Reset, TV, CB_MR);
 
   /* dataChanged via view setData */
-  if UTREEVIEW_SET_DATA(TV, 0, 'c') ^= 1 then do;
+  if UTreeView_Set_Data(TV, 0, 'c') ^= 1 then do;
     put skip list('FAIL tree setData'); stop; end;
   if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL tree dataChanged count'); stop; end;
 
   /* rowsInserted via view insertRow */
-  if UTREEVIEW_INSERT_ROW(TV, 1, 'd') ^= 1 then do;
+  if UTreeView_Insert_Row(TV, 1, 'd') ^= 1 then do;
     put skip list('FAIL tree insertRow'); stop; end;
   if SIGNAL_ROWS_INSERTED_COUNT() ^= 1 then do;
     put skip list('FAIL tree rowsInserted count'); stop; end;
 
   /* rowsRemoved via view removeRow */
-  if UTREEVIEW_REMOVE_ROW(TV, 0) ^= 1 then do;
+  if UTreeView_Remove_Row(TV, 0) ^= 1 then do;
     put skip list('FAIL tree removeRow'); stop; end;
   if SIGNAL_ROWS_REMOVED_COUNT() ^= 1 then do;
     put skip list('FAIL tree rowsRemoved count'); stop; end;
 
   /* modelReset via model clear */
-  call USTRINGLISTMODEL_CLEAR(SL);
+  call UStringListModel_Clear(SL);
   if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
     put skip list('FAIL tree modelReset count'); stop; end;
 
-  call UTREEVIEW_DELETE(TV);
-  call USTRINGLISTMODEL_DELETE(SL);
+  call UTreeView_Delete(TV);
+  call UStringListModel_Delete(SL);
 
   put skip list('PASS t_utmodelview_view_signals');
   return;

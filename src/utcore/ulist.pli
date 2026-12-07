@@ -1,7 +1,7 @@
 /* utcore/ulist.pli — UList ordered list of item pointers. Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ulist.pli. */
-ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APPEND, ULIST_REMOVE, ULIST_CLEAR);
+ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At, UList_Append, UList_Remove, UList_Clear);
 
-  ULIST_NEW: procedure() returns(pointer);
+  UList_New: procedure() returns(pointer);
     dcl LH pointer;
     dcl 1 HDR based(LH),
         2 COUNT fixed bin(31),
@@ -12,9 +12,9 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
     HDR.HEAD = null();
     HDR.TAIL = null();
     return(LH);
-  end ULIST_NEW;
+  end UList_New;
 
-  ULIST_DELETE: procedure(LH);
+  UList_Delete: procedure(LH);
     dcl LH pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
@@ -34,9 +34,9 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
       CP = NEXT_CP;
     end;
     free HDR;
-  end ULIST_DELETE;
+  end UList_Delete;
 
-  ULIST_COUNT: procedure(LH) returns(fixed bin(31));
+  UList_Count: procedure(LH) returns(fixed bin(31));
     dcl LH pointer;
     dcl 1 HDR based(LH),
         2 COUNT fixed bin(31),
@@ -44,9 +44,9 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
         2 TAIL pointer;
     if LH = null() then return(0);
     return(HDR.COUNT);
-  end ULIST_COUNT;
+  end UList_Count;
 
-  ULIST_AT: procedure(LH, INDEX) returns(pointer);
+  UList_At: procedure(LH, INDEX) returns(pointer);
     dcl LH pointer;
     dcl INDEX fixed bin(31);
     dcl CP pointer;
@@ -69,9 +69,9 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
       CP = N.NEXT;
     end;
     return(null());
-  end ULIST_AT;
+  end UList_At;
 
-  ULIST_APPEND: procedure(LH, ITEM) returns(fixed bin(31));
+  UList_Append: procedure(LH, ITEM) returns(fixed bin(31));
     dcl LH pointer;
     dcl ITEM pointer;
     dcl NP pointer;
@@ -102,9 +102,9 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
     HDR.TAIL = NP;
     HDR.COUNT = HDR.COUNT + 1;
     return(0);
-  end ULIST_APPEND;
+  end UList_Append;
 
-  ULIST_REMOVE: procedure(LH, INDEX) returns(fixed bin(31));
+  UList_Remove: procedure(LH, INDEX) returns(fixed bin(31));
     dcl LH pointer;
     dcl INDEX fixed bin(31);
     dcl CP pointer;
@@ -153,9 +153,9 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
       I = I + 1;
     end;
     return(-3);
-  end ULIST_REMOVE;
+  end UList_Remove;
 
-  ULIST_CLEAR: procedure(LH);
+  UList_Clear: procedure(LH);
     dcl LH pointer;
     dcl CP pointer;
     dcl NEXT_CP pointer;
@@ -177,6 +177,6 @@ ULIST: package exports(ULIST_NEW, ULIST_DELETE, ULIST_COUNT, ULIST_AT, ULIST_APP
     HDR.HEAD = null();
     HDR.TAIL = null();
     HDR.COUNT = 0;
-  end ULIST_CLEAR;
+  end UList_Clear;
 
 end ULIST;

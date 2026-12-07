@@ -24,16 +24,16 @@ T_UTMODELVIEW_CURRENT_ROW_COLUMN_CHANGED_SIGNALS: procedure options(MAIN);
 
   /* ---------- UItemSelectionModel currentRowChanged/currentColumnChanged signals ---------- */
   call SIGNAL_RESET();
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
 
   /* Connect currentRowChanged signal */
-  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_CURRENT_ROW_CHANGED, SEL, CB_CRC);
+  call UObject_Connect(SEL, UItemSelectionModel_Sig_Current_Row_Changed, SEL, CB_CRC);
   /* Connect currentColumnChanged signal */
-  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_CURRENT_COLUMN_CHANGED, SEL, CB_CCC);
+  call UObject_Connect(SEL, UItemSelectionModel_Sig_Current_Column_Changed, SEL, CB_CCC);
 
   /* Set current cell (5, 3) - both row and column change from (-1, -1) */
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 5, 3);
+  call UItemSelectionModel_Set_Current(SEL, 5, 3);
   if SIGNAL_CURRENT_ROW_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL row changed count 1'); stop; end;
   if SIGNAL_CURRENT_ROW_VALUE() ^= 5 then do;
@@ -44,14 +44,14 @@ T_UTMODELVIEW_CURRENT_ROW_COLUMN_CHANGED_SIGNALS: procedure options(MAIN);
     put skip list('FAIL column changed value 1'); stop; end;
 
   /* Set same cell again (5, 3) - no signals should fire */
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 5, 3);
+  call UItemSelectionModel_Set_Current(SEL, 5, 3);
   if SIGNAL_CURRENT_ROW_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL row changed count 2 (expected no re-emit)'); stop; end;
   if SIGNAL_CURRENT_COLUMN_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL column changed count 2 (expected no re-emit)'); stop; end;
 
   /* Change only row (7, 3) - currentRowChanged fires, currentColumnChanged does not */
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 7, 3);
+  call UItemSelectionModel_Set_Current(SEL, 7, 3);
   if SIGNAL_CURRENT_ROW_CHANGED_COUNT() ^= 2 then do;
     put skip list('FAIL row changed count 3'); stop; end;
   if SIGNAL_CURRENT_ROW_VALUE() ^= 7 then do;
@@ -60,7 +60,7 @@ T_UTMODELVIEW_CURRENT_ROW_COLUMN_CHANGED_SIGNALS: procedure options(MAIN);
     put skip list('FAIL column changed count 3 (expected no emit)'); stop; end;
 
   /* Change only column (7, 9) - currentColumnChanged fires, currentRowChanged does not */
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 7, 9);
+  call UItemSelectionModel_Set_Current(SEL, 7, 9);
   if SIGNAL_CURRENT_ROW_CHANGED_COUNT() ^= 2 then do;
     put skip list('FAIL row changed count 4 (expected no emit)'); stop; end;
   if SIGNAL_CURRENT_COLUMN_CHANGED_COUNT() ^= 2 then do;
@@ -68,7 +68,7 @@ T_UTMODELVIEW_CURRENT_ROW_COLUMN_CHANGED_SIGNALS: procedure options(MAIN);
   if SIGNAL_CURRENT_COLUMN_VALUE() ^= 9 then do;
     put skip list('FAIL column changed value 4'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   put skip list('PASS t_utmodelview_current_row_column_changed_signals');
   return;

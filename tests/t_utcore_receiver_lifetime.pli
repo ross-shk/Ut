@@ -40,32 +40,32 @@ T_UTCORE_RECEIVER_LIFETIME: procedure options(MAIN);
   end;
 
   /* 1. delete receiver, then direct emit must not invoke callback */
-  SENDER = UOBJECT_NEW(null());
-  RECEIVER = UOBJECT_NEW(null());
-  APP = UAPPLICATION_NEW();
+  SENDER = UObject_New(null());
+  RECEIVER = UObject_New(null());
+  APP = UApplication_New();
   CB = ON_CB;
-  if UOBJECT_CONNECT(SENDER, 1, RECEIVER, CB) ^= 0 then do;
+  if UObject_Connect(SENDER, 1, RECEIVER, CB) ^= 0 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: connect');
     stop;
   end;
-  call UOBJECT_DELETE(RECEIVER);
+  call UObject_Delete(RECEIVER);
   call TCB_RESET();
-  call UOBJECT_EMIT(SENDER, 1, null());
+  call UObject_Emit(SENDER, 1, null());
   if TCB_GET() ^= 0 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: direct after delete');
     stop;
   end;
 
   /* 2. queued emission pending to deleted receiver must not fire */
-  RECEIVER = UOBJECT_NEW(null());
-  if UOBJECT_CONNECT(SENDER, 1, RECEIVER, CB) ^= 0 then do;
+  RECEIVER = UObject_New(null());
+  if UObject_Connect(SENDER, 1, RECEIVER, CB) ^= 0 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: connect2');
     stop;
   end;
-  call UOBJECT_EMIT_QUEUED(SENDER, 1, null(), 0);
-  call UOBJECT_DELETE(RECEIVER);
+  call UObject_Emit_Queued(SENDER, 1, null(), 0);
+  call UObject_Delete(RECEIVER);
   call TCB_RESET();
-  call UAPPLICATION_PROCESS_EVENTS(APP, 0);
+  call UApplication_Process_Events(APP, 0);
   if TCB_GET() ^= 0 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: queued after delete');
     stop;
@@ -73,30 +73,30 @@ T_UTCORE_RECEIVER_LIFETIME: procedure options(MAIN);
 
   /* 3. delete sender with queued emissions discards them */
   call TCB_RESET();
-  call UOBJECT_EMIT_QUEUED(SENDER, 1, null(), 0);
-  call UOBJECT_DELETE(SENDER);
-  call UAPPLICATION_PROCESS_EVENTS(APP, 0);
+  call UObject_Emit_Queued(SENDER, 1, null(), 0);
+  call UObject_Delete(SENDER);
+  call UApplication_Process_Events(APP, 0);
   if TCB_GET() ^= 0 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: sender queued');
     stop;
   end;
 
   /* 4. destroyed delivered exactly once */
-  SENDER = UOBJECT_NEW(null());
-  RECEIVER = UOBJECT_NEW(null());
+  SENDER = UObject_New(null());
+  RECEIVER = UObject_New(null());
   DCB = DESTROY_CB;
-  if UOBJECT_CONNECT(SENDER, 1, RECEIVER, DCB) ^= 0 then do;
+  if UObject_Connect(SENDER, 1, RECEIVER, DCB) ^= 0 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: connect destroyed');
     stop;
   end;
   call TCB_RESET();
-  call UOBJECT_DELETE(SENDER);
+  call UObject_Delete(SENDER);
   if TCB_GET() ^= 1 then do;
     put skip list('FAIL t_utcore_receiver_lifetime: destroyed count');
     stop;
   end;
-  call UOBJECT_DELETE(RECEIVER);
+  call UObject_Delete(RECEIVER);
 
-  call UAPPLICATION_DELETE(APP);
+  call UApplication_Delete(APP);
   put skip list('PASS t_utcore_receiver_lifetime');
 end T_UTCORE_RECEIVER_LIFETIME;

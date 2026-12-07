@@ -18,9 +18,9 @@ T_PERF_CORE: procedure options(MAIN);
   START = PAL_NOW_MS();
   do I = 1 to 100000;
     TEXT = 'performance';
-    S = USTRING_FROM_UTF8(TEXT);
-    if USTRING_LENGTH(S) ^= 11 then do; put skip list('FAIL t_perf_core: length'); stop; end;
-    call USTRING_DELETE(S);
+    S = UString_From_Utf8(TEXT);
+    if UString_Length(S) ^= 11 then do; put skip list('FAIL t_perf_core: length'); stop; end;
+    call UString_Delete(S);
   end;
 
   ELAPSED = PAL_NOW_MS() - START;

@@ -8,15 +8,15 @@ T_UTNETWORK_BASIC: procedure options(MAIN);
 
   on error begin; put skip list('FAIL network'); stop; end;
 
-  S = UTCPSOCKET_NEW();
+  S = UTcpSocket_New();
   if S = null() then do; put skip list('FAIL sock new'); stop; end;
-  if UTCPSOCKET_CONNECT(S, '127.0.0.1', 1) ^= 0 then do; put skip list('FAIL connect'); stop; end;
-  call UTCPSOCKET_CLOSE(S);
-  call UTCPSOCKET_DELETE(S);
+  if UTcpSocket_Connect(S, '127.0.0.1', 1) ^= 0 then do; put skip list('FAIL connect'); stop; end;
+  call UTcpSocket_Close(S);
+  call UTcpSocket_Delete(S);
 
-  M = UNETWORKACCESSMANAGER_NEW();
+  M = UNetworkAccessManager_New();
   if M = null() then do; put skip list('FAIL mgr new'); stop; end;
-  call UNETWORKACCESSMANAGER_DELETE(M);
+  call UNetworkAccessManager_Delete(M);
 
   put skip list('PASS t_utnetwork_basic');
   return;

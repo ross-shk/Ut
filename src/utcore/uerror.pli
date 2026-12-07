@@ -1,24 +1,24 @@
 /* utcore/uerror.pli — error reporting. Owner: utcore. */
-UERROR: package exports(UERROR_LAST, UERROR_SET, UERROR_TEXT);
+UERROR: package exports(UError_Last, UError_Set, UError_Text);
 
   dcl UERR_LAST_CODE fixed bin(31) static initial(0);
 
-  UERROR_LAST: procedure() returns(fixed bin(31));
+  UError_Last: procedure() returns(fixed bin(31));
     return(UERR_LAST_CODE);
-  end UERROR_LAST;
+  end UError_Last;
 
-  UERROR_SET: procedure(CODE);
+  UError_Set: procedure(CODE);
     dcl CODE fixed bin(31);
     UERR_LAST_CODE = CODE;
-  end UERROR_SET;
+  end UError_Set;
 
-  UERROR_TEXT: procedure(CODE) returns(char(*) varying);
+  UError_Text: procedure(CODE) returns(char(*) varying);
     dcl CODE fixed bin(31);
-    if CODE = 0 then return('UERR_NONE');
-    if CODE = -1 then return('UERR_OUT_OF_MEMORY');
-    if CODE = -3 then return('UERR_INVALID_ARGUMENT');
-    if CODE = -4 then return('UERR_NO_SLOT');
+    if CODE = 0 then return('UErr_None');
+    if CODE = -1 then return('UErr_Out_Of_Memory');
+    if CODE = -3 then return('UErr_Invalid_Argument');
+    if CODE = -4 then return('UErr_No_Slot');
     return('UERR_UNKNOWN');
-  end UERROR_TEXT;
+  end UError_Text;
 
 end UERROR;

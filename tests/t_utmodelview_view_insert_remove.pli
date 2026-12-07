@@ -19,179 +19,179 @@ T_UTMODELVIEW_VIEW_INSERT_REMOVE: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_view_insert_remove: unexpected condition'); stop; end;
 
   /* ---------- list view insertRow/removeRow on string list model ---------- */
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
-  call USTRINGLISTMODEL_APPEND(SL, 'c');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
+  call UStringListModel_Append(SL, 'c');
 
-  call ULISTVIEW_SET_MODEL(LV, SL);
+  call UListView_Set_Model(LV, SL);
 
   /* insert at position 1 */
-  RC = ULISTVIEW_INSERT_ROW(LV, 1, 'x');
+  RC = UListView_Insert_Row(LV, 1, 'x');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv insert 1'); stop; end;
-  CNT = ULISTVIEW_ROW_COUNT(LV);
+  CNT = UListView_Row_Count(LV);
   if CNT ^= 4 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv count after insert'); stop; end;
 
   /* read back inserted row */
-  H = ULISTVIEW_DATA(LV, 1);
+  H = UListView_Data(LV, 1);
   if H ^= 'x' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 1'); stop; end;
 
   /* surrounding rows shifted */
-  H = ULISTVIEW_DATA(LV, 0);
+  H = UListView_Data(LV, 0);
   if H ^= 'a' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 0'); stop; end;
-  H = ULISTVIEW_DATA(LV, 2);
+  H = UListView_Data(LV, 2);
   if H ^= 'b' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 2'); stop; end;
-  H = ULISTVIEW_DATA(LV, 3);
+  H = UListView_Data(LV, 3);
   if H ^= 'c' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 3'); stop; end;
 
   /* remove row 1 */
-  RC = ULISTVIEW_REMOVE_ROW(LV, 1);
+  RC = UListView_Remove_Row(LV, 1);
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv remove 1'); stop; end;
-  CNT = ULISTVIEW_ROW_COUNT(LV);
+  CNT = UListView_Row_Count(LV);
   if CNT ^= 3 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv count after remove'); stop; end;
 
   /* read back after remove */
-  H = ULISTVIEW_DATA(LV, 0);
+  H = UListView_Data(LV, 0);
   if H ^= 'a' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 0 after remove'); stop; end;
-  H = ULISTVIEW_DATA(LV, 1);
+  H = UListView_Data(LV, 1);
   if H ^= 'b' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 1 after remove'); stop; end;
-  H = ULISTVIEW_DATA(LV, 2);
+  H = UListView_Data(LV, 2);
   if H ^= 'c' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv get 2 after remove'); stop; end;
 
   /* out-of-range remove returns 0 */
-  RC = ULISTVIEW_REMOVE_ROW(LV, 99);
+  RC = UListView_Remove_Row(LV, 99);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv remove oor'); stop; end;
 
   /* null view returns 0 */
-  RC = ULISTVIEW_REMOVE_ROW(null(), 0);
+  RC = UListView_Remove_Row(null(), 0);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv null view'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call ULISTVIEW_DELETE(LV);
+  call UStringListModel_Delete(SL);
+  call UListView_Delete(LV);
 
   /* ---------- list view insertRow/removeRow on standard item model ---------- */
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv2 new'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(2, 1);
+  SM = UStandardItemModel_New(2, 1);
   if SM = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: sm new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'r0');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'r1');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'r0');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'r1');
 
-  call ULISTVIEW_SET_MODEL(LV, SM);
+  call UListView_Set_Model(LV, SM);
 
   /* insert row at position 1 */
-  RC = ULISTVIEW_INSERT_ROW(LV, 1, 'new');
+  RC = UListView_Insert_Row(LV, 1, 'new');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv2 insert 1'); stop; end;
-  CNT = ULISTVIEW_ROW_COUNT(LV);
+  CNT = UListView_Row_Count(LV);
   if CNT ^= 3 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv2 count after insert'); stop; end;
 
   /* read back inserted row (column 0) */
-  H = ULISTVIEW_DATA(LV, 1);
+  H = UListView_Data(LV, 1);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv2 get 1 empty'); stop; end;
 
   /* remove row 1 */
-  RC = ULISTVIEW_REMOVE_ROW(LV, 1);
+  RC = UListView_Remove_Row(LV, 1);
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv2 remove 1'); stop; end;
-  CNT = ULISTVIEW_ROW_COUNT(LV);
+  CNT = UListView_Row_Count(LV);
   if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_insert_remove: lv2 count after remove'); stop; end;
 
-  call USTANDARDITEMMODEL_DELETE(SM);
-  call ULISTVIEW_DELETE(LV);
+  call UStandardItemModel_Delete(SM);
+  call UListView_Delete(LV);
 
   /* ---------- table view insertRow/removeRow on standard item model ---------- */
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv new'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  SM = UStandardItemModel_New(2, 2);
   if SM = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: sm2 new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'c00');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'c01');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'c10');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'c11');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'c00');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'c01');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'c10');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'c11');
 
-  call UTABLEVIEW_SET_MODEL(TV, SM);
+  call UTableView_Set_Model(TV, SM);
 
   /* insert row at position 1 */
-  RC = UTABLEVIEW_INSERT_ROW(TV, 1);
+  RC = UTableView_Insert_Row(TV, 1);
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv insert 1'); stop; end;
-  CNT = UTABLEVIEW_ROW_COUNT(TV);
+  CNT = UTableView_Row_Count(TV);
   if CNT ^= 3 then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv count after insert'); stop; end;
 
   /* new row cells are empty */
-  H = UTABLEVIEW_DATA(TV, 1, 0);
+  H = UTableView_Data(TV, 1, 0);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv get 10 empty'); stop; end;
-  H = UTABLEVIEW_DATA(TV, 1, 1);
+  H = UTableView_Data(TV, 1, 1);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv get 11 empty'); stop; end;
 
   /* remove row 1 */
-  RC = UTABLEVIEW_REMOVE_ROW(TV, 1);
+  RC = UTableView_Remove_Row(TV, 1);
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv remove 1'); stop; end;
-  CNT = UTABLEVIEW_ROW_COUNT(TV);
+  CNT = UTableView_Row_Count(TV);
   if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv count after remove'); stop; end;
 
   /* data shifted back */
-  H = UTABLEVIEW_DATA(TV, 1, 0);
+  H = UTableView_Data(TV, 1, 0);
   if H ^= 'c10' then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv get 10 after remove'); stop; end;
-  H = UTABLEVIEW_DATA(TV, 1, 1);
+  H = UTableView_Data(TV, 1, 1);
   if H ^= 'c11' then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv get 11 after remove'); stop; end;
 
   /* out-of-range remove returns 0 */
-  RC = UTABLEVIEW_REMOVE_ROW(TV, 99);
+  RC = UTableView_Remove_Row(TV, 99);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv remove oor'); stop; end;
 
   /* null view returns 0 */
-  RC = UTABLEVIEW_REMOVE_ROW(null(), 0);
+  RC = UTableView_Remove_Row(null(), 0);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove: tv null view'); stop; end;
 
-  call USTANDARDITEMMODEL_DELETE(SM);
-  call UTABLEVIEW_DELETE(TV);
+  call UStandardItemModel_Delete(SM);
+  call UTableView_Delete(TV);
 
   /* ---------- tree view insertRow/removeRow on string list model ---------- */
-  TRV = UTREEVIEW_NEW(null());
+  TRV = UTreeView_New(null());
   if TRV = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_insert_remove: sl2 new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'root1');
-  call USTRINGLISTMODEL_APPEND(SL, 'root2');
+  call UStringListModel_Append(SL, 'root1');
+  call UStringListModel_Append(SL, 'root2');
 
-  call UTREEVIEW_SET_MODEL(TRV, SL);
+  call UTreeView_Set_Model(TRV, SL);
 
   /* insert at position 1 */
-  RC = UTREEVIEW_INSERT_ROW(TRV, 1, 'mid');
+  RC = UTreeView_Insert_Row(TRV, 1, 'mid');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv insert 1'); stop; end;
-  CNT = UTREEVIEW_ROW_COUNT(TRV);
+  CNT = UTreeView_Row_Count(TRV);
   if CNT ^= 3 then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv count after insert'); stop; end;
 
-  H = UTREEVIEW_DATA(TRV, 1);
+  H = UTreeView_Data(TRV, 1);
   if H ^= 'mid' then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv get 1'); stop; end;
 
   /* remove row 1 */
-  RC = UTREEVIEW_REMOVE_ROW(TRV, 1);
+  RC = UTreeView_Remove_Row(TRV, 1);
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv remove 1'); stop; end;
-  CNT = UTREEVIEW_ROW_COUNT(TRV);
+  CNT = UTreeView_Row_Count(TRV);
   if CNT ^= 2 then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv count after remove'); stop; end;
 
-  H = UTREEVIEW_DATA(TRV, 0);
+  H = UTreeView_Data(TRV, 0);
   if H ^= 'root1' then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv get 0 after remove'); stop; end;
-  H = UTREEVIEW_DATA(TRV, 1);
+  H = UTreeView_Data(TRV, 1);
   if H ^= 'root2' then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv get 1 after remove'); stop; end;
 
   /* out-of-range remove returns 0 */
-  RC = UTREEVIEW_REMOVE_ROW(TRV, 99);
+  RC = UTreeView_Remove_Row(TRV, 99);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv remove oor'); stop; end;
 
   /* null view returns 0 */
-  RC = UTREEVIEW_REMOVE_ROW(null(), 0);
+  RC = UTreeView_Remove_Row(null(), 0);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_insert_remove: trv null view'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call UTREEVIEW_DELETE(TRV);
+  call UStringListModel_Delete(SL);
+  call UTreeView_Delete(TRV);
 
   put skip list('PASS t_utmodelview_view_insert_remove');
   return;

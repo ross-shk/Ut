@@ -14,32 +14,32 @@ T_UTWIDGETS_SPLITTER: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  S = USPLITTER_NEW(W);
+  S = USplitter_New(W);
   if S = null() then do; put skip list('FAIL splitter new'); stop; end;
-  if UOBJECT_TAG(S) ^= UOBJ_TAG_SPLITTER then do; put skip list('FAIL splitter tag'); stop; end;
-  if USPLITTER_COUNT(S) ^= 0 then do; put skip list('FAIL default count'); stop; end;
-  if USPLITTER_ORIENTATION(S) ^= 0 then do; put skip list('FAIL default orientation'); stop; end;
+  if UObject_Tag(S) ^= UObj_Tag_Splitter then do; put skip list('FAIL splitter tag'); stop; end;
+  if USplitter_Count(S) ^= 0 then do; put skip list('FAIL default count'); stop; end;
+  if USplitter_Orientation(S) ^= 0 then do; put skip list('FAIL default orientation'); stop; end;
 
-  C1 = UWIDGET_NEW(S);
+  C1 = UWidget_New(S);
   if C1 = null() then do; put skip list('FAIL child1 new'); stop; end;
-  if USPLITTER_ADD_WIDGET(S, C1) ^= 0 then do; put skip list('FAIL add widget 1'); stop; end;
+  if USplitter_Add_Widget(S, C1) ^= 0 then do; put skip list('FAIL add widget 1'); stop; end;
 
-  C2 = UWIDGET_NEW(S);
+  C2 = UWidget_New(S);
   if C2 = null() then do; put skip list('FAIL child2 new'); stop; end;
-  if USPLITTER_ADD_WIDGET(S, C2) ^= 0 then do; put skip list('FAIL add widget 2'); stop; end;
+  if USplitter_Add_Widget(S, C2) ^= 0 then do; put skip list('FAIL add widget 2'); stop; end;
 
-  if USPLITTER_COUNT(S) ^= 2 then do; put skip list('FAIL count after adds'); stop; end;
+  if USplitter_Count(S) ^= 2 then do; put skip list('FAIL count after adds'); stop; end;
 
-  call USPLITTER_SET_ORIENTATION(S, 1);
-  if USPLITTER_ORIENTATION(S) ^= 1 then do; put skip list('FAIL set orientation'); stop; end;
+  call USplitter_Set_Orientation(S, 1);
+  if USplitter_Orientation(S) ^= 1 then do; put skip list('FAIL set orientation'); stop; end;
 
-  call USPLITTER_SET_ORIENTATION(S, 0);
-  if USPLITTER_ORIENTATION(S) ^= 0 then do; put skip list('FAIL set orientation back'); stop; end;
+  call USplitter_Set_Orientation(S, 0);
+  if USplitter_Orientation(S) ^= 0 then do; put skip list('FAIL set orientation back'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_splitter');
   return;
 end T_UTWIDGETS_SPLITTER;

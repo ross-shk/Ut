@@ -31,12 +31,12 @@ T_UTMODELVIEW_COLUMN_HEADER_SIGNALS: procedure options(MAIN);
   CB_HDC = CB_HEADER_DATA_CHANGED;
 
   call SIGNAL_RESET();
-  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  SM = UStandardItemModel_New(2, 2);
   if SM = null() then do; put skip list('FAIL sm new'); stop; end;
 
   /* columnsInserted on insertColumn */
-  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_COLUMNS_INSERTED, SM, CB_CI);
-  if USTANDARDITEMMODEL_INSERT_COLUMN(SM, 1) ^= 1 then do;
+  call UObject_Connect(SM, UStandardItemModel_Sig_Columns_Inserted, SM, CB_CI);
+  if UStandardItemModel_Insert_Column(SM, 1) ^= 1 then do;
     put skip list('FAIL sm insertColumn'); stop; end;
   if SIGNAL_COLUMNS_INSERTED_COUNT() ^= 1 then do;
     put skip list('FAIL sm columnsInserted count'); stop; end;
@@ -46,8 +46,8 @@ T_UTMODELVIEW_COLUMN_HEADER_SIGNALS: procedure options(MAIN);
     put skip list('FAIL sm columnsInserted last'); stop; end;
 
   /* columnsRemoved on removeColumn */
-  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_COLUMNS_REMOVED, SM, CB_CR);
-  if USTANDARDITEMMODEL_REMOVE_COLUMN(SM, 1) ^= 1 then do;
+  call UObject_Connect(SM, UStandardItemModel_Sig_Columns_Removed, SM, CB_CR);
+  if UStandardItemModel_Remove_Column(SM, 1) ^= 1 then do;
     put skip list('FAIL sm removeColumn'); stop; end;
   if SIGNAL_COLUMNS_REMOVED_COUNT() ^= 1 then do;
     put skip list('FAIL sm columnsRemoved count'); stop; end;
@@ -57,19 +57,19 @@ T_UTMODELVIEW_COLUMN_HEADER_SIGNALS: procedure options(MAIN);
     put skip list('FAIL sm columnsRemoved last'); stop; end;
 
   /* headerDataChanged on setHeaderData */
-  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_HEADER_DATA_CHANGED, SM, CB_HDC);
-  if USTANDARDITEMMODEL_SET_HEADER_DATA(SM, 0, UHEADER_HORIZONTAL, 'Name') ^= 1 then do;
+  call UObject_Connect(SM, UStandardItemModel_Sig_Header_Data_Changed, SM, CB_HDC);
+  if UStandardItemModel_Set_Header_Data(SM, 0, UHeader_Horizontal, 'Name') ^= 1 then do;
     put skip list('FAIL sm setHeaderData'); stop; end;
   if SIGNAL_HEADER_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL sm headerDataChanged count'); stop; end;
-  if SIGNAL_HEADER_ORIENTATION() ^= UHEADER_HORIZONTAL then do;
+  if SIGNAL_HEADER_ORIENTATION() ^= UHeader_Horizontal then do;
     put skip list('FAIL sm headerDataChanged orientation'); stop; end;
   if SIGNAL_HEADER_FIRST() ^= 0 then do;
     put skip list('FAIL sm headerDataChanged first'); stop; end;
   if SIGNAL_HEADER_LAST() ^= 0 then do;
     put skip list('FAIL sm headerDataChanged last'); stop; end;
 
-  call USTANDARDITEMMODEL_DELETE(SM);
+  call UStandardItemModel_Delete(SM);
 
   put skip list('PASS t_utmodelview_column_header_signals');
   return;

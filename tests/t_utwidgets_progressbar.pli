@@ -12,24 +12,24 @@ T_UTWIDGETS_PROGRESSBAR: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  P = UPROGRESSBAR_NEW(W);
+  P = UProgressBar_New(W);
   if P = null() then do; put skip list('FAIL progress new'); stop; end;
-  if UOBJECT_TAG(P) ^= UOBJ_TAG_PROGRESSBAR then do; put skip list('FAIL progress tag'); stop; end;
-  if UPROGRESSBAR_VALUE(P) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+  if UObject_Tag(P) ^= UObj_Tag_ProgressBar then do; put skip list('FAIL progress tag'); stop; end;
+  if UProgressBar_Value(P) ^= 0 then do; put skip list('FAIL default value'); stop; end;
 
-  call UPROGRESSBAR_SET_VALUE(P, 42);
-  if UPROGRESSBAR_VALUE(P) ^= 42 then do; put skip list('FAIL set value'); stop; end;
+  call UProgressBar_Set_Value(P, 42);
+  if UProgressBar_Value(P) ^= 42 then do; put skip list('FAIL set value'); stop; end;
 
-  call UPROGRESSBAR_SET_RANGE(P, 0, 100);
-  call UPROGRESSBAR_SET_VALUE(P, 75);
-  if UPROGRESSBAR_VALUE(P) ^= 75 then do; put skip list('FAIL set value 75'); stop; end;
-  call UPROGRESSBAR_SET_VALUE(P, 150);
-  if UPROGRESSBAR_VALUE(P) ^= 100 then do; put skip list('FAIL clamp max'); stop; end;
+  call UProgressBar_Set_Range(P, 0, 100);
+  call UProgressBar_Set_Value(P, 75);
+  if UProgressBar_Value(P) ^= 75 then do; put skip list('FAIL set value 75'); stop; end;
+  call UProgressBar_Set_Value(P, 150);
+  if UProgressBar_Value(P) ^= 100 then do; put skip list('FAIL clamp max'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_progressbar');
   return;
 end T_UTWIDGETS_PROGRESSBAR;

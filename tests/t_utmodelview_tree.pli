@@ -17,53 +17,55 @@ T_UTMODELVIEW_TREE: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_tree: unexpected condition'); stop; end;
 
   /* ---------- create tree view ---------- */
-  TV = UTREEVIEW_NEW(null());
+  TV = UTreeView_New(null());
   if TV = null() then do; put skip list('FAIL t_utmodelview_tree: tv new'); stop; end;
 
   /* no model set -> row count 0 */
-  RC = UTREEVIEW_ROW_COUNT(TV);
+  RC = UTreeView_Row_Count(TV);
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_tree: tv rows'); stop; end;
 
   /* set model */
-  SM = USTANDARDITEMMODEL_NEW(3, 1);
+  SM = UStandardItemModel_New(3, 1);
   if SM = null() then do; put skip list('FAIL t_utmodelview_tree: sm new'); stop; end;
-  call UTREEVIEW_SET_MODEL(TV, SM);
-  if UTREEVIEW_MODEL(TV) ^= SM then do; put skip list('FAIL t_utmodelview_tree: tv model'); stop; end;
-  if UTREEVIEW_ROW_COUNT(TV) ^= 3 then do; put skip list('FAIL t_utmodelview_tree: tv rows2'); stop; end;
+  call UTreeView_Set_Model(TV, SM);
+  if UTreeView_Model(TV) ^= SM then do; put skip list('FAIL t_utmodelview_tree: tv model'); stop; end;
+  if UTreeView_Row_Count(TV) ^= 3 then do; put skip list('FAIL t_utmodelview_tree: tv rows2'); stop; end;
 
   /* data access */
-  if USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'root') ^= 1 then do; put skip list('FAIL t_utmodelview_tree: set0'); stop; end;
-  if USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'child1') ^= 1 then do; put skip list('FAIL t_utmodelview_tree: set1'); stop; end;
-  if USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'child2') ^= 1 then do; put skip list('FAIL t_utmodelview_tree: set2'); stop; end;
-  H = UTREEVIEW_DATA(TV, 0);
+  if UStandardItemModel_Set_Data(SM, 0, 0, 'root') ^= 1 then do; put skip list('FAIL t_utmodelview_tree: set0'); stop; end;
+  if UStandardItemModel_Set_Data(SM, 1, 0, 'child1') ^= 1 then do; put skip list('FAIL t_utmodelview_tree: set1'); stop; end;
+  if UStandardItemModel_Set_Data(SM, 2, 0, 'child2') ^= 1 then do; put skip list('FAIL t_utmodelview_tree: set2'); stop; end;
+  H = UTreeView_Data(TV, 0);
   if H ^= 'root' then do; put skip list('FAIL t_utmodelview_tree: data0'); stop; end;
-  H = UTREEVIEW_DATA(TV, 1);
+  H = UTreeView_Data(TV, 1);
   if H ^= 'child1' then do; put skip list('FAIL t_utmodelview_tree: data1'); stop; end;
 
   /* current row */
-  call UTREEVIEW_SET_CURRENT_ROW(TV, 1);
-  if UTREEVIEW_CURRENT_ROW(TV) ^= 1 then do; put skip list('FAIL t_utmodelview_tree: current'); stop; end;
+  call UTreeView_Set_Current_Row(TV, 1);
+  if UTreeView_Current_Row(TV) ^= 1 then do; put skip list('FAIL t_utmodelview_tree: current'); stop; end;
 
   /* out of range -> current row -1 */
-  call UTREEVIEW_SET_CURRENT_ROW(TV, 99);
-  if UTREEVIEW_CURRENT_ROW(TV) ^= -1 then do; put skip list('FAIL t_utmodelview_tree: current oor'); stop; end;
+  call UTreeView_Set_Current_Row(TV, 99);
+  if UTreeView_Current_Row(TV) ^= -1 then do; put skip list('FAIL t_utmodelview_tree: current oor'); stop; end;
 
   /* selection model */
-  SEL = UTREEVIEW_SELECTION_MODEL(TV);
+  SEL = UTreeView_Selection_Model(TV);
   if SEL = null() then do; put skip list('FAIL t_utmodelview_tree: sel'); stop; end;
-  if UITEMSELECTIONMODEL_CURRENT_ROW(SEL) ^= -1 then do; put skip list('FAIL t_utmodelview_tree: sel row'); stop; end;
+  if UItemSelectionModel_Current_Row(SEL) ^= -1 then do; put skip list('FAIL t_utmodelview_tree: sel row'); stop; end;
 
   /* connect + emit signal */
   CB = SEL_HANDLER;
-  call UOBJECT_CONNECT(TV, UTREEVIEW_SIG_SELECTION_CHANGED, TV, CB);
-  call UTREEVIEW_SET_CURRENT_ROW(TV, 2);
-  if UTREEVIEW_CURRENT_ROW(TV) ^= 2 then do; put skip list('FAIL t_utmodelview_tree: current2'); stop; end;
-  call UOBJECT_SET_OBJECT_NAME(TV, '');
-  H = UOBJECT_OBJECT_NAME(TV);
-  if H ^= 'signaled' then do; put skip list('FAIL t_utmodelview_tree: signal not emitted'); stop; end;
+  if UObject_Connect(TV, UTreeView_Sig_Selection_Changed, TV, CB) ^=
+      UErr_None then do;
+    put skip list('FAIL t_utmodelview_tree: connect'); stop; end;
+  call UObject_Set_Object_Name(TV, '');
+  call UTreeView_Set_Current_Row(TV, 2);
+  if UTreeView_Current_Row(TV) ^= 2 then do; put skip list('FAIL t_utmodelview_tree: current2'); stop; end;
+  if UObject_Object_Name(TV) ^= 'signaled' then do;
+    put skip list('FAIL t_utmodelview_tree: signal not emitted'); stop; end;
 
-  call UTREEVIEW_DELETE(TV);
-  call USTANDARDITEMMODEL_DELETE(SM);
+  call UTreeView_Delete(TV);
+  call UStandardItemModel_Delete(SM);
 
   put skip list('PASS t_utmodelview_tree');
   return;
@@ -71,6 +73,6 @@ end T_UTMODELVIEW_TREE;
 
 SEL_HANDLER: procedure(R, S, A);
   dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UOBJECT_SET_OBJECT_NAME(R, 'signaled');
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(R, 'signaled');
 end SEL_HANDLER;

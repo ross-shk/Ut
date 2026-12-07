@@ -33,13 +33,13 @@ T_STRESS_SIGNALS: procedure options(MAIN);
     stop;
   end;
 
-  SENDER = UOBJECT_NEW(null());
+  SENDER = UObject_New(null());
   do I = 1 to 10;
-    RECEIVERS(I) = UOBJECT_NEW(null());
+    RECEIVERS(I) = UObject_New(null());
   end;
   CB = ON_CB;
   do I = 1 to 10;
-    if UOBJECT_CONNECT(SENDER, UOBJECT_SIG_DESTROYED, RECEIVERS(I), CB) ^= UERR_NONE then do;
+    if UObject_Connect(SENDER, UObject_Sig_Destroyed, RECEIVERS(I), CB) ^= UErr_None then do;
       put skip list('FAIL t_stress_signals: connect');
       stop;
     end;
@@ -48,7 +48,7 @@ T_STRESS_SIGNALS: procedure options(MAIN);
   call TCB_RESET();
   START = PAL_NOW_MS();
   do I = 1 to 100000;
-    call UOBJECT_EMIT(SENDER, UOBJECT_SIG_DESTROYED, null());
+    call UObject_Emit(SENDER, UObject_Sig_Destroyed, null());
   end;
   ELAPSED = PAL_NOW_MS() - START;
   if ELAPSED > 5000 then do; put skip list('FAIL t_stress_signals: elapsed', ELAPSED); stop; end;
@@ -58,9 +58,9 @@ T_STRESS_SIGNALS: procedure options(MAIN);
   end;
 
   do I = 1 to 10;
-    call UOBJECT_DELETE(RECEIVERS(I));
+    call UObject_Delete(RECEIVERS(I));
   end;
-  call UOBJECT_DELETE(SENDER);
+  call UObject_Delete(SENDER);
 
   put skip list('PASS t_stress_signals');
 end T_STRESS_SIGNALS;

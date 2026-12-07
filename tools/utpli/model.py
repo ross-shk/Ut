@@ -72,7 +72,13 @@ def meta_prefix(module: str) -> str:
 
 
 def signal_constant(owner: str, name: str) -> str:
-    return owner.upper() + "_SIG_" + to_upper_snake(name)
+    return owner + "_Sig_" + to_pascal(name)
+
+
+def to_pascal(name: str) -> str:
+    """currentIndexChanged -> Current_Index_Changed; clicked -> Clicked."""
+    parts = to_upper_snake(name).split("_")
+    return "_".join(p[0] + p[1:].lower() for p in parts if p)
 
 
 def to_upper_snake(name: str) -> str:
@@ -89,7 +95,7 @@ def expected_args_struct(owner: str, name: str) -> str:
 
 
 def type_tag_name(type_name: str) -> str:
-    return "UOBJ_TAG_" + (type_name[1:] if type_name.startswith("U") else type_name).upper()
+    return "UObj_Tag_" + (type_name[1:] if type_name.startswith("U") else type_name)
 
 
 @dataclass

@@ -404,7 +404,7 @@ pli examples/hello.pli \
 | `ulistview_new(parent)` / `ulistview_set_model(view, model)` | List view |
 | `utableview_new(parent)` / `utableview_set_model(view, model)` | Table view |
 | `utreeview_new(parent)` / `utreeview_set_model(view, model)` | Tree view |
-| `uitemselectionmodel_new(view)` / `uitemselectionmodel_select_row(sel, row)` | Selection model |
+| `uitemselectionmodel_new(view)` / `UItemSelectionModel_Select_Row(sel, row)` | Selection model |
 | `usortfilterproxymodel_new()` / `usortfilterproxymodel_set_source_model(proxy, source)` | Sort/filter proxy |
 
 ### utnetwork — network

@@ -13,38 +13,38 @@ T_UTWIDGETS_COMBOBOX: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  C = UCOMBOBOX_NEW(W);
+  C = UComboBox_New(W);
   if C = null() then do; put skip list('FAIL combo new'); stop; end;
-  if UOBJECT_TAG(C) ^= UOBJ_TAG_COMBOBOX then do; put skip list('FAIL combo tag'); stop; end;
-  if UCOMBOBOX_TEXT(C) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UCOMBOBOX_CURRENT_INDEX(C) ^= -1 then do; put skip list('FAIL default index'); stop; end;
+  if UObject_Tag(C) ^= UObj_Tag_ComboBox then do; put skip list('FAIL combo tag'); stop; end;
+  if UComboBox_Text(C) ^= '' then do; put skip list('FAIL default text'); stop; end;
+  if UComboBox_Current_Index(C) ^= -1 then do; put skip list('FAIL default index'); stop; end;
 
-  call UCOMBOBOX_SET_TEXT(C, 'Item A');
-  if UCOMBOBOX_TEXT(C) ^= 'Item A' then do; put skip list('FAIL combo text'); stop; end;
+  call UComboBox_Set_Text(C, 'Item A');
+  if UComboBox_Text(C) ^= 'Item A' then do; put skip list('FAIL combo text'); stop; end;
 
-  call UCOMBOBOX_ADD_ITEM(C, 'First');
-  call UCOMBOBOX_ADD_ITEM(C, 'Second');
-  call UCOMBOBOX_ADD_ITEM(C, 'Third');
+  call UComboBox_Add_Item(C, 'First');
+  call UComboBox_Add_Item(C, 'Second');
+  call UComboBox_Add_Item(C, 'Third');
 
   CB = INDEX_CHANGED_HANDLER;
-  call UOBJECT_CONNECT(C, UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED, W, CB);
-  call UCOMBOBOX_SET_CURRENT_INDEX(C, 1);
-  if UCOMBOBOX_CURRENT_INDEX(C) ^= 1 then do; put skip list('FAIL set index'); stop; end;
-  if UOBJECT_OBJECT_NAME(W) ^= 'currentIndexChanged' then do; put skip list('FAIL currentIndexChanged signal'); stop; end;
+  call UObject_Connect(C, UComboBox_Sig_Current_Index_Changed, W, CB);
+  call UComboBox_Set_Current_Index(C, 1);
+  if UComboBox_Current_Index(C) ^= 1 then do; put skip list('FAIL set index'); stop; end;
+  if UObject_Object_Name(W) ^= 'currentIndexChanged' then do; put skip list('FAIL currentIndexChanged signal'); stop; end;
 
-  call UCOMBOBOX_SET_CURRENT_INDEX(C, 2);
-  if UCOMBOBOX_CURRENT_INDEX(C) ^= 2 then do; put skip list('FAIL set index 2'); stop; end;
+  call UComboBox_Set_Current_Index(C, 2);
+  if UComboBox_Current_Index(C) ^= 2 then do; put skip list('FAIL set index 2'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_combobox');
   return;
 end T_UTWIDGETS_COMBOBOX;
 
 INDEX_CHANGED_HANDLER: procedure(R, S, A);
   dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UOBJECT_SET_OBJECT_NAME(R, 'currentIndexChanged');
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(R, 'currentIndexChanged');
 end INDEX_CHANGED_HANDLER;

@@ -22,12 +22,12 @@ T_UTMODELVIEW_CURRENT_CHANGED_SIGNALS: procedure options(MAIN);
 
   /* ---------- UItemSelectionModel currentChanged signal ---------- */
   call SIGNAL_RESET();
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
 
   /* currentChanged on setCurrent (first call: previous is -1, -1) */
-  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_CURRENT_CHANGED, SEL, CB_CC);
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 5, 2);
+  call UObject_Connect(SEL, UItemSelectionModel_Sig_Current_Changed, SEL, CB_CC);
+  call UItemSelectionModel_Set_Current(SEL, 5, 2);
   if SIGNAL_CURRENT_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL sel currentChanged count'); stop; end;
   if SIGNAL_CURRENT_ROW() ^= 5 then do;
@@ -40,7 +40,7 @@ T_UTMODELVIEW_CURRENT_CHANGED_SIGNALS: procedure options(MAIN);
     put skip list('FAIL sel currentChanged previousColumn'); stop; end;
 
   /* currentChanged on setCurrent again (previous is now 5, 2) */
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 7, 3);
+  call UItemSelectionModel_Set_Current(SEL, 7, 3);
   if SIGNAL_CURRENT_CHANGED_COUNT() ^= 2 then do;
     put skip list('FAIL sel currentChanged count 2'); stop; end;
   if SIGNAL_CURRENT_ROW() ^= 7 then do;
@@ -53,7 +53,7 @@ T_UTMODELVIEW_CURRENT_CHANGED_SIGNALS: procedure options(MAIN);
     put skip list('FAIL sel currentChanged previousColumn 2'); stop; end;
 
   /* currentChanged with same values does NOT emit (no change) */
-  call UITEMSELECTIONMODEL_SET_CURRENT(SEL, 7, 3);
+  call UItemSelectionModel_Set_Current(SEL, 7, 3);
   if SIGNAL_CURRENT_CHANGED_COUNT() ^= 2 then do;
     put skip list('FAIL sel currentChanged count 3 (expected no re-emit)'); stop; end;
   if SIGNAL_CURRENT_ROW() ^= 7 then do;
@@ -65,7 +65,7 @@ T_UTMODELVIEW_CURRENT_CHANGED_SIGNALS: procedure options(MAIN);
   if SIGNAL_PREVIOUS_COLUMN() ^= 2 then do;
     put skip list('FAIL sel currentChanged previousColumn 3'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   put skip list('PASS t_utmodelview_current_changed_signals');
   return;
@@ -76,10 +76,10 @@ CB_CURRENT_CHANGED: procedure(R, S, A);
   dcl S pointer;
   dcl A pointer;
   dcl 1 ARGS based(A),
-      2 CURRENTROW fixed bin(31),
       2 CURRENTCOLUMN fixed bin(31),
-      2 PREVIOUSROW fixed bin(31),
-      2 PREVIOUSCOLUMN fixed bin(31);
+      2 CURRENTROW fixed bin(31),
+      2 PREVIOUSCOLUMN fixed bin(31),
+      2 PREVIOUSROW fixed bin(31);
   dcl SIGNAL_RECORD_CURRENT_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
   call SIGNAL_RECORD_CURRENT_CHANGED(ARGS.CURRENTROW, ARGS.CURRENTCOLUMN, ARGS.PREVIOUSROW, ARGS.PREVIOUSCOLUMN);
 end CB_CURRENT_CHANGED;

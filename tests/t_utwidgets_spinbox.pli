@@ -13,36 +13,36 @@ T_UTWIDGETS_SPINBOX: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  S = USPINBOX_NEW(W);
+  S = USpinBox_New(W);
   if S = null() then do; put skip list('FAIL spin new'); stop; end;
-  if UOBJECT_TAG(S) ^= UOBJ_TAG_SPINBOX then do; put skip list('FAIL spin tag'); stop; end;
-  if USPINBOX_VALUE(S) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+  if UObject_Tag(S) ^= UObj_Tag_SpinBox then do; put skip list('FAIL spin tag'); stop; end;
+  if USpinBox_Value(S) ^= 0 then do; put skip list('FAIL default value'); stop; end;
 
-  call USPINBOX_SET_VALUE(S, 42);
-  if USPINBOX_VALUE(S) ^= 42 then do; put skip list('FAIL set value'); stop; end;
+  call USpinBox_Set_Value(S, 42);
+  if USpinBox_Value(S) ^= 42 then do; put skip list('FAIL set value'); stop; end;
 
   CB = VALUE_CHANGED_HANDLER;
-  call UOBJECT_CONNECT(S, USPINBOX_SIG_VALUE_CHANGED, W, CB);
-  call USPINBOX_SET_VALUE(S, 7);
-  if USPINBOX_VALUE(S) ^= 7 then do; put skip list('FAIL set value 7'); stop; end;
-  if UOBJECT_OBJECT_NAME(W) ^= 'valueChanged' then do; put skip list('FAIL valueChanged signal'); stop; end;
+  call UObject_Connect(S, USpinBox_Sig_Value_Changed, W, CB);
+  call USpinBox_Set_Value(S, 7);
+  if USpinBox_Value(S) ^= 7 then do; put skip list('FAIL set value 7'); stop; end;
+  if UObject_Object_Name(W) ^= 'valueChanged' then do; put skip list('FAIL valueChanged signal'); stop; end;
 
-  call USPINBOX_SET_RANGE(S, 10, 20);
-  call USPINBOX_SET_VALUE(S, 5);
-  if USPINBOX_VALUE(S) ^= 10 then do; put skip list('FAIL clamp min'); stop; end;
-  call USPINBOX_SET_VALUE(S, 25);
-  if USPINBOX_VALUE(S) ^= 20 then do; put skip list('FAIL clamp max'); stop; end;
+  call USpinBox_Set_Range(S, 10, 20);
+  call USpinBox_Set_Value(S, 5);
+  if USpinBox_Value(S) ^= 10 then do; put skip list('FAIL clamp min'); stop; end;
+  call USpinBox_Set_Value(S, 25);
+  if USpinBox_Value(S) ^= 20 then do; put skip list('FAIL clamp max'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_spinbox');
   return;
 end T_UTWIDGETS_SPINBOX;
 
 VALUE_CHANGED_HANDLER: procedure(R, S, A);
   dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UOBJECT_SET_OBJECT_NAME(R, 'valueChanged');
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(R, 'valueChanged');
 end VALUE_CHANGED_HANDLER;

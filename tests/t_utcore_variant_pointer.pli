@@ -1,12 +1,12 @@
 /* t_utcore_variant_pointer.pli — utcore pointer variant test.
    Spec: specs/utcore.json. Prints PASS t_utcore_variant_pointer on success. */
 T_UTCORE_VARIANT_POINTER: procedure options(MAIN);
-  dcl UVARIANT_NEW_POINTER entry(pointer) returns(pointer) external;
-  dcl UVARIANT_TYPE entry(pointer) returns(fixed bin(31)) external;
-  dcl UVARIANT_DELETE entry(pointer) external;
-  dcl UOBJECT_NEW entry(pointer) returns(pointer) external;
-  dcl UOBJECT_DELETE entry(pointer) external;
-  dcl UERR_NONE fixed bin(31) initial(0);
+  dcl UVariant_New_Pointer entry(pointer) returns(pointer) external;
+  dcl UVariant_Type entry(pointer) returns(fixed bin(31)) external;
+  dcl UVariant_Delete entry(pointer) external;
+  dcl UObject_New entry(pointer) returns(pointer) external;
+  dcl UObject_Delete entry(pointer) external;
+  dcl UErr_None fixed bin(31) initial(0);
   dcl H pointer;
   dcl V pointer;
 
@@ -15,23 +15,23 @@ T_UTCORE_VARIANT_POINTER: procedure options(MAIN);
     stop;
   end;
 
-  H = UOBJECT_NEW(null());
+  H = UObject_New(null());
   if H = null() then do;
     put skip list('FAIL t_utcore_variant_pointer: null object');
     stop;
   end;
 
-  V = UVARIANT_NEW_POINTER(H);
+  V = UVariant_New_Pointer(H);
   if V = null() then do;
     put skip list('FAIL t_utcore_variant_pointer: null variant');
     stop;
   end;
-  if UVARIANT_TYPE(V) ^= 5 then do;
+  if UVariant_Type(V) ^= 5 then do;
     put skip list('FAIL t_utcore_variant_pointer: wrong type tag');
     stop;
   end;
 
-  call UVARIANT_DELETE(V);
-  call UOBJECT_DELETE(H);
+  call UVariant_Delete(V);
+  call UObject_Delete(H);
   put skip list('PASS t_utcore_variant_pointer');
 end T_UTCORE_VARIANT_POINTER;

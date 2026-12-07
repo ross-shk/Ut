@@ -1,11 +1,11 @@
 /* utcore/utimer.pli — GUI-thread timer list. Owner: utcore. Spec: specs/utcore.json.
    Tests: tests/t_utcore_timer.pli. */
-UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
-    UTIMER_ACTIVE, UTIMER_SET_INTERVAL, UTIMER_SET_SINGLE_SHOT);
+UTIMER: package exports(UTimer_New, UTimer_Delete, UTimer_Start, UTimer_Stop,
+    UTimer_Active, UTimer_Set_Interval, UTimer_Set_Single_Shot);
 
   dcl UTIMER_HEAD pointer static;
 
-  UTIMER_NEW: procedure(INTERVAL, SINGLE_SHOT) returns(pointer);
+  UTimer_New: procedure(INTERVAL, SINGLE_SHOT) returns(pointer);
     dcl INTERVAL fixed bin(31);
     dcl SINGLE_SHOT fixed bin(31);
     dcl H pointer;
@@ -22,9 +22,9 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
     T.ACTIVE2 = 0;
     UTIMER_HEAD = H;
     return(H);
-  end UTIMER_NEW;
+  end UTimer_New;
 
-  UTIMER_DELETE: procedure(TIMER);
+  UTimer_Delete: procedure(TIMER);
     dcl TIMER pointer;
     dcl PP pointer;
     dcl PREV pointer;
@@ -54,9 +54,9 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
       PREV = PP;
       PP = T.NEXT;
     end;
-  end UTIMER_DELETE;
+  end UTimer_Delete;
 
-  UTIMER_START: procedure(TIMER) returns(fixed bin(31));
+  UTimer_Start: procedure(TIMER) returns(fixed bin(31));
     dcl TIMER pointer;
     dcl 1 T based(TIMER),
         2 NEXT pointer,
@@ -67,9 +67,9 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
     if TIMER = null() then return(-3);
     T.ACTIVE2 = 1;
     return(0);
-  end UTIMER_START;
+  end UTimer_Start;
 
-  UTIMER_STOP: procedure(TIMER) returns(fixed bin(31));
+  UTimer_Stop: procedure(TIMER) returns(fixed bin(31));
     dcl TIMER pointer;
     dcl 1 T based(TIMER),
         2 NEXT pointer,
@@ -80,9 +80,9 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
     if TIMER = null() then return(-3);
     T.ACTIVE2 = 0;
     return(0);
-  end UTIMER_STOP;
+  end UTimer_Stop;
 
-  UTIMER_ACTIVE: procedure(TIMER) returns(fixed bin(31));
+  UTimer_Active: procedure(TIMER) returns(fixed bin(31));
     dcl TIMER pointer;
     dcl 1 T based(TIMER),
         2 NEXT pointer,
@@ -92,9 +92,9 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
 
     if TIMER = null() then return(0);
     return(T.ACTIVE2);
-  end UTIMER_ACTIVE;
+  end UTimer_Active;
 
-  UTIMER_SET_INTERVAL: procedure(TIMER, INTERVAL) returns(fixed bin(31));
+  UTimer_Set_Interval: procedure(TIMER, INTERVAL) returns(fixed bin(31));
     dcl TIMER pointer;
     dcl INTERVAL fixed bin(31);
     dcl 1 T based(TIMER),
@@ -106,9 +106,9 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
     if TIMER = null() then return(-3);
     T.INTERVAL2 = INTERVAL;
     return(0);
-  end UTIMER_SET_INTERVAL;
+  end UTimer_Set_Interval;
 
-  UTIMER_SET_SINGLE_SHOT: procedure(TIMER, SINGLE_SHOT);
+  UTimer_Set_Single_Shot: procedure(TIMER, SINGLE_SHOT);
     dcl TIMER pointer;
     dcl SINGLE_SHOT fixed bin(31);
     dcl 1 T based(TIMER),
@@ -119,6 +119,6 @@ UTIMER: package exports(UTIMER_NEW, UTIMER_DELETE, UTIMER_START, UTIMER_STOP,
 
     if TIMER = null() then return;
     T.SINGLE_SHOT2 = SINGLE_SHOT;
-  end UTIMER_SET_SINGLE_SHOT;
+  end UTimer_Set_Single_Shot;
 
 end UTIMER;

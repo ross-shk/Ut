@@ -32,12 +32,12 @@ T_UTGUI_GOLDEN: procedure options(MAIN);
   GEN_PATH = 'build/t_utgui_golden.ppm';
   GOLD_PATH = 'tests/golden/utgui_basic.ppm';
 
-  IM = UIMAGE_NEW(2, 2);
+  IM = UImage_New(2, 2);
   if IM = null() then do; put skip list('FAIL image'); stop; end;
-  call UIMAGE_FILL(IM, UCOLOR_RGB(10, 20, 30));
-  RC = UIMAGE_SAVE_PPM(IM, GEN_PATH);
+  call UImage_Fill(IM, UColor_Rgb(10, 20, 30));
+  RC = UImage_Save_Ppm(IM, GEN_PATH);
   if RC ^= 0 then do; put skip list('FAIL save'); stop; end;
-  call UIMAGE_DELETE(IM);
+  call UImage_Delete(IM);
 
   /* read generated file */
   allocate PATHBUF(length(GEN_PATH)+1) set(PP);

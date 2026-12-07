@@ -13,33 +13,33 @@ T_UTWIDGETS_CHECKBOX: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  C = UCHECKBOX_NEW(W);
+  C = UCheckbox_New(W);
   if C = null() then do; put skip list('FAIL checkbox new'); stop; end;
-  if UOBJECT_TAG(C) ^= UOBJ_TAG_CHECKBOX then do; put skip list('FAIL checkbox tag'); stop; end;
-  if UCHECKBOX_IS_CHECKED(C) ^= 0 then do; put skip list('FAIL default unchecked'); stop; end;
+  if UObject_Tag(C) ^= UObj_Tag_Checkbox then do; put skip list('FAIL checkbox tag'); stop; end;
+  if UCheckbox_Is_Checked(C) ^= 0 then do; put skip list('FAIL default unchecked'); stop; end;
 
-  call UCHECKBOX_SET_TEXT(C, 'Check me');
-  if UCHECKBOX_TEXT(C) ^= 'Check me' then do; put skip list('FAIL checkbox text'); stop; end;
+  call UCheckbox_Set_Text(C, 'Check me');
+  if UCheckbox_Text(C) ^= 'Check me' then do; put skip list('FAIL checkbox text'); stop; end;
 
   CB = TOGGLED_HANDLER;
-  call UOBJECT_CONNECT(C, UCHECKBOX_SIG_TOGGLED, W, CB);
-  call UCHECKBOX_SET_CHECKED(C, 1);
-  if UCHECKBOX_IS_CHECKED(C) ^= 1 then do; put skip list('FAIL set checked'); stop; end;
-  if UOBJECT_OBJECT_NAME(W) ^= 'toggled' then do; put skip list('FAIL toggled signal'); stop; end;
+  call UObject_Connect(C, UCheckbox_Sig_Toggled, W, CB);
+  call UCheckbox_Set_Checked(C, 1);
+  if UCheckbox_Is_Checked(C) ^= 1 then do; put skip list('FAIL set checked'); stop; end;
+  if UObject_Object_Name(W) ^= 'toggled' then do; put skip list('FAIL toggled signal'); stop; end;
 
-  call UCHECKBOX_SET_CHECKED(C, 0);
-  if UCHECKBOX_IS_CHECKED(C) ^= 0 then do; put skip list('FAIL clear checked'); stop; end;
+  call UCheckbox_Set_Checked(C, 0);
+  if UCheckbox_Is_Checked(C) ^= 0 then do; put skip list('FAIL clear checked'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_checkbox');
   return;
 end T_UTWIDGETS_CHECKBOX;
 
 TOGGLED_HANDLER: procedure(R, S, A);
   dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UOBJECT_SET_OBJECT_NAME entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UOBJECT_SET_OBJECT_NAME(R, 'toggled');
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(R, 'toggled');
 end TOGGLED_HANDLER;

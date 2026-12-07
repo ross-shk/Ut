@@ -21,133 +21,133 @@ T_UTMODELVIEW_SET_SELECTION_MODEL: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_set_selection_model: unexpected condition'); stop; end;
 
   /* ---------- list view set selection model on string list model ---------- */
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: lv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
-  call USTRINGLISTMODEL_APPEND(SL, 'c');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
+  call UStringListModel_Append(SL, 'c');
 
-  call ULISTVIEW_SET_MODEL(LV, SL);
+  call UListView_Set_Model(LV, SL);
 
   /* default selection model is created lazily */
-  SEL = ULISTVIEW_SELECTION_MODEL(LV);
+  SEL = UListView_Selection_Model(LV);
   if SEL = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: lv default sel null'); stop; end;
 
   /* create a custom selection model */
-  SEL2 = UITEMSELECTIONMODEL_NEW(SL);
+  SEL2 = UItemSelectionModel_New(SL);
   if SEL2 = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: sel2 new'); stop; end;
 
   /* set the custom selection model on the view */
-  RET = ULISTVIEW_SET_SELECTION_MODEL(LV, SEL2);
+  RET = UListView_Set_Selection_Model(LV, SEL2);
   if RET ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv set ret'); stop; end;
 
   /* getter returns the custom selection model */
-  SEL = ULISTVIEW_SELECTION_MODEL(LV);
+  SEL = UListView_Selection_Model(LV);
   if SEL ^= SEL2 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv getter'); stop; end;
 
   /* operations flow through the custom selection model */
-  if ULISTVIEW_SELECT_ROW(LV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv select'); stop; end;
-  CNT = ULISTVIEW_SELECTED_COUNT(LV);
+  if UListView_Select_Row(LV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv select'); stop; end;
+  CNT = UListView_Selected_Count(LV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv count'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 1);
+  IS = UListView_Is_Row_Selected(LV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv isrow'); stop; end;
-  IS = ULISTVIEW_IS_ROW_SELECTED(LV, 0);
+  IS = UListView_Is_Row_Selected(LV, 0);
   if IS ^= 0 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv isrow 0'); stop; end;
 
   /* cross-check: custom model's getter agrees */
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL2);
+  CNT = UItemSelectionModel_Selected_Count(SEL2);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv custom count'); stop; end;
 
   /* null view returns 0 */
-  RET = ULISTVIEW_SET_SELECTION_MODEL(null(), SEL2);
+  RET = UListView_Set_Selection_Model(null(), SEL2);
   if RET ^= 0 then do; put skip list('FAIL t_utmodelview_set_selection_model: lv null view'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL2);
-  call USTRINGLISTMODEL_DELETE(SL);
-  call ULISTVIEW_DELETE(LV);
+  call UItemSelectionModel_Delete(SEL2);
+  call UStringListModel_Delete(SL);
+  call UListView_Delete(LV);
 
   /* ---------- table view set selection model on standard item model ---------- */
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: tv new'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  SM = UStandardItemModel_New(2, 2);
   if SM = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: sm new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'c00');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'c01');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'c10');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'c11');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'c00');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'c01');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'c10');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'c11');
 
-  call UTABLEVIEW_SET_MODEL(TV, SM);
+  call UTableView_Set_Model(TV, SM);
 
-  SEL = UTABLEVIEW_SELECTION_MODEL(TV);
+  SEL = UTableView_Selection_Model(TV);
   if SEL = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: tv default sel null'); stop; end;
 
-  SEL2 = UITEMSELECTIONMODEL_NEW(SM);
+  SEL2 = UItemSelectionModel_New(SM);
   if SEL2 = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: sel2 new'); stop; end;
 
-  RET = UTABLEVIEW_SET_SELECTION_MODEL(TV, SEL2);
+  RET = UTableView_Set_Selection_Model(TV, SEL2);
   if RET ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv set ret'); stop; end;
 
-  SEL = UTABLEVIEW_SELECTION_MODEL(TV);
+  SEL = UTableView_Selection_Model(TV);
   if SEL ^= SEL2 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv getter'); stop; end;
 
-  if UTABLEVIEW_SELECT_ROW(TV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv select'); stop; end;
-  CNT = UTABLEVIEW_SELECTED_COUNT(TV);
+  if UTableView_Select_Row(TV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv select'); stop; end;
+  CNT = UTableView_Selected_Count(TV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv count'); stop; end;
-  IS = UTABLEVIEW_IS_ROW_SELECTED(TV, 1);
+  IS = UTableView_Is_Row_Selected(TV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv isrow'); stop; end;
 
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL2);
+  CNT = UItemSelectionModel_Selected_Count(SEL2);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv custom count'); stop; end;
 
-  RET = UTABLEVIEW_SET_SELECTION_MODEL(null(), SEL2);
+  RET = UTableView_Set_Selection_Model(null(), SEL2);
   if RET ^= 0 then do; put skip list('FAIL t_utmodelview_set_selection_model: tv null view'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL2);
-  call USTANDARDITEMMODEL_DELETE(SM);
-  call UTABLEVIEW_DELETE(TV);
+  call UItemSelectionModel_Delete(SEL2);
+  call UStandardItemModel_Delete(SM);
+  call UTableView_Delete(TV);
 
   /* ---------- tree view set selection model on string list model ---------- */
-  TRV = UTREEVIEW_NEW(null());
+  TRV = UTreeView_New(null());
   if TRV = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: trv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: sl2 new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'root1');
-  call USTRINGLISTMODEL_APPEND(SL, 'root2');
+  call UStringListModel_Append(SL, 'root1');
+  call UStringListModel_Append(SL, 'root2');
 
-  call UTREEVIEW_SET_MODEL(TRV, SL);
+  call UTreeView_Set_Model(TRV, SL);
 
-  SEL = UTREEVIEW_SELECTION_MODEL(TRV);
+  SEL = UTreeView_Selection_Model(TRV);
   if SEL = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: trv default sel null'); stop; end;
 
-  SEL2 = UITEMSELECTIONMODEL_NEW(SL);
+  SEL2 = UItemSelectionModel_New(SL);
   if SEL2 = null() then do; put skip list('FAIL t_utmodelview_set_selection_model: sel2 new'); stop; end;
 
-  RET = UTREEVIEW_SET_SELECTION_MODEL(TRV, SEL2);
+  RET = UTreeView_Set_Selection_Model(TRV, SEL2);
   if RET ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv set ret'); stop; end;
 
-  SEL = UTREEVIEW_SELECTION_MODEL(TRV);
+  SEL = UTreeView_Selection_Model(TRV);
   if SEL ^= SEL2 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv getter'); stop; end;
 
-  if UTREEVIEW_SELECT_ROW(TRV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv select'); stop; end;
-  CNT = UTREEVIEW_SELECTED_COUNT(TRV);
+  if UTreeView_Select_Row(TRV, 1) ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv select'); stop; end;
+  CNT = UTreeView_Selected_Count(TRV);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv count'); stop; end;
-  IS = UTREEVIEW_IS_ROW_SELECTED(TRV, 1);
+  IS = UTreeView_Is_Row_Selected(TRV, 1);
   if IS ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv isrow'); stop; end;
 
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL2);
+  CNT = UItemSelectionModel_Selected_Count(SEL2);
   if CNT ^= 1 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv custom count'); stop; end;
 
-  RET = UTREEVIEW_SET_SELECTION_MODEL(null(), SEL2);
+  RET = UTreeView_Set_Selection_Model(null(), SEL2);
   if RET ^= 0 then do; put skip list('FAIL t_utmodelview_set_selection_model: trv null view'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL2);
-  call USTRINGLISTMODEL_DELETE(SL);
-  call UTREEVIEW_DELETE(TRV);
+  call UItemSelectionModel_Delete(SEL2);
+  call UStringListModel_Delete(SL);
+  call UTreeView_Delete(TRV);
 
   put skip list('PASS t_utmodelview_set_selection_model');
   return;

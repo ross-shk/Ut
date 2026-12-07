@@ -1,23 +1,23 @@
  /* utxml/utxml.pli — XML document parsing and traversal. */
-UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE,
-    UXMLDOCUMENT_ROOT_ELEMENT, UXMLELEMENT_NAME, UXMLELEMENT_TEXT,
-    UXMLELEMENT_FIRST_CHILD, UXMLELEMENT_NEXT_SIBLING, UXMLELEMENT_ATTRIBUTE,
-    UXMLELEMENT_CHILD_COUNT);
+UTXML: package exports(UXmlDocument_New, UXmlDocument_Parse, UXmlDocument_Delete,
+    UXmlDocument_Root_Element, UXmlElement_Name, UXmlElement_Text,
+    UXmlElement_First_Child, UXmlElement_Next_Sibling, UXmlElement_Attribute,
+    UXmlElement_Child_Count);
 
    %xinclude gen_utxml_ids;
 
-   UXMLDOCUMENT_NEW: procedure() returns(pointer);
+   UXmlDocument_New: procedure() returns(pointer);
      dcl D pointer;
      dcl 1 XD based(D),
          2 TAG fixed bin(31),
          2 ROOT pointer;
      allocate XD set(D);
-     XD.TAG = UOBJ_TAG_XMLDOCUMENT;
+     XD.TAG = UObj_Tag_XmlDocument;
      XD.ROOT = null();
      return(D);
-   end UXMLDOCUMENT_NEW;
+   end UXmlDocument_New;
 
-   UXMLDOCUMENT_PARSE: procedure(TEXT) returns(pointer);
+   UXmlDocument_Parse: procedure(TEXT) returns(pointer);
      dcl TEXT char(*) varying;
      dcl D pointer;
      dcl 1 XD based(D),
@@ -145,7 +145,7 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
        ENAME = PARSE_NAME();
        if ENAME = '' then return(null());
        allocate XE set(E);
-       UE.TAG4 = UOBJ_TAG_XMLELEMENT;
+       UE.TAG4 = UObj_Tag_XmlElement;
        UE.NAME3 = ENAME;
        UE.TEXT3 = '';
        UE.ATTRS3 = null();
@@ -188,7 +188,7 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
                free XE;
                return(null());
              end;
-             UC.TAG2 = UOBJ_TAG_XMLELEMENT;
+             UC.TAG2 = UObj_Tag_XmlElement;
              UC.PARENT5 = E;
              if UE.FIRST_CHILD3 = null() then
                UE.FIRST_CHILD3 = CHILD;
@@ -241,10 +241,10 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
      ROOTP = PARSE_ELEMENT();
      if ROOTP = null() then return(null());
      allocate XD set(D);
-     XD.TAG = UOBJ_TAG_XMLDOCUMENT;
+     XD.TAG = UObj_Tag_XmlDocument;
      XD.ROOT = ROOTP;
      return(D);
-   end UXMLDOCUMENT_PARSE;
+   end UXmlDocument_Parse;
 
    FREE_ELEMENT: procedure(E) recursive;
      dcl E pointer;
@@ -313,28 +313,28 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
      return(UE.NEXT_SIB);
    end based_child_next;
 
-   UXMLDOCUMENT_DELETE: procedure(DOC);
+   UXmlDocument_Delete: procedure(DOC);
      dcl DOC pointer;
      dcl 1 XD based(DOC),
          2 TAG fixed bin(31),
          2 ROOT pointer;
      if DOC = null() then return;
-     if XD.TAG ^= UOBJ_TAG_XMLDOCUMENT then return;
+     if XD.TAG ^= UObj_Tag_XmlDocument then return;
      call FREE_ELEMENT(XD.ROOT);
      free XD;
-   end UXMLDOCUMENT_DELETE;
+   end UXmlDocument_Delete;
 
-   UXMLDOCUMENT_ROOT_ELEMENT: procedure(DOC) returns(pointer);
+   UXmlDocument_Root_Element: procedure(DOC) returns(pointer);
      dcl DOC pointer;
      dcl 1 XD based(DOC),
          2 TAG fixed bin(31),
          2 ROOT pointer;
      if DOC = null() then return(null());
-     if XD.TAG ^= UOBJ_TAG_XMLDOCUMENT then return(null());
+     if XD.TAG ^= UObj_Tag_XmlDocument then return(null());
      return(XD.ROOT);
-   end UXMLDOCUMENT_ROOT_ELEMENT;
+   end UXmlDocument_Root_Element;
 
-   UXMLELEMENT_NAME: procedure(E) returns(char(*) varying);
+   UXmlElement_Name: procedure(E) returns(char(*) varying);
      dcl E pointer;
      dcl 1 UE based(E),
          2 TAG fixed bin(31),
@@ -345,11 +345,11 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
          2 NEXT_SIB pointer,
          2 PARENT pointer;
      if E = null() then return('');
-     if UE.TAG ^= UOBJ_TAG_XMLELEMENT then return('');
+     if UE.TAG ^= UObj_Tag_XmlElement then return('');
      return(UE.NAME);
-   end UXMLELEMENT_NAME;
+   end UXmlElement_Name;
 
-   UXMLELEMENT_TEXT: procedure(E) returns(char(*) varying);
+   UXmlElement_Text: procedure(E) returns(char(*) varying);
      dcl E pointer;
      dcl 1 UE based(E),
          2 TAG fixed bin(31),
@@ -360,11 +360,11 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
          2 NEXT_SIB pointer,
          2 PARENT pointer;
      if E = null() then return('');
-     if UE.TAG ^= UOBJ_TAG_XMLELEMENT then return('');
+     if UE.TAG ^= UObj_Tag_XmlElement then return('');
      return(UE.TEXT);
-   end UXMLELEMENT_TEXT;
+   end UXmlElement_Text;
 
-   UXMLELEMENT_FIRST_CHILD: procedure(E) returns(pointer);
+   UXmlElement_First_Child: procedure(E) returns(pointer);
      dcl E pointer;
      dcl 1 UE based(E),
          2 TAG fixed bin(31),
@@ -375,11 +375,11 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
          2 NEXT_SIB pointer,
          2 PARENT pointer;
      if E = null() then return(null());
-     if UE.TAG ^= UOBJ_TAG_XMLELEMENT then return(null());
+     if UE.TAG ^= UObj_Tag_XmlElement then return(null());
      return(UE.FIRST_CHILD);
-   end UXMLELEMENT_FIRST_CHILD;
+   end UXmlElement_First_Child;
 
-   UXMLELEMENT_NEXT_SIBLING: procedure(E) returns(pointer);
+   UXmlElement_Next_Sibling: procedure(E) returns(pointer);
      dcl E pointer;
      dcl 1 UE based(E),
          2 TAG fixed bin(31),
@@ -390,11 +390,11 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
          2 NEXT_SIB pointer,
          2 PARENT pointer;
      if E = null() then return(null());
-     if UE.TAG ^= UOBJ_TAG_XMLELEMENT then return(null());
+     if UE.TAG ^= UObj_Tag_XmlElement then return(null());
      return(UE.NEXT_SIB);
-   end UXMLELEMENT_NEXT_SIBLING;
+   end UXmlElement_Next_Sibling;
 
-   UXMLELEMENT_ATTRIBUTE: procedure(E, NAME) returns(char(*) varying);
+   UXmlElement_Attribute: procedure(E, NAME) returns(char(*) varying);
      dcl E pointer;
      dcl NAME char(*) varying;
      dcl A pointer;
@@ -411,16 +411,16 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
          2 VALUEA char(256) varying,
          2 NEXTA pointer;
      if E = null() then return('');
-     if UE.TAG ^= UOBJ_TAG_XMLELEMENT then return('');
+     if UE.TAG ^= UObj_Tag_XmlElement then return('');
      A = UE.ATTRS2;
      do while (A ^= null());
        if UA.NAMEA = NAME then return(UA.VALUEA);
        A = UA.NEXTA;
      end;
      return('');
-   end UXMLELEMENT_ATTRIBUTE;
+   end UXmlElement_Attribute;
 
-   UXMLELEMENT_CHILD_COUNT: procedure(E) returns(fixed bin(31));
+   UXmlElement_Child_Count: procedure(E) returns(fixed bin(31));
      dcl E pointer;
      dcl CHILD pointer;
      dcl N fixed bin(31);
@@ -441,7 +441,7 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
          2 NEXT_SIB2 pointer,
          2 PARENT2 pointer;
      if E = null() then return(0);
-     if UE.TAG ^= UOBJ_TAG_XMLELEMENT then return(0);
+     if UE.TAG ^= UObj_Tag_XmlElement then return(0);
      N = 0;
      CHILD = UE.FIRST_CHILD;
      do while (CHILD ^= null());
@@ -449,6 +449,6 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
        CHILD = UC.NEXT_SIB2;
      end;
      return(N);
-   end UXMLELEMENT_CHILD_COUNT;
+   end UXmlElement_Child_Count;
 
 end UTXML;

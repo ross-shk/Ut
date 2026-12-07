@@ -18,7 +18,7 @@
             "name": "UWidget",
             "kind": "handle",
             "tag": 20,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Base widget; top-level when parent is NULL().",
             "since": "0.1.0"
@@ -27,7 +27,7 @@
             "name": "UPushButton",
             "kind": "handle",
             "tag": 21,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Push button.",
             "since": "0.1.0"
@@ -36,7 +36,7 @@
             "name": "ULabel",
             "kind": "handle",
             "tag": 22,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Text label.",
             "since": "0.1.0"
@@ -45,7 +45,7 @@
             "name": "ULayout",
             "kind": "handle",
             "tag": 30,
-            "destructor": "ULAYOUT_DELETE",
+            "destructor": "ULayout_Delete",
             "parentOwned": true,
             "description": "Abstract layout handle (box, grid, or form).",
             "since": "0.1.0"
@@ -54,7 +54,7 @@
             "name": "UAction",
             "kind": "handle",
             "tag": 31,
-            "destructor": "UACTION_DELETE",
+            "destructor": "UAction_Delete",
             "parentOwned": false,
             "description": "Menu/toolbar action.",
             "since": "0.1.0"
@@ -63,7 +63,7 @@
             "name": "UMenu",
             "kind": "handle",
             "tag": 32,
-            "destructor": "UMENU_DELETE",
+            "destructor": "UMenu_Delete",
             "parentOwned": false,
             "description": "Menu.",
             "since": "0.1.0"
@@ -72,7 +72,7 @@
             "name": "UMenuBar",
             "kind": "handle",
             "tag": 33,
-            "destructor": "UMENUBAR_DELETE",
+            "destructor": "UMenuBar_Delete",
             "parentOwned": false,
             "description": "Menu bar.",
             "since": "0.1.0"
@@ -81,7 +81,7 @@
             "name": "UToolBar",
             "kind": "handle",
             "tag": 34,
-            "destructor": "UTOOLBAR_DELETE",
+            "destructor": "UToolBar_Delete",
             "parentOwned": false,
             "description": "Tool bar.",
             "since": "0.1.0"
@@ -90,7 +90,7 @@
             "name": "UStatusBar",
             "kind": "handle",
             "tag": 35,
-            "destructor": "USTATUSBAR_DELETE",
+            "destructor": "UStatusBar_Delete",
             "parentOwned": false,
             "description": "Status bar.",
             "since": "0.1.0"
@@ -99,7 +99,7 @@
             "name": "UMainWindow",
             "kind": "handle",
             "tag": 36,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Main window.",
             "since": "0.1.0"
@@ -108,7 +108,7 @@
             "name": "UCheckbox",
             "kind": "handle",
             "tag": 37,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Check box with toggled signal.",
             "since": "1.1.0"
@@ -117,7 +117,7 @@
             "name": "URadioButton",
             "kind": "handle",
             "tag": 38,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Radio button with toggled signal.",
             "since": "1.2.0"
@@ -126,7 +126,7 @@
             "name": "ULineEdit",
             "kind": "handle",
             "tag": 39,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Single-line text input field.",
             "since": "1.2.0"
@@ -135,7 +135,7 @@
             "name": "UTextEdit",
             "kind": "handle",
             "tag": 40,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Multi-line text edit field.",
             "since": "1.2.0"
@@ -144,7 +144,7 @@
             "name": "UComboBox",
             "kind": "handle",
             "tag": 41,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Combo box with editable text and item list.",
             "since": "1.3.0"
@@ -153,7 +153,7 @@
             "name": "USpinBox",
             "kind": "handle",
             "tag": 42,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Spin box for integer values within a range.",
             "since": "1.3.0"
@@ -162,7 +162,7 @@
             "name": "USlider",
             "kind": "handle",
             "tag": 43,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Slider for integer values within a range.",
             "since": "1.3.0"
@@ -171,7 +171,7 @@
             "name": "UProgressBar",
             "kind": "handle",
             "tag": 44,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Progress bar showing progress within a range.",
             "since": "1.3.0"
@@ -180,7 +180,7 @@
             "name": "UFrame",
             "kind": "handle",
             "tag": 45,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Simple frame widget with a border.",
             "since": "1.4.0"
@@ -189,7 +189,7 @@
             "name": "UGroupBox",
             "kind": "handle",
             "tag": 46,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Frame with a title, used to group related widgets.",
             "since": "1.4.0"
@@ -198,7 +198,7 @@
             "name": "UTabWidget",
             "kind": "handle",
             "tag": 47,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Tab container that switches between child pages.",
             "since": "1.4.0"
@@ -207,7 +207,7 @@
             "name": "USplitter",
             "kind": "handle",
             "tag": 48,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Divider that lets the user resize adjacent widgets.",
             "since": "1.4.0"
@@ -216,7 +216,7 @@
             "name": "UScrollArea",
             "kind": "handle",
             "tag": 49,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Scrollable viewing area for a single child widget.",
             "since": "1.4.0"
@@ -225,7 +225,7 @@
             "name": "UDialog",
             "kind": "handle",
             "tag": 50,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Modal or modeless dialog window.",
             "since": "1.4.0"
@@ -234,7 +234,7 @@
             "name": "UMessageBox",
             "kind": "handle",
             "tag": 51,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Modal dialog showing a message with standard buttons.",
             "since": "1.4.0"
@@ -243,7 +243,7 @@
             "name": "UFileDialog",
             "kind": "handle",
             "tag": 52,
-            "destructor": "UWIDGET_DELETE",
+            "destructor": "UWidget_Delete",
             "parentOwned": true,
             "description": "Modal dialog for opening or saving files.",
             "since": "1.4.0"
@@ -251,7 +251,7 @@
     ],
     "procedures": [
         {
-            "name": "UWIDGET_NEW",
+            "name": "UWidget_New",
             "summary": "Create a widget.",
             "params": [
                 {
@@ -268,7 +268,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -286,7 +286,7 @@
             ]
         },
         {
-            "name": "UWIDGET_DELETE",
+            "name": "UWidget_Delete",
             "summary": "Delete a widget and its children.",
             "params": [
                 {
@@ -314,7 +314,7 @@
             ]
         },
         {
-            "name": "UWIDGET_SHOW",
+            "name": "UWidget_Show",
             "summary": "Show a widget.",
             "params": [
                 {
@@ -345,7 +345,7 @@
             ]
         },
         {
-            "name": "UWIDGET_HIDE",
+            "name": "UWidget_Hide",
             "summary": "Hide a widget.",
             "params": [
                 {
@@ -376,7 +376,7 @@
             ]
         },
         {
-            "name": "UWIDGET_IS_VISIBLE",
+            "name": "UWidget_Is_Visible",
             "summary": "Return widget visibility.",
             "params": [
                 {
@@ -404,7 +404,7 @@
             ]
         },
         {
-            "name": "UWIDGET_SET_GEOMETRY",
+            "name": "UWidget_Set_Geometry",
             "summary": "Set widget geometry.",
             "params": [
                 {
@@ -448,7 +448,7 @@
             ]
         },
         {
-            "name": "UWIDGET_X",
+            "name": "UWidget_X",
             "summary": "Return widget x.",
             "params": [
                 {
@@ -476,7 +476,7 @@
             ]
         },
         {
-            "name": "UWIDGET_Y",
+            "name": "UWidget_Y",
             "summary": "Return widget y.",
             "params": [
                 {
@@ -504,7 +504,7 @@
             ]
         },
         {
-            "name": "UWIDGET_WIDTH",
+            "name": "UWidget_Width",
             "summary": "Return widget width.",
             "params": [
                 {
@@ -532,7 +532,7 @@
             ]
         },
         {
-            "name": "UWIDGET_HEIGHT",
+            "name": "UWidget_Height",
             "summary": "Return widget height.",
             "params": [
                 {
@@ -560,7 +560,7 @@
             ]
         },
         {
-            "name": "UWIDGET_PARENT",
+            "name": "UWidget_Parent",
             "summary": "Return widget parent.",
             "params": [
                 {
@@ -590,7 +590,7 @@
             ]
         },
         {
-            "name": "UWIDGET_UPDATE",
+            "name": "UWidget_Update",
             "summary": "Request repaint.",
             "params": [
                 {
@@ -618,7 +618,7 @@
             ]
         },
         {
-            "name": "UPUSHBUTTON_NEW",
+            "name": "UPushButton_New",
             "summary": "Create a push button.",
             "params": [
                 {
@@ -635,7 +635,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -657,7 +657,7 @@
             ]
         },
         {
-            "name": "UPUSHBUTTON_SET_TEXT",
+            "name": "UPushButton_Set_Text",
             "summary": "Set the button label.",
             "params": [
                 {
@@ -689,7 +689,7 @@
             ]
         },
         {
-            "name": "UPUSHBUTTON_TEXT",
+            "name": "UPushButton_Text",
             "summary": "Return the button label.",
             "params": [
                 {
@@ -718,7 +718,7 @@
             ]
         },
         {
-            "name": "UPUSHBUTTON_CLICK",
+            "name": "UPushButton_Click",
             "summary": "Emit clicked.",
             "params": [
                 {
@@ -746,7 +746,7 @@
             ]
         },
         {
-            "name": "ULABEL_NEW",
+            "name": "ULabel_New",
             "summary": "Create a label.",
             "params": [
                 {
@@ -763,7 +763,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -781,7 +781,7 @@
             ]
         },
         {
-            "name": "ULABEL_SET_TEXT",
+            "name": "ULabel_Set_Text",
             "summary": "Set the label text.",
             "params": [
                 {
@@ -818,7 +818,7 @@
             ]
         },
         {
-            "name": "ULABEL_TEXT",
+            "name": "ULabel_Text",
             "summary": "Return the label text.",
             "params": [
                 {
@@ -847,7 +847,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_DELETE",
+            "name": "ULayout_Delete",
             "summary": "Delete a layout.",
             "params": [
                 {
@@ -875,7 +875,7 @@
             ]
         },
         {
-            "name": "UBOXLAYOUT_NEW",
+            "name": "UBoxlayout_New",
             "summary": "Create a box layout.",
             "params": [
                 {
@@ -892,7 +892,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -914,7 +914,7 @@
             ]
         },
         {
-            "name": "UGRIDLAYOUT_NEW",
+            "name": "UGridlayout_New",
             "summary": "Create a grid layout.",
             "params": [
                 {
@@ -931,7 +931,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -949,7 +949,7 @@
             ]
         },
         {
-            "name": "UFORMLAYOUT_NEW",
+            "name": "UFormlayout_New",
             "summary": "Create a form layout.",
             "params": [
                 {
@@ -966,7 +966,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -984,7 +984,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_ADD_WIDGET",
+            "name": "ULayout_Add_Widget",
             "summary": "Add a widget to a layout.",
             "params": [
                 {
@@ -1022,7 +1022,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_ADD_LAYOUT",
+            "name": "ULayout_Add_Layout",
             "summary": "Add a child layout to a layout.",
             "params": [
                 {
@@ -1060,7 +1060,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_SET_CONTENTS_MARGINS",
+            "name": "ULayout_Set_Contents_Margins",
             "summary": "Set layout contents margins.",
             "params": [
                 {
@@ -1104,7 +1104,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_SET_SPACING",
+            "name": "ULayout_Set_Spacing",
             "summary": "Set layout spacing.",
             "params": [
                 {
@@ -1136,7 +1136,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_ACTIVATE",
+            "name": "ULayout_Activate",
             "summary": "Activate a layout and apply geometry.",
             "params": [
                 {
@@ -1164,7 +1164,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_SIZE_HINT",
+            "name": "ULayout_Size_Hint",
             "summary": "Return layout size hint.",
             "params": [
                 {
@@ -1200,7 +1200,7 @@
             ]
         },
         {
-            "name": "ULAYOUT_MINIMUM_SIZE",
+            "name": "ULayout_Minimum_Size",
             "summary": "Return layout minimum size.",
             "params": [
                 {
@@ -1236,7 +1236,7 @@
             ]
         },
         {
-            "name": "UGRIDLAYOUT_ADD_WIDGET",
+            "name": "UGridlayout_Add_Widget",
             "summary": "Add a widget to a grid layout.",
             "params": [
                 {
@@ -1286,7 +1286,7 @@
             ]
         },
         {
-            "name": "UACTION_NEW",
+            "name": "UAction_New",
             "summary": "UACTION_NEW",
             "params": [
                 {
@@ -1314,7 +1314,7 @@
             ]
         },
         {
-            "name": "UACTION_NEW_WITH_PARENT",
+            "name": "UAction_New_With_Parent",
             "summary": "UACTION_NEW_WITH_PARENT",
             "params": [
                 {
@@ -1348,7 +1348,7 @@
             ]
         },
         {
-            "name": "UACTION_DELETE",
+            "name": "UAction_Delete",
             "summary": "UACTION_DELETE",
             "params": [
                 {
@@ -1376,7 +1376,7 @@
             ]
         },
         {
-            "name": "UACTION_TEXT",
+            "name": "UAction_Text",
             "summary": "UACTION_TEXT",
             "params": [
                 {
@@ -1405,7 +1405,7 @@
             ]
         },
         {
-            "name": "UACTION_SET_TEXT",
+            "name": "UAction_Set_Text",
             "summary": "UACTION_SET_TEXT",
             "params": [
                 {
@@ -1437,7 +1437,7 @@
             ]
         },
         {
-            "name": "UACTION_SET_CHECKABLE",
+            "name": "UAction_Set_Checkable",
             "summary": "UACTION_SET_CHECKABLE",
             "params": [
                 {
@@ -1469,7 +1469,7 @@
             ]
         },
         {
-            "name": "UACTION_IS_CHECKABLE",
+            "name": "UAction_Is_Checkable",
             "summary": "UACTION_IS_CHECKABLE",
             "params": [
                 {
@@ -1497,7 +1497,7 @@
             ]
         },
         {
-            "name": "UACTION_SET_CHECKED",
+            "name": "UAction_Set_Checked",
             "summary": "UACTION_SET_CHECKED",
             "params": [
                 {
@@ -1529,7 +1529,7 @@
             ]
         },
         {
-            "name": "UACTION_IS_CHECKED",
+            "name": "UAction_Is_Checked",
             "summary": "UACTION_IS_CHECKED",
             "params": [
                 {
@@ -1557,7 +1557,7 @@
             ]
         },
         {
-            "name": "UACTION_SET_ENABLED",
+            "name": "UAction_Set_Enabled",
             "summary": "UACTION_SET_ENABLED",
             "params": [
                 {
@@ -1589,7 +1589,7 @@
             ]
         },
         {
-            "name": "UACTION_IS_ENABLED",
+            "name": "UAction_Is_Enabled",
             "summary": "UACTION_IS_ENABLED",
             "params": [
                 {
@@ -1617,7 +1617,7 @@
             ]
         },
         {
-            "name": "UACTION_TRIGGER",
+            "name": "UAction_Trigger",
             "summary": "UACTION_TRIGGER",
             "params": [
                 {
@@ -1645,7 +1645,7 @@
             ]
         },
         {
-            "name": "UMENU_NEW",
+            "name": "UMenu_New",
             "summary": "UMENU_NEW",
             "params": [
                 {
@@ -1673,7 +1673,7 @@
             ]
         },
         {
-            "name": "UMENU_NEW_WITH_PARENT",
+            "name": "UMenu_New_With_Parent",
             "summary": "UMENU_NEW_WITH_PARENT",
             "params": [
                 {
@@ -1707,7 +1707,7 @@
             ]
         },
         {
-            "name": "UMENU_DELETE",
+            "name": "UMenu_Delete",
             "summary": "UMENU_DELETE",
             "params": [
                 {
@@ -1735,7 +1735,7 @@
             ]
         },
         {
-            "name": "UMENU_TITLE",
+            "name": "UMenu_Title",
             "summary": "UMENU_TITLE",
             "params": [
                 {
@@ -1764,7 +1764,7 @@
             ]
         },
         {
-            "name": "UMENU_SET_TITLE",
+            "name": "UMenu_Set_Title",
             "summary": "UMENU_SET_TITLE",
             "params": [
                 {
@@ -1796,7 +1796,7 @@
             ]
         },
         {
-            "name": "UMENU_ADD_ACTION",
+            "name": "UMenu_Add_Action",
             "summary": "UMENU_ADD_ACTION",
             "params": [
                 {
@@ -1830,7 +1830,7 @@
             ]
         },
         {
-            "name": "UMENU_ADD_MENU",
+            "name": "UMenu_Add_Menu",
             "summary": "UMENU_ADD_MENU",
             "params": [
                 {
@@ -1864,7 +1864,7 @@
             ]
         },
         {
-            "name": "UMENU_ADD_SEPARATOR",
+            "name": "UMenu_Add_Separator",
             "summary": "UMENU_ADD_SEPARATOR",
             "params": [
                 {
@@ -1892,7 +1892,7 @@
             ]
         },
         {
-            "name": "UMENU_ACTION_COUNT",
+            "name": "UMenu_Action_Count",
             "summary": "UMENU_ACTION_COUNT",
             "params": [
                 {
@@ -1920,7 +1920,7 @@
             ]
         },
         {
-            "name": "UMENU_ACTION_AT",
+            "name": "UMenu_Action_At",
             "summary": "UMENU_ACTION_AT",
             "params": [
                 {
@@ -1954,7 +1954,7 @@
             ]
         },
         {
-            "name": "UMENU_CLEAR",
+            "name": "UMenu_Clear",
             "summary": "UMENU_CLEAR",
             "params": [
                 {
@@ -1982,7 +1982,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_NEW",
+            "name": "UMenuBar_New",
             "summary": "UMENUBAR_NEW",
             "params": [
                 {
@@ -2012,7 +2012,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_DELETE",
+            "name": "UMenuBar_Delete",
             "summary": "UMENUBAR_DELETE",
             "params": [
                 {
@@ -2040,7 +2040,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_ADD_MENU",
+            "name": "UMenuBar_Add_Menu",
             "summary": "UMENUBAR_ADD_MENU",
             "params": [
                 {
@@ -2074,7 +2074,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_MENU_COUNT",
+            "name": "UMenuBar_Menu_Count",
             "summary": "UMENUBAR_MENU_COUNT",
             "params": [
                 {
@@ -2102,7 +2102,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_MENU_AT",
+            "name": "UMenuBar_Menu_At",
             "summary": "UMENUBAR_MENU_AT",
             "params": [
                 {
@@ -2136,7 +2136,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_SET_NATIVE",
+            "name": "UMenuBar_Set_Native",
             "summary": "UMENUBAR_SET_NATIVE",
             "params": [
                 {
@@ -2172,7 +2172,7 @@
             ]
         },
         {
-            "name": "UMENUBAR_IS_NATIVE",
+            "name": "UMenuBar_Is_Native",
             "summary": "UMENUBAR_IS_NATIVE",
             "params": [
                 {
@@ -2200,7 +2200,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_NEW",
+            "name": "UToolBar_New",
             "summary": "UTOOLBAR_NEW",
             "params": [
                 {
@@ -2228,7 +2228,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_NEW_WITH_PARENT",
+            "name": "UToolBar_New_With_Parent",
             "summary": "UTOOLBAR_NEW_WITH_PARENT",
             "params": [
                 {
@@ -2262,7 +2262,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_DELETE",
+            "name": "UToolBar_Delete",
             "summary": "UTOOLBAR_DELETE",
             "params": [
                 {
@@ -2290,7 +2290,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_TITLE",
+            "name": "UToolBar_Title",
             "summary": "UTOOLBAR_TITLE",
             "params": [
                 {
@@ -2319,7 +2319,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_SET_TITLE",
+            "name": "UToolBar_Set_Title",
             "summary": "UTOOLBAR_SET_TITLE",
             "params": [
                 {
@@ -2351,7 +2351,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_ADD_ACTION",
+            "name": "UToolBar_Add_Action",
             "summary": "UTOOLBAR_ADD_ACTION",
             "params": [
                 {
@@ -2385,7 +2385,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_ADD_WIDGET",
+            "name": "UToolBar_Add_Widget",
             "summary": "UTOOLBAR_ADD_WIDGET",
             "params": [
                 {
@@ -2419,7 +2419,7 @@
             ]
         },
         {
-            "name": "UTOOLBAR_ACTION_COUNT",
+            "name": "UToolBar_Action_Count",
             "summary": "UTOOLBAR_ACTION_COUNT",
             "params": [
                 {
@@ -2447,7 +2447,7 @@
             ]
         },
         {
-            "name": "USTATUSBAR_NEW",
+            "name": "UStatusBar_New",
             "summary": "USTATUSBAR_NEW",
             "params": [
                 {
@@ -2477,7 +2477,7 @@
             ]
         },
         {
-            "name": "USTATUSBAR_DELETE",
+            "name": "UStatusBar_Delete",
             "summary": "USTATUSBAR_DELETE",
             "params": [
                 {
@@ -2505,7 +2505,7 @@
             ]
         },
         {
-            "name": "USTATUSBAR_SHOW_MESSAGE",
+            "name": "UStatusBar_Show_Message",
             "summary": "USTATUSBAR_SHOW_MESSAGE",
             "params": [
                 {
@@ -2537,7 +2537,7 @@
             ]
         },
         {
-            "name": "USTATUSBAR_CURRENT_MESSAGE",
+            "name": "UStatusBar_Current_Message",
             "summary": "USTATUSBAR_CURRENT_MESSAGE",
             "params": [
                 {
@@ -2566,7 +2566,7 @@
             ]
         },
         {
-            "name": "USTATUSBAR_CLEAR_MESSAGE",
+            "name": "UStatusBar_Clear_Message",
             "summary": "USTATUSBAR_CLEAR_MESSAGE",
             "params": [
                 {
@@ -2594,7 +2594,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_NEW",
+            "name": "UMainWindow_New",
             "summary": "UMAINWINDOW_NEW",
             "params": [],
             "returns": {
@@ -2620,7 +2620,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_DELETE",
+            "name": "UMainWindow_Delete",
             "summary": "UMAINWINDOW_DELETE",
             "params": [
                 {
@@ -2648,7 +2648,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_SET_CENTRAL_WIDGET",
+            "name": "UMainWindow_Set_Central_Widget",
             "summary": "UMAINWINDOW_SET_CENTRAL_WIDGET",
             "params": [
                 {
@@ -2682,7 +2682,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_CENTRAL_WIDGET",
+            "name": "UMainWindow_Central_Widget",
             "summary": "UMAINWINDOW_CENTRAL_WIDGET",
             "params": [
                 {
@@ -2712,7 +2712,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_MENU_BAR",
+            "name": "UMainWindow_Menu_Bar",
             "summary": "UMAINWINDOW_MENU_BAR",
             "params": [
                 {
@@ -2742,7 +2742,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_STATUS_BAR",
+            "name": "UMainWindow_Status_Bar",
             "summary": "UMAINWINDOW_STATUS_BAR",
             "params": [
                 {
@@ -2772,7 +2772,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_ADD_TOOL_BAR",
+            "name": "UMainWindow_Add_Tool_Bar",
             "summary": "UMAINWINDOW_ADD_TOOL_BAR",
             "params": [
                 {
@@ -2806,7 +2806,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_SET_WINDOW_TITLE",
+            "name": "UMainWindow_Set_Window_Title",
             "summary": "UMAINWINDOW_SET_WINDOW_TITLE",
             "params": [
                 {
@@ -2838,7 +2838,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_WINDOW_TITLE",
+            "name": "UMainWindow_Window_Title",
             "summary": "UMAINWINDOW_WINDOW_TITLE",
             "params": [
                 {
@@ -2867,7 +2867,7 @@
             ]
         },
         {
-            "name": "UMAINWINDOW_SHOW",
+            "name": "UMainWindow_Show",
             "summary": "UMAINWINDOW_SHOW",
             "params": [
                 {
@@ -2895,7 +2895,7 @@
             ]
         },
         {
-            "name": "UCHECKBOX_NEW",
+            "name": "UCheckbox_New",
             "summary": "Create a check box.",
             "params": [
                 {
@@ -2912,7 +2912,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY"
+                    "code": "UErr_Out_Of_Memory"
                 }
             ],
             "thread": "gui",
@@ -2930,7 +2930,7 @@
             ]
         },
         {
-            "name": "UCHECKBOX_SET_TEXT",
+            "name": "UCheckbox_Set_Text",
             "summary": "Set the check box label.",
             "params": [
                 {
@@ -2962,7 +2962,7 @@
             ]
         },
         {
-            "name": "UCHECKBOX_TEXT",
+            "name": "UCheckbox_Text",
             "summary": "Return the check box label.",
             "params": [
                 {
@@ -2991,7 +2991,7 @@
             ]
         },
         {
-            "name": "UCHECKBOX_SET_CHECKED",
+            "name": "UCheckbox_Set_Checked",
             "summary": "Set the checked state.",
             "params": [
                 {
@@ -3023,7 +3023,7 @@
             ]
         },
         {
-            "name": "UCHECKBOX_IS_CHECKED",
+            "name": "UCheckbox_Is_Checked",
             "summary": "Return the checked state.",
             "params": [
                 {
@@ -3051,7 +3051,7 @@
             ]
         },
         {
-            "name": "URADIOBUTTON_NEW",
+            "name": "URadioButton_New",
             "summary": "Create a radio button.",
             "params": [
                 {
@@ -3070,7 +3070,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -3090,7 +3090,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "URADIOBUTTON_SET_TEXT",
+            "name": "URadioButton_Set_Text",
             "summary": "Set the radio button label.",
             "params": [
                 {
@@ -3127,7 +3127,7 @@
             "complexity": "O(n) in the text length."
         },
         {
-            "name": "URADIOBUTTON_TEXT",
+            "name": "URadioButton_Text",
             "summary": "Return the radio button label.",
             "params": [
                 {
@@ -3159,7 +3159,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "URADIOBUTTON_SET_CHECKED",
+            "name": "URadioButton_Set_Checked",
             "summary": "Set the checked state.",
             "params": [
                 {
@@ -3194,7 +3194,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "URADIOBUTTON_IS_CHECKED",
+            "name": "URadioButton_Is_Checked",
             "summary": "Return the checked state.",
             "params": [
                 {
@@ -3225,7 +3225,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULINEEDIT_NEW",
+            "name": "ULineEdit_New",
             "summary": "Create a single-line text input field.",
             "params": [
                 {
@@ -3244,7 +3244,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -3264,7 +3264,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULINEEDIT_SET_TEXT",
+            "name": "ULineEdit_Set_Text",
             "summary": "Set the line edit text.",
             "params": [
                 {
@@ -3301,7 +3301,7 @@
             "complexity": "O(n) in the text length."
         },
         {
-            "name": "ULINEEDIT_TEXT",
+            "name": "ULineEdit_Text",
             "summary": "Return the line edit text.",
             "params": [
                 {
@@ -3333,7 +3333,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULINEEDIT_SET_READ_ONLY",
+            "name": "ULineEdit_Set_Read_Only",
             "summary": "Set the read-only flag.",
             "params": [
                 {
@@ -3368,7 +3368,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "ULINEEDIT_IS_READ_ONLY",
+            "name": "ULineEdit_Is_Read_Only",
             "summary": "Return the read-only flag.",
             "params": [
                 {
@@ -3399,7 +3399,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTEXTEDIT_NEW",
+            "name": "UTextEdit_New",
             "summary": "Create a multi-line text edit field.",
             "params": [
                 {
@@ -3418,7 +3418,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -3438,7 +3438,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTEXTEDIT_SET_TEXT",
+            "name": "UTextEdit_Set_Text",
             "summary": "Set the text edit text.",
             "params": [
                 {
@@ -3475,7 +3475,7 @@
             "complexity": "O(n) in the text length."
         },
         {
-            "name": "UTEXTEDIT_TEXT",
+            "name": "UTextEdit_Text",
             "summary": "Return the text edit text.",
             "params": [
                 {
@@ -3507,7 +3507,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTEXTEDIT_APPEND",
+            "name": "UTextEdit_Append",
             "summary": "Append UTF-8 text to the text edit.",
             "params": [
                 {
@@ -3544,7 +3544,7 @@
             "complexity": "O(n) in the appended text length."
         },
         {
-            "name": "UCOMBOBOX_NEW",
+            "name": "UComboBox_New",
             "summary": "Create a combo box.",
             "params": [
                 {
@@ -3563,7 +3563,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -3583,7 +3583,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UCOMBOBOX_SET_TEXT",
+            "name": "UComboBox_Set_Text",
             "summary": "Set the combo box text.",
             "params": [
                 {
@@ -3620,7 +3620,7 @@
             "complexity": "O(n) in the text length."
         },
         {
-            "name": "UCOMBOBOX_TEXT",
+            "name": "UComboBox_Text",
             "summary": "Return the combo box text.",
             "params": [
                 {
@@ -3652,7 +3652,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UCOMBOBOX_ADD_ITEM",
+            "name": "UComboBox_Add_Item",
             "summary": "Add an item to the combo box.",
             "params": [
                 {
@@ -3688,7 +3688,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UCOMBOBOX_CURRENT_INDEX",
+            "name": "UComboBox_Current_Index",
             "summary": "Return the current index.",
             "params": [
                 {
@@ -3719,7 +3719,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UCOMBOBOX_SET_CURRENT_INDEX",
+            "name": "UComboBox_Set_Current_Index",
             "summary": "Set the current index.",
             "params": [
                 {
@@ -3754,7 +3754,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPINBOX_NEW",
+            "name": "USpinBox_New",
             "summary": "Create a spin box.",
             "params": [
                 {
@@ -3773,7 +3773,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -3793,7 +3793,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPINBOX_SET_VALUE",
+            "name": "USpinBox_Set_Value",
             "summary": "Set the spin box value.",
             "params": [
                 {
@@ -3828,7 +3828,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPINBOX_VALUE",
+            "name": "USpinBox_Value",
             "summary": "Return the spin box value.",
             "params": [
                 {
@@ -3859,7 +3859,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPINBOX_SET_RANGE",
+            "name": "USpinBox_Set_Range",
             "summary": "Set the spin box value range.",
             "params": [
                 {
@@ -3899,7 +3899,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USLIDER_NEW",
+            "name": "USlider_New",
             "summary": "Create a slider.",
             "params": [
                 {
@@ -3918,7 +3918,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -3938,7 +3938,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USLIDER_SET_VALUE",
+            "name": "USlider_Set_Value",
             "summary": "Set the slider value.",
             "params": [
                 {
@@ -3973,7 +3973,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USLIDER_VALUE",
+            "name": "USlider_Value",
             "summary": "Return the slider value.",
             "params": [
                 {
@@ -4004,7 +4004,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USLIDER_SET_RANGE",
+            "name": "USlider_Set_Range",
             "summary": "Set the slider value range.",
             "params": [
                 {
@@ -4044,7 +4044,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UPROGRESSBAR_NEW",
+            "name": "UProgressBar_New",
             "summary": "Create a progress bar.",
             "params": [
                 {
@@ -4063,7 +4063,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed."
                 }
             ],
@@ -4083,7 +4083,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UPROGRESSBAR_SET_VALUE",
+            "name": "UProgressBar_Set_Value",
             "summary": "Set the progress bar value.",
             "params": [
                 {
@@ -4118,7 +4118,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UPROGRESSBAR_VALUE",
+            "name": "UProgressBar_Value",
             "summary": "Return the progress bar value.",
             "params": [
                 {
@@ -4149,7 +4149,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UPROGRESSBAR_SET_RANGE",
+            "name": "UProgressBar_Set_Range",
             "summary": "Set the progress bar value range.",
             "params": [
                 {
@@ -4189,7 +4189,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFRAME_NEW",
+            "name": "UFrame_New",
             "summary": "Create a frame widget.",
             "params": [
                 {
@@ -4208,7 +4208,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -4228,7 +4228,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFRAME_SET_TEXT",
+            "name": "UFrame_Set_Text",
             "summary": "Set the frame title text.",
             "params": [
                 {
@@ -4264,7 +4264,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFRAME_TEXT",
+            "name": "UFrame_Text",
             "summary": "Return the frame title text.",
             "params": [
                 {
@@ -4296,7 +4296,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFRAME_SET_LINE_WIDTH",
+            "name": "UFrame_Set_Line_Width",
             "summary": "Set the frame border line width.",
             "params": [
                 {
@@ -4331,7 +4331,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFRAME_LINE_WIDTH",
+            "name": "UFrame_Line_Width",
             "summary": "Return the frame border line width.",
             "params": [
                 {
@@ -4361,7 +4361,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UGROUPBOX_NEW",
+            "name": "UGroupBox_New",
             "summary": "Create a group box with a title.",
             "params": [
                 {
@@ -4380,7 +4380,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -4400,7 +4400,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UGROUPBOX_SET_TEXT",
+            "name": "UGroupBox_Set_Text",
             "summary": "Set the group box title.",
             "params": [
                 {
@@ -4436,7 +4436,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UGROUPBOX_TEXT",
+            "name": "UGroupBox_Text",
             "summary": "Return the group box title.",
             "params": [
                 {
@@ -4468,7 +4468,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UGROUPBOX_SET_FLAT",
+            "name": "UGroupBox_Set_Flat",
             "summary": "Set the group box flat flag.",
             "params": [
                 {
@@ -4503,7 +4503,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UGROUPBOX_IS_FLAT",
+            "name": "UGroupBox_Is_Flat",
             "summary": "Return the group box flat flag.",
             "params": [
                 {
@@ -4533,7 +4533,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_NEW",
+            "name": "UTabWidget_New",
             "summary": "Create a tab widget.",
             "params": [
                 {
@@ -4552,7 +4552,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -4572,7 +4572,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_ADD_TAB",
+            "name": "UTabWidget_Add_Tab",
             "summary": "Add a tab page to the tab widget.",
             "params": [
                 {
@@ -4615,7 +4615,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_COUNT",
+            "name": "UTabWidget_Count",
             "summary": "Return the number of tabs.",
             "params": [
                 {
@@ -4645,7 +4645,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_CURRENT_INDEX",
+            "name": "UTabWidget_Current_Index",
             "summary": "Return the index of the current tab.",
             "params": [
                 {
@@ -4675,7 +4675,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_SET_CURRENT_INDEX",
+            "name": "UTabWidget_Set_Current_Index",
             "summary": "Set the current tab by index.",
             "params": [
                 {
@@ -4710,7 +4710,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_TAB_TEXT",
+            "name": "UTabWidget_Tab_Text",
             "summary": "Return the label of a tab.",
             "params": [
                 {
@@ -4747,7 +4747,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UTABWIDGET_SET_TAB_TEXT",
+            "name": "UTabWidget_Set_Tab_Text",
             "summary": "Set the label of a tab.",
             "params": [
                 {
@@ -4788,7 +4788,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPLITTER_NEW",
+            "name": "USplitter_New",
             "summary": "Create a splitter widget.",
             "params": [
                 {
@@ -4807,7 +4807,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -4827,7 +4827,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPLITTER_ADD_WIDGET",
+            "name": "USplitter_Add_Widget",
             "summary": "Add a widget to the splitter.",
             "params": [
                 {
@@ -4864,7 +4864,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPLITTER_COUNT",
+            "name": "USplitter_Count",
             "summary": "Return the number of widgets in the splitter.",
             "params": [
                 {
@@ -4894,7 +4894,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPLITTER_SET_ORIENTATION",
+            "name": "USplitter_Set_Orientation",
             "summary": "Set the splitter orientation.",
             "params": [
                 {
@@ -4929,7 +4929,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USPLITTER_ORIENTATION",
+            "name": "USplitter_Orientation",
             "summary": "Return the splitter orientation.",
             "params": [
                 {
@@ -4959,7 +4959,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USCROLLAREA_NEW",
+            "name": "UScrollArea_New",
             "summary": "Create a scroll area.",
             "params": [
                 {
@@ -4978,7 +4978,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -4998,7 +4998,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USCROLLAREA_SET_WIDGET",
+            "name": "UScrollArea_Set_Widget",
             "summary": "Set the child widget of the scroll area.",
             "params": [
                 {
@@ -5035,7 +5035,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USCROLLAREA_WIDGET",
+            "name": "UScrollArea_Widget",
             "summary": "Return the child widget of the scroll area.",
             "params": [
                 {
@@ -5067,7 +5067,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USCROLLAREA_SET_WIDGET_RESIZABLE",
+            "name": "UScrollArea_Set_Widget_Resizable",
             "summary": "Set whether the child widget is resized to fit the viewport.",
             "params": [
                 {
@@ -5102,7 +5102,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "USCROLLAREA_WIDGET_RESIZABLE",
+            "name": "UScrollArea_Widget_Resizable",
             "summary": "Return whether the child widget is resized to fit the viewport.",
             "params": [
                 {
@@ -5132,7 +5132,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UDIALOG_NEW",
+            "name": "UDialog_New",
             "summary": "Create a dialog window.",
             "params": [
                 {
@@ -5151,7 +5151,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -5171,7 +5171,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UDIALOG_EXEC",
+            "name": "UDialog_Exec",
             "summary": "Run the dialog modally and return its result.",
             "params": [
                 {
@@ -5201,7 +5201,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UDIALOG_ACCEPT",
+            "name": "UDialog_Accept",
             "summary": "Accept the dialog and close it with result 1.",
             "params": [
                 {
@@ -5231,7 +5231,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UDIALOG_REJECT",
+            "name": "UDialog_Reject",
             "summary": "Reject the dialog and close it with result 0.",
             "params": [
                 {
@@ -5261,7 +5261,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UDIALOG_RESULT",
+            "name": "UDialog_Result",
             "summary": "Return the dialog result code.",
             "params": [
                 {
@@ -5291,7 +5291,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_NEW",
+            "name": "UMessageBox_New",
             "summary": "Create a message box dialog.",
             "params": [
                 {
@@ -5310,7 +5310,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -5330,7 +5330,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_SET_TEXT",
+            "name": "UMessageBox_Set_Text",
             "summary": "Set the message box main text.",
             "params": [
                 {
@@ -5366,7 +5366,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_TEXT",
+            "name": "UMessageBox_Text",
             "summary": "Return the message box main text.",
             "params": [
                 {
@@ -5398,7 +5398,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_SET_INFORMATIVE_TEXT",
+            "name": "UMessageBox_Set_Informative_Text",
             "summary": "Set the message box informative text.",
             "params": [
                 {
@@ -5434,7 +5434,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_INFORMATIVE_TEXT",
+            "name": "UMessageBox_Informative_Text",
             "summary": "Return the message box informative text.",
             "params": [
                 {
@@ -5466,7 +5466,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_SET_STANDARD_BUTTONS",
+            "name": "UMessageBox_Set_Standard_Buttons",
             "summary": "Set the standard buttons of the message box.",
             "params": [
                 {
@@ -5501,7 +5501,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_STANDARD_BUTTONS",
+            "name": "UMessageBox_Standard_Buttons",
             "summary": "Return the standard buttons bitmask.",
             "params": [
                 {
@@ -5531,7 +5531,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_EXEC",
+            "name": "UMessageBox_Exec",
             "summary": "Run the message box modally and return the clicked button.",
             "params": [
                 {
@@ -5561,7 +5561,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_RESULT",
+            "name": "UMessageBox_Result",
             "summary": "Return the last clicked standard button.",
             "params": [
                 {
@@ -5591,7 +5591,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_QUESTION",
+            "name": "UMessageBox_Question",
             "summary": "Show a question message box and return the clicked button.",
             "params": [
                 {
@@ -5638,7 +5638,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_INFORMATION",
+            "name": "UMessageBox_Information",
             "summary": "Show an information message box and return the clicked button.",
             "params": [
                 {
@@ -5685,7 +5685,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_WARNING",
+            "name": "UMessageBox_Warning",
             "summary": "Show a warning message box and return the clicked button.",
             "params": [
                 {
@@ -5732,7 +5732,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UMESSAGEBOX_CRITICAL",
+            "name": "UMessageBox_Critical",
             "summary": "Show a critical message box and return the clicked button.",
             "params": [
                 {
@@ -5779,7 +5779,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFILEDIALOG_NEW",
+            "name": "UFileDialog_New",
             "summary": "Create a file dialog.",
             "params": [
                 {
@@ -5798,7 +5798,7 @@
             },
             "errors": [
                 {
-                    "code": "UERR_OUT_OF_MEMORY",
+                    "code": "UErr_Out_Of_Memory",
                     "description": "Allocation failed; returns NULL()."
                 }
             ],
@@ -5818,7 +5818,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFILEDIALOG_GET_OPEN_FILE_NAME",
+            "name": "UFileDialog_Get_Open_File_Name",
             "summary": "Show an open-file dialog and return the selected file path.",
             "params": [
                 {
@@ -5868,7 +5868,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFILEDIALOG_GET_SAVE_FILE_NAME",
+            "name": "UFileDialog_Get_Save_File_Name",
             "summary": "Show a save-file dialog and return the selected file path.",
             "params": [
                 {
@@ -5918,7 +5918,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFILEDIALOG_EXEC",
+            "name": "UFileDialog_Exec",
             "summary": "Run the file dialog modally.",
             "params": [
                 {
@@ -5948,7 +5948,7 @@
             "complexity": "O(1)"
         },
         {
-            "name": "UFILEDIALOG_SELECTED_FILES",
+            "name": "UFileDialog_Selected_Files",
             "summary": "Return the list of selected file paths.",
             "params": [
                 {
@@ -6195,8 +6195,8 @@
             "name": "text",
             "owner": "UPushButton",
             "type": "string",
-            "getter": "UPUSHBUTTON_TEXT",
-            "setter": "UPUSHBUTTON_SET_TEXT",
+            "getter": "UPushButton_Text",
+            "setter": "UPushButton_Set_Text",
             "notify": "textChanged",
             "default": "",
             "readOnly": false,
@@ -6206,8 +6206,8 @@
             "name": "checked",
             "owner": "UCheckbox",
             "type": "bool",
-            "getter": "UCHECKBOX_IS_CHECKED",
-            "setter": "UCHECKBOX_SET_CHECKED",
+            "getter": "UCheckbox_Is_Checked",
+            "setter": "UCheckbox_Set_Checked",
             "notify": "toggled",
             "default": false,
             "readOnly": false,
@@ -6217,8 +6217,8 @@
             "name": "checked",
             "owner": "URadioButton",
             "type": "bool",
-            "getter": "URADIOBUTTON_IS_CHECKED",
-            "setter": "URADIOBUTTON_SET_CHECKED",
+            "getter": "URadioButton_Is_Checked",
+            "setter": "URadioButton_Set_Checked",
             "notify": "toggled",
             "default": false,
             "readOnly": false,
@@ -6228,8 +6228,8 @@
             "name": "text",
             "owner": "ULineEdit",
             "type": "string",
-            "getter": "ULINEEDIT_TEXT",
-            "setter": "ULINEEDIT_SET_TEXT",
+            "getter": "ULineEdit_Text",
+            "setter": "ULineEdit_Set_Text",
             "notify": "textChanged",
             "default": "",
             "readOnly": false,
@@ -6239,8 +6239,8 @@
             "name": "text",
             "owner": "UComboBox",
             "type": "string",
-            "getter": "UCOMBOBOX_TEXT",
-            "setter": "UCOMBOBOX_SET_TEXT",
+            "getter": "UComboBox_Text",
+            "setter": "UComboBox_Set_Text",
             "default": "",
             "readOnly": false,
             "since": "1.3.0"
@@ -6249,8 +6249,8 @@
             "name": "currentIndex",
             "owner": "UComboBox",
             "type": "int32",
-            "getter": "UCOMBOBOX_CURRENT_INDEX",
-            "setter": "UCOMBOBOX_SET_CURRENT_INDEX",
+            "getter": "UComboBox_Current_Index",
+            "setter": "UComboBox_Set_Current_Index",
             "notify": "currentIndexChanged",
             "default": -1,
             "readOnly": false,
@@ -6260,8 +6260,8 @@
             "name": "value",
             "owner": "USpinBox",
             "type": "int32",
-            "getter": "USPINBOX_VALUE",
-            "setter": "USPINBOX_SET_VALUE",
+            "getter": "USpinBox_Value",
+            "setter": "USpinBox_Set_Value",
             "notify": "valueChanged",
             "default": 0,
             "readOnly": false,
@@ -6271,8 +6271,8 @@
             "name": "value",
             "owner": "USlider",
             "type": "int32",
-            "getter": "USLIDER_VALUE",
-            "setter": "USLIDER_SET_VALUE",
+            "getter": "USlider_Value",
+            "setter": "USlider_Set_Value",
             "notify": "valueChanged",
             "default": 0,
             "readOnly": false,
@@ -6282,8 +6282,8 @@
             "name": "value",
             "owner": "UProgressBar",
             "type": "int32",
-            "getter": "UPROGRESSBAR_VALUE",
-            "setter": "UPROGRESSBAR_SET_VALUE",
+            "getter": "UProgressBar_Value",
+            "setter": "UProgressBar_Set_Value",
             "default": 0,
             "readOnly": false,
             "since": "1.3.0"
@@ -6292,8 +6292,8 @@
             "name": "text",
             "owner": "UFrame",
             "type": "string",
-            "getter": "UFRAME_TEXT",
-            "setter": "UFRAME_SET_TEXT",
+            "getter": "UFrame_Text",
+            "setter": "UFrame_Set_Text",
             "default": "",
             "readOnly": false,
             "since": "1.4.0"
@@ -6302,8 +6302,8 @@
             "name": "lineWidth",
             "owner": "UFrame",
             "type": "int32",
-            "getter": "UFRAME_LINE_WIDTH",
-            "setter": "UFRAME_SET_LINE_WIDTH",
+            "getter": "UFrame_Line_Width",
+            "setter": "UFrame_Set_Line_Width",
             "default": 1,
             "readOnly": false,
             "since": "1.4.0"
@@ -6312,8 +6312,8 @@
             "name": "text",
             "owner": "UGroupBox",
             "type": "string",
-            "getter": "UGROUPBOX_TEXT",
-            "setter": "UGROUPBOX_SET_TEXT",
+            "getter": "UGroupBox_Text",
+            "setter": "UGroupBox_Set_Text",
             "default": "",
             "readOnly": false,
             "since": "1.4.0"
@@ -6322,8 +6322,8 @@
             "name": "flat",
             "owner": "UGroupBox",
             "type": "bool",
-            "getter": "UGROUPBOX_IS_FLAT",
-            "setter": "UGROUPBOX_SET_FLAT",
+            "getter": "UGroupBox_Is_Flat",
+            "setter": "UGroupBox_Set_Flat",
             "default": false,
             "readOnly": false,
             "since": "1.4.0"
@@ -6332,8 +6332,8 @@
             "name": "currentIndex",
             "owner": "UTabWidget",
             "type": "int32",
-            "getter": "UTABWIDGET_CURRENT_INDEX",
-            "setter": "UTABWIDGET_SET_CURRENT_INDEX",
+            "getter": "UTabWidget_Current_Index",
+            "setter": "UTabWidget_Set_Current_Index",
             "notify": "currentChanged",
             "default": -1,
             "readOnly": false,
@@ -6343,8 +6343,8 @@
             "name": "orientation",
             "owner": "USplitter",
             "type": "int32",
-            "getter": "USPLITTER_ORIENTATION",
-            "setter": "USPLITTER_SET_ORIENTATION",
+            "getter": "USplitter_Orientation",
+            "setter": "USplitter_Set_Orientation",
             "default": 0,
             "readOnly": false,
             "since": "1.4.0"
@@ -6353,8 +6353,8 @@
             "name": "widgetResizable",
             "owner": "UScrollArea",
             "type": "bool",
-            "getter": "USCROLLAREA_WIDGET_RESIZABLE",
-            "setter": "USCROLLAREA_SET_WIDGET_RESIZABLE",
+            "getter": "UScrollArea_Widget_Resizable",
+            "setter": "UScrollArea_Set_Widget_Resizable",
             "default": true,
             "readOnly": false,
             "since": "1.4.0"
@@ -6363,7 +6363,7 @@
             "name": "result",
             "owner": "UDialog",
             "type": "int32",
-            "getter": "UDIALOG_RESULT",
+            "getter": "UDialog_Result",
             "default": 0,
             "readOnly": true,
             "since": "1.4.0"
@@ -6372,8 +6372,8 @@
             "name": "text",
             "owner": "UMessageBox",
             "type": "string",
-            "getter": "UMESSAGEBOX_TEXT",
-            "setter": "UMESSAGEBOX_SET_TEXT",
+            "getter": "UMessageBox_Text",
+            "setter": "UMessageBox_Set_Text",
             "default": "",
             "readOnly": false,
             "since": "1.4.0"
@@ -6382,8 +6382,8 @@
             "name": "informativeText",
             "owner": "UMessageBox",
             "type": "string",
-            "getter": "UMESSAGEBOX_INFORMATIVE_TEXT",
-            "setter": "UMESSAGEBOX_SET_INFORMATIVE_TEXT",
+            "getter": "UMessageBox_Informative_Text",
+            "setter": "UMessageBox_Set_Informative_Text",
             "default": "",
             "readOnly": false,
             "since": "1.4.0"
@@ -6392,8 +6392,8 @@
             "name": "standardButtons",
             "owner": "UMessageBox",
             "type": "int32",
-            "getter": "UMESSAGEBOX_STANDARD_BUTTONS",
-            "setter": "UMESSAGEBOX_SET_STANDARD_BUTTONS",
+            "getter": "UMessageBox_Standard_Buttons",
+            "setter": "UMessageBox_Set_Standard_Buttons",
             "default": 1,
             "readOnly": false,
             "since": "1.4.0"

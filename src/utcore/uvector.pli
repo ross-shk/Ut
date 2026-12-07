@@ -1,8 +1,8 @@
 /* utcore/uvector.pli — UVector growable array of item pointers. Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uvector.pli. */
-UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
-    UVECTOR_APPEND, UVECTOR_REMOVE, UVECTOR_CLEAR, UVECTOR_RESERVE, UVECTOR_CAPACITY);
+UVECTOR: package exports(UVector_New, UVector_Delete, UVector_Count, UVector_At,
+    UVector_Append, UVector_Remove, UVector_Clear, UVector_Reserve, UVector_Capacity);
 
-  UVECTOR_NEW: procedure() returns(pointer);
+  UVector_New: procedure() returns(pointer);
     dcl V pointer;
     dcl 1 VEC based(V),
         2 COUNT fixed bin(31),
@@ -13,9 +13,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     VEC.CAP = 0;
     VEC.DATA = null();
     return(V);
-  end UVECTOR_NEW;
+  end UVector_New;
 
-  UVECTOR_DELETE: procedure(VECTOR);
+  UVector_Delete: procedure(VECTOR);
     dcl VECTOR pointer;
     dcl DP pointer;
     dcl 1 VEC based(VECTOR),
@@ -27,9 +27,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     DP = VEC.DATA;
     if DP ^= null() then free ITEMS;
     free VEC;
-  end UVECTOR_DELETE;
+  end UVector_Delete;
 
-  UVECTOR_COUNT: procedure(VECTOR) returns(fixed bin(31));
+  UVector_Count: procedure(VECTOR) returns(fixed bin(31));
     dcl VECTOR pointer;
     dcl 1 VEC based(VECTOR),
         2 COUNT fixed bin(31),
@@ -37,9 +37,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
         2 DATA pointer;
     if VECTOR = null() then return(0);
     return(VEC.COUNT);
-  end UVECTOR_COUNT;
+  end UVector_Count;
 
-  UVECTOR_AT: procedure(VECTOR, INDEX) returns(pointer);
+  UVector_At: procedure(VECTOR, INDEX) returns(pointer);
     dcl VECTOR pointer;
     dcl INDEX fixed bin(31);
     dcl DP pointer;
@@ -52,7 +52,7 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     if INDEX < 0 | INDEX >= VEC.COUNT then return(null());
     DP = VEC.DATA;
     return(ITEMS(INDEX + 1));
-  end UVECTOR_AT;
+  end UVector_At;
 
   UVECTOR_GROW: procedure(V) returns(fixed bin(31));
     dcl V pointer;
@@ -79,7 +79,7 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     return(0);
   end UVECTOR_GROW;
 
-  UVECTOR_APPEND: procedure(VECTOR, ITEM) returns(fixed bin(31));
+  UVector_Append: procedure(VECTOR, ITEM) returns(fixed bin(31));
     dcl VECTOR pointer;
     dcl ITEM pointer;
     dcl DP pointer;
@@ -97,9 +97,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     ITEMS(IX) = ITEM;
     VEC.COUNT = VEC.COUNT + 1;
     return(0);
-  end UVECTOR_APPEND;
+  end UVector_Append;
 
-  UVECTOR_REMOVE: procedure(VECTOR, INDEX) returns(fixed bin(31));
+  UVector_Remove: procedure(VECTOR, INDEX) returns(fixed bin(31));
     dcl VECTOR pointer;
     dcl INDEX fixed bin(31);
     dcl DP pointer;
@@ -117,9 +117,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     end;
     VEC.COUNT = VEC.COUNT - 1;
     return(0);
-  end UVECTOR_REMOVE;
+  end UVector_Remove;
 
-  UVECTOR_CLEAR: procedure(VECTOR);
+  UVector_Clear: procedure(VECTOR);
     dcl VECTOR pointer;
     dcl 1 VEC based(VECTOR),
         2 COUNT fixed bin(31),
@@ -127,9 +127,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
         2 DATA pointer;
     if VECTOR = null() then return;
     VEC.COUNT = 0;
-  end UVECTOR_CLEAR;
+  end UVector_Clear;
 
-  UVECTOR_RESERVE: procedure(VECTOR, CAPACITY) returns(fixed bin(31));
+  UVector_Reserve: procedure(VECTOR, CAPACITY) returns(fixed bin(31));
     dcl VECTOR pointer;
     dcl CAPACITY fixed bin(31);
     dcl DP pointer;
@@ -152,9 +152,9 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
     VEC.DATA = DP;
     VEC.CAP = CAPACITY;
     return(0);
-  end UVECTOR_RESERVE;
+  end UVector_Reserve;
 
-  UVECTOR_CAPACITY: procedure(VECTOR) returns(fixed bin(31));
+  UVector_Capacity: procedure(VECTOR) returns(fixed bin(31));
     dcl VECTOR pointer;
     dcl 1 VEC based(VECTOR),
         2 COUNT fixed bin(31),
@@ -162,6 +162,6 @@ UVECTOR: package exports(UVECTOR_NEW, UVECTOR_DELETE, UVECTOR_COUNT, UVECTOR_AT,
         2 DATA pointer;
     if VECTOR = null() then return(0);
     return(VEC.CAP);
-  end UVECTOR_CAPACITY;
+  end UVector_Capacity;
 
 end UVECTOR;

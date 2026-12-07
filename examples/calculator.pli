@@ -148,7 +148,7 @@
      b = upushbutton_new(w);
      call upushbutton_set_text(b, digitchar(i));
      call calc_set_digit(i, b);
-     call uobject_connect(b, UPUSHBUTTON_SIG_CLICKED, b, digcb);
+     call uobject_connect(b, UPushButton_Sig_Clicked, b, digcb);
      call ulayout_add_widget(l, b, 1);
    end;
 
@@ -157,20 +157,20 @@
      b = upushbutton_new(w);
      call upushbutton_set_text(b, opnames(i));
      call calc_set_op(i, b);
-     call uobject_connect(b, UPUSHBUTTON_SIG_CLICKED, b, opcb);
+     call uobject_connect(b, UPushButton_Sig_Clicked, b, opcb);
      call ulayout_add_widget(l, b, 1);
    end;
 
    b = upushbutton_new(w);
    call upushbutton_set_text(b, '=');
    eqcb = calc_equals_cb;
-   call uobject_connect(b, UPUSHBUTTON_SIG_CLICKED, b, eqcb);
+   call uobject_connect(b, UPushButton_Sig_Clicked, b, eqcb);
    call ulayout_add_widget(l, b, 1);
 
    b = upushbutton_new(w);
    call upushbutton_set_text(b, 'C');
    clrcb = calc_clear_cb;
-   call uobject_connect(b, UPUSHBUTTON_SIG_CLICKED, b, clrcb);
+   call uobject_connect(b, UPushButton_Sig_Clicked, b, clrcb);
    call ulayout_add_widget(l, b, 1);
 
    call ulayout_activate(l);

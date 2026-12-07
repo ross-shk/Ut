@@ -5,15 +5,15 @@ UOBJECT_BASIC: procedure options(MAIN);
   %xinclude gen_utcore_api;
   dcl H pointer;
 
-  H = UOBJECT_NEW(null());
+  H = UObject_New(null());
   if H = null() then do;
     put skip list('FAIL uobject_basic: allocation');
     stop;
   end;
-  if UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT then do;
+  if UObject_Tag(H) ^= UObj_Tag_Object then do;
     put skip list('FAIL uobject_basic: tag');
     stop;
   end;
-  call UOBJECT_DELETE(H);
+  call UObject_Delete(H);
   put skip list('PASS uobject_basic');
 end UOBJECT_BASIC;

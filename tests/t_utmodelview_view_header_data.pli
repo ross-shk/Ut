@@ -19,142 +19,143 @@ T_UTMODELVIEW_VIEW_HEADER_DATA: procedure options(MAIN);
   on error begin; put skip list('FAIL t_utmodelview_view_header_data: unexpected condition'); stop; end;
 
   /* ---------- table view header data on standard item model ---------- */
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL t_utmodelview_view_header_data: tv new'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(2, 2);
+  SM = UStandardItemModel_New(2, 2);
   if SM = null() then do; put skip list('FAIL t_utmodelview_view_header_data: sm new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'c00');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'c01');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'c10');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'c11');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'c00');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'c01');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'c10');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'c11');
 
-  call UTABLEVIEW_SET_MODEL(TV, SM);
+  call UTableView_Set_Model(TV, SM);
+  call UObject_Disconnect(SM, 0, TV);
 
   /* no header set yet -> empty string */
-  H = UTABLEVIEW_HEADER_DATA(TV, 0, UHEADER_HORIZONTAL);
+  H = UTableView_Header_Data(TV, 0, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tv empty h0'); stop; end;
-  H = UTABLEVIEW_HEADER_DATA(TV, 0, UHEADER_VERTICAL);
+  H = UTableView_Header_Data(TV, 0, UHeader_Vertical);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tv empty v0'); stop; end;
 
   /* set horizontal headers via view */
-  RC = UTABLEVIEW_SET_HEADER_DATA(TV, 0, UHEADER_HORIZONTAL, 'col1');
+  RC = UTableView_Set_Header_Data(TV, 0, UHeader_Horizontal, 'col1');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tv set h0'); stop; end;
-  RC = UTABLEVIEW_SET_HEADER_DATA(TV, 1, UHEADER_HORIZONTAL, 'col2');
+  RC = UTableView_Set_Header_Data(TV, 1, UHeader_Horizontal, 'col2');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tv set h1'); stop; end;
 
   /* set vertical headers via view */
-  RC = UTABLEVIEW_SET_HEADER_DATA(TV, 0, UHEADER_VERTICAL, 'row1');
+  RC = UTableView_Set_Header_Data(TV, 0, UHeader_Vertical, 'row1');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tv set v0'); stop; end;
-  RC = UTABLEVIEW_SET_HEADER_DATA(TV, 1, UHEADER_VERTICAL, 'row2');
+  RC = UTableView_Set_Header_Data(TV, 1, UHeader_Vertical, 'row2');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tv set v1'); stop; end;
 
   /* get them back through view */
-  H = UTABLEVIEW_HEADER_DATA(TV, 0, UHEADER_HORIZONTAL);
+  H = UTableView_Header_Data(TV, 0, UHeader_Horizontal);
   if H ^= 'col1' then do; put skip list('FAIL t_utmodelview_view_header_data: tv get h0'); stop; end;
-  H = UTABLEVIEW_HEADER_DATA(TV, 1, UHEADER_HORIZONTAL);
+  H = UTableView_Header_Data(TV, 1, UHeader_Horizontal);
   if H ^= 'col2' then do; put skip list('FAIL t_utmodelview_view_header_data: tv get h1'); stop; end;
-  H = UTABLEVIEW_HEADER_DATA(TV, 0, UHEADER_VERTICAL);
+  H = UTableView_Header_Data(TV, 0, UHeader_Vertical);
   if H ^= 'row1' then do; put skip list('FAIL t_utmodelview_view_header_data: tv get v0'); stop; end;
-  H = UTABLEVIEW_HEADER_DATA(TV, 1, UHEADER_VERTICAL);
+  H = UTableView_Header_Data(TV, 1, UHeader_Vertical);
   if H ^= 'row2' then do; put skip list('FAIL t_utmodelview_view_header_data: tv get v1'); stop; end;
 
   /* overwrite a header via view */
-  RC = UTABLEVIEW_SET_HEADER_DATA(TV, 0, UHEADER_HORIZONTAL, 'first');
+  RC = UTableView_Set_Header_Data(TV, 0, UHeader_Horizontal, 'first');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tv overwrite'); stop; end;
-  H = UTABLEVIEW_HEADER_DATA(TV, 0, UHEADER_HORIZONTAL);
+  H = UTableView_Header_Data(TV, 0, UHeader_Horizontal);
   if H ^= 'first' then do; put skip list('FAIL t_utmodelview_view_header_data: tv overwritten'); stop; end;
 
   /* out-of-range section returns empty */
-  H = UTABLEVIEW_HEADER_DATA(TV, 99, UHEADER_HORIZONTAL);
+  H = UTableView_Header_Data(TV, 99, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tv oor'); stop; end;
 
   /* negative section returns 0 on set */
-  RC = UTABLEVIEW_SET_HEADER_DATA(TV, -1, UHEADER_HORIZONTAL, 'bad');
+  RC = UTableView_Set_Header_Data(TV, -1, UHeader_Horizontal, 'bad');
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_header_data: tv neg set'); stop; end;
 
-  call USTANDARDITEMMODEL_DELETE(SM);
-  call UTABLEVIEW_DELETE(TV);
+  call UStandardItemModel_Delete(SM);
+  call UTableView_Delete(TV);
 
   /* ---------- list view header data on string list model ---------- */
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL t_utmodelview_view_header_data: lv new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_header_data: sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
-  call USTRINGLISTMODEL_APPEND(SL, 'c');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
+  call UStringListModel_Append(SL, 'c');
 
-  call ULISTVIEW_SET_MODEL(LV, SL);
+  call UListView_Set_Model(LV, SL);
 
-  H = ULISTVIEW_HEADER_DATA(LV, 0, UHEADER_HORIZONTAL);
+  H = UListView_Header_Data(LV, 0, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: lv empty'); stop; end;
 
-  RC = ULISTVIEW_SET_HEADER_DATA(LV, 0, UHEADER_HORIZONTAL, 'h0');
+  RC = UListView_Set_Header_Data(LV, 0, UHeader_Horizontal, 'h0');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: lv set h0'); stop; end;
-  RC = ULISTVIEW_SET_HEADER_DATA(LV, 0, UHEADER_VERTICAL, 'v0');
+  RC = UListView_Set_Header_Data(LV, 0, UHeader_Vertical, 'v0');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: lv set v0'); stop; end;
 
-  H = ULISTVIEW_HEADER_DATA(LV, 0, UHEADER_HORIZONTAL);
-  if H ^= 'h0' then do; put skip list('FAIL t_utmodelview_view_header_data: lv get h0'); stop; end;
-  H = ULISTVIEW_HEADER_DATA(LV, 0, UHEADER_VERTICAL);
-  if H ^= 'v0' then do; put skip list('FAIL t_utmodelview_view_header_data: lv get v0'); stop; end;
+  if UListView_Header_Data(LV, 0, UHeader_Horizontal) ^= 'h0' then do;
+    put skip list('FAIL t_utmodelview_view_header_data: lv get h0'); stop; end;
+  if UListView_Header_Data(LV, 0, UHeader_Vertical) ^= 'v0' then do;
+    put skip list('FAIL t_utmodelview_view_header_data: lv get v0'); stop; end;
 
-  H = ULISTVIEW_HEADER_DATA(LV, 99, UHEADER_HORIZONTAL);
+  H = UListView_Header_Data(LV, 99, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: lv oor'); stop; end;
 
-  RC = ULISTVIEW_SET_HEADER_DATA(LV, -1, UHEADER_HORIZONTAL, 'bad');
+  RC = UListView_Set_Header_Data(LV, -1, UHeader_Horizontal, 'bad');
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_header_data: lv neg set'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call ULISTVIEW_DELETE(LV);
+  call UStringListModel_Delete(SL);
+  call UListView_Delete(LV);
 
   /* ---------- tree view header data on string list model ---------- */
-  TR = UTREEVIEW_NEW(null());
+  TR = UTreeView_New(null());
   if TR = null() then do; put skip list('FAIL t_utmodelview_view_header_data: tr new'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL t_utmodelview_view_header_data: sl2 new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'a');
-  call USTRINGLISTMODEL_APPEND(SL, 'b');
+  call UStringListModel_Append(SL, 'a');
+  call UStringListModel_Append(SL, 'b');
 
-  call UTREEVIEW_SET_MODEL(TR, SL);
+  call UTreeView_Set_Model(TR, SL);
 
-  H = UTREEVIEW_HEADER_DATA(TR, 0, UHEADER_HORIZONTAL);
+  H = UTreeView_Header_Data(TR, 0, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tr empty'); stop; end;
 
-  RC = UTREEVIEW_SET_HEADER_DATA(TR, 0, UHEADER_HORIZONTAL, 'th0');
+  RC = UTreeView_Set_Header_Data(TR, 0, UHeader_Horizontal, 'th0');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tr set h0'); stop; end;
-  RC = UTREEVIEW_SET_HEADER_DATA(TR, 0, UHEADER_VERTICAL, 'tv0');
+  RC = UTreeView_Set_Header_Data(TR, 0, UHeader_Vertical, 'tv0');
   if RC ^= 1 then do; put skip list('FAIL t_utmodelview_view_header_data: tr set v0'); stop; end;
 
-  H = UTREEVIEW_HEADER_DATA(TR, 0, UHEADER_HORIZONTAL);
+  H = UTreeView_Header_Data(TR, 0, UHeader_Horizontal);
   if H ^= 'th0' then do; put skip list('FAIL t_utmodelview_view_header_data: tr get h0'); stop; end;
-  H = UTREEVIEW_HEADER_DATA(TR, 0, UHEADER_VERTICAL);
+  H = UTreeView_Header_Data(TR, 0, UHeader_Vertical);
   if H ^= 'tv0' then do; put skip list('FAIL t_utmodelview_view_header_data: tr get v0'); stop; end;
 
-  H = UTREEVIEW_HEADER_DATA(TR, 99, UHEADER_HORIZONTAL);
+  H = UTreeView_Header_Data(TR, 99, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tr oor'); stop; end;
 
-  RC = UTREEVIEW_SET_HEADER_DATA(TR, -1, UHEADER_HORIZONTAL, 'bad');
+  RC = UTreeView_Set_Header_Data(TR, -1, UHeader_Horizontal, 'bad');
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_header_data: tr neg set'); stop; end;
 
-  call USTRINGLISTMODEL_DELETE(SL);
-  call UTREEVIEW_DELETE(TR);
+  call UStringListModel_Delete(SL);
+  call UTreeView_Delete(TR);
 
   /* ---------- null view returns 0 / empty ---------- */
-  RC = UTABLEVIEW_SET_HEADER_DATA(null(), 0, UHEADER_HORIZONTAL, 'x');
+  RC = UTableView_Set_Header_Data(null(), 0, UHeader_Horizontal, 'x');
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_header_data: tv null view set'); stop; end;
-  H = UTABLEVIEW_HEADER_DATA(null(), 0, UHEADER_HORIZONTAL);
+  H = UTableView_Header_Data(null(), 0, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tv null view get'); stop; end;
-  RC = ULISTVIEW_SET_HEADER_DATA(null(), 0, UHEADER_HORIZONTAL, 'x');
+  RC = UListView_Set_Header_Data(null(), 0, UHeader_Horizontal, 'x');
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_header_data: lv null view set'); stop; end;
-  H = ULISTVIEW_HEADER_DATA(null(), 0, UHEADER_HORIZONTAL);
+  H = UListView_Header_Data(null(), 0, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: lv null view get'); stop; end;
-  RC = UTREEVIEW_SET_HEADER_DATA(null(), 0, UHEADER_HORIZONTAL, 'x');
+  RC = UTreeView_Set_Header_Data(null(), 0, UHeader_Horizontal, 'x');
   if RC ^= 0 then do; put skip list('FAIL t_utmodelview_view_header_data: tr null view set'); stop; end;
-  H = UTREEVIEW_HEADER_DATA(null(), 0, UHEADER_HORIZONTAL);
+  H = UTreeView_Header_Data(null(), 0, UHeader_Horizontal);
   if H ^= '' then do; put skip list('FAIL t_utmodelview_view_header_data: tr null view get'); stop; end;
 
   put skip list('PASS t_utmodelview_view_header_data');

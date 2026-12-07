@@ -20,12 +20,13 @@ T_UTMODELVIEW_SELECTION_SIGNALS: procedure options(MAIN);
 
   /* ---------- UItemSelectionModel selectionChanged signal ---------- */
   call SIGNAL_RESET();
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
 
   /* selectionChanged on selectRow */
-  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, SEL, CB_SC);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 3);
+  call UObject_Connect(SEL, UItemSelectionModel_Sig_Selection_Changed, SEL, CB_SC);
+  call UItemSelectionModel_Select_Row(SEL, 3);
   if SIGNAL_SELECTION_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL sel selectionChanged count'); stop; end;
   if SIGNAL_FIRST_ROW() ^= 3 then do;
@@ -34,7 +35,7 @@ T_UTMODELVIEW_SELECTION_SIGNALS: procedure options(MAIN);
     put skip list('FAIL sel selectionChanged lastRow'); stop; end;
 
   /* selectionChanged on deselectRow */
-  call UITEMSELECTIONMODEL_DESELECT_ROW(SEL, 3);
+  call UItemSelectionModel_Deselect_Row(SEL, 3);
   if SIGNAL_SELECTION_CHANGED_COUNT() ^= 2 then do;
     put skip list('FAIL sel deselect count'); stop; end;
   if SIGNAL_FIRST_ROW() ^= 3 then do;
@@ -43,18 +44,18 @@ T_UTMODELVIEW_SELECTION_SIGNALS: procedure options(MAIN);
     put skip list('FAIL sel deselect lastRow'); stop; end;
 
   /* selectionChanged on clearSelection */
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 1);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 2);
-  call UITEMSELECTIONMODEL_SELECT_ROW(SEL, 3);
-  call UITEMSELECTIONMODEL_CLEAR_SELECTION(SEL);
-  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 4 then do;
+  call UItemSelectionModel_Select_Row(SEL, 1);
+  call UItemSelectionModel_Select_Row(SEL, 2);
+  call UItemSelectionModel_Select_Row(SEL, 3);
+  call UItemSelectionModel_Clear_Selection(SEL);
+  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 6 then do;
     put skip list('FAIL sel clear count'); stop; end;
   if SIGNAL_FIRST_ROW() ^= -1 then do;
     put skip list('FAIL sel clear firstRow'); stop; end;
   if SIGNAL_LAST_ROW() ^= -1 then do;
     put skip list('FAIL sel clear lastRow'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   put skip list('PASS t_utmodelview_selection_signals');
   return;

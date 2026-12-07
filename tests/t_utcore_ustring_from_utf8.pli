@@ -1,10 +1,10 @@
 /* t_utcore_ustring_from_utf8.pli — second utcore exemplar test.
    Spec: specs/utcore.json. Prints PASS t_utcore_ustring_from_utf8 on success. */
 T_UTCORE_USTRING_FROM_UTF8: procedure options(MAIN);
-  dcl USTRING_FROM_UTF8 entry(char(*) varying) returns(pointer) external;
-  dcl USTRING_DELETE entry(pointer) external;
-  dcl USTRING_LENGTH entry(pointer) returns(fixed bin(31)) external;
-  dcl USTRING_COPY_TO entry(pointer, char(*) varying) external;
+  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer) external;
+  dcl UString_Delete entry(pointer) external;
+  dcl UString_Length entry(pointer) returns(fixed bin(31)) external;
+  dcl UString_Copy_To entry(pointer, char(*) varying) external;
   dcl S pointer;
   dcl BUF char(32) varying;
 
@@ -13,20 +13,20 @@ T_UTCORE_USTRING_FROM_UTF8: procedure options(MAIN);
     stop;
   end;
 
-  S = USTRING_FROM_UTF8('hello');
+  S = UString_From_Utf8('hello');
   if S = null() then do;
     put skip list('FAIL t_utcore_ustring_from_utf8: null handle');
     stop;
   end;
-  if USTRING_LENGTH(S) ^= 5 then do;
+  if UString_Length(S) ^= 5 then do;
     put skip list('FAIL t_utcore_ustring_from_utf8: wrong byte length');
     stop;
   end;
-  call USTRING_COPY_TO(S, BUF);
+  call UString_Copy_To(S, BUF);
   if BUF ^= 'hello' then do;
     put skip list('FAIL t_utcore_ustring_from_utf8: wrong bytes');
     stop;
   end;
-  call USTRING_DELETE(S);
+  call UString_Delete(S);
   put skip list('PASS t_utcore_ustring_from_utf8');
 end T_UTCORE_USTRING_FROM_UTF8;

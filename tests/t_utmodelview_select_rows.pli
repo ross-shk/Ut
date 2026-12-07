@@ -23,14 +23,14 @@ T_UTMODELVIEW_SELECT_ROWS: procedure options(MAIN);
 
   /* ---------- multi mode: selectRows and deselectRows ---------- */
   call SIGNAL_RESET();
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_MULTI);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
 
   /* select rows 2-5 */
-  call UOBJECT_CONNECT(SEL, UITEMSELECTIONMODEL_SIG_SELECTION_CHANGED, SEL, CB_SC);
-  call UITEMSELECTIONMODEL_SELECT_ROWS(SEL, 2, 5);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UObject_Connect(SEL, UItemSelectionModel_Sig_Selection_Changed, SEL, CB_SC);
+  call UItemSelectionModel_Select_Rows(SEL, 2, 5);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 4 then do; put skip list('FAIL select rows count'); stop; end;
   if SIGNAL_SELECTION_CHANGED_COUNT() ^= 1 then do; put skip list('FAIL select rows signal count'); stop; end;
   if SIGNAL_FIRST_ROW() ^= 2 then do; put skip list('FAIL select rows firstRow'); stop; end;
@@ -38,51 +38,51 @@ T_UTMODELVIEW_SELECT_ROWS: procedure options(MAIN);
 
   /* verify each row in range is selected */
   do I = 2 to 5;
-    IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, I);
+    IS = UItemSelectionModel_Is_Row_Selected(SEL, I);
     if IS ^= 1 then do; put skip list('FAIL row in range not selected'); stop; end;
   end;
 
   /* rows outside range not selected */
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 1);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 1);
   if IS ^= 0 then do; put skip list('FAIL row before range selected'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 6);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 6);
   if IS ^= 0 then do; put skip list('FAIL row after range selected'); stop; end;
 
   /* deselect rows 3-4 */
-  call UITEMSELECTIONMODEL_DESELECT_ROWS(SEL, 3, 4);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Deselect_Rows(SEL, 3, 4);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 2 then do; put skip list('FAIL deselect rows count'); stop; end;
   if SIGNAL_SELECTION_CHANGED_COUNT() ^= 2 then do; put skip list('FAIL deselect rows signal count'); stop; end;
   if SIGNAL_FIRST_ROW() ^= 3 then do; put skip list('FAIL deselect rows firstRow'); stop; end;
   if SIGNAL_LAST_ROW() ^= 4 then do; put skip list('FAIL deselect rows lastRow'); stop; end;
 
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 2);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 2);
   if IS ^= 1 then do; put skip list('FAIL row 2 still selected'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 3);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 3);
   if IS ^= 0 then do; put skip list('FAIL row 3 not deselected'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 4);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 4);
   if IS ^= 0 then do; put skip list('FAIL row 4 not deselected'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 5);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 5);
   if IS ^= 1 then do; put skip list('FAIL row 5 still selected'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   /* ---------- single mode: selectRows selects only the first row ---------- */
-  SEL = UITEMSELECTIONMODEL_NEW(null());
+  SEL = UItemSelectionModel_New(null());
   if SEL = null() then do; put skip list('FAIL sel new single'); stop; end;
-  call UITEMSELECTIONMODEL_SET_SELECTION_MODE(SEL, USELECTION_SINGLE);
+  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Single);
 
-  call UITEMSELECTIONMODEL_SELECT_ROWS(SEL, 10, 20);
-  CNT = UITEMSELECTIONMODEL_SELECTED_COUNT(SEL);
+  call UItemSelectionModel_Select_Rows(SEL, 10, 20);
+  CNT = UItemSelectionModel_Selected_Count(SEL);
   if CNT ^= 1 then do; put skip list('FAIL single mode select rows count'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 10);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 10);
   if IS ^= 1 then do; put skip list('FAIL single mode first row selected'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 15);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 15);
   if IS ^= 0 then do; put skip list('FAIL single mode middle row not selected'); stop; end;
-  IS = UITEMSELECTIONMODEL_IS_ROW_SELECTED(SEL, 20);
+  IS = UItemSelectionModel_Is_Row_Selected(SEL, 20);
   if IS ^= 0 then do; put skip list('FAIL single mode last row not selected'); stop; end;
 
-  call UITEMSELECTIONMODEL_DELETE(SEL);
+  call UItemSelectionModel_Delete(SEL);
 
   put skip list('PASS t_utmodelview_select_rows');
   return;

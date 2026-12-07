@@ -12,21 +12,21 @@ T_UTWIDGETS_TEXTEDIT: procedure options(MAIN);
     stop;
   end;
 
-  W = UWIDGET_NEW(null());
+  W = UWidget_New(null());
   if W = null() then do; put skip list('FAIL widget new'); stop; end;
 
-  T = UTEXTEDIT_NEW(W);
+  T = UTextEdit_New(W);
   if T = null() then do; put skip list('FAIL text edit new'); stop; end;
-  if UOBJECT_TAG(T) ^= UOBJ_TAG_TEXTEDIT then do; put skip list('FAIL text edit tag'); stop; end;
-  if UTEXTEDIT_TEXT(T) ^= '' then do; put skip list('FAIL default empty text'); stop; end;
+  if UObject_Tag(T) ^= UObj_Tag_TextEdit then do; put skip list('FAIL text edit tag'); stop; end;
+  if UTextEdit_Text(T) ^= '' then do; put skip list('FAIL default empty text'); stop; end;
 
-  call UTEXTEDIT_SET_TEXT(T, 'first line');
-  if UTEXTEDIT_TEXT(T) ^= 'first line' then do; put skip list('FAIL text edit set text'); stop; end;
+  call UTextEdit_Set_Text(T, 'first line');
+  if UTextEdit_Text(T) ^= 'first line' then do; put skip list('FAIL text edit set text'); stop; end;
 
-  call UTEXTEDIT_APPEND(T, ' second line');
-  if UTEXTEDIT_TEXT(T) ^= 'first line second line' then do; put skip list('FAIL text edit append'); stop; end;
+  call UTextEdit_Append(T, ' second line');
+  if UTextEdit_Text(T) ^= 'first line second line' then do; put skip list('FAIL text edit append'); stop; end;
 
-  call UWIDGET_DELETE(W);
+  call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_textedit');
   return;
 end T_UTWIDGETS_TEXTEDIT;

@@ -42,69 +42,69 @@ T_UTMODELVIEW_SORT_FILTER_PROXY: procedure options(MAIN);
 
   /* ---------- Create proxy, set source model, basic accessors ---------- */
   call SIGNAL_RESET();
-  PM = USORTFILTERPROXYMODEL_NEW();
+  PM = USortFilterProxyModel_New();
   if PM = null() then do; put skip list('FAIL pm new'); stop; end;
 
   /* No source model: row/column count = 0, data = '' */
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 0 then do; put skip list('FAIL pm row count no source'); stop; end;
-  CC = USORTFILTERPROXYMODEL_COLUMN_COUNT(PM);
+  CC = USortFilterProxyModel_Column_Count(PM);
   if CC ^= 0 then do; put skip list('FAIL pm column count no source'); stop; end;
 
   /* Set string list model as source */
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call USTRINGLISTMODEL_APPEND(SL, 'apple');
-  call USTRINGLISTMODEL_APPEND(SL, 'banana');
-  call USTRINGLISTMODEL_APPEND(SL, 'cherry');
-  call USTRINGLISTMODEL_APPEND(SL, 'date');
-  call USTRINGLISTMODEL_APPEND(SL, 'elderberry');
+  call UStringListModel_Append(SL, 'apple');
+  call UStringListModel_Append(SL, 'banana');
+  call UStringListModel_Append(SL, 'cherry');
+  call UStringListModel_Append(SL, 'date');
+  call UStringListModel_Append(SL, 'elderberry');
 
-  if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
+  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_DATA_CHANGED, PM, CB_DC);
-  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_ROWS_INSERTED, PM, CB_RI);
-  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_ROWS_REMOVED, PM, CB_RR);
-  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, PM, CB_MR);
+  call UObject_Connect(PM, USortFilterProxyModel_Sig_Data_Changed, PM, CB_DC);
+  call UObject_Connect(PM, USortFilterProxyModel_Sig_Rows_Inserted, PM, CB_RI);
+  call UObject_Connect(PM, USortFilterProxyModel_Sig_Rows_Removed, PM, CB_RR);
+  call UObject_Connect(PM, USortFilterProxyModel_Sig_Model_Reset, PM, CB_MR);
 
   /* No filter: all rows match */
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 5 then do; put skip list('FAIL pm row count all'); stop; end;
-  CC = USORTFILTERPROXYMODEL_COLUMN_COUNT(PM);
+  CC = USortFilterProxyModel_Column_Count(PM);
   if CC ^= 1 then do; put skip list('FAIL pm column count'); stop; end;
 
   /* Data through proxy maps 1:1 when no filter */
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
   if DT ^= 'apple' then do; put skip list('FAIL pm data 0'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 4, 0);
+  DT = USortFilterProxyModel_Data(PM, 4, 0);
   if DT ^= 'elderberry' then do; put skip list('FAIL pm data 4'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 5, 0);
+  DT = USortFilterProxyModel_Data(PM, 5, 0);
   if DT ^= '' then do; put skip list('FAIL pm data out of range'); stop; end;
 
   /* Source model accessor */
-  if USORTFILTERPROXYMODEL_SOURCE_MODEL(PM) ^= SL then do;
+  if USortFilterProxyModel_Source_Model(PM) ^= SL then do;
     put skip list('FAIL pm source model'); stop; end;
 
   /* ---------- Filter: only rows containing 'a' ---------- */
-  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  call USortFilterProxyModel_Set_Filter_Regexp(PM, 'a');
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 3 then do; put skip list('FAIL pm row count filtered'); stop; end;
 
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
   if DT ^= 'apple' then do; put skip list('FAIL pm filtered data 0'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
+  DT = USortFilterProxyModel_Data(PM, 1, 0);
   if DT ^= 'banana' then do; put skip list('FAIL pm filtered data 1'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
+  DT = USortFilterProxyModel_Data(PM, 2, 0);
   if DT ^= 'date' then do; put skip list('FAIL pm filtered data 2'); stop; end;
 
   /* Source model accessor still returns the source */
-  if USORTFILTERPROXYMODEL_SOURCE_MODEL(PM) ^= SL then do;
+  if USortFilterProxyModel_Source_Model(PM) ^= SL then do;
     put skip list('FAIL pm source model after filter'); stop; end;
 
   /* ---------- Signal proxying: source emits dataChanged ---------- */
   call SIGNAL_RESET();
-  if USTRINGLISTMODEL_SET_DATA(SL, 0, 'apricot') ^= 1 then do;
+  if UStringListModel_Set_Data(SL, 0, 'apricot') ^= 1 then do;
     put skip list('FAIL sl setData'); stop; end;
   if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL pm dataChanged count'); stop; end;
@@ -115,64 +115,64 @@ T_UTMODELVIEW_SORT_FILTER_PROXY: procedure options(MAIN);
 
   /* ---------- Signal proxying: source emits rowsInserted ---------- */
   call SIGNAL_RESET();
-  if USTRINGLISTMODEL_INSERT_ROW(SL, 1, 'avocado') ^= 1 then do;
+  if UStringListModel_Insert_Row(SL, 1, 'avocado') ^= 1 then do;
     put skip list('FAIL sl insertRow'); stop; end;
   if SIGNAL_ROWS_INSERTED_COUNT() ^= 1 then do;
     put skip list('FAIL pm rowsInserted count'); stop; end;
 
   /* ---------- Signal proxying: source emits rowsRemoved ---------- */
   call SIGNAL_RESET();
-  if USTRINGLISTMODEL_REMOVE_ROW(SL, 0) ^= 1 then do;
+  if UStringListModel_Remove_Row(SL, 0) ^= 1 then do;
     put skip list('FAIL sl removeRow'); stop; end;
   if SIGNAL_ROWS_REMOVED_COUNT() ^= 1 then do;
     put skip list('FAIL pm rowsRemoved count'); stop; end;
 
   /* ---------- Signal proxying: source emits modelReset ---------- */
   call SIGNAL_RESET();
-  call USTRINGLISTMODEL_CLEAR(SL);
+  call UStringListModel_Clear(SL);
   if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
     put skip list('FAIL pm modelReset count'); stop; end;
 
-  call USORTFILTERPROXYMODEL_DELETE(PM);
-  call USTRINGLISTMODEL_DELETE(SL);
+  call USortFilterProxyModel_Delete(PM);
+  call UStringListModel_Delete(SL);
 
   /* ---------- Standard item model source ---------- */
   call SIGNAL_RESET();
-  SM = USTANDARDITEMMODEL_NEW(3, 2);
+  SM = UStandardItemModel_New(3, 2);
   if SM = null() then do; put skip list('FAIL sm new'); stop; end;
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'red');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 0, 1, 'R');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'green');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 1, 1, 'G');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'blue');
-  call USTANDARDITEMMODEL_SET_DATA(SM, 2, 1, 'B');
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'red');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'R');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'green');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'G');
+  call UStandardItemModel_Set_Data(SM, 2, 0, 'blue');
+  call UStandardItemModel_Set_Data(SM, 2, 1, 'B');
 
-  PM = USORTFILTERPROXYMODEL_NEW();
+  PM = USortFilterProxyModel_New();
   if PM = null() then do; put skip list('FAIL pm2 new'); stop; end;
-  if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SM) ^= 1 then do;
+  if USortFilterProxyModel_Set_Source_Model(PM, SM) ^= 1 then do;
     put skip list('FAIL pm2 set source'); stop; end;
 
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 3 then do; put skip list('FAIL pm2 row count'); stop; end;
-  CC = USORTFILTERPROXYMODEL_COLUMN_COUNT(PM);
+  CC = USortFilterProxyModel_Column_Count(PM);
   if CC ^= 2 then do; put skip list('FAIL pm2 column count'); stop; end;
 
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
   if DT ^= 'red' then do; put skip list('FAIL pm2 data 0,0'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 1);
+  DT = USortFilterProxyModel_Data(PM, 0, 1);
   if DT ^= 'R' then do; put skip list('FAIL pm2 data 0,1'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
+  DT = USortFilterProxyModel_Data(PM, 2, 0);
   if DT ^= 'blue' then do; put skip list('FAIL pm2 data 2,0'); stop; end;
 
   /* Filter on standard item model: column 0 only */
-  call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'g');
-  RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
+  call USortFilterProxyModel_Set_Filter_Regexp(PM, 'g');
+  RC = USortFilterProxyModel_Row_Count(PM);
   if RC ^= 1 then do; put skip list('FAIL pm2 row count filtered'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
+  DT = USortFilterProxyModel_Data(PM, 0, 0);
   if DT ^= 'green' then do; put skip list('FAIL pm2 filtered data 0'); stop; end;
 
-  call USORTFILTERPROXYMODEL_DELETE(PM);
-  call USTANDARDITEMMODEL_DELETE(SM);
+  call USortFilterProxyModel_Delete(PM);
+  call UStandardItemModel_Delete(SM);
 
   put skip list('PASS t_utmodelview_sort_filter_proxy');
   return;

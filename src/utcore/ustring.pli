@@ -1,9 +1,9 @@
 /* utcore/ustring.pli — UTF-8 byte strings with explicit byte counts.
    Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ustring_*.pli. */
-USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
-    USTRING_COPY_TO, USTRING_APPEND, USTRING_COMPARE, USTRING_TO_UTF8);
+USTRING: package exports(UString_From_Utf8, UString_Delete, UString_Length,
+    UString_Copy_To, UString_Append, UString_Compare, UString_To_Utf8);
 
-  USTRING_FROM_UTF8: procedure(TEXT) returns(pointer);
+  UString_From_Utf8: procedure(TEXT) returns(pointer);
     dcl TEXT char(*) varying;
     dcl H pointer;
     dcl 1 USTR based(H),
@@ -16,9 +16,9 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
     USTR.DATA = TEXT;
     USTR.BYTE_COUNT = length(TEXT);
     return(H);
-  end USTRING_FROM_UTF8;
+  end UString_From_Utf8;
 
-  USTRING_DELETE: procedure(S);
+  UString_Delete: procedure(S);
     dcl S pointer;
     dcl 1 USTR based(S),
         2 TAG fixed bin(31),
@@ -26,9 +26,9 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
         2 DATA char(1024) varying;
 
     if S ^= null() then free USTR;
-  end USTRING_DELETE;
+  end UString_Delete;
 
-  USTRING_LENGTH: procedure(S) returns(fixed bin(31));
+  UString_Length: procedure(S) returns(fixed bin(31));
     dcl S pointer;
     dcl 1 USTR based(S),
         2 TAG fixed bin(31),
@@ -37,9 +37,9 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
 
     if S = null() then return(0);
     return(USTR.BYTE_COUNT);
-  end USTRING_LENGTH;
+  end UString_Length;
 
-  USTRING_COPY_TO: procedure(S, BUFFER);
+  UString_Copy_To: procedure(S, BUFFER);
     dcl S pointer;
     dcl BUFFER char(*) varying;
     dcl 1 USTR based(S),
@@ -48,9 +48,9 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
         2 DATA char(1024) varying;
 
     if S ^= null() then BUFFER = USTR.DATA;
-  end USTRING_COPY_TO;
+  end UString_Copy_To;
 
-  USTRING_APPEND: procedure(S, TEXT) returns(fixed bin(31));
+  UString_Append: procedure(S, TEXT) returns(fixed bin(31));
     dcl S pointer;
     dcl TEXT char(*) varying;
     dcl 1 USTR based(S),
@@ -66,9 +66,9 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
     USTR.DATA = USTR.DATA || TEXT;
     USTR.BYTE_COUNT = USTR.BYTE_COUNT + N;
     return(0);
-  end USTRING_APPEND;
+  end UString_Append;
 
-  USTRING_COMPARE: procedure(S1, S2) returns(fixed bin(31));
+  UString_Compare: procedure(S1, S2) returns(fixed bin(31));
     dcl S1 pointer;
     dcl S2 pointer;
     dcl 1 U1 based(S1),
@@ -97,9 +97,9 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
       if C1 > C2 then return(1);
     end;
     return(0);
-  end USTRING_COMPARE;
+  end UString_Compare;
 
-  USTRING_TO_UTF8: procedure(S) returns(char(*) varying);
+  UString_To_Utf8: procedure(S) returns(char(*) varying);
     dcl S pointer;
     dcl 1 USTR based(S),
         2 TAG fixed bin(31),
@@ -108,6 +108,6 @@ USTRING: package exports(USTRING_FROM_UTF8, USTRING_DELETE, USTRING_LENGTH,
 
     if S = null() then return('');
     return(USTR.DATA);
-  end USTRING_TO_UTF8;
+  end UString_To_Utf8;
 
 end USTRING;

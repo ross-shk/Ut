@@ -92,7 +92,7 @@
       "additionalProperties": false,
       "required": ["code"],
       "properties": {
-        "code": { "type": "string", "pattern": "^UERR_[A-Z0-9_]+$" },
+        "code": { "type": "string", "pattern": "^UErr_[A-Za-z0-9_]+$" },
         "description": { "type": "string" }
       }
     },
@@ -122,7 +122,7 @@
         "tests"
       ],
       "properties": {
-        "name": { "type": "string", "pattern": "^(U|PAL)[A-Z0-9_]+$" },
+        "name": { "type": "string", "pattern": "^(U|PAL)[A-Za-z0-9_]+$" },
         "summary": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
         "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
@@ -181,8 +181,8 @@
         "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]*$" },
         "owner": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "type": { "$ref": "#/$defs/typeRef" },
-        "getter": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
-        "setter": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "getter": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
+        "setter": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "notify": { "type": ["string", "null"] },
         "default": {},
         "readOnly": { "type": "boolean" },
@@ -209,7 +209,7 @@
         "kind": { "enum": ["handle", "value", "enum", "alias"] },
         "description": { "type": "string" },
         "tag": { "type": "integer", "minimum": 1 },
-        "destructor": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "destructor": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "parentOwned": { "type": "boolean", "default": false },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
         "values": { "type": "array", "items": { "$ref": "#/$defs/enumValue" } },
@@ -278,7 +278,7 @@
       "additionalProperties": false,
       "required": ["name", "type", "value"],
       "properties": {
-        "name": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "name": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "type": { "enum": ["int32", "int64", "bool"] },
         "value": {
           "oneOf": [

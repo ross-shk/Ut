@@ -18,39 +18,39 @@ T_UTMODELVIEW_SCALE: procedure options(MAIN);
 
   on error begin; put skip list('FAIL t_utmodelview_scale'); stop; end;
 
-  SL = USTRINGLISTMODEL_NEW();
+  SL = UStringListModel_New();
   if SL = null() then do; put skip list('FAIL sl'); stop; end;
   do I = 1 to 1000;
     T = 'row' || char(I);
     if I = 1 then FIRST = T;
     if I = 1000 then LAST = T;
-    call USTRINGLISTMODEL_APPEND(SL, T);
+    call UStringListModel_Append(SL, T);
   end;
-  if USTRINGLISTMODEL_ROW_COUNT(SL) ^= 1000 then do; put skip list('FAIL sl count'); stop; end;
-  if USTRINGLISTMODEL_DATA(SL, 0) ^= FIRST then do; put skip list('FAIL sl first'); stop; end;
-  if USTRINGLISTMODEL_DATA(SL, 999) ^= LAST then do; put skip list('FAIL sl last'); stop; end;
+  if UStringListModel_Row_Count(SL) ^= 1000 then do; put skip list('FAIL sl count'); stop; end;
+  if UStringListModel_Data(SL, 0) ^= FIRST then do; put skip list('FAIL sl first'); stop; end;
+  if UStringListModel_Data(SL, 999) ^= LAST then do; put skip list('FAIL sl last'); stop; end;
 
-  LV = ULISTVIEW_NEW(null());
+  LV = UListView_New(null());
   if LV = null() then do; put skip list('FAIL lv'); stop; end;
-  call ULISTVIEW_SET_MODEL(LV, SL);
-  if ULISTVIEW_ROW_COUNT(LV) ^= 1000 then do; put skip list('FAIL lv count'); stop; end;
+  call UListView_Set_Model(LV, SL);
+  if UListView_Row_Count(LV) ^= 1000 then do; put skip list('FAIL lv count'); stop; end;
 
-  SM = USTANDARDITEMMODEL_NEW(100, 10);
+  SM = UStandardItemModel_New(100, 10);
   if SM = null() then do; put skip list('FAIL sm'); stop; end;
-  if USTANDARDITEMMODEL_ROW_COUNT(SM) ^= 100 then do; put skip list('FAIL sm rows'); stop; end;
-  if USTANDARDITEMMODEL_COLUMN_COUNT(SM) ^= 10 then do; put skip list('FAIL sm cols'); stop; end;
-  if USTANDARDITEMMODEL_SET_DATA(SM, 99, 9, 'cell') ^= 1 then do; put skip list('FAIL sm set'); stop; end;
-  if USTANDARDITEMMODEL_DATA(SM, 99, 9) ^= 'cell' then do; put skip list('FAIL sm data'); stop; end;
+  if UStandardItemModel_Row_Count(SM) ^= 100 then do; put skip list('FAIL sm rows'); stop; end;
+  if UStandardItemModel_Column_Count(SM) ^= 10 then do; put skip list('FAIL sm cols'); stop; end;
+  if UStandardItemModel_Set_Data(SM, 99, 9, 'cell') ^= 1 then do; put skip list('FAIL sm set'); stop; end;
+  if UStandardItemModel_Data(SM, 99, 9) ^= 'cell' then do; put skip list('FAIL sm data'); stop; end;
 
-  TV = UTABLEVIEW_NEW(null());
+  TV = UTableView_New(null());
   if TV = null() then do; put skip list('FAIL tv'); stop; end;
-  call UTABLEVIEW_SET_MODEL(TV, SM);
-  if UTABLEVIEW_ROW_COUNT(TV) ^= 100 then do; put skip list('FAIL tv rows'); stop; end;
-  if UTABLEVIEW_COLUMN_COUNT(TV) ^= 10 then do; put skip list('FAIL tv cols'); stop; end;
+  call UTableView_Set_Model(TV, SM);
+  if UTableView_Row_Count(TV) ^= 100 then do; put skip list('FAIL tv rows'); stop; end;
+  if UTableView_Column_Count(TV) ^= 10 then do; put skip list('FAIL tv cols'); stop; end;
 
-  call ULISTVIEW_DELETE(LV);
-  call UTABLEVIEW_DELETE(TV);
-  call USTRINGLISTMODEL_DELETE(SL);
-  call USTANDARDITEMMODEL_DELETE(SM);
+  call UListView_Delete(LV);
+  call UTableView_Delete(TV);
+  call UStringListModel_Delete(SL);
+  call UStandardItemModel_Delete(SM);
   put skip list('PASS t_utmodelview_scale');
 end T_UTMODELVIEW_SCALE;
