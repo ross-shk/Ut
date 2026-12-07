@@ -66,6 +66,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
   dcl UOBJECT_SET_PARENT entry(pointer, pointer) returns(fixed bin(31)) external;
   dcl UOBJECT_REGISTER entry(pointer) external;
   dcl UOBJECT_UNREGISTER entry(pointer) external;
+  dcl UAPPLICATION_SET_PAINT_HANDLER entry(entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
   dcl USLOT_SET entry(fixed bin(31),
@@ -78,6 +79,21 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
   dcl PAL_HIDE_WINDOW entry(pointer) external;
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
   dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), pointer) external;
+  dcl UIMAGE_NEW entry(fixed bin(31), fixed bin(31)) returns(pointer) external;
+  dcl UIMAGE_DELETE entry(pointer) external;
+  dcl UIMAGE_BITS entry(pointer) returns(pointer) external;
+  dcl UIMAGE_STRIDE entry(pointer) returns(fixed bin(31)) external;
+  dcl UPAINTER_BEGIN entry(pointer) returns(pointer) external;
+  dcl UPAINTER_END entry(pointer) external;
+  dcl UPAINTER_TRANSLATE entry(pointer, fixed bin(31), fixed bin(31)) external;
+  dcl UPAINTER_FILL_RECT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  dcl UPAINTER_DRAW_TEXT entry(pointer, char(*) varying, fixed bin(31), fixed bin(31)) external;
+  dcl UCOLOR_RGB entry(fixed bin(31), fixed bin(31), fixed bin(31)) returns(fixed bin(31)) external;
+  dcl UBRUSH_NEW entry(fixed bin(31)) returns(pointer) external;
+  dcl UBRUSH_DELETE entry(pointer) external;
+  dcl UBRUSH_SET_COLOR entry(pointer, fixed bin(31)) external;
+  dcl UPAINTER_SET_BRUSH entry(pointer, pointer) external;
+  dcl PAINT_REG_HEAD pointer static;
 
   WIDGET_ALLOC: procedure(PARENT, TAGV) returns(pointer);
     dcl PARENT pointer;
@@ -138,7 +154,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UW.CHILD_NEXT = null();
     UW.FIRST_CONN = null();
     UW.NAME = '';
-    UW.VISIBLE = 0;
+    UW.VISIBLE = 1;
     UW.X = 0;
     UW.Y = 0;
     UW.W = 0;
@@ -163,6 +179,38 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     end;
     return(H);
   end WIDGET_ALLOC;
+
+  WIDGET_LINK: procedure(H, PARENT);
+    dcl H pointer;
+    dcl PARENT pointer;
+    dcl PP pointer;
+    dcl LASTP pointer;
+    dcl 1 UP based(PP),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying;
+    dcl 1 UL based(LASTP),
+        2 TAGL fixed bin(31),
+        2 PARENTL pointer,
+        2 FIRST_CHILDL pointer,
+        2 CHILD_NEXTL pointer,
+        2 FIRST_CONNL pointer,
+        2 NAMEL char(64) varying;
+    if H = null() | PARENT = null() then return;
+    PP = PARENT;
+    if UP.FIRST_CHILD2 = null() then
+      UP.FIRST_CHILD2 = H;
+    else do;
+      LASTP = UP.FIRST_CHILD2;
+      do while (UL.CHILD_NEXTL ^= null());
+        LASTP = UL.CHILD_NEXTL;
+      end;
+      UL.CHILD_NEXTL = H;
+    end;
+  end WIDGET_LINK;
 
   WIDGET_FREE: procedure(H);
     dcl H pointer;
@@ -382,8 +430,10 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       if UW.HEIGHT2 <= 0 then UW.HEIGHT2 = 100;
       UW.PALWIN = PAL_CREATE_WINDOW(UW.NAME, UW.WIDTH2, UW.HEIGHT2, 1);
     end;
-    if UW.PALWIN ^= null() then
+    if UW.PALWIN ^= null() then do;
+      call PAINT_REGISTER(W, UW.PALWIN);
       call PAL_SHOW_WINDOW(UW.PALWIN);
+    end;
   end UWIDGET_SHOW;
 
   UWIDGET_HIDE: procedure(W);
@@ -813,7 +863,6 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.MB = 0;
     UL.SPACING = 0;
     UL.ACTIVATED = 0;
-    call UOBJECT_REGISTER(H);
     return(H);
   end UBOXLAYOUT_NEW;
 
@@ -850,7 +899,6 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.SPACING = 0;
     UL.ORIENT = 0;
     UL.ACTIVATED = 0;
-    call UOBJECT_REGISTER(H);
     return(H);
   end UGRIDLAYOUT_NEW;
 
@@ -887,7 +935,6 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.SPACING = 0;
     UL.ORIENT = 0;
     UL.ACTIVATED = 0;
-    call UOBJECT_REGISTER(H);
     return(H);
   end UFORMLAYOUT_NEW;
 
@@ -1249,8 +1296,8 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
       AVAILH = BASEH - UL.MT - UL.MB;
     end;
     else do;
-      OFFX = UWIDGET_X(P);
-      OFFY = UWIDGET_Y(P);
+      OFFX = 0;
+      OFFY = 0;
       AVAILW = UWIDGET_WIDTH(P) - UL.ML - UL.MR;
       AVAILH = UWIDGET_HEIGHT(P) - UL.MT - UL.MB;
     end;
@@ -2768,6 +2815,7 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 PALWIN pointer,
         2 DIRTY fixed bin(31);
 
+    call MAYBE_REGISTER_PAINT_HANDLER();
     call UWIDGET_SHOW(WINDOW);
     if UW.PALWIN = null() then return;
     R = MW_REG_HEAD;
@@ -3163,7 +3211,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
-        2 TEXT2 char(256) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     allocate UC set(H);
@@ -3173,10 +3228,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UC.CHILD_NEXT = null();
     UC.FIRST_CONN = null();
     UC.NAME = '';
-    UC.TEXT2 = '';
+    UC.VISIBLE = 1;
+    UC.X = 0;
+    UC.Y = 0;
+    UC.WIDTH2 = 0;
+    UC.HEIGHT2 = 0;
+    UC.TEXT = '';
+    UC.PALWIN = null();
+    UC.DIRTY = 0;
     UC.CURRENT_INDEX = -1;
     UC.ITEM_COUNT = 0;
     call UOBJECT_REGISTER(H);
+    call WIDGET_LINK(H, PARENT);
     return(H);
   end UCOMBOBOX_NEW;
 
@@ -3190,11 +3253,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
-        2 TEXT2 char(256) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return(-3);
-    UC.TEXT2 = TEXT;
+    UC.TEXT = TEXT;
     return(0);
   end UCOMBOBOX_SET_TEXT;
 
@@ -3207,11 +3277,18 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
-        2 TEXT2 char(256) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return('');
-    return(UC.TEXT2);
+    return(UC.TEXT);
   end UCOMBOBOX_TEXT;
 
   UCOMBOBOX_ADD_ITEM: procedure(C, TEXT);
@@ -3224,7 +3301,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
-        2 TEXT2 char(256) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return;
@@ -3242,7 +3326,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
-        2 TEXT2 char(256) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return(-1);
@@ -3262,7 +3353,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
-        2 TEXT2 char(256) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return;
@@ -3379,6 +3477,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3389,10 +3495,19 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     UL.CHILD_NEXT = null();
     UL.FIRST_CONN = null();
     UL.NAME = '';
+    UL.VISIBLE = 1;
+    UL.X = 0;
+    UL.Y = 0;
+    UL.WIDTH2 = 0;
+    UL.HEIGHT2 = 0;
+    UL.TEXT = '';
+    UL.PALWIN = null();
+    UL.DIRTY = 0;
     UL.VALUE = 0;
     UL.MINV = 0;
     UL.MAXV = 99;
     call UOBJECT_REGISTER(H);
+    call WIDGET_LINK(H, PARENT);
     return(H);
   end USLIDER_NEW;
 
@@ -3409,6 +3524,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3431,6 +3554,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3449,6 +3580,14 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -4469,5 +4608,358 @@ UTWIDGETS: package exports(UWIDGET_NEW, UWIDGET_DELETE, UWIDGET_SHOW, UWIDGET_HI
     if FD = null() then return('');
     return(UF.SELECTED_FILE);
   end UFILEDIALOG_SELECTED_FILES;
+
+  /* Paint handling */
+
+  PAINT_REGISTER: procedure(WIDGET, PALWIN);
+    dcl WIDGET pointer;
+    dcl PALWIN pointer;
+    dcl NP pointer;
+    dcl 1 PR based(NP),
+        2 WIDGET2 pointer,
+        2 PALWIN2 pointer,
+        2 NEXT pointer;
+    if PALWIN = null() then return;
+    allocate PR set(NP);
+    PR.WIDGET2 = WIDGET;
+    PR.PALWIN2 = PALWIN;
+    PR.NEXT = PAINT_REG_HEAD;
+    PAINT_REG_HEAD = NP;
+  end PAINT_REGISTER;
+
+  PAINT_UNREGISTER: procedure(PALWIN);
+    dcl PALWIN pointer;
+    dcl PREV pointer;
+    dcl CUR pointer;
+    dcl 1 PR based(CUR),
+        2 WIDGET2 pointer,
+        2 PALWIN2 pointer,
+        2 NEXT pointer;
+    if PALWIN = null() then return;
+    PREV = null();
+    CUR = PAINT_REG_HEAD;
+    do while (CUR ^= null());
+      if PR.PALWIN2 = PALWIN then do;
+        if PREV = null() then
+          PAINT_REG_HEAD = PR.NEXT;
+        else
+          PR.NEXT = PR.NEXT;
+        free PR;
+        return;
+      end;
+      PREV = CUR;
+      CUR = PR.NEXT;
+    end;
+  end PAINT_UNREGISTER;
+
+  WIDGET_FIND_BY_PALWIN: procedure(PALWIN) returns(pointer);
+    dcl PALWIN pointer;
+    dcl CUR pointer;
+    dcl 1 PR based(CUR),
+        2 WIDGET2 pointer,
+        2 PALWIN2 pointer,
+        2 NEXT pointer;
+    CUR = PAINT_REG_HEAD;
+    do while (CUR ^= null());
+      if PR.PALWIN2 = PALWIN then return(PR.WIDGET2);
+      CUR = PR.NEXT;
+    end;
+    return(null());
+  end WIDGET_FIND_BY_PALWIN;
+
+  WIDGET_PAINT_RECURSIVE: procedure(W, P, OFFX, OFFY) recursive;
+    dcl W pointer;
+    dcl P pointer;
+    dcl OFFX fixed bin(31);
+    dcl OFFY fixed bin(31);
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
+        2 SVAL fixed bin(31),
+        2 SMIN fixed bin(31),
+        2 SMAX fixed bin(31);
+    dcl CH pointer;
+    dcl 1 UC based(CH),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying,
+        2 VISIBLE2 fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 W2 fixed bin(31),
+        2 HEIGHT3 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY2 fixed bin(31);
+    dcl BRUSH pointer;
+    dcl BRUSH2 pointer;
+    dcl BRUSH3 pointer;
+    dcl VAL fixed bin(31);
+    dcl MAXV fixed bin(31);
+    dcl MINV fixed bin(31);
+    dcl RANGE fixed bin(31);
+    dcl BOXW fixed bin(31);
+    dcl BOXH fixed bin(31);
+    dcl HANDLEW fixed bin(31);
+    dcl HANDLEX fixed bin(31);
+    dcl TX fixed bin(31);
+    dcl TY fixed bin(31);
+
+    if W = null() then return;
+    if UW.VISIBLE = 0 then return;
+
+    /* Paint this widget */
+    call UPAINTER_TRANSLATE(P, OFFX + UW.X, OFFY + UW.Y);
+
+    if UW.WIDTH2 > 0 & UW.HEIGHT2 > 0 then do;
+      /* Background */
+      BRUSH = UBRUSH_NEW(0);
+      call UBRUSH_SET_COLOR(BRUSH, UCOLOR_RGB(240, 240, 240));
+      call UPAINTER_SET_BRUSH(P, BRUSH);
+      call UPAINTER_FILL_RECT(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
+      call UBRUSH_DELETE(BRUSH);
+
+      /* White interior for text controls */
+      if UW.TAG = UOBJ_TAG_LINEEDIT | UW.TAG = UOBJ_TAG_COMBOBOX |
+         UW.TAG = UOBJ_TAG_SPINBOX then do;
+        BRUSH2 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH2, UCOLOR_RGB(255, 255, 255));
+        call UPAINTER_SET_BRUSH(P, BRUSH2);
+        call UPAINTER_FILL_RECT(P, 1, 1, UW.WIDTH2 - 2,
+            UW.HEIGHT2 - 2);
+        call UBRUSH_DELETE(BRUSH2);
+      end;
+
+      /* Border */
+      if UW.TAG = UOBJ_TAG_PUSHBUTTON | UW.TAG = UOBJ_TAG_LINEEDIT |
+         UW.TAG = UOBJ_TAG_COMBOBOX | UW.TAG = UOBJ_TAG_SPINBOX |
+         UW.TAG = UOBJ_TAG_SLIDER | UW.TAG = UOBJ_TAG_PROGRESSBAR |
+         UW.TAG = UOBJ_TAG_CHECKBOX | UW.TAG = UOBJ_TAG_RADIOBUTTON |
+         UW.TAG = UOBJ_TAG_TABWIDGET | UW.TAG = UOBJ_TAG_GROUPBOX |
+         UW.TAG = UOBJ_TAG_FRAME then do;
+        BRUSH2 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH2, UCOLOR_RGB(150, 150, 150));
+        call UPAINTER_SET_BRUSH(P, BRUSH2);
+        call UPAINTER_FILL_RECT(P, 0, 0, UW.WIDTH2, 1);
+        call UPAINTER_FILL_RECT(P, 0, UW.HEIGHT2 - 1, UW.WIDTH2, 1);
+        call UPAINTER_FILL_RECT(P, 0, 0, 1, UW.HEIGHT2);
+        call UPAINTER_FILL_RECT(P, UW.WIDTH2 - 1, 0, 1, UW.HEIGHT2);
+        call UBRUSH_DELETE(BRUSH2);
+      end;
+
+      /* Checkbox and radio indicator */
+      if UW.TAG = UOBJ_TAG_CHECKBOX |
+         UW.TAG = UOBJ_TAG_RADIOBUTTON then do;
+        BOXW = 14;
+        BOXH = 14;
+        TX = 4;
+        TY = (UW.HEIGHT2 - BOXH) / 2;
+        if TY < 2 then TY = 2;
+        BRUSH3 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(255, 255, 255));
+        call UPAINTER_SET_BRUSH(P, BRUSH3);
+        call UPAINTER_FILL_RECT(P, TX, TY, BOXW, BOXH);
+        call UBRUSH_DELETE(BRUSH3);
+        BRUSH3 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(120, 120, 120));
+        call UPAINTER_SET_BRUSH(P, BRUSH3);
+        call UPAINTER_FILL_RECT(P, TX, TY, BOXW, 1);
+        call UPAINTER_FILL_RECT(P, TX, TY + BOXH - 1, BOXW, 1);
+        call UPAINTER_FILL_RECT(P, TX, TY, 1, BOXH);
+        call UPAINTER_FILL_RECT(P, TX + BOXW - 1, TY, 1, BOXH);
+        call UBRUSH_DELETE(BRUSH3);
+        if UCHECKBOX_IS_CHECKED(W) = 1 then do;
+          BRUSH3 = UBRUSH_NEW(0);
+          call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(0, 120, 215));
+          call UPAINTER_SET_BRUSH(P, BRUSH3);
+          call UPAINTER_FILL_RECT(P, TX + 4, TY + 4, 6, 6);
+          call UBRUSH_DELETE(BRUSH3);
+        end;
+      end;
+
+      /* Slider groove and handle */
+      if UW.TAG = UOBJ_TAG_SLIDER then do;
+        BRUSH3 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(200, 200, 200));
+        call UPAINTER_SET_BRUSH(P, BRUSH3);
+        call UPAINTER_FILL_RECT(P, 8, UW.HEIGHT2 / 2 - 2,
+            UW.WIDTH2 - 16, 4);
+        call UBRUSH_DELETE(BRUSH3);
+        VAL = UW.SVAL;
+        MINV = UW.SMIN;
+        MAXV = UW.SMAX;
+        RANGE = MAXV - MINV;
+        if RANGE <= 0 then RANGE = 1;
+        HANDLEW = 12;
+        HANDLEX = 8 + (UW.WIDTH2 - 16 - HANDLEW) *
+            (VAL - MINV) / RANGE;
+        if HANDLEX < 2 then HANDLEX = 2;
+        if HANDLEX > UW.WIDTH2 - HANDLEW - 2 then
+          HANDLEX = UW.WIDTH2 - HANDLEW - 2;
+        BRUSH3 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(0, 120, 215));
+        call UPAINTER_SET_BRUSH(P, BRUSH3);
+        call UPAINTER_FILL_RECT(P, HANDLEX, 4, HANDLEW,
+            UW.HEIGHT2 - 8);
+        call UBRUSH_DELETE(BRUSH3);
+      end;
+
+      /* Progress bar fill */
+      if UW.TAG = UOBJ_TAG_PROGRESSBAR then do;
+        VAL = 50;
+        MAXV = 100;
+        BRUSH3 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(0, 120, 215));
+        call UPAINTER_SET_BRUSH(P, BRUSH3);
+        call UPAINTER_FILL_RECT(P, 1, 1,
+            (UW.WIDTH2 - 2) * VAL / MAXV, UW.HEIGHT2 - 2);
+        call UBRUSH_DELETE(BRUSH3);
+      end;
+
+      /* Combo box drop-down arrow */
+      if UW.TAG = UOBJ_TAG_COMBOBOX then do;
+        BRUSH3 = UBRUSH_NEW(0);
+        call UBRUSH_SET_COLOR(BRUSH3, UCOLOR_RGB(80, 80, 80));
+        call UPAINTER_SET_BRUSH(P, BRUSH3);
+        TX = UW.WIDTH2 - 18;
+        TY = UW.HEIGHT2 / 2 - 3;
+        call UPAINTER_FILL_RECT(P, TX, TY, 2, 2);
+        call UPAINTER_FILL_RECT(P, TX + 2, TY + 2, 2, 2);
+        call UPAINTER_FILL_RECT(P, TX + 4, TY, 2, 2);
+        call UBRUSH_DELETE(BRUSH3);
+      end;
+
+      /* Text */
+      if UW.TEXT ^= '' then do;
+        if UW.TAG = UOBJ_TAG_CHECKBOX |
+           UW.TAG = UOBJ_TAG_RADIOBUTTON then
+          TX = 24;
+        else if UW.TAG = UOBJ_TAG_PUSHBUTTON |
+                UW.TAG = UOBJ_TAG_LINEEDIT |
+                UW.TAG = UOBJ_TAG_COMBOBOX |
+                UW.TAG = UOBJ_TAG_SPINBOX then
+          TX = 8;
+        else
+          TX = 4;
+        TY = (UW.HEIGHT2 - 16) / 2;
+        if TY < 2 then TY = 2;
+        call UPAINTER_DRAW_TEXT(P, UW.TEXT, TX, TY);
+      end;
+    end;
+
+    /* Recurse into children */
+    CH = UW.FIRST_CHILD;
+    do while (CH ^= null());
+      if UOBJECT_TAG(CH) >= UOBJ_TAG_WIDGET then
+        call WIDGET_PAINT_RECURSIVE(CH, P, 0, 0);
+      CH = UC.CHILD_NEXT2;
+    end;
+
+    call UPAINTER_TRANSLATE(P, -(OFFX + UW.X), -(OFFY + UW.Y));
+  end WIDGET_PAINT_RECURSIVE;
+
+  WIDGET_PAINT_HANDLER: procedure(PALWIN, EVENT_TYPE) returns(fixed bin(31));
+    dcl PALWIN pointer;
+    dcl EVENT_TYPE fixed bin(31);
+    dcl W pointer;
+    dcl IM pointer;
+    dcl P pointer;
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY fixed bin(31);
+
+    if EVENT_TYPE ^= 1 then return(0); /* UEVENT_PAINT = 1 */
+
+    W = WIDGET_FIND_BY_PALWIN(PALWIN);
+    if W = null() then return(0);
+
+    /* Get window dimensions */
+    if UW.WIDTH2 <= 0 then UW.WIDTH2 = 400;
+    if UW.HEIGHT2 <= 0 then UW.HEIGHT2 = 300;
+
+    IM = UIMAGE_NEW(UW.WIDTH2, UW.HEIGHT2);
+    if IM = null() then return(0);
+
+    P = UPAINTER_BEGIN(IM);
+    if P = null() then do;
+      call UIMAGE_DELETE(IM);
+      return(0);
+    end;
+
+    /* Clear background */
+    dcl BRUSH_BG pointer;
+    BRUSH_BG = UBRUSH_NEW(0);
+    call UBRUSH_SET_COLOR(BRUSH_BG, UCOLOR_RGB(245, 245, 245));
+    call UPAINTER_SET_BRUSH(P, BRUSH_BG);
+    call UPAINTER_FILL_RECT(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
+    call UBRUSH_DELETE(BRUSH_BG);
+
+    /* Paint children */
+    dcl CH pointer;
+    dcl 1 UC based(CH),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying,
+        2 VISIBLE2 fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 W2 fixed bin(31),
+        2 HEIGHT3 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY2 fixed bin(31);
+
+    CH = UW.FIRST_CHILD;
+    do while (CH ^= null());
+      if UOBJECT_TAG(CH) >= UOBJ_TAG_WIDGET then
+        call WIDGET_PAINT_RECURSIVE(CH, P, 0, 0);
+      CH = UC.CHILD_NEXT2;
+    end;
+
+    call UPAINTER_END(P);
+    call PAL_PRESENT(UIMAGE_BITS(IM), UW.WIDTH2, UW.HEIGHT2, UIMAGE_STRIDE(IM), PALWIN);
+    call UIMAGE_DELETE(IM);
+    return(1);
+  end WIDGET_PAINT_HANDLER;
+
+  /* Register paint handler on first main window show */
+  MAYBE_REGISTER_PAINT_HANDLER: procedure();
+    dcl UAPPLICATION_SET_PAINT_HANDLER entry(entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
+    dcl PAINT_HANDLER_REGISTERED fixed bin(31) static initial(0);
+    if PAINT_HANDLER_REGISTERED = 0 then do;
+      call UAPPLICATION_SET_PAINT_HANDLER(WIDGET_PAINT_HANDLER);
+      PAINT_HANDLER_REGISTERED = 1;
+    end;
+  end MAYBE_REGISTER_PAINT_HANDLER;
 
 end UTWIDGETS;

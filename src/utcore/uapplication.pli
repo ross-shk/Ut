@@ -1,10 +1,22 @@
 /* utcore/uapplication.pli — Application and event loop. */
 UAPPLICATION: package exports(UAPPLICATION_NEW, UAPPLICATION_DELETE,
-    UAPPLICATION_EXEC, UAPPLICATION_QUIT, UAPPLICATION_PROCESS_EVENTS);
+    UAPPLICATION_EXEC, UAPPLICATION_QUIT, UAPPLICATION_PROCESS_EVENTS,
+    UAPPLICATION_SET_PAINT_HANDLER);
 
   dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
   dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
   dcl uobject_process_queued entry() external;
+
+  /* Paint handler callback: (pal_window, event_type) -> handled */
+  dcl PAINT_HANDLER entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable static;
+  dcl PAINT_HANDLER_SET fixed bin(31) static initial(0);
+
+  UAPPLICATION_SET_PAINT_HANDLER: procedure(handler) returns(fixed bin(31));
+    dcl handler entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable;
+    PAINT_HANDLER = handler;
+    PAINT_HANDLER_SET = 1;
+    return(0);
+  end UAPPLICATION_SET_PAINT_HANDLER;
 
   UAPPLICATION_NEW: procedure() returns(pointer);
     dcl h pointer;
@@ -43,19 +55,33 @@ UAPPLICATION: package exports(UAPPLICATION_NEW, UAPPLICATION_DELETE,
     dcl ptr pointer;
     dcl rc fixed bin(31);
     dcl count fixed bin(31);
+    dcl 1 ev based(ptr),
+        2 ev_type fixed bin(31),
+        2 ev_pad fixed bin(31),
+        2 ev_window pointer,
+        2 ev_x fixed bin(31),
+        2 ev_y fixed bin(31),
+        2 ev_key fixed bin(31),
+        2 ev_button fixed bin(31);
 
     if app = null() then return(0);
     ptr = addr(buf);
     count = 0;
     rc = pal_poll_event(ptr);
     do while (rc = 1);
+      if ev.ev_type = 1 & PAINT_HANDLER_SET = 1 then
+        call PAINT_HANDLER(ev.ev_window, ev.ev_type);
       count = count + 1;
       rc = pal_poll_event(ptr);
     end;
     call uobject_process_queued();
     if count = 0 & timeout > 0 then do;
       rc = pal_wait_event(ptr, timeout);
-      if rc = 1 then count = 1;
+      if rc = 1 then do;
+        if ev.ev_type = 1 & PAINT_HANDLER_SET = 1 then
+          call PAINT_HANDLER(ev.ev_window, ev.ev_type);
+        count = 1;
+      end;
     end;
     return(count);
   end UAPPLICATION_PROCESS_EVENTS;
