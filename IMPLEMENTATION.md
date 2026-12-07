@@ -61,7 +61,7 @@ Only reimplement what PL/I lacks: GUI, windowing, 2D rasterization, layout algor
 | `utwidgets` | UWidget + controls, layouts, dialogs, menus | utcore, utgui |
 | `utmodelview` | basic item models + views (list/table) | utcore, utwidgets |
 | `utnetwork` | sockets, HTTP get | utcore |
-| `utsql` | database query | utcore |
+| `utsq` | database query | utcore |
 | `utxml` | DOM parse | utcore |
 | `utopengl` | basic GL context helper | utcore, utgui, utwidgets |
 | `utprint` | printing support | utcore, utgui |
@@ -89,7 +89,7 @@ src/
     upushbutton.pli ulabel.pli ulineedit.pli umainwindow.pli umenubar.pli
     utoolbar.pli ustatusbar.pli udialog.pli umessagebox.pli ulayout.pli
     uboxlayout.pli ugridlayout.pli
-  utmodelview/ utnetwork/ utsql/ utxml/ utopengl/ utprint/ (stubs v1)
+  utmodelview/ utnetwork/ utsq/ utxml/ utopengl/ utprint/ (implemented in v1.0)
   platform/
     pal.pli wayland.pli winapi.pli cocoa.pli raster.pli text.pli
   tests/

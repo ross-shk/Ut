@@ -8,8 +8,8 @@ infrastructure.
 ## Toolchain identity
 
 ```
-pli v0.9-5-g3aa38ac (LLVM 23.1.3, arm64-apple-darwin27.2.0,
-                     runtime 285440 bytes, sysroot 18580018 bytes)
+pli v0.9-28-g349e16b (LLVM 23.1.3, arm64-apple-darwin27.2.0,
+                     runtime 302832 bytes, sysroot 18580018 bytes)
 ```
 
 - Compiler path used locally: `/Users/yarro/.local/bin/pli` (not on default `PATH`;

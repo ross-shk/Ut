@@ -907,7 +907,7 @@ Xt/
       uabstractitemmodel.pli ustringlistmodel.pli ustandarditemmodel.pli
       ulistview.pli utableview.pli umodelindex.pli uitemselectionmodel.pli
       gen_utmodelview_meta.pli
-    utnetwork/  utsql/  utxml/  utopengl/  utprint/     # optional/stubs
+    utnetwork/  utsq/  utxml/  utopengl/  utprint/     # implemented modules
   platform/
     pal.pli pal_types.pli pal_event.pli
     headless/  pal_headless.pli
@@ -917,7 +917,7 @@ Xt/
   specs/
     spec.schema.json utcore.json utgui.json utwidgets.json utmodelview.json pal.json ...
   tools/
-    utpligen.py  ut/  run_tests.py  build.py  requirements.txt
+    utpligen.py  utpli/  run_tests.py  build.py  requirements.txt
   ci/
     check.sh  check_spec.sh  matrix.md
   tests/
@@ -1039,13 +1039,13 @@ Signals (representative): `UPUSHBUTTON_SIG_CLICKED`, `UCHECKBOX_SIG_TOGGLED`,
 | Module | v1 scope | Dependency |
 |---|---|---|
 | `utnetwork` | `UTcpSocket` (connect/read/write/close), `UNetworkAccessManager` HTTP GET (no TLS) | PAL sockets (POSIX/WinSock) |
-| `utsql` | `USqlDatabase` (open/close), `USqlQuery` (exec/fetch) | sqlite3 C library |
+| `utsq` | `USqlDatabase` (open/close), `USqlQuery` (exec/fetch) | sqlite3 C library |
 | `utxml` | `UXmlDocument` (parse string, traverse elements) | expat C library |
-| `utopengl` | Stub only | — |
-| `utprint` | Stub only | — |
+| `utopengl` | OpenGL widget and context management | PAL GL |
+| `utprint` | Printer abstraction, page size, resolution, print | PAL printing |
 
-Optional modules are not part of the v1.0 release gate; they may ship as v1.x. If a dependency
-is unavailable, CI skips the module and records the skip.
+Optional modules are included in the v1.0 release; if a dependency is unavailable, CI skips
+the module and records the skip.
 
 ---
 
@@ -1214,7 +1214,7 @@ dependency declarations.
 | `utwidgets` | UWidget + controls, layouts, dialogs, menus | utcore, utgui |
 | `utmodelview` | item models + views | utcore, utwidgets |
 | `utnetwork` | UNetworkAccessManager, sockets | utcore |
-| `utsql` | USqlDatabase/drivers | utcore |
+| `utsq` | USqlDatabase/drivers | utcore |
 | `utxml` | UXmlDocument | utcore |
 | `utopengl` | OpenGL widget/context | utcore, utgui, utwidgets |
 | `utprint` | printing support | utcore, utgui |

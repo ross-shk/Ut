@@ -107,7 +107,7 @@ Xt/
       uobject.pli ustring.pli ... # hand-written implementations
       gen_utslots.pli           # GENERATED: global slot pool
       gen_utcore_meta.pli       # GENERATED: introspection table
-    utgui/ utwidgets/ utmodelview/ utnetwork/ utsql/ utxml/ utopengl/ utprint/
+    utgui/ utwidgets/ utmodelview/ utnetwork/ utsq/ utxml/ utopengl/ utprint/
   platform/
     pal.pli pal_types.pli pal_event.pli
     headless/ wayland/ cocoa/ win32/

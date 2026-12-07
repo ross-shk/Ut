@@ -14,17 +14,17 @@ python3 tools/build.py --examples
 
 ```pli
 hello: procedure options(MAIN);
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
 
   dcl APP pointer;
   dcl UAPPLICATION_NEW entry(pointer) returns(pointer) external;
   dcl UAPPLICATION_EXEC entry(pointer) returns(fixed bin(31)) external;
   dcl UAPPLICATION_DELETE entry(pointer) external;
 
-  APP = UAPPLICATION_NEW(null());
-  call UAPPLICATION_EXEC(APP);
-  call UAPPLICATION_DELETE(APP);
+  APP = uapplication_new(null());
+  call uapplication_exec(APP);
+  call uapplication_delete(APP);
 end hello;
 ```
 

@@ -6,9 +6,9 @@ Status: released. All PR-gate checks are green on the local host.
 
 - Spec lint, generated drift, docs drift: green.
 - Lowercase and forbidden-token gates: green.
-- Compile: 25/25 files.
-- Tests: 35/35 pass.
-- Examples: 7/7 pass.
+- Compile: all generated and hand-written `.pli` files pass `pli --fsyntax-only`.
+- Tests: 89 test files (see `tools/run_tests.py`).
+- Examples: 9 examples.
 - Stress suite: 4/4 pass in 2.58 s.
 - Packaging manifests: 10/10 valid.
 - Checksums: 102 files verified.
