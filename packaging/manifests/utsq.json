@@ -13,7 +13,8 @@
     "src/utsq/gen_utsq_meta.pli",
     "src/utsq/utsq.pli",
     "tests/t_fuzz_sql.pli",
-    "tests/t_utsq_basic.pli"
+    "tests/t_utsq_basic.pli",
+    "src/utsq/utsq_shim.c"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"

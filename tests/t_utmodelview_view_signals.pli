@@ -223,13 +223,13 @@ CB_DATA_CHANGED: procedure(R, S, A);
   dcl S pointer;
   dcl A pointer;
   dcl 1 ARGS based(A),
-      2 TOP fixed bin(31),
       2 BOTTOM fixed bin(31),
       2 LEFT fixed bin(31),
-      2 RIGHT fixed bin(31);
-  dcl SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
+      2 RIGHT fixed bin(31),
+      2 TOP fixed bin(31);
+  dcl SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
       fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
+  call SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
       ARGS.LEFT, ARGS.RIGHT);
 end CB_DATA_CHANGED;
 
@@ -241,8 +241,8 @@ CB_ROWS_INSERTED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
 end CB_ROWS_INSERTED;
 
 CB_ROWS_REMOVED: procedure(R, S, A);
@@ -253,16 +253,16 @@ CB_ROWS_REMOVED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
 end CB_ROWS_REMOVED;
 
 CB_MODEL_RESET: procedure(R, S, A);
   dcl R pointer;
   dcl S pointer;
   dcl A pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
-  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_RECORD_MODEL_RESET();
 end CB_MODEL_RESET;
 
 CB_COLUMNS_INSERTED: procedure(R, S, A);
@@ -273,8 +273,8 @@ CB_COLUMNS_INSERTED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_INSERTED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_COLUMNS_INSERTED(ARGS.FIRST, ARGS.LAST);
 end CB_COLUMNS_INSERTED;
 
 CB_COLUMNS_REMOVED: procedure(R, S, A);
@@ -285,8 +285,8 @@ CB_COLUMNS_REMOVED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_REMOVED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_COLUMNS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_COLUMNS_REMOVED(ARGS.FIRST, ARGS.LAST);
 end CB_COLUMNS_REMOVED;
 
 CB_HEADER_DATA_CHANGED: procedure(R, S, A);
@@ -294,11 +294,150 @@ CB_HEADER_DATA_CHANGED: procedure(R, S, A);
   dcl S pointer;
   dcl A pointer;
   dcl 1 ARGS based(A),
-      2 ORIENTATION fixed bin(31),
       2 FIRST fixed bin(31),
-      2 LAST fixed bin(31);
-  dcl SIGNAL_TEST_SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
+      2 LAST fixed bin(31),
+      2 ORIENTATION fixed bin(31);
+  dcl SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
       fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_HEADER_DATA_CHANGED(ARGS.ORIENTATION,
+  call SIGNAL_RECORD_HEADER_DATA_CHANGED(ARGS.ORIENTATION,
       ARGS.FIRST, ARGS.LAST);
 end CB_HEADER_DATA_CHANGED;
+
+SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_DATA_CHANGED,
+    SIGNAL_RECORD_ROWS_INSERTED, SIGNAL_RECORD_ROWS_REMOVED,
+    SIGNAL_RECORD_MODEL_RESET, SIGNAL_RECORD_COLUMNS_INSERTED,
+    SIGNAL_RECORD_COLUMNS_REMOVED, SIGNAL_RECORD_HEADER_DATA_CHANGED,
+    SIGNAL_DATA_CHANGED_COUNT, SIGNAL_ROWS_INSERTED_COUNT,
+    SIGNAL_ROWS_REMOVED_COUNT, SIGNAL_MODEL_RESET_COUNT,
+    SIGNAL_COLUMNS_INSERTED_COUNT, SIGNAL_COLUMNS_REMOVED_COUNT,
+    SIGNAL_HEADER_DATA_CHANGED_COUNT, SIGNAL_DATA_TOP, SIGNAL_DATA_BOTTOM,
+    SIGNAL_DATA_LEFT, SIGNAL_DATA_RIGHT, SIGNAL_ROWS_FIRST, SIGNAL_ROWS_LAST);
+  dcl DATA_CHANGED_COUNT fixed bin(31) static initial(0);
+  dcl ROWS_INSERTED_COUNT fixed bin(31) static initial(0);
+  dcl ROWS_REMOVED_COUNT fixed bin(31) static initial(0);
+  dcl MODEL_RESET_COUNT fixed bin(31) static initial(0);
+  dcl COLUMNS_INSERTED_COUNT fixed bin(31) static initial(0);
+  dcl COLUMNS_REMOVED_COUNT fixed bin(31) static initial(0);
+  dcl HEADER_DATA_CHANGED_COUNT fixed bin(31) static initial(0);
+  dcl DATA_TOP fixed bin(31) static initial(0);
+  dcl DATA_BOTTOM fixed bin(31) static initial(0);
+  dcl DATA_LEFT fixed bin(31) static initial(0);
+  dcl DATA_RIGHT fixed bin(31) static initial(0);
+  dcl ROWS_FIRST fixed bin(31) static initial(0);
+  dcl ROWS_LAST fixed bin(31) static initial(0);
+
+  SIGNAL_RESET: procedure();
+    DATA_CHANGED_COUNT = 0;
+    ROWS_INSERTED_COUNT = 0;
+    ROWS_REMOVED_COUNT = 0;
+    MODEL_RESET_COUNT = 0;
+    COLUMNS_INSERTED_COUNT = 0;
+    COLUMNS_REMOVED_COUNT = 0;
+    HEADER_DATA_CHANGED_COUNT = 0;
+    DATA_TOP = 0; DATA_BOTTOM = 0; DATA_LEFT = 0; DATA_RIGHT = 0;
+    ROWS_FIRST = 0; ROWS_LAST = 0;
+  end SIGNAL_RESET;
+
+  SIGNAL_RECORD_DATA_CHANGED: procedure(T, B, L, R);
+    dcl T fixed bin(31);
+    dcl B fixed bin(31);
+    dcl L fixed bin(31);
+    dcl R fixed bin(31);
+    DATA_CHANGED_COUNT = DATA_CHANGED_COUNT + 1;
+    DATA_TOP = T;
+    DATA_BOTTOM = B;
+    DATA_LEFT = L;
+    DATA_RIGHT = R;
+  end SIGNAL_RECORD_DATA_CHANGED;
+
+  SIGNAL_RECORD_ROWS_INSERTED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    ROWS_INSERTED_COUNT = ROWS_INSERTED_COUNT + 1;
+    ROWS_FIRST = F;
+    ROWS_LAST = L;
+  end SIGNAL_RECORD_ROWS_INSERTED;
+
+  SIGNAL_RECORD_ROWS_REMOVED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    ROWS_REMOVED_COUNT = ROWS_REMOVED_COUNT + 1;
+    ROWS_FIRST = F;
+    ROWS_LAST = L;
+  end SIGNAL_RECORD_ROWS_REMOVED;
+
+  SIGNAL_RECORD_MODEL_RESET: procedure();
+    MODEL_RESET_COUNT = MODEL_RESET_COUNT + 1;
+  end SIGNAL_RECORD_MODEL_RESET;
+
+  SIGNAL_RECORD_COLUMNS_INSERTED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    COLUMNS_INSERTED_COUNT = COLUMNS_INSERTED_COUNT + 1;
+  end SIGNAL_RECORD_COLUMNS_INSERTED;
+
+  SIGNAL_RECORD_COLUMNS_REMOVED: procedure(F, L);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    COLUMNS_REMOVED_COUNT = COLUMNS_REMOVED_COUNT + 1;
+  end SIGNAL_RECORD_COLUMNS_REMOVED;
+
+  SIGNAL_RECORD_HEADER_DATA_CHANGED: procedure(O, F, L);
+    dcl O fixed bin(31);
+    dcl F fixed bin(31);
+    dcl L fixed bin(31);
+    HEADER_DATA_CHANGED_COUNT = HEADER_DATA_CHANGED_COUNT + 1;
+  end SIGNAL_RECORD_HEADER_DATA_CHANGED;
+
+  SIGNAL_DATA_CHANGED_COUNT: procedure() returns(fixed bin(31));
+    return(DATA_CHANGED_COUNT);
+  end SIGNAL_DATA_CHANGED_COUNT;
+
+  SIGNAL_ROWS_INSERTED_COUNT: procedure() returns(fixed bin(31));
+    return(ROWS_INSERTED_COUNT);
+  end SIGNAL_ROWS_INSERTED_COUNT;
+
+  SIGNAL_ROWS_REMOVED_COUNT: procedure() returns(fixed bin(31));
+    return(ROWS_REMOVED_COUNT);
+  end SIGNAL_ROWS_REMOVED_COUNT;
+
+  SIGNAL_MODEL_RESET_COUNT: procedure() returns(fixed bin(31));
+    return(MODEL_RESET_COUNT);
+  end SIGNAL_MODEL_RESET_COUNT;
+
+  SIGNAL_COLUMNS_INSERTED_COUNT: procedure() returns(fixed bin(31));
+    return(COLUMNS_INSERTED_COUNT);
+  end SIGNAL_COLUMNS_INSERTED_COUNT;
+
+  SIGNAL_COLUMNS_REMOVED_COUNT: procedure() returns(fixed bin(31));
+    return(COLUMNS_REMOVED_COUNT);
+  end SIGNAL_COLUMNS_REMOVED_COUNT;
+
+  SIGNAL_HEADER_DATA_CHANGED_COUNT: procedure() returns(fixed bin(31));
+    return(HEADER_DATA_CHANGED_COUNT);
+  end SIGNAL_HEADER_DATA_CHANGED_COUNT;
+
+  SIGNAL_DATA_TOP: procedure() returns(fixed bin(31));
+    return(DATA_TOP);
+  end SIGNAL_DATA_TOP;
+
+  SIGNAL_DATA_BOTTOM: procedure() returns(fixed bin(31));
+    return(DATA_BOTTOM);
+  end SIGNAL_DATA_BOTTOM;
+
+  SIGNAL_DATA_LEFT: procedure() returns(fixed bin(31));
+    return(DATA_LEFT);
+  end SIGNAL_DATA_LEFT;
+
+  SIGNAL_DATA_RIGHT: procedure() returns(fixed bin(31));
+    return(DATA_RIGHT);
+  end SIGNAL_DATA_RIGHT;
+
+  SIGNAL_ROWS_FIRST: procedure() returns(fixed bin(31));
+    return(ROWS_FIRST);
+  end SIGNAL_ROWS_FIRST;
+
+  SIGNAL_ROWS_LAST: procedure() returns(fixed bin(31));
+    return(ROWS_LAST);
+  end SIGNAL_ROWS_LAST;
+end SIGNAL_TEST;

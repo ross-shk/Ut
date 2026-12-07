@@ -12,7 +12,8 @@
     "src/utnetwork/gen_utnetwork_meta.pli",
     "src/utnetwork/utnetwork.pli",
     "docs/api/utnetwork.md",
-    "tests/t_utnetwork_basic.pli"
+    "tests/t_utnetwork_basic.pli",
+    "src/utnetwork/utnetwork_shim.c"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"

@@ -53,6 +53,8 @@ T_UTMODELVIEW_SORT_FILTER_PROXY_SORT: procedure options(MAIN);
   DT = USORTFILTERPROXYMODEL_DATA(PM, 3, 0);
   if DT ^= 'banana' then do; put skip list('FAIL sort no-sort 3'); stop; end;
 
+  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, PM, CB_MR);
+
   /* Set sort column 0 ascending */
   if USORTFILTERPROXYMODEL_SET_SORT(PM, 0, USORT_ASCENDING) ^= 1 then do;
     put skip list('FAIL pm set sort'); stop; end;
@@ -241,8 +243,8 @@ CB_MODEL_RESET: procedure(R, S, A);
   dcl R pointer;
   dcl S pointer;
   dcl A pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
-  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_RECORD_MODEL_RESET();
 end CB_MODEL_RESET;
 
 SIGNAL_TEST: package exports(SIGNAL_RESET,

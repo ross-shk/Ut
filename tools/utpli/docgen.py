@@ -19,17 +19,34 @@ def _badges(values) -> str:
     return " ".join(f"`{v}`" for v in values)
 
 
-def _link_type(ref: str) -> str:
+def _link_type(ref: str, model=None, module: str = "") -> str:
     name = ref.rstrip("*")
+    enum = False
     if name.startswith("enum:"):
         name = name[5:]
+        enum = True
     if ref.startswith("callback:") or ref in {"void", "int32", "int64", "bool", "float64",
                                              "pointer", "string"}:
         return f"`{ref}`"
+    if model is not None:
+        owner, typedef = model.find_type(name, module)
+        if owner is not None and owner != module:
+            return f"[`{ref}`]({owner}.md#{name.lower()})"
     return f"[`{ref}`](#{name.lower()})"
 
 
-def _link_error(code: str) -> str:
+def _link_error(code: str, model=None, module: str = "") -> str:
+    if model is not None:
+        defining = None
+        for candidate in model.search_order(module):
+            for constant in model.constants(candidate):
+                if constant.get("name") == code:
+                    defining = candidate
+                    break
+            if defining:
+                break
+        if defining is not None and defining != module:
+            return f"[`{code}`]({defining}.md#{code.lower()})"
     return f"[`{code}`](#{code.lower()})"
 
 
@@ -42,7 +59,7 @@ def _params_table(items, model, module) -> list[str]:
         null = "yes" if param.get("nullable") else "no"
         ownership = param.get("ownership", "—")
         lines.append(
-            f"| `{param['name']}` | {_link_type(param['type'])} | {null} | "
+            f"| `{param['name']}` | {_link_type(param['type'], model, module)} | {null} | "
             f"{ownership} | {param.get('description', '—')} |"
         )
     return lines
@@ -69,7 +86,7 @@ def module_page(model: Model, module: str, gen_sha: str) -> str:
         if kind == "value":
             lines += ["", "| Field | Type | Description |", "|---|---|---|"]
             for field in sorted(typedef.get("fields", []), key=lambda f: f["name"]):
-                lines.append(f"| `{field['name']}` | {_link_type(field['type'])} | "
+                lines.append(f"| `{field['name']}` | {_link_type(field['type'], model, module)} | "
                              f"{field.get('description', '—')} |")
         if kind == "enum":
             lines += ["", "| Value | Number | Description |", "|---|---:|---|"]
@@ -90,7 +107,7 @@ def module_page(model: Model, module: str, gen_sha: str) -> str:
         if proc.get("params"):
             lines += _params_table(proc["params"], model, module) + [""]
         returns = proc.get("returns", {})
-        ret_text = f"**Returns.** {_link_type(returns.get('type', 'void'))}"
+        ret_text = f"**Returns.** {_link_type(returns.get('type', 'void'), model, module)}"
         if returns.get("nullable"):
             ret_text += "; nullable (`NULL()` on failure)"
         if returns.get("ownership"):
@@ -99,7 +116,7 @@ def module_page(model: Model, module: str, gen_sha: str) -> str:
             ret_text += f". {returns['description']}"
         lines += [ret_text, ""]
         if proc.get("errors"):
-            lines += ["**Errors.** " + ", ".join(_link_error(e["code"]) for e in proc["errors"]), ""]
+            lines += ["**Errors.** " + ", ".join(_link_error(e["code"], model, module) for e in proc["errors"]), ""]
         lines += [f"**Thread.** {proc.get('thread')}  ",
                   f"**Platforms.** {_badges(proc.get('platforms', []))}  ",
                   f"**Since.** {proc.get('since')}  ",
@@ -130,7 +147,7 @@ def module_page(model: Model, module: str, gen_sha: str) -> str:
     lines += ["## Properties", ""]
     for prop in sorted(model.properties(module), key=lambda p: (p["owner"], p["name"])):
         lines += [f"### {prop['owner']}.{prop['name']}", "",
-                  f"**Type.** {_link_type(prop['type'])}  ",
+                  f"**Type.** {_link_type(prop['type'], model, module)}  ",
                   f"**Getter.** `{prop['getter']}`  ",
                   f"**Setter.** {('`' + prop['setter'] + '`') if prop.get('setter') else 'none'}  ",
                   f"**Notify.** {('`' + prop['notify'] + '`') if prop.get('notify') else 'none'}  ",

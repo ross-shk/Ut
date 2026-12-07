@@ -31,7 +31,11 @@
     "tests/t_utcore_uobject_new.pli",
     "tests/t_utcore_uobject_register.pli",
     "tests/t_utcore_uobject_unregister.pli",
-    "tests/t_utcore_ustring_from_utf8.pli"
+    "tests/t_utcore_ustring_from_utf8.pli",
+    "src/utcore/ulist.pli",
+    "src/utcore/umap.pli",
+    "src/utcore/utimer.pli",
+    "src/utcore/uvector.pli"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"

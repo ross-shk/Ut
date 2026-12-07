@@ -1,0 +1,8 @@
+/* Blocked repro: MAXLENGTH is not a function procedure in pli v0.9-28. */
+MAXLEN_PROBE: procedure options(MAIN);
+  dcl S char(10) varying;
+  dcl N fixed bin(31);
+  S = 'abc';
+  N = MAXLENGTH(S);
+  put skip list(N);
+end MAXLEN_PROBE;

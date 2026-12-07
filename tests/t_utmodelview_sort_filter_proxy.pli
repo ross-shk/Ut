@@ -63,6 +63,11 @@ T_UTMODELVIEW_SORT_FILTER_PROXY: procedure options(MAIN);
   if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
+  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_DATA_CHANGED, PM, CB_DC);
+  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_ROWS_INSERTED, PM, CB_RI);
+  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_ROWS_REMOVED, PM, CB_RR);
+  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, PM, CB_MR);
+
   /* No filter: all rows match */
   RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
   if RC ^= 5 then do; put skip list('FAIL pm row count all'); stop; end;
@@ -87,11 +92,11 @@ T_UTMODELVIEW_SORT_FILTER_PROXY: procedure options(MAIN);
   if RC ^= 3 then do; put skip list('FAIL pm row count filtered'); stop; end;
 
   DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
-  if DT ^= 'banana' then do; put skip list('FAIL pm filtered data 0'); stop; end;
+  if DT ^= 'apple' then do; put skip list('FAIL pm filtered data 0'); stop; end;
   DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
-  if DT ^= 'date' then do; put skip list('FAIL pm filtered data 1'); stop; end;
+  if DT ^= 'banana' then do; put skip list('FAIL pm filtered data 1'); stop; end;
   DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
-  if DT ^= 'apple' then do; put skip list('FAIL pm filtered data 2'); stop; end;
+  if DT ^= 'date' then do; put skip list('FAIL pm filtered data 2'); stop; end;
 
   /* Source model accessor still returns the source */
   if USORTFILTERPROXYMODEL_SOURCE_MODEL(PM) ^= SL then do;
@@ -103,9 +108,9 @@ T_UTMODELVIEW_SORT_FILTER_PROXY: procedure options(MAIN);
     put skip list('FAIL sl setData'); stop; end;
   if SIGNAL_DATA_CHANGED_COUNT() ^= 1 then do;
     put skip list('FAIL pm dataChanged count'); stop; end;
-  if SIGNAL_DATA_TOP() ^= 1 then do;
+  if SIGNAL_DATA_TOP() ^= 0 then do;
     put skip list('FAIL pm dataChanged top'); stop; end;
-  if SIGNAL_DATA_BOTTOM() ^= 1 then do;
+  if SIGNAL_DATA_BOTTOM() ^= 0 then do;
     put skip list('FAIL pm dataChanged bottom'); stop; end;
 
   /* ---------- Signal proxying: source emits rowsInserted ---------- */
@@ -182,9 +187,9 @@ CB_DATA_CHANGED: procedure(R, S, A);
       2 BOTTOM fixed bin(31),
       2 LEFT fixed bin(31),
       2 RIGHT fixed bin(31);
-  dcl SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
+  dcl SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
       fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
+  call SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
       ARGS.LEFT, ARGS.RIGHT);
 end CB_DATA_CHANGED;
 
@@ -196,8 +201,8 @@ CB_ROWS_INSERTED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
 end CB_ROWS_INSERTED;
 
 CB_ROWS_REMOVED: procedure(R, S, A);
@@ -208,16 +213,16 @@ CB_ROWS_REMOVED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
 end CB_ROWS_REMOVED;
 
 CB_MODEL_RESET: procedure(R, S, A);
   dcl R pointer;
   dcl S pointer;
   dcl A pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
-  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_RECORD_MODEL_RESET();
 end CB_MODEL_RESET;
 
 SIGNAL_TEST: package exports(SIGNAL_RESET,

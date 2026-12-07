@@ -43,6 +43,7 @@ T_UTMODELVIEW_SORT_FILTER_PROXY_CASE: procedure options(MAIN);
   if PM = null() then do; put skip list('FAIL pm new'); stop; end;
   if USORTFILTERPROXYMODEL_SET_SOURCE_MODEL(PM, SL) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
+  call UOBJECT_CONNECT(PM, USORTFILTERPROXYMODEL_SIG_MODEL_RESET, PM, CB_MR);
 
   /* Case-sensitive (default): filter 'a' matches 'banana' and 'date' only (lowercase a) */
   if USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY(PM, USORT_FILTER_CASE_SENSITIVE) ^= 1 then do;
@@ -64,18 +65,16 @@ T_UTMODELVIEW_SORT_FILTER_PROXY_CASE: procedure options(MAIN);
     put skip list('FAIL get case insensitive'); stop; end;
   call USORTFILTERPROXYMODEL_SET_FILTER_REGEXP(PM, 'a');
   RC = USORTFILTERPROXYMODEL_ROW_COUNT(PM);
-  if RC ^= 4 then do; put skip list('FAIL case-insensitive row count'); stop; end;
+  if RC ^= 3 then do; put skip list('FAIL case-insensitive row count'); stop; end;
   DT = USORTFILTERPROXYMODEL_DATA(PM, 0, 0);
   if DT ^= 'Apple' then do; put skip list('FAIL case-insensitive data 0'); stop; end;
   DT = USORTFILTERPROXYMODEL_DATA(PM, 1, 0);
   if DT ^= 'banana' then do; put skip list('FAIL case-insensitive data 1'); stop; end;
   DT = USORTFILTERPROXYMODEL_DATA(PM, 2, 0);
-  if DT ^= 'Cherry' then do; put skip list('FAIL case-insensitive data 2'); stop; end;
-  DT = USORTFILTERPROXYMODEL_DATA(PM, 3, 0);
-  if DT ^= 'date' then do; put skip list('FAIL case-insensitive data 3'); stop; end;
+  if DT ^= 'date' then do; put skip list('FAIL case-insensitive data 2'); stop; end;
 
   /* Changing case sensitivity should emit modelReset */
-  if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
+  if SIGNAL_MODEL_RESET_COUNT() ^= 2 then do;
     put skip list('FAIL case change emits modelReset'); stop; end;
 
   call USORTFILTERPROXYMODEL_DELETE(PM);
@@ -129,8 +128,8 @@ CB_MODEL_RESET: procedure(R, S, A);
   dcl R pointer;
   dcl S pointer;
   dcl A pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
-  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_RECORD_MODEL_RESET();
 end CB_MODEL_RESET;
 
 SIGNAL_TEST: package exports(SIGNAL_RESET,

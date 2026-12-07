@@ -13,7 +13,8 @@
     "src/utprint/gen_utprint_meta.pli",
     "src/utprint/utprint.pli",
     "docs/api/utprint.md",
-    "tests/t_utprint_basic.pli"
+    "tests/t_utprint_basic.pli",
+    "src/utprint/utprint_shim.c"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"

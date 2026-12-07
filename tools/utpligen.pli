@@ -1397,6 +1397,7 @@ UTPLIGEN: procedure options(MAIN);
          LINE = '      when(' || fixed_to_char(I2) || ') call USLOT_' || zero3(I2) || '(RECEIVER, SENDER, ARGS);';
          call emit_line(LINE);
       end;
+      call emit_line('    otherwise return;');
       call emit_line('    end;');
       call emit_line('  end USLOT_INVOKE;');
       call emit_line('');

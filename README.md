@@ -160,7 +160,7 @@ sql_demo: procedure options(main);
   qry = usqlquery_new(db);
   if qry = null() then do; put skip list('fail query'); stop; end;
 
-  if usqlquery_exec(qry, 'select name from users') ^= 0 then do;
+  if usqlquery_exec(qry, 'select name from users') ^= 1 then do;
     put skip list('fail exec');
   end;
 

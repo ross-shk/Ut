@@ -190,9 +190,9 @@
                 {
                     "name": "object",
                     "type": "UObject*",
-                    "nullable": false,
+                    "nullable": true,
                     "ownership": "transferred",
-                    "description": "Object to delete."
+                    "description": "Object to delete; NULL() is a no-op."
                 }
             ],
             "returns": {
@@ -209,7 +209,8 @@
             "stability": "stable",
             "semantics": "Deletes children first, frees every connection and its slot, emits the destroyed signal, detaches the object from its parent, unregisters it, frees property entries, and frees the block. NULL() is a no-op in the v1 scaffold. After this call every borrowed pointer into the object is invalid.",
             "tests": [
-                "t_utcore_basic"
+                "t_utcore_basic",
+                "t_utcore_receiver_lifetime"
             ]
         },
         {
@@ -1399,10 +1400,10 @@
             "since": "0.2.0",
             "stability": "stable",
             "semantics": "Returns whether a capability is supported.",
-    "tests": [
-        "t_utcore_abi"
-    ]
-},
+            "tests": [
+                "t_utcore_abi"
+            ]
+        },
         {
             "name": "UOBJECT_PROPERTY_GET",
             "summary": "Get an object property value.",

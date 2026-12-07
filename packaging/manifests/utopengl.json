@@ -14,7 +14,8 @@
     "src/utopengl/gen_utopengl_meta.pli",
     "src/utopengl/utopengl.pli",
     "docs/api/utopengl.md",
-    "tests/t_utopengl_basic.pli"
+    "tests/t_utopengl_basic.pli",
+    "src/utopengl/utopengl_shim.c"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"

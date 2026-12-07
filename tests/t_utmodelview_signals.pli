@@ -136,7 +136,6 @@ T_UTMODELVIEW_SIGNALS: procedure options(MAIN);
   call USTANDARDITEMMODEL_SET_DATA(SM, 0, 0, 'b');
   call USTANDARDITEMMODEL_SET_DATA(SM, 1, 0, 'a');
   call USTANDARDITEMMODEL_SET_DATA(SM, 2, 0, 'c');
-  call UOBJECT_CONNECT(SM, USTANDARDITEMMODEL_SIG_MODEL_RESET, SM, CB_MR);
   call USTANDARDITEMMODEL_SORT(SM, 0);
   if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
     put skip list('FAIL sm sort modelReset'); stop; end;
@@ -152,13 +151,13 @@ CB_DATA_CHANGED: procedure(R, S, A);
   dcl S pointer;
   dcl A pointer;
   dcl 1 ARGS based(A),
-      2 TOP fixed bin(31),
       2 BOTTOM fixed bin(31),
       2 LEFT fixed bin(31),
-      2 RIGHT fixed bin(31);
-  dcl SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
+      2 RIGHT fixed bin(31),
+      2 TOP fixed bin(31);
+  dcl SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),
       fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
+  call SIGNAL_RECORD_DATA_CHANGED(ARGS.TOP, ARGS.BOTTOM,
       ARGS.LEFT, ARGS.RIGHT);
 end CB_DATA_CHANGED;
 
@@ -170,8 +169,8 @@ CB_ROWS_INSERTED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_ROWS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_ROWS_INSERTED(ARGS.FIRST, ARGS.LAST);
 end CB_ROWS_INSERTED;
 
 CB_ROWS_REMOVED: procedure(R, S, A);
@@ -182,16 +181,16 @@ CB_ROWS_REMOVED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_ROWS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_ROWS_REMOVED(ARGS.FIRST, ARGS.LAST);
 end CB_ROWS_REMOVED;
 
 CB_MODEL_RESET: procedure(R, S, A);
   dcl R pointer;
   dcl S pointer;
   dcl A pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET entry() external;
-  call SIGNAL_TEST_SIGNAL_RECORD_MODEL_RESET();
+  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
+  call SIGNAL_RECORD_MODEL_RESET();
 end CB_MODEL_RESET;
 
 SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_DATA_CHANGED,

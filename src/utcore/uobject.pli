@@ -203,14 +203,6 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
       end;
     end;
 
-    CP = UOBJ.FIRST_CONN;
-    do while (CP ^= null());
-      NEXT_CP = UCONN.NEXT;
-      call USLOT_FREE(UCONN.SLOT_INDEX);
-      free UCONN;
-      CP = NEXT_CP;
-    end;
-
     CH = UOBJ.FIRST_CHILD;
     do while (CH ^= null());
       NEXT_CH = UC.CHILD_NEXT2;
@@ -222,6 +214,8 @@ UOBJECT: package exports(UOBJECT_NEW, UOBJECT_DELETE, UOBJECT_TAG, UMEM_STATS,
     UA.OBJECT = H;
     call UOBJECT_EMIT(H, 1, AP);
     free UA;
+
+    call UOBJECT_DISCONNECT_ALL(H);
 
     PP = UOBJ.PARENT2;
     if PP ^= null() then do;

@@ -283,6 +283,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if MODEL = null() then return('');
     if ROW < 0 | ROW >= SL.COUNT then return('');
     DP = SL.ITEMS;
+    if UOBJECT_TAG(MODEL) ^= UOBJ_TAG_STRINGLISTMODEL then return('');
     return(A(ROW + 1));
   end USTRINGLISTMODEL_DATA;
 
@@ -343,7 +344,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if ROW < 0 | ROW >= SL.COUNT then return(0);
     DP = SL.ITEMS;
     do I = ROW + 1 to SL.COUNT - 1;
-      A(I + 1) = A(I + 2);
+      A(I) = A(I + 1);
     end;
     SL.COUNT = SL.COUNT - 1;
     allocate ARGS set(AP);
@@ -464,6 +465,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if SM.ITEMS = null() then return('');
     IDX = ROW * SM.COLS + COLUMN + 1;
     DP = SM.ITEMS;
+    if UOBJECT_TAG(MODEL) ^= UOBJ_TAG_STANDARDITEMMODEL then return('');
     return(A(IDX));
   end USTANDARDITEMMODEL_DATA;
 
@@ -973,14 +975,17 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     if VP = null() then return;
     RC = UTABLEVIEW_ROW_COUNT(VIEW);
     CC = UTABLEVIEW_COLUMN_COUNT(VIEW);
-    if ROW < 0 | ROW >= RC then
+    if ROW < 0 | ROW >= RC then do;
       CR = -1;
-    else
-      CR = ROW;
-    if COLUMN < 0 | COLUMN >= CC then
       CX = -1;
-    else
-      CX = COLUMN;
+    end;
+    else do;
+      CR = ROW;
+      if COLUMN < 0 | COLUMN >= CC then
+        CX = -1;
+      else
+        CX = COLUMN;
+    end;
     if VR.SELECTION = null() then
       VR.SELECTION = UITEMSELECTIONMODEL_NEW(VR.MODEL);
     call UITEMSELECTIONMODEL_SET_CURRENT(VR.SELECTION, CR, CX);
@@ -3493,6 +3498,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   PM_FREE_MAP: procedure(M);
     dcl M pointer;
     dcl 1 P based(M),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
         2 MAP pointer;
     dcl MP pointer;
     dcl 1 MA(*) fixed bin(31) based(MP);
@@ -3518,7 +3530,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     else do;
       FILTER_U = TRANSLATE(FILTER_STR, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
       TEXT_U = TRANSLATE(TEXT, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
-      HAY = INDEX(TEXT_U, FILTER_U);
+      HAY = INDEX(SUBSTR(TEXT_U, 1, LENGTH(TEXT)), SUBSTR(FILTER_U, 1, LENGTH(FILTER_STR)));
     end;
     if HAY > 0 then return(1);
     return(0);
@@ -3529,6 +3541,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 P based(M),
         2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3605,6 +3620,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 P based(H),
         2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3615,6 +3633,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     allocate P set(H);
     P.TAG = UOBJ_TAG_SORTFILTERPROXYMODEL;
     P.SOURCE = null();
+    P.FIRST_CHILD = null();
+    P.CHILD_NEXT = null();
+    P.FIRST_CONN = null();
     P.FILTER = '';
     P.CASE_SENS = USORT_FILTER_CASE_SENSITIVE;
     P.MAP = null();
@@ -3630,6 +3651,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3648,6 +3672,9 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl 1 P based(MODEL),
         2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
         2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31),
         2 MAP pointer,
@@ -3682,6 +3709,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_SOURCE_MODEL: procedure(MODEL) returns(pointer);
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
         2 SOURCE pointer;
     if MODEL = null() then return(null());
     return(P.SOURCE);
@@ -3690,6 +3718,14 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     if MODEL = null() then return(0);
     return(P.MAP_COUNT);
@@ -3698,6 +3734,7 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_COLUMN_COUNT: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
         2 SOURCE pointer;
     dcl SRC pointer;
     dcl 1 AM based(SRC), 2 STAG fixed bin(31);
@@ -3716,7 +3753,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl ROW fixed bin(31);
     dcl COLUMN fixed bin(31);
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     dcl SRC pointer;
@@ -3741,6 +3784,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl MODEL pointer;
     dcl PATTERN char(*) varying;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
         2 FILTER char(256) varying;
     if MODEL = null() then return;
     P.FILTER = PATTERN;
@@ -3750,6 +3798,11 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_FILTER_REGEXP: procedure(MODEL) returns(char(*) varying);
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
         2 FILTER char(256) varying;
     if MODEL = null() then return('');
     return(P.FILTER);
@@ -3783,9 +3836,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   PM_SORT_MAP: procedure(M);
     dcl M pointer;
     dcl 1 P based(M),
+        2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
         2 SORT_ORDER fixed bin(31);
     dcl SRC pointer;
@@ -3839,7 +3899,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl COLUMN fixed bin(31);
     dcl ORDER fixed bin(31);
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
         2 SORT_ORDER fixed bin(31);
     dcl SRC pointer;
@@ -3878,6 +3947,16 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_SORT_COLUMN: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31);
     if MODEL = null() then return(-1);
     return(P.SORT_COLUMN);
@@ -3886,6 +3965,17 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_SORT_ORDER: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
+        2 MAP pointer,
+        2 MAP_COUNT fixed bin(31),
+        2 MAP_CAP fixed bin(31),
+        2 SORT_COLUMN fixed bin(31),
         2 SORT_ORDER fixed bin(31);
     if MODEL = null() then return(USORT_ASCENDING);
     return(P.SORT_ORDER);
@@ -3895,6 +3985,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl MODEL pointer;
     dcl CASE_SENS fixed bin(31);
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31);
     dcl AP pointer;
     dcl 1 ARGS based(AP);
@@ -3910,6 +4006,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
   USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY: procedure(MODEL) returns(fixed bin(31));
     dcl MODEL pointer;
     dcl 1 P based(MODEL),
+        2 TAG fixed bin(31),
+        2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
         2 CASE_SENS fixed bin(31);
     if MODEL = null() then return(USORT_FILTER_CASE_SENSITIVE);
     return(P.CASE_SENS);
@@ -3922,7 +4024,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 P based(R),
+        2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     dcl 1 MARGS based(A),
@@ -3980,7 +4088,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 P based(R),
+        2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     dcl 1 MARGS based(A),
@@ -4025,7 +4139,13 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     dcl S pointer;
     dcl A pointer;
     dcl 1 P based(R),
+        2 TAG fixed bin(31),
         2 SOURCE pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 FILTER char(256) varying,
+        2 CASE_SENS fixed bin(31),
         2 MAP pointer,
         2 MAP_COUNT fixed bin(31);
     dcl 1 MARGS based(A),

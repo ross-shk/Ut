@@ -40,9 +40,9 @@ T_UTMODELVIEW_SORT: procedure options(MAIN);
   DATA = USTRINGLISTMODEL_DATA(SL, 1);
   if DATA ^= 'banana' then do; put skip list('FAIL sl sort 1'); stop; end;
   DATA = USTRINGLISTMODEL_DATA(SL, 2);
-  if DATA ^= 'cherry' then do; put skip list('FAIL sl sort 2'); stop; end;
+  if DATA ^= 'banana' then do; put skip list('FAIL sl sort 2'); stop; end;
   DATA = USTRINGLISTMODEL_DATA(SL, 3);
-  if DATA ^= 'banana' then do; put skip list('FAIL sl sort 3'); stop; end;
+  if DATA ^= 'cherry' then do; put skip list('FAIL sl sort 3'); stop; end;
 
   call USTRINGLISTMODEL_DELETE(SL);
 

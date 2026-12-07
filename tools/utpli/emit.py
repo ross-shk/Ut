@@ -329,6 +329,7 @@ def slots_pli(model: Model, gen_sha: str, slots: int) -> bytes:
     lines.append("  SELECT(N);")
     for index in range(1, slots + 1):
         lines.append(f"    WHEN({index}) CALL USLOT_{index:03d}(RECEIVER, SENDER, ARGS);")
+    lines.append("    OTHERWISE RETURN;")
     lines.append("  END;")
     lines.append("END USLOT_INVOKE;")
     lines.append("")

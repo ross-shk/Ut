@@ -27,3 +27,14 @@ are design constraints, not unresolved implementation blockers for the infrastru
 An agent that hits a new limitation writes a minimal repro, links the issue here,
 adds a `BLOCKED` test, and gates the affected phase. It does not change the public
 API or add a permanent workaround to product code.
+
+### MAXLENGTH is not a function procedure
+
+- Issue: (not yet filed)
+- Compiler: `pli v0.9-28-g349e16b` on `arm64-apple-darwin27.2.0`
+- Repro: `tests/blocked/max_length.pli`
+- Command: `pli --fsyntax-only tests/blocked/max_length.pli`
+- Expected: MAXLENGTH returns the declared maximum length of a varying string.
+- Actual: `'MAXLENGTH' is not a function procedure`
+- Affected: checked-buffer UString APIs (Phase 5.3 blocked part).
+- Unblock test: `tests/blocked/max_length.pli` (BLOCKED; not in normal test arrays).

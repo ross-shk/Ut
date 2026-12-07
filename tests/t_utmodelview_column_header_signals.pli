@@ -83,8 +83,8 @@ CB_COLUMNS_INSERTED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_INSERTED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_COLUMNS_INSERTED(ARGS.FIRST, ARGS.LAST);
 end CB_COLUMNS_INSERTED;
 
 CB_COLUMNS_REMOVED: procedure(R, S, A);
@@ -95,8 +95,8 @@ CB_COLUMNS_REMOVED: procedure(R, S, A);
       2 FIRST fixed bin(31),
       2 LAST fixed bin(31),
       2 PARENT pointer;
-  dcl SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_COLUMNS_REMOVED(ARGS.FIRST, ARGS.LAST);
+  dcl SIGNAL_RECORD_COLUMNS_REMOVED entry(fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_COLUMNS_REMOVED(ARGS.FIRST, ARGS.LAST);
 end CB_COLUMNS_REMOVED;
 
 CB_HEADER_DATA_CHANGED: procedure(R, S, A);
@@ -104,11 +104,11 @@ CB_HEADER_DATA_CHANGED: procedure(R, S, A);
   dcl S pointer;
   dcl A pointer;
   dcl 1 ARGS based(A),
-      2 ORIENTATION fixed bin(31),
       2 FIRST fixed bin(31),
-      2 LAST fixed bin(31);
-  dcl SIGNAL_TEST_SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_TEST_SIGNAL_RECORD_HEADER_DATA_CHANGED(ARGS.ORIENTATION, ARGS.FIRST, ARGS.LAST);
+      2 LAST fixed bin(31),
+      2 ORIENTATION fixed bin(31);
+  dcl SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  call SIGNAL_RECORD_HEADER_DATA_CHANGED(ARGS.ORIENTATION, ARGS.FIRST, ARGS.LAST);
 end CB_HEADER_DATA_CHANGED;
 
 SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_COLUMNS_INSERTED,
