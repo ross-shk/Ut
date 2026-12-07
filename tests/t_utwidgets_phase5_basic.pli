@@ -1,9 +1,9 @@
 /* t_utwidgets_phase5_basic.pli — phase 5 smoke test. */
 T_UTWIDGETS_PHASE5_BASIC: procedure options(MAIN);
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utwidgets_ids.inc';
+  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
 
   dcl MW pointer;
   dcl A pointer;

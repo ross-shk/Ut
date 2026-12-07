@@ -59,12 +59,12 @@ UTMODELVIEW: package exports(UABSTRACTITEMMODEL_DELETE,
     USORTFILTERPROXYMODEL_SET_FILTER_CASE_SENSITIVITY,
     USORTFILTERPROXYMODEL_FILTER_CASE_SENSITIVITY);
 
-  %XINCLUDE 'gen_utmodelview_ids.inc';
-  %XINCLUDE 'gen_utmodelview_types.inc';
+  %xinclude 'gen_utmodelview_ids.inc';
+  %xinclude 'gen_utmodelview_types.inc';
 
-  %XINCLUDE 'gen_utcore_api.inc';
-  %XINCLUDE 'gen_utgui_api.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
+  %xinclude 'gen_utcore_api.inc';
+  %xinclude 'gen_utgui_api.inc';
+  %xinclude 'gen_utwidgets_api.inc';
 
   dcl VIEW_REG_HEAD pointer static;
 

@@ -1,9 +1,9 @@
 /* t_utwidgets_scrollarea.pli — utwidgets scroll area test. */
 T_UTWIDGETS_SCROLLAREA: procedure options(MAIN);
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utwidgets_ids.inc';
+  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
   dcl W pointer;
   dcl SA pointer;
   dcl C pointer;

@@ -4,7 +4,7 @@ UTNETWORK: package exports(UTCPSOCKET_NEW, UTCPSOCKET_CONNECT, UTCPSOCKET_WRITE,
     UNETWORKACCESSMANAGER_NEW, UNETWORKACCESSMANAGER_GET,
     UNETWORKACCESSMANAGER_DELETE);
 
-   %XINCLUDE 'gen_utnetwork_ids.inc';
+   %xinclude 'gen_utnetwork_ids.inc';
 
    dcl utnet_connect entry(char(*) varying, fixed bin(31)) returns(fixed bin(31))
        options(linkage(system)) external('utnet_connect');

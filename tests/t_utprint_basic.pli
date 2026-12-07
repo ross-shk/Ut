@@ -1,7 +1,7 @@
  /* t_utprint_basic.pli — printing smoke test. */
  T_UTPRINT_BASIC: procedure options(MAIN);
-   %XINCLUDE 'gen_utprint_ids.inc';
-   %XINCLUDE 'gen_utprint_api.inc';
+   %xinclude 'gen_utprint_ids.inc';
+   %xinclude 'gen_utprint_api.inc';
    dcl P pointer;
    dcl RC fixed bin(31);
    dcl W fixed bin(31);

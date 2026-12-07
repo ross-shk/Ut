@@ -1,7 +1,7 @@
 /* t_utnetwork_basic.pli — network smoke test. */
 T_UTNETWORK_BASIC: procedure options(MAIN);
-  %XINCLUDE 'gen_utnetwork_ids.inc';
-  %XINCLUDE 'gen_utnetwork_api.inc';
+  %xinclude 'gen_utnetwork_ids.inc';
+  %xinclude 'gen_utnetwork_api.inc';
 
   dcl S pointer;
   dcl M pointer;

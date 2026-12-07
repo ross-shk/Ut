@@ -1,9 +1,9 @@
 /* t_utmodelview_toggle_row.pli — toggle row test for utmodelview v1.12.0. */
 T_UTMODELVIEW_TOGGLE_ROW: procedure options(MAIN);
-  %XINCLUDE 'gen_utmodelview_ids.inc';
-  %XINCLUDE 'gen_utmodelview_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utmodelview_ids.inc';
+  %xinclude 'gen_utmodelview_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
 
   dcl SIGNAL_RESET entry() external;
   dcl SIGNAL_RECORD_SELECTION_CHANGED entry(fixed bin(31), fixed bin(31)) external;

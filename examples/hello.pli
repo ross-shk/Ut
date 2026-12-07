@@ -1,34 +1,35 @@
-/* examples/hello.pli — minimal Ut hello-world window. */
-HELLO: procedure options(MAIN);
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
+ /* examples/hello.pli — minimal Ut hello-world window. */
+ hello: procedure options(main);
+   %xinclude 'gen_utcore_ids.inc';
+   %xinclude 'gen_utcore_api.inc';
+   %xinclude 'gen_utwidgets_ids.inc';
+   %xinclude 'gen_utwidgets_api.inc';
 
-  dcl APP pointer;
-  dcl W pointer;
-  dcl L pointer;
+   dcl app pointer;
+   dcl w pointer;
+   dcl l pointer;
 
-  on error begin; put skip list('FAIL hello'); stop; end;
+   on error begin; put skip list('fail hello'); stop; end;
 
-  APP = UAPPLICATION_NEW();
-  if APP = null() then do; put skip list('FAIL app'); stop; end;
+   app = uapplication_new();
+   if app = null() then do; put skip list('fail app'); stop; end;
 
-  W = UMAINWINDOW_NEW();
-  if W = null() then do; put skip list('FAIL window'); stop; end;
-  call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Hello Ut');
+   w = umainwindow_new();
+   if w = null() then do; put skip list('fail window'); stop; end;
+   call umainwindow_set_window_title(w, 'Hello Ut');
 
-  L = ULABEL_NEW(W);
-  if L = null() then do; put skip list('FAIL label'); stop; end;
-  call ULABEL_SET_TEXT(L, 'Hello, world!');
+   l = ulabel_new(w);
+   if l = null() then do; put skip list('fail label'); stop; end;
+   call ulabel_set_text(l, 'Hello, world!');
 
-  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, L);
-  call UMAINWINDOW_SHOW(W);
+   call umainwindow_set_central_widget(w, l);
+   call umainwindow_show(w);
 
-  call UAPPLICATION_QUIT(APP);
-  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
-
-  call UMAINWINDOW_DELETE(W);
-  call UAPPLICATION_DELETE(APP);
-  put skip list('PASS hello');
-end HELLO;
+   call uapplication_quit(app);
+   if uapplication_exec(app) ^= 0 then do;
+     put skip list('fail exec'); stop;
+   end;
+   call umainwindow_delete(w);
+   call uapplication_delete(app);
+   put skip list('pass hello');
+ end hello;

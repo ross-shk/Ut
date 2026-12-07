@@ -1,7 +1,7 @@
 /* t_stress_objects.pli — object create/connect/emit/delete stress. */
 T_STRESS_OBJECTS: procedure options(MAIN);
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
 
   dcl H pointer;
   dcl C pointer;

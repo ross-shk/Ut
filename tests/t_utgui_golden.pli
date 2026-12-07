@@ -1,8 +1,8 @@
 /* t_utgui_golden.pli — golden PPM comparison. */
 T_UTGUI_GOLDEN: procedure options(MAIN);
-  %XINCLUDE 'gen_utgui_ids.inc';
-  %XINCLUDE 'gen_utgui_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
+  %xinclude 'gen_utgui_ids.inc';
+  %xinclude 'gen_utgui_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
 
   dcl IM pointer;
   dcl RC fixed bin(31);

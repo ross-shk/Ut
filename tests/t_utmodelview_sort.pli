@@ -1,9 +1,9 @@
 /* t_utmodelview_sort.pli — sort test for utmodelview v1.6.0. */
 T_UTMODELVIEW_SORT: procedure options(MAIN);
-  %XINCLUDE 'gen_utmodelview_ids.inc';
-  %XINCLUDE 'gen_utmodelview_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utmodelview_ids.inc';
+  %xinclude 'gen_utmodelview_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
 
   dcl SL pointer;
   dcl SM pointer;

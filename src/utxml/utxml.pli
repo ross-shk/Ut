@@ -4,7 +4,7 @@ UTXML: package exports(UXMLDOCUMENT_NEW, UXMLDOCUMENT_PARSE, UXMLDOCUMENT_DELETE
     UXMLELEMENT_FIRST_CHILD, UXMLELEMENT_NEXT_SIBLING, UXMLELEMENT_ATTRIBUTE,
     UXMLELEMENT_CHILD_COUNT);
 
-   %XINCLUDE 'gen_utxml_ids.inc';
+   %xinclude 'gen_utxml_ids.inc';
 
    UXMLDOCUMENT_NEW: procedure() returns(pointer);
      dcl D pointer;

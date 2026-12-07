@@ -1,8 +1,8 @@
  /* t_utopengl_basic.pli — opengl widget smoke test. */
  T_UTOPENGL_BASIC: procedure options(MAIN);
-   %XINCLUDE 'gen_utopengl_ids.inc';
-   %XINCLUDE 'gen_utopengl_api.inc';
-   %XINCLUDE 'gen_utwidgets_api.inc';
+   %xinclude 'gen_utopengl_ids.inc';
+   %xinclude 'gen_utopengl_api.inc';
+   %xinclude 'gen_utwidgets_api.inc';
    dcl W pointer;
    dcl RC fixed bin(31);
    dcl CP pointer;

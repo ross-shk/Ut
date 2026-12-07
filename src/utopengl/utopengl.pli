@@ -2,8 +2,8 @@
  UTOPENGL: package exports(UOPENGLWIDGET_NEW, UOPENGL_MAKE_CURRENT,
      UOPENGL_SWAP_BUFFERS, UOPENGL_CONTEXT_CURRENT, UOPENGL_GET_PROC_ADDRESS);
 
-   %XINCLUDE 'gen_utopengl_ids.inc';
-   %XINCLUDE 'gen_utwidgets_api.inc';
+   %xinclude 'gen_utopengl_ids.inc';
+   %xinclude 'gen_utwidgets_api.inc';
 
    dcl ugl_make_current entry(pointer) returns(fixed bin(31))
        options(linkage(system)) external('ugl_make_current');

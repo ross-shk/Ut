@@ -3,7 +3,7 @@ UTSQ: package exports(USQLDATABASE_OPEN, USQLDATABASE_CLOSE, USQLDATABASE_DELETE
     USQLDATABASE_IS_OPEN, USQLQUERY_NEW, USQLQUERY_EXEC, USQLQUERY_NEXT,
     USQLQUERY_COLUMN_COUNT, USQLQUERY_COLUMN_TEXT, USQLQUERY_DELETE);
 
-   %XINCLUDE 'gen_utsq_ids.inc';
+   %xinclude 'gen_utsq_ids.inc';
 
    dcl utsq_open entry(char(*) varying) returns(pointer)
        options(linkage(system)) external('utsq_open');

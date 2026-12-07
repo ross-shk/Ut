@@ -143,10 +143,10 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
 end XT_DEMO_STATE;
 
 XT_DEMO: procedure options(MAIN);
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
+  %xinclude 'gen_utwidgets_ids.inc';
+  %xinclude 'gen_utwidgets_api.inc';
 
   dcl XT_DEMO_INIT entry(pointer, pointer, pointer, pointer,
       pointer, pointer, pointer) external;

@@ -1,144 +1,50 @@
-/* examples/simple_gui.pli — Ut GUI demo with various controls. */
-SIMPLE_GUI: procedure options(MAIN);
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
+ /* examples/simple_gui.pli — window with layout, label, and button. */
+ simple_gui: procedure options(main);
+   %xinclude 'gen_utcore_ids.inc';
+   %xinclude 'gen_utcore_api.inc';
+   %xinclude 'gen_utwidgets_ids.inc';
+   %xinclude 'gen_utwidgets_api.inc';
 
-  dcl APP pointer;
-  dcl W pointer;
-  dcl BL pointer;
-  dcl L pointer;
-  dcl B pointer;
-  dcl CB pointer;
-  dcl LE pointer;
-  dcl COMBO pointer;
-  dcl SL pointer;
-  dcl PB pointer;
-  dcl GB pointer;
-  dcl GBL pointer;
-  dcl TW pointer;
-  dcl TAB1 pointer;
-  dcl TAB1L pointer;
-  dcl TAB2 pointer;
-  dcl TAB2L pointer;
-  dcl I fixed bin(31);
-  dcl VAL fixed bin(31);
+   dcl app pointer;
+   dcl w pointer;
+   dcl bl pointer;
+   dcl l pointer;
+   dcl b pointer;
 
-  on error begin; put skip list('FAIL simple_gui'); stop; end;
+   on error begin; put skip list('fail simple_gui'); stop; end;
 
-  APP = UAPPLICATION_NEW();
-  if APP = null() then do; put skip list('FAIL app'); stop; end;
+   app = uapplication_new();
+   if app = null() then do; put skip list('fail app'); stop; end;
 
-  W = UMAINWINDOW_NEW();
-  if W = null() then do; put skip list('FAIL window'); stop; end;
-  call UMAINWINDOW_SET_WINDOW_TITLE(W, 'Ut GUI Demo');
+   w = umainwindow_new();
+   if w = null() then do; put skip list('fail window'); stop; end;
+   call umainwindow_set_window_title(w, 'Simple Ut GUI');
 
-  BL = UBOXLAYOUT_NEW(W);
-  if BL = null() then do; put skip list('FAIL layout'); stop; end;
+   bl = uboxlayout_new(w);
+   if bl = null() then do; put skip list('fail layout'); stop; end;
 
-  /* Tab widget with two tabs */
-  TW = UTABWIDGET_NEW(W);
-  if TW = null() then do; put skip list('FAIL tabwidget'); stop; end;
+   l = ulabel_new(w);
+   if l = null() then do; put skip list('fail label'); stop; end;
+   call ulabel_set_text(l, 'Click the button below');
+   call ulayout_add_widget(bl, l, 0);
 
-  /* Tab 1: Basic controls */
-  TAB1 = UWIDGET_NEW(TW);
-  if TAB1 = null() then do; put skip list('FAIL tab1'); stop; end;
-  TAB1L = UBOXLAYOUT_NEW(TAB1);
-  if TAB1L = null() then do; put skip list('FAIL tab1 layout'); stop; end;
+   b = upushbutton_new(w);
+   if b = null() then do; put skip list('fail button'); stop; end;
+   call upushbutton_set_text(b, 'Click Me');
+   call ulayout_add_widget(bl, b, 0);
 
-  L = ULABEL_NEW(TAB1);
-  if L = null() then do; put skip list('FAIL label'); stop; end;
-  call ULABEL_SET_TEXT(L, 'Basic Controls');
-  call ULAYOUT_ADD_WIDGET(TAB1L, L, 0);
+   call ulayout_activate(bl);
+   call umainwindow_set_central_widget(w, bl);
+   call uwidget_set_geometry(w, 100, 100, 400, 300);
+   call umainwindow_show(w);
 
-  B = UPUSHBUTTON_NEW(TAB1);
-  if B = null() then do; put skip list('FAIL button'); stop; end;
-  call UPUSHBUTTON_SET_TEXT(B, 'Click Me');
-  call ULAYOUT_ADD_WIDGET(TAB1L, B, 0);
-
-  CB = UCHECKBOX_NEW(TAB1);
-  if CB = null() then do; put skip list('FAIL checkbox'); stop; end;
-  call UCHECKBOX_SET_TEXT(CB, 'Check me');
-  call ULAYOUT_ADD_WIDGET(TAB1L, CB, 0);
-
-  LE = ULINEEDIT_NEW(TAB1);
-  if LE = null() then do; put skip list('FAIL lineedit'); stop; end;
-  call ULINEEDIT_SET_TEXT(LE, 'Type here...');
-  call ULAYOUT_ADD_WIDGET(TAB1L, LE, 0);
-
-  COMBO = UCOMBOBOX_NEW(TAB1);
-  if COMBO = null() then do; put skip list('FAIL combobox'); stop; end;
-  call UCOMBOBOX_ADD_ITEM(COMBO, 'Option 1');
-  call UCOMBOBOX_ADD_ITEM(COMBO, 'Option 2');
-  call UCOMBOBOX_ADD_ITEM(COMBO, 'Option 3');
-  call UCOMBOBOX_SET_CURRENT_INDEX(COMBO, 0);
-  call ULAYOUT_ADD_WIDGET(TAB1L, COMBO, 0);
-
-  call ULAYOUT_ACTIVATE(TAB1L);
-
-  /* Tab 2: Sliders & Progress */
-  TAB2 = UWIDGET_NEW(TW);
-  if TAB2 = null() then do; put skip list('FAIL tab2'); stop; end;
-  TAB2L = UBOXLAYOUT_NEW(TAB2);
-  if TAB2L = null() then do; put skip list('FAIL tab2 layout'); stop; end;
-
-  L = ULABEL_NEW(TAB2);
-  if L = null() then do; put skip list('FAIL label2'); stop; end;
-  call ULABEL_SET_TEXT(L, 'Slider & Progress');
-  call ULAYOUT_ADD_WIDGET(TAB2L, L, 0);
-
-  SL = USLIDER_NEW(TAB2);
-  if SL = null() then do; put skip list('FAIL slider'); stop; end;
-  call USLIDER_SET_RANGE(SL, 0, 100);
-  call USLIDER_SET_VALUE(SL, 50);
-  call ULAYOUT_ADD_WIDGET(TAB2L, SL, 0);
-
-  PB = UPROGRESSBAR_NEW(TAB2);
-  if PB = null() then do; put skip list('FAIL progressbar'); stop; end;
-  call UPROGRESSBAR_SET_RANGE(PB, 0, 100);
-  call UPROGRESSBAR_SET_VALUE(PB, 50);
-  call ULAYOUT_ADD_WIDGET(TAB2L, PB, 0);
-
-  call ULAYOUT_ACTIVATE(TAB2L);
-
-  call UTABWIDGET_ADD_TAB(TW, TAB1, 'Basic');
-  call UTABWIDGET_ADD_TAB(TW, TAB2, 'Sliders');
-
-  call ULAYOUT_ADD_WIDGET(BL, TW, 1);
-
-  /* Group box at bottom */
-  GB = UGROUPBOX_NEW(W);
-  if GB = null() then do; put skip list('FAIL groupbox'); stop; end;
-  call UGROUPBOX_SET_TEXT(GB, 'Status');
-  GBL = UBOXLAYOUT_NEW(GB);
-  if GBL = null() then do; put skip list('FAIL groupbox layout'); stop; end;
-
-  L = ULABEL_NEW(GB);
-  if L = null() then do; put skip list('FAIL status label'); stop; end;
-  call ULABEL_SET_TEXT(L, 'Ready');
-  call ULAYOUT_ADD_WIDGET(GBL, L, 0);
-
-  call ULAYOUT_ACTIVATE(GBL);
-  call ULAYOUT_ADD_WIDGET(BL, GB, 0);
-
-  call ULAYOUT_ACTIVATE(BL);
-  call UMAINWINDOW_SET_CENTRAL_WIDGET(W, BL);
-  call UWIDGET_SET_GEOMETRY(W, 100, 100, 500, 400);
-  call UMAINWINDOW_SHOW(W);
-
-  put skip list('simple_gui running (window shows for 5 seconds)');
-  do I = 1 to 50;
-    call UAPPLICATION_PROCESS_EVENTS(APP, 100);
-    if I = 25 then do;
-      VAL = USLIDER_VALUE(SL);
-      call UPROGRESSBAR_SET_VALUE(PB, VAL);
-    end;
-  end;
-  call UAPPLICATION_QUIT(APP);
-  if UAPPLICATION_EXEC(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
-
-  call UMAINWINDOW_DELETE(W);
-  call UAPPLICATION_DELETE(APP);
-  put skip list('PASS simple_gui');
-end SIMPLE_GUI;
+   put skip list('simple_gui running (window shows for 5 seconds)');
+   call uapplication_process_events(app, 5000);
+   call uapplication_quit(app);
+   if uapplication_exec(app) ^= 0 then do;
+     put skip list('fail exec'); stop;
+   end;
+   call umainwindow_delete(w);
+   call uapplication_delete(app);
+   put skip list('pass simple_gui');
+ end simple_gui;

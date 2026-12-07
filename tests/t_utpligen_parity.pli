@@ -3,9 +3,9 @@
    consistent and accessible. Parity with the Python reference is checked
    by tools/utpligen_parity.py in ci/check.sh. */
 T_UTPLIGEN_PARITY: procedure options(MAIN);
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
-  %XINCLUDE 'gen_utcore_types.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
+  %xinclude 'gen_utcore_types.inc';
 
   dcl H pointer;
 

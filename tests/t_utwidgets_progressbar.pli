@@ -1,9 +1,9 @@
 /* t_utwidgets_progressbar.pli — utwidgets progress bar test. */
 T_UTWIDGETS_PROGRESSBAR: procedure options(MAIN);
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utwidgets_ids.inc';
+  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
   dcl W pointer;
   dcl P pointer;
 

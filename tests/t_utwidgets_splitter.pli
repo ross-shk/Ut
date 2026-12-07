@@ -1,9 +1,9 @@
 /* t_utwidgets_splitter.pli — utwidgets splitter test. */
 T_UTWIDGETS_SPLITTER: procedure options(MAIN);
-  %XINCLUDE 'gen_utwidgets_ids.inc';
-  %XINCLUDE 'gen_utwidgets_api.inc';
-  %XINCLUDE 'gen_utcore_ids.inc';
-  %XINCLUDE 'gen_utcore_api.inc';
+  %xinclude 'gen_utwidgets_ids.inc';
+  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude 'gen_utcore_ids.inc';
+  %xinclude 'gen_utcore_api.inc';
   dcl W pointer;
   dcl S pointer;
   dcl C1 pointer;
