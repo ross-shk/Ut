@@ -1,9 +1,9 @@
 /* t_utwidgets_spinbox.pli — utwidgets spin box test. */
 T_UTWIDGETS_SPINBOX: procedure options(MAIN);
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
   dcl W pointer;
   dcl S pointer;
   dcl CB entry(pointer, pointer, pointer) variable;

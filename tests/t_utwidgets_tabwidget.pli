@@ -1,9 +1,9 @@
 /* t_utwidgets_tabwidget.pli — utwidgets tab widget test. */
 T_UTWIDGETS_TABWIDGET: procedure options(MAIN);
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
   dcl W pointer;
   dcl T pointer;
   dcl P1 pointer;

@@ -1,9 +1,9 @@
 /* t_utwidgets_dialog.pli — utwidgets dialog test. */
 T_UTWIDGETS_DIALOG: procedure options(MAIN);
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
   dcl D1 pointer;
   dcl D2 pointer;
   dcl RC fixed bin(31);

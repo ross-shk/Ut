@@ -33,10 +33,10 @@ TABS: package exports(TABS_SET_PAGES, TABS_SWITCH_CB);
 end TABS;
 
 TABSDEMO: procedure options(MAIN);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
 
   dcl TABS_SET_PAGES entry(fixed bin(31), pointer, pointer, pointer, pointer, pointer, pointer) external;
   dcl TABS_SWITCH_CB entry(pointer, pointer, pointer) external;

@@ -1,9 +1,9 @@
 /* t_utwidgets_messagebox.pli — utwidgets message box test. */
 T_UTWIDGETS_MESSAGEBOX: procedure options(MAIN);
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
   dcl W pointer;
   dcl M pointer;
   dcl RC fixed bin(31);

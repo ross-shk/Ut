@@ -1,10 +1,10 @@
 /* t_utmodelview_column_header_signals.pli — column/header signal test for utmodelview v1.8.0. */
 T_UTMODELVIEW_COLUMN_HEADER_SIGNALS: procedure options(MAIN);
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utmodelview_types.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utmodelview_types;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl SIGNAL_RESET entry() external;
   dcl SIGNAL_RECORD_COLUMNS_INSERTED entry(fixed bin(31), fixed bin(31)) external;

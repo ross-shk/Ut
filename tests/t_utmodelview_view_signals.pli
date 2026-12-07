@@ -1,10 +1,10 @@
 /* t_utmodelview_view_signals.pli — view signals proxy model signals test for utmodelview v1.26.0. */
 T_UTMODELVIEW_VIEW_SIGNALS: procedure options(MAIN);
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utmodelview_types.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utmodelview_types;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl SIGNAL_RESET entry() external;
   dcl SIGNAL_RECORD_DATA_CHANGED entry(fixed bin(31), fixed bin(31),

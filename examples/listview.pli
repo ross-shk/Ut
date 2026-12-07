@@ -1,11 +1,11 @@
 /* examples/listview.pli — model/view list demo. */
 LISTVIEW: procedure options(MAIN);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
 
   dcl APP pointer;
   dcl W pointer;

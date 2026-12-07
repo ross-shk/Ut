@@ -1,8 +1,8 @@
 /* t_utgui_basic.pli — utgui smoke test. */
 T_UTGUI_BASIC: procedure options(MAIN);
-  %xinclude 'gen_utgui_ids.inc';
-  %xinclude 'gen_utgui_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utgui_api;
+  %xinclude gen_utcore_ids;
   dcl IM pointer;
   dcl P pointer;
   dcl F pointer;

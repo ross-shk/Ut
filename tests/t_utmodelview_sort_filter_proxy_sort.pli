@@ -1,10 +1,10 @@
 /* t_utmodelview_sort_filter_proxy_sort.pli — USortFilterProxyModel sort test for utmodelview v1.28.0. */
 T_UTMODELVIEW_SORT_FILTER_PROXY_SORT: procedure options(MAIN);
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utmodelview_types.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utmodelview_types;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl SIGNAL_RESET entry() external;
   dcl SIGNAL_RECORD_MODEL_RESET entry() external;

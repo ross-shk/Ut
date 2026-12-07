@@ -100,10 +100,10 @@
  end calc;
 
  calculator: procedure options(main);
-   %xinclude 'gen_utcore_ids.inc';
-   %xinclude 'gen_utcore_api.inc';
-   %xinclude 'gen_utwidgets_ids.inc';
-   %xinclude 'gen_utwidgets_api.inc';
+   %xinclude gen_utcore_ids;
+   %xinclude gen_utcore_api;
+   %xinclude gen_utwidgets_ids;
+   %xinclude gen_utwidgets_api;
 
    dcl calc_set_label entry(pointer) external;
    dcl calc_set_digit entry(fixed bin(31), pointer) external;

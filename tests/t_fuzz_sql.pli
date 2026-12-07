@@ -1,7 +1,7 @@
 /* t_fuzz_sql.pli — fuzz SQL execution paths. */
 T_FUZZ_SQL: procedure options(MAIN);
-  %xinclude 'gen_utsq_ids.inc';
-  %xinclude 'gen_utsq_api.inc';
+  %xinclude gen_utsq_ids;
+  %xinclude gen_utsq_api;
 
   dcl DB pointer;
   dcl Q pointer;

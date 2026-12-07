@@ -1,11 +1,11 @@
 /* t_utmodelview_view_set_current.pli — view current row/column SET consistency test for utmodelview v1.24.0. */
 T_UTMODELVIEW_VIEW_SET_CURRENT: procedure options(MAIN);
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl LV pointer;
   dcl TV pointer;

@@ -14,8 +14,8 @@ python3 tools/build.py --examples
 
 ```pli
 hello: procedure options(MAIN);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl APP pointer;
   dcl UAPPLICATION_NEW entry(pointer) returns(pointer) external;

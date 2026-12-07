@@ -1,7 +1,7 @@
 /* ustring_basic.pli — byte-counted UTF-8 string example using generated declarations. */
 USTRING_BASIC: procedure options(MAIN);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
   dcl S pointer;
   dcl BUF char(64) varying;
 

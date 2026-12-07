@@ -1,11 +1,11 @@
 /* t_utmodelview_view_insert_remove_column.pli — view insertColumn/removeColumn test for utmodelview v1.19.0. */
 T_UTMODELVIEW_VIEW_INSERT_REMOVE_COLUMN: procedure options(MAIN);
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl TV pointer;
   dcl SM pointer;

@@ -1,10 +1,10 @@
 /* t_utmodelview_select_rows.pli — selectRows/deselectRows range test for utmodelview v1.15.0. */
 T_UTMODELVIEW_SELECT_ROWS: procedure options(MAIN);
-  %xinclude 'gen_utmodelview_ids.inc';
-  %xinclude 'gen_utmodelview_api.inc';
-  %xinclude 'gen_utmodelview_types.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utmodelview_types;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl SIGNAL_RESET entry() external;
   dcl SIGNAL_RECORD_SELECTION_CHANGED entry(fixed bin(31), fixed bin(31)) external;

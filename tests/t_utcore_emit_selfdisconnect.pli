@@ -17,8 +17,8 @@ ON_CB: procedure(RECEIVER, SENDER, ARGS);
 end ON_CB;
 
 T_UTCORE_EMIT_SELF_DISCONNECT: procedure options(MAIN);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl TCB_RESET entry() external;
   dcl TCB_GET entry() returns(fixed bin(31)) external;

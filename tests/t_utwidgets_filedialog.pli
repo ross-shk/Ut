@@ -1,9 +1,9 @@
 /* t_utwidgets_filedialog.pli — utwidgets file dialog test. */
 T_UTWIDGETS_FILEDIALOG: procedure options(MAIN);
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
   dcl W pointer;
   dcl FD pointer;
   dcl RC fixed bin(31);

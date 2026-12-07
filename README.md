@@ -60,7 +60,7 @@ python3 tools/run_tests.py --backend headless
 
 Every Ut program follows the same pattern:
 
-1. Include generated ID and API headers for the modules you use (`%xinclude 'gen_<module>_ids.inc'` and `gen_<module>_api.inc`)
+1. Include generated ID and API headers for the modules you use (`%xinclude gen_<module>_ids` and `gen_<module>_api.inc`)
 2. Create objects with `*_new()` constructors
 3. Call procedures on them
 4. Clean up with `*_delete()`
@@ -70,8 +70,8 @@ Every Ut program follows the same pattern:
 ```pli
 /* minimal console program using utcore only. */
 minimal: procedure options(main);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl obj pointer;
 
@@ -92,10 +92,10 @@ end minimal;
 ```pli
 /* examples/simple_gui.pli — window with layout, label, and button. */
 simple_gui: procedure options(main);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
 
   dcl app pointer;
   dcl w pointer;
@@ -146,8 +146,8 @@ end simple_gui;
 ```pli
 /* open a database and run a query. */
 sql_demo: procedure options(main);
-  %xinclude 'gen_utsq_ids.inc';
-  %xinclude 'gen_utsq_api.inc';
+  %xinclude gen_utsq_ids;
+  %xinclude gen_utsq_api;
 
   dcl db pointer;
   dcl qry pointer;
@@ -179,8 +179,8 @@ end sql_demo;
 ```pli
 /* perform an HTTP GET. */
 http_demo: procedure options(main);
-  %xinclude 'gen_utnetwork_ids.inc';
-  %xinclude 'gen_utnetwork_api.inc';
+  %xinclude gen_utnetwork_ids;
+  %xinclude gen_utnetwork_api;
 
   dcl nam pointer;
   dcl body char(*) varying;
@@ -203,8 +203,8 @@ end http_demo;
 ```pli
 /* parse an XML document and walk elements. */
 xml_demo: procedure options(main);
-  %xinclude 'gen_utxml_ids.inc';
-  %xinclude 'gen_utxml_api.inc';
+  %xinclude gen_utxml_ids;
+  %xinclude gen_utxml_api;
 
   dcl doc pointer;
   dcl root pointer;
@@ -238,8 +238,8 @@ end xml_demo;
 ```pli
 /* draw on an image and save as PPM. */
 paint_demo: procedure options(main);
-  %xinclude 'gen_utgui_ids.inc';
-  %xinclude 'gen_utgui_api.inc';
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utgui_api;
 
   dcl img pointer;
   dcl painter pointer;
@@ -272,8 +272,8 @@ end paint_demo;
 
 ```pli
 opengl_demo: procedure options(main);
-  %xinclude 'gen_utopengl_ids.inc';
-  %xinclude 'gen_utopengl_api.inc';
+  %xinclude gen_utopengl_ids;
+  %xinclude gen_utopengl_api;
 
   dcl widget pointer;
   dcl context pointer;
@@ -298,8 +298,8 @@ end opengl_demo;
 
 ```pli
 print_demo: procedure options(main);
-  %xinclude 'gen_utprint_ids.inc';
-  %xinclude 'gen_utprint_api.inc';
+  %xinclude gen_utprint_ids;
+  %xinclude gen_utprint_api;
 
   dcl printer pointer;
 

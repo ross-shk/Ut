@@ -1,7 +1,7 @@
 /* t_perf_core.pli — basic performance smoke. */
 T_PERF_CORE: procedure options(MAIN);
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl S pointer;
   dcl I fixed bin(31);

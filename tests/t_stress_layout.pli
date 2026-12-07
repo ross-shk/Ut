@@ -1,9 +1,9 @@
 /* t_stress_layout.pli — repeated resize/activate cycles. */
 T_STRESS_LAYOUT: procedure options(MAIN);
-  %xinclude 'gen_utwidgets_ids.inc';
-  %xinclude 'gen_utwidgets_api.inc';
-  %xinclude 'gen_utcore_ids.inc';
-  %xinclude 'gen_utcore_api.inc';
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
 
   dcl W pointer;
   dcl B1 pointer;
