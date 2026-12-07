@@ -13,8 +13,8 @@ UTNETWORK: package exports(UTCPSOCKET_NEW, UTCPSOCKET_CONNECT, UTCPSOCKET_WRITE,
    dcl utnet_read entry(fixed bin(31), fixed bin(31)) returns(pointer)
        options(linkage(system)) external('utnet_read');
    dcl utnet_close entry(fixed bin(31)) options(linkage(system)) external('utnet_close');
-   dcl utnet_http_get entry(char(*) varying) returns(pointer)
-       options(linkage(system)) external('utnet_http_get');
+   dcl utnet_read_all entry(fixed bin(31)) returns(pointer)
+       options(linkage(system)) external('utnet_read_all');
    dcl utnet_free entry(pointer) options(linkage(system)) external('utnet_free');
 
    UTCPSOCKET_NEW: procedure() returns(pointer);
@@ -118,12 +118,38 @@ UTNETWORK: package exports(UTCPSOCKET_NEW, UTCPSOCKET_CONNECT, UTCPSOCKET_WRITE,
      dcl CP pointer;
      dcl R char(8192) varying;
      dcl I fixed bin(31);
+     dcl FD fixed bin(31);
      dcl 1 C(*) char(1) based(CP);
      dcl 1 MGR based(MANAGER),
          2 TAG2 fixed bin(31);
+     dcl U char(4096) varying;
+     dcl HOST char(256) varying;
+     dcl PATH char(1024) varying;
+     dcl REQ char(4096) varying;
+     dcl CR char(1) initial('0D'X);
+     dcl LF char(1) initial('0A'X);
+     dcl SEP char(4) varying;
      if MANAGER = null() then return('');
      if MGR.TAG2 ^= UOBJ_TAG_NETWORKACCESSMANAGER then return('');
-     CP = utnet_http_get(URL);
+     U = URL;
+     if index(U, 'http://') = 1 then U = substr(U, 8, length(U) - 7);
+     I = index(U, '/');
+     if I = 0 then do;
+       HOST = U;
+       PATH = '/';
+     end;
+     else do;
+       HOST = substr(U, 1, I - 1);
+       PATH = substr(U, I, length(U) - I + 1);
+     end;
+     SEP = CR || LF || CR || LF;
+     FD = utnet_connect(HOST, 80);
+     if FD < 0 then return('');
+     REQ = 'GET ' || PATH || CR || LF || 'Host: ' || HOST || CR || LF ||
+           'Connection: close' || CR || LF || CR || LF;
+     call utnet_write(FD, REQ);
+     CP = utnet_read_all(FD);
+     call utnet_close(FD);
      if CP = null() then return('');
      R = '';
      do I = 1 to 8192;
@@ -131,6 +157,8 @@ UTNETWORK: package exports(UTCPSOCKET_NEW, UTCPSOCKET_CONNECT, UTCPSOCKET_WRITE,
        R = R || C(I);
      end;
      call utnet_free(CP);
+     I = index(R, SEP);
+     if I > 0 then R = substr(R, I + 4, length(R) - I - 3);
      return(R);
    end UNETWORKACCESSMANAGER_GET;
 
