@@ -1,6 +1,9 @@
 # Ut — Qt 3–style procedural API in PL/I
 
-A Qt 3–inspired application framework implemented entirely in PL/I. No C++, no `moc`, no Qt ABI — only a minimal C/Objective-C platform abstraction layer (PAL). Build desktop GUI apps, SQL/HTTP clients, XML parsers, OpenGL views, and print pipelines from PL/I source.
+A Qt 3–inspired application framework whose object, widget, layout, painting, and
+model logic is implemented in PL/I. It has no C++, `moc`, Qt dependency, or Qt ABI;
+a minimal C/Objective-C platform abstraction shim handles native OS integration.
+Current feature readiness is recorded in the [capability matrix](docs/capabilities.md).
 
 ## Modules
 
@@ -10,12 +13,12 @@ A Qt 3–inspired application framework implemented entirely in PL/I. No C++, no
 | `utgui` | 2D painting: brushes, colors, fonts, images, painter, pens, text metrics |
 | `utwidgets` | Widgets: windows, buttons, labels, layouts, dialogs, menus, message boxes |
 | `utmodelview` | Model/view: list/table/tree views, standard item model, selection models, sort/filter proxy |
-| `utnetwork` | HTTP client (`unetworkaccessmanager`), TCP sockets |
+| `utnetwork` | Experimental HTTP client (`UNetworkAccessManager`) and TCP sockets |
 | `utsq` | SQL databases and queries |
 | `utxml` | XML document parsing and element traversal |
-| `utopengl` | OpenGL widget and context |
-| `utprint` | Printer abstraction |
-| `pal` | Platform abstraction (C/ObjC shim; PL/I never calls native code directly) |
+| `utopengl` | Experimental OpenGL widget and context |
+| `utprint` | Experimental printer abstraction |
+| `pal` | PL/I platform API plus the native C/Objective-C OS shim |
 
 ## Quick Start
 
@@ -61,9 +64,9 @@ python3 tools/run_tests.py --backend headless
 Every Ut program follows the same pattern:
 
 1. Include generated ID and API headers for the modules you use (`%xinclude gen_<module>_ids` and `gen_<module>_api.inc`)
-2. Create objects with `*_new()` constructors
+2. Create objects with `*_New()` constructors
 3. Call procedures on them
-4. Clean up with `*_delete()`
+4. Clean up with `*_Delete()`
 
 ### Minimal console program
 
@@ -77,18 +80,19 @@ minimal: procedure options(main);
 
   on error begin; put skip list('fail minimal'); stop; end;
 
-  obj = uobject_new(null());
-  if obj = null() then do; put skip list('fail uobject_new'); stop; end;
+  obj = UObject_New(null());
+  if obj = null() then do; put skip list('fail UObject_New'); stop; end;
 
-  put skip list('uobject tag:', uobject_tag(obj));
+  put skip list('uobject tag:', UObject_Tag(obj));
 
-  call uobject_delete(obj);
+  call UObject_Delete(obj);
   put skip list('pass minimal');
 end minimal;
 ```
 
 ### GUI program (window + layout + label + button)
 
+<!-- ut-example-source: examples/simple_gui.pli -->
 ```pli
 /* examples/simple_gui.pli — window with layout, label, and button. */
 simple_gui: procedure options(main);
@@ -105,38 +109,39 @@ simple_gui: procedure options(main);
 
   on error begin; put skip list('fail simple_gui'); stop; end;
 
-  app = uapplication_new();
+  app = UApplication_New();
   if app = null() then do; put skip list('fail app'); stop; end;
 
-  w = umainwindow_new();
+  w = UMainWindow_New();
   if w = null() then do; put skip list('fail window'); stop; end;
-  call umainwindow_set_window_title(w, 'Simple Ut GUI');
+  call UMainWindow_Set_Window_Title(w, 'Simple Ut GUI');
 
-  bl = uboxlayout_new(w);
+  bl = UBoxlayout_New(w);
   if bl = null() then do; put skip list('fail layout'); stop; end;
 
-  l = ulabel_new(w);
+  l = ULabel_New(w);
   if l = null() then do; put skip list('fail label'); stop; end;
-  call ulabel_set_text(l, 'Click the button below');
-  call ulayout_add_widget(bl, l, 0);
+  call ULabel_Set_Text(l, 'Click the button below');
+  call ULayout_Add_Widget(bl, l, 0);
 
-  b = upushbutton_new(w);
+  b = UPushButton_New(w);
   if b = null() then do; put skip list('fail button'); stop; end;
-  call upushbutton_set_text(b, 'Click Me');
-  call ulayout_add_widget(bl, b, 0);
+  call UPushButton_Set_Text(b, 'Click Me');
+  call ULayout_Add_Widget(bl, b, 0);
 
-  call ulayout_activate(bl);
-  call umainwindow_set_central_widget(w, bl);
-  call uwidget_set_geometry(w, 100, 100, 400, 300);
-  call umainwindow_show(w);
+  call ULayout_Activate(bl);
+  call UMainWindow_Set_Central_Widget(w, l);
+  call UWidget_Set_Geometry(w, 100, 100, 400, 300);
+  call UMainWindow_Show(w);
 
   put skip list('simple_gui running (window shows for 5 seconds)');
-  call uapplication_process_events(app, 5000);
-  call uapplication_quit(app);
-  if uapplication_exec(app) ^= 0 then do; put skip list('fail exec'); stop; end;
-
-  call umainwindow_delete(w);
-  call uapplication_delete(app);
+  call UApplication_Process_Events(app, 5000);
+  call UApplication_Quit(app);
+  if UApplication_Exec(app) ^= 0 then do;
+    put skip list('fail exec'); stop;
+  end;
+  call UMainWindow_Delete(w);
+  call UApplication_Delete(app);
   put skip list('pass simple_gui');
 end simple_gui;
 ```
@@ -154,49 +159,33 @@ sql_demo: procedure options(main);
 
   on error begin; put skip list('fail sql_demo'); stop; end;
 
-  db = usqldatabase_open('mydb.sqlite');
+  db = USqlDatabase_Open('mydb.sqlite');
   if db = null() then do; put skip list('fail open'); stop; end;
 
-  qry = usqlquery_new(db);
+  qry = USqlQuery_New(db);
   if qry = null() then do; put skip list('fail query'); stop; end;
 
-  if usqlquery_exec(qry, 'select name from users') ^= 1 then do;
+  if USqlQuery_Exec(qry, 'select name from users') ^= 1 then do;
     put skip list('fail exec');
   end;
 
-  do while (usqlquery_next(qry) = 1);
-    put skip list('row:', usqlquery_column_text(qry, 0));
+  do while (USqlQuery_Next(qry) = 1);
+    put skip list('row:', USqlQuery_Column_Text(qry, 0));
   end;
 
-  call usqlquery_delete(qry);
-  call usqldatabase_close(db);
+  call USqlQuery_Delete(qry);
+  call USqlDatabase_Close(db);
   put skip list('pass sql_demo');
 end sql_demo;
 ```
 
 ### HTTP (utnetwork)
 
-```pli
-/* perform an HTTP GET. */
-http_demo: procedure options(main);
-  %xinclude gen_utnetwork_ids;
-  %xinclude gen_utnetwork_api;
-
-  dcl nam pointer;
-  dcl body char(*) varying;
-
-  on error begin; put skip list('fail http_demo'); stop; end;
-
-  nam = unetworkaccessmanager_new();
-  if nam = null() then do; put skip list('fail nam'); stop; end;
-
-  body = unetworkaccessmanager_get(nam, 'https://example.com');
-  put skip list('body length:', ustring_length(ustring_from_utf8(body)));
-
-  call unetworkaccessmanager_delete(nam);
-  put skip list('pass http_demo');
-end http_demo;
-```
+HTTP is experimental, not a runnable quick-start feature. The current smoke test
+checks manager and socket lifetimes; it does not prove HTTP status, exact body
+lengths, or TLS behavior. See [the capability matrix](docs/capabilities.md) and
+`tests/t_utnetwork_basic.pli`. A future executable example must use a local
+fixture server and check the response, never a public website.
 
 ### XML (utxml)
 
@@ -213,22 +202,22 @@ xml_demo: procedure options(main);
 
   on error begin; put skip list('fail xml_demo'); stop; end;
 
-  doc = uxmldocument_parse('<root><item id="1">one</item><item id="2">two</item></root>');
+  doc = UXmlDocument_Parse('<root><item id="1">one</item><item id="2">two</item></root>');
   if doc = null() then do; put skip list('fail parse'); stop; end;
 
-  root = uxmldocument_root_element(doc);
-  put skip list('root:', uxmlelement_name(root));
+  root = UXmlDocument_Root_Element(doc);
+  put skip list('root:', UXmlElement_Name(root));
 
-  count = uxmlelement_child_count(root);
+  count = UXmlElement_Child_Count(root);
   put skip list('children:', count);
 
-  el = uxmlelement_first_child(root);
+  el = UXmlElement_First_Child(root);
   do while (el ^= null());
-    put skip list('  child:', uxmlelement_name(el), 'attr id=', uxmlelement_attribute(el, 'id'));
-    el = uxmlelement_next_sibling(el);
+    put skip list('  child:', UXmlElement_Name(el), 'attr id=', UXmlElement_Attribute(el, 'id'));
+    el = UXmlElement_Next_Sibling(el);
   end;
 
-  call uxmldocument_delete(doc);
+  call UXmlDocument_Delete(doc);
   put skip list('pass xml_demo');
 end xml_demo;
 ```
@@ -248,77 +237,32 @@ paint_demo: procedure options(main);
 
   on error begin; put skip list('fail paint_demo'); stop; end;
 
-  img = uimage_new(200, 100);
+  img = UImage_New(200, 100);
   if img = null() then do; put skip list('fail image'); stop; end;
 
-  painter = upainter_begin(img);
-  color = ucolor_rgb(255, 0, 0);
-  pen = upen_new(color, 2);
-  call upainter_set_pen(painter, pen);
-  call upainter_draw_line(painter, 10, 10, 190, 90);
-  call upainter_end(painter);
+  painter = UPainter_Begin(img);
+  color = UColor_Rgb(255, 0, 0);
+  pen = UPen_New(color, 2);
+  call UPainter_Set_Pen(painter, pen);
+  call UPainter_Draw_Line(painter, 10, 10, 190, 90);
+  call UPainter_End(painter);
 
-  if uimage_save_ppm(img, '/tmp/out.ppm') ^= 0 then do;
+  if UImage_Save_Ppm(img, '/tmp/out.ppm') ^= 0 then do;
     put skip list('fail save');
   end;
 
-  call upen_delete(pen);
-  call uimage_delete(img);
+  call UPen_Delete(pen);
+  call UImage_Delete(img);
   put skip list('pass paint_demo');
 end paint_demo;
 ```
 
-### OpenGL (utopengl)
+### OpenGL and printing
 
-```pli
-opengl_demo: procedure options(main);
-  %xinclude gen_utopengl_ids;
-  %xinclude gen_utopengl_api;
-
-  dcl widget pointer;
-  dcl context pointer;
-
-  on error begin; put skip list('fail opengl_demo'); stop; end;
-
-  widget = uopenglwidget_new(null());
-  if widget = null() then do; put skip list('fail widget'); stop; end;
-
-  if uopengl_make_current(widget) ^= 0 then do;
-    put skip list('fail make current');
-  end;
-
-  call uopengl_swap_buffers(widget);
-  call uopengl_context_current(widget);
-
-  put skip list('pass opengl_demo');
-end opengl_demo;
-```
-
-### Printing (utprint)
-
-```pli
-print_demo: procedure options(main);
-  %xinclude gen_utprint_ids;
-  %xinclude gen_utprint_api;
-
-  dcl printer pointer;
-
-  on error begin; put skip list('fail print_demo'); stop; end;
-
-  printer = uprinter_new();
-  if printer = null() then do; put skip list('fail printer'); stop; end;
-
-  call uprinter_set_page_size(printer, 612, 792);
-  call uprinter_set_resolution(printer, 300);
-
-  if uprinter_print(printer) ^= 0 then do;
-    put skip list('fail print');
-  end;
-
-  call uprinter_delete(printer);
-  put skip list('pass print_demo');
-end print_demo;
-```
+OpenGL and printing are experimental, not working quick-start features. Their
+current tests cover only partial scaffolds: they do not prove native rendering or
+a printed document. See the [capability matrix](docs/capabilities.md) and the
+completion requirements in `plans/REFINEMENT.md` Phase 7 before relying on them.
 
 ### Building a single example
 
@@ -338,123 +282,123 @@ pli examples/hello.pli \
 
 | Procedure | Description |
 |---|---|
-| `uapplication_new()` | Create application object |
-| `uapplication_process_events(app, ms)` | Process events with timeout (ms) |
-| `uapplication_exec(app)` | Blocking event loop |
-| `uapplication_quit(app)` | Quit the event loop |
-| `uobject_new(parent)` | Create an object |
-| `uobject_delete(obj)` | Delete an object |
-| `uobject_tag(obj)` | Get object type tag |
-| `uobject_connect(obj, signal, slot, func)` | Connect a signal to a callback |
-| `uobject_emit(obj, signal, args)` | Emit a signal |
-| `ustring_from_utf8(text)` | Create a UString from UTF-8 |
-| `ustring_length(str)` | Get byte length |
-| `ustring_to_utf8(str)` | Convert to UTF-8 string |
-| `ulist_new()` / `ulist_append()` / `ulist_count()` | Linked list |
-| `umap_new()` / `umap_set()` / `umap_get()` | String→pointer map |
-| `uvector_new()` / `uvector_append()` / `uvector_at()` | Dynamic array |
-| `uvariant_new_int(n)` / `uvariant_int(v)` | Typed variant |
-| `utimer_new(interval, single_shot)` / `utimer_start()` | Timer |
+| `UApplication_New()` | Create application object |
+| `UApplication_Process_Events(app, ms)` | Process events with timeout (ms) |
+| `UApplication_Exec(app)` | Blocking event loop |
+| `UApplication_Quit(app)` | Quit the event loop |
+| `UObject_New(parent)` | Create an object |
+| `UObject_Delete(obj)` | Delete an object |
+| `UObject_Tag(obj)` | Get object type tag |
+| `UObject_Connect(obj, signal, slot, func)` | Connect a signal to a callback |
+| `UObject_Emit(obj, signal, args)` | Emit a signal |
+| `UString_From_Utf8(text)` | Create a UString from UTF-8 |
+| `UString_Length(str)` | Get byte length |
+| `UString_To_Utf8(str)` | Convert to UTF-8 string |
+| `UList_New()` / `UList_Append()` / `UList_Count()` | Linked list |
+| `UMap_New()` / `UMap_Set()` / `UMap_Get()` | String→pointer map |
+| `UVector_New()` / `UVector_Append()` / `UVector_At()` | Dynamic array |
+| `UVariant_New_Int(n)` / `UVariant_Int(v)` | Typed variant |
+| `UTimer_New(interval, single_shot)` / `UTimer_Start()` | Timer |
 
 ### utgui — 2D painting
 
 | Procedure | Description |
 |---|---|
-| `ucolor_rgb(r, g, b)` / `ucolor_rgba(r, g, b, a)` | Make a color value |
-| `ufont_new(family, point_size)` / `ufont_delete(f)` | Font |
-| `uimage_new(w, h)` / `uimage_delete(img)` / `uimage_save_ppm(img, path)` | Raster image |
-| `upainter_begin(img)` / `upainter_end(p)` | Begin/end painting |
-| `upainter_draw_line(p, x1, y1, x2, y2)` / `upainter_draw_rect(...)` / `upainter_draw_text(...)` | Drawing primitives |
-| `upen_new(color, width)` / `upen_delete(p)` / `ubrush_new(color)` / `ubrush_delete(b)` | Pen and brush |
+| `UColor_Rgb(r, g, b)` / `UColor_Rgba(r, g, b, a)` | Make a color value |
+| `UFont_New(family, point_size)` / `UFont_Delete(f)` | Font |
+| `UImage_New(w, h)` / `UImage_Delete(img)` / `UImage_Save_Ppm(img, path)` | Raster image |
+| `UPainter_Begin(img)` / `UPainter_End(p)` | Begin/end painting |
+| `UPainter_Draw_Line(p, x1, y1, x2, y2)` / `UPainter_Draw_Rect(...)` / `UPainter_Draw_Text(...)` | Drawing primitives |
+| `UPen_New(color, width)` / `UPen_Delete(p)` / `UBrush_New(color)` / `UBrush_Delete(b)` | Pen and brush |
 
 ### utwidgets — GUI widgets
 
 | Procedure | Description |
 |---|---|
-| `umainwindow_new()` / `umainwindow_show(w)` / `umainwindow_set_window_title(w, t)` | Main window |
-| `umainwindow_set_central_widget(w, widget)` | Set central widget |
-| `ulabel_new(parent)` / `ulabel_set_text(l, t)` | Label |
-| `upushbutton_new(parent)` / `upushbutton_set_text(b, t)` / `upushbutton_click(b)` | Push button |
-| `uboxlayout_new(parent)` / `ulayout_add_widget(layout, widget, stretch)` / `ulayout_activate(layout)` | Vertical box layout |
-| `ugridlayout_new(parent)` / `ulayout_add_widget(layout, widget, row, col, rowspan, colspan)` | Grid layout |
-| `uformlayout_new(parent)` | Form layout |
-| `ucheckbox_new(parent)` / `ucheckbox_set_checked(c, v)` | Checkbox |
-| `uradiobutton_new(parent)` / `uradiobutton_set_checked(r, v)` | Radio button |
-| `ucombobox_new(parent)` / `ucombobox_add_item(cb, text)` | Combo box |
-| `ulineedit_new(parent)` / `ulineedit_set_text(e, t)` | Single-line text edit |
-| `utextedit_new(parent)` / `utextedit_append(e, t)` | Multi-line text edit |
-| `uslider_new(parent)` / `uslider_set_range(s, min, max)` | Slider |
-| `uspinbox_new(parent)` / `uspinbox_set_range(s, min, max)` | Spin box |
-| `uprogressbar_new(parent)` / `uprogressbar_set_value(pb, v)` | Progress bar |
-| `utabwidget_new(parent)` / `utabwidget_add_tab(tab, widget, text)` | Tab widget |
-| `ulistview_new(parent)` / `utableview_new(parent)` / `utreeview_new(parent)` | Item views |
-| `udialog_new(parent)` / `udialog_exec(d)` / `udialog_accept(d)` / `udialog_reject(d)` | Dialog |
-| `ufiledialog_get_open_file_name(d, ...)` / `ufiledialog_get_save_file_name(d, ...)` | File dialog |
-| `umessagebox_information(parent, title, text, buttons)` / `umessagebox_question(...)` | Message box |
-| `umainwindow_menu_bar(w)` / `umenu_new(title)` / `umenu_add_action(menu, action)` | Menus |
-| `uaction_new(text)` / `uaction_set_checked(a, v)` / `uaction_trigger(a)` | Action |
-| `uwidget_new(parent)` / `uwidget_set_geometry(w, x, y, w, h)` / `uwidget_show(w)` / `uwidget_hide(w)` | Base widget |
+| `UMainWindow_New()` / `UMainWindow_Show(w)` / `UMainWindow_Set_Window_Title(w, t)` | Main window |
+| `UMainWindow_Set_Central_Widget(w, widget)` | Set central widget |
+| `ULabel_New(parent)` / `ULabel_Set_Text(l, t)` | Label |
+| `UPushButton_New(parent)` / `UPushButton_Set_Text(b, t)` / `UPushButton_Click(b)` | Push button |
+| `UBoxlayout_New(parent)` / `ULayout_Add_Widget(layout, widget, stretch)` / `ULayout_Activate(layout)` | Vertical box layout |
+| `UGridlayout_New(parent)` / `ULayout_Add_Widget(layout, widget, row, col, rowspan, colspan)` | Grid layout |
+| `UFormlayout_New(parent)` | Form layout |
+| `UCheckbox_New(parent)` / `UCheckbox_Set_Checked(c, v)` | Checkbox |
+| `URadioButton_New(parent)` / `URadioButton_Set_Checked(r, v)` | Radio button |
+| `UComboBox_New(parent)` / `UComboBox_Add_Item(cb, text)` | Combo box |
+| `ULineEdit_New(parent)` / `ULineEdit_Set_Text(e, t)` | Single-line text edit |
+| `UTextEdit_New(parent)` / `UTextEdit_Append(e, t)` | Multi-line text edit |
+| `USlider_New(parent)` / `USlider_Set_Range(s, min, max)` | Slider |
+| `USpinBox_New(parent)` / `USpinBox_Set_Range(s, min, max)` | Spin box |
+| `UProgressBar_New(parent)` / `UProgressBar_Set_Value(pb, v)` | Progress bar |
+| `UTabWidget_New(parent)` / `UTabWidget_Add_Tab(tab, widget, text)` | Tab widget |
+| `UListView_New(parent)` / `UTableView_New(parent)` / `UTreeView_New(parent)` | Item views |
+| `UDialog_New(parent)` / `UDialog_Exec(d)` / `UDialog_Accept(d)` / `UDialog_Reject(d)` | Dialog |
+| `UFileDialog_Get_Open_File_Name(d, ...)` / `UFileDialog_Get_Save_File_Name(d, ...)` | File dialog |
+| `UMessageBox_Information(parent, title, text, buttons)` / `UMessageBox_Question(...)` | Message box |
+| `UMainWindow_Menu_Bar(w)` / `UMenu_New(title)` / `UMenu_Add_Action(menu, action)` | Menus |
+| `UAction_New(text)` / `UAction_Set_Checked(a, v)` / `UAction_Trigger(a)` | Action |
+| `UWidget_New(parent)` / `UWidget_Set_Geometry(w, x, y, w, h)` / `UWidget_Show(w)` / `UWidget_Hide(w)` | Base widget |
 
 ### utmodelview — model/view
 
 | Procedure | Description |
 |---|---|
-| `ustandarditemmodel_new(rows, cols)` / `ustandarditemmodel_set_data(model, row, col, text)` | Editable item model |
-| `ustringlistmodel_new()` / `ustringlistmodel_append(model, text)` | String list model |
-| `ulistview_new(parent)` / `ulistview_set_model(view, model)` | List view |
-| `utableview_new(parent)` / `utableview_set_model(view, model)` | Table view |
-| `utreeview_new(parent)` / `utreeview_set_model(view, model)` | Tree view |
-| `uitemselectionmodel_new(view)` / `UItemSelectionModel_Select_Row(sel, row)` | Selection model |
-| `usortfilterproxymodel_new()` / `usortfilterproxymodel_set_source_model(proxy, source)` | Sort/filter proxy |
+| `UStandardItemModel_New(rows, cols)` / `UStandardItemModel_Set_Data(model, row, col, text)` | Editable item model |
+| `UStringListModel_New()` / `UStringListModel_Append(model, text)` | String list model |
+| `UListView_New(parent)` / `UListView_Set_Model(view, model)` | List view |
+| `UTableView_New(parent)` / `UTableView_Set_Model(view, model)` | Table view |
+| `UTreeView_New(parent)` / `UTreeView_Set_Model(view, model)` | Tree view |
+| `UItemSelectionModel_New(view)` / `UItemSelectionModel_Select_Row(sel, row)` | Selection model |
+| `USortFilterProxyModel_New()` / `USortFilterProxyModel_Set_Source_Model(proxy, source)` | Sort/filter proxy |
 
 ### utnetwork — network
 
 | Procedure | Description |
 |---|---|
-| `unetworkaccessmanager_new()` | HTTP access manager |
-| `unetworkaccessmanager_get(nam, url)` | HTTP GET, returns body |
-| `utcpsocket_new()` / `utcpsocket_connect(sock, host, port)` | TCP socket |
-| `utcpsocket_write(sock, data)` / `utcpsocket_read(sock, n)` | Socket I/O |
-| `utcpsocket_close(sock)` / `utcpsocket_delete(sock)` | Close/delete |
+| `UNetworkAccessManager_New()` | HTTP access manager |
+| `UNetworkAccessManager_Get(nam, url)` | HTTP GET, returns body |
+| `UTcpSocket_New()` / `UTcpSocket_Connect(sock, host, port)` | TCP socket |
+| `UTcpSocket_Write(sock, data)` / `UTcpSocket_Read(sock, n)` | Socket I/O |
+| `UTcpSocket_Close(sock)` / `UTcpSocket_Delete(sock)` | Close/delete |
 
 ### utsq — SQL
 
 | Procedure | Description |
 |---|---|
-| `usqldatabase_open(path)` | Open a database |
-| `usqldatabase_close(db)` / `usqldatabase_is_open(db)` | Close/check |
-| `usqlquery_new(db)` | Create a query |
-| `usqlquery_exec(qry, sql)` | Execute SQL |
-| `usqlquery_next(qry)` | Advance to next row |
-| `usqlquery_column_text(qry, col)` / `usqlquery_column_count(qry)` | Read column |
+| `USqlDatabase_Open(path)` | Open a database |
+| `USqlDatabase_Close(db)` / `USqlDatabase_Is_Open(db)` | Close/check |
+| `USqlQuery_New(db)` | Create a query |
+| `USqlQuery_Exec(qry, sql)` | Execute SQL |
+| `USqlQuery_Next(qry)` | Advance to next row |
+| `USqlQuery_Column_Text(qry, col)` / `USqlQuery_Column_Count(qry)` | Read column |
 
 ### utxml — XML
 
 | Procedure | Description |
 |---|---|
-| `uxmldocument_parse(xml)` / `uxmldocument_new()` / `uxmldocument_delete(doc)` | Parse/delete document |
-| `uxmldocument_root_element(doc)` | Get root element |
-| `uxmlelement_name(el)` / `uxmlelement_text(el)` / `uxmlelement_attribute(el, name)` | Element info |
-| `uxmlelement_child_count(el)` / `uxmlelement_first_child(el)` / `uxmlelement_next_sibling(el)` | Traverse children |
+| `UXmlDocument_Parse(xml)` / `UXmlDocument_New()` / `UXmlDocument_Delete(doc)` | Parse/delete document |
+| `UXmlDocument_Root_Element(doc)` | Get root element |
+| `UXmlElement_Name(el)` / `UXmlElement_Text(el)` / `UXmlElement_Attribute(el, name)` | Element info |
+| `UXmlElement_Child_Count(el)` / `UXmlElement_First_Child(el)` / `UXmlElement_Next_Sibling(el)` | Traverse children |
 
 ### utopengl — OpenGL
 
 | Procedure | Description |
 |---|---|
-| `uopenglwidget_new(parent)` | OpenGL widget |
-| `uopengl_make_current(widget)` / `uopengl_context_current(widget)` | Context |
-| `uopengl_swap_buffers(widget)` | Swap buffers |
-| `uopengl_get_proc_address(name)` | Get OpenGL function pointer |
+| `UOpenGLWidget_New(parent)` | OpenGL widget |
+| `UOpengl_Make_Current(widget)` / `UOpengl_Context_Current(widget)` | Context |
+| `UOpengl_Swap_Buffers(widget)` | Swap buffers |
+| `UOpengl_Get_Proc_Address(name)` | Get OpenGL function pointer |
 
 ### utprint — printing
 
 | Procedure | Description |
 |---|---|
-| `uprinter_new()` / `uprinter_delete(p)` | Printer |
-| `uprinter_set_page_size(p, w, h)` / `uprinter_page_size(p, w, h)` | Page size |
-| `uprinter_set_resolution(p, dpi)` / `uprinter_resolution(p)` | Resolution |
-| `uprinter_print(p)` | Print |
-| `uprinter_abort(p)` | Abort |
+| `UPrinter_New()` / `UPrinter_Delete(p)` | Printer |
+| `UPrinter_Set_Page_Size(p, w, h)` / `UPrinter_Page_Size(p, w, h)` | Page size |
+| `UPrinter_Set_Resolution(p, dpi)` / `UPrinter_Resolution(p)` | Resolution |
+| `UPrinter_Print(p)` | Print |
+| `UPrinter_Abort(p)` | Abort |
 
 ## Documentation
 
@@ -462,11 +406,18 @@ pli examples/hello.pli \
 - `docs/usage.md` — build & test workflow
 - `docs/install.md` — setup details
 - `docs/api/` — generated module references
+- `docs/capabilities.md` — current implementation and verification evidence
 - `AI-IMPLEMENTATION.md` — spec schema, generator, CI, agent workflow
 - `PLAN.md` — architecture and phase plan
+- `plans/REFINEMENT.md` — current corrective phases and blockers
 
 ## Style
 
-PL/I keywords, types, and builtins are lowercase. Constants (e.g. `USLOT_*`) and environment variables (e.g. `PLI_BIN`) stay uppercase. Run `python3 tools/check_lowercase.py` (included in `ci/check.sh`) to verify.
+PL/I keywords, types, and builtins are lowercase. Internal constants (for example,
+`USLOT_*`) and environment variables (for example, `PLI_BIN`) stay uppercase; public
+API identifiers follow `UType_Method`. Run `python3 tools/check_lowercase.py`
+(included in `ci/check.sh`) to verify keyword style.
 
-v1.0 released: all modules, all backends, v2 features (self-hosting PL/I generator, queued connections, native menu-bar toggling, X11 backend, ABI evolution, package manager and registry).
+The v1.0 entry in `docs/release.md` is a historical snapshot, not a claim that every
+module or backend is currently release-ready. Current headless evidence and native
+runtime gaps are listed in `docs/capabilities.md`.

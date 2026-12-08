@@ -30,7 +30,6 @@ T_UTMODELVIEW_VIEW_HEADER_DATA: procedure options(MAIN);
   call UStandardItemModel_Set_Data(SM, 1, 1, 'c11');
 
   call UTableView_Set_Model(TV, SM);
-  call UObject_Disconnect(SM, 0, TV);
 
   /* no header set yet -> empty string */
   H = UTableView_Header_Data(TV, 0, UHeader_Horizontal);

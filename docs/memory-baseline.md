@@ -1,6 +1,8 @@
 # Ut memory baseline
 
-Recorded on 2026-12-01 from the headless stress suite.
+Historical snapshot recorded on 2026-12-01 from the headless stress suite. It is
+not current release evidence. The current `t_stress_objects` test performs 1,000
+cycles; private `UMEM_*` counters are read through `UMem_Stats`.
 
 - `t_stress_objects`: 10,000 create/connect/emit/delete cycles; `UMEM_LIVE_OBJECTS` and
   `UMEM_LIVE_BYTES` return to baseline.

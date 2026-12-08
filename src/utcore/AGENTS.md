@@ -16,13 +16,15 @@ defined there. Do not add a public procedure without a spec entry and a test.
 - Handles are opaque `POINTER`s with a private based layout; never export layout fields.
 - Based views are declared inside each procedure with the locator in scope.
 - Signals use the generated scalar slot pool (`USLOT_*`); never an aggregate `ENTRY`.
-- `UOBJECT_EMIT` saves the next connection pointer before invoking a callback.
+- `UObject_Emit` saves the next connection pointer before invoking a callback.
 - Constructors that can fail are nullable and document `NULL()`.
 - Generated constants (`gen_utcore_ids.inc`) are read-only; use local copies if needed.
-- Error codes are explicit `UERR_*`; GUI-thread procedures stay on the event loop.
+- Error codes are explicit `UErr_*`; GUI-thread procedures stay on the event loop.
+- Destruction cancels queued sends and deletes children, emits `destroyed` once,
+  disconnects inbound and outbound connections, then detaches, unregisters, and frees.
 
 ## Public procedures
-See `docs/api/utcore.md`. Exemplars: `UOBJECT_NEW`, `USTRING_FROM_UTF8`.
+See `docs/api/utcore.md`. Exemplars: `UObject_New`, `UString_From_Utf8`.
 
 ## Tests
 `tests/t_utcore_*.pli`. Run:
@@ -36,16 +38,19 @@ python3 tools/build.py --target host --backend headless --config debug
 ```
 
 ## Known issues
-- (none)
+- `MAXLENGTH` is rejected by the pinned compiler, blocking checked-buffer APIs.
+- Default optimization can return a stale varying string after based storage is
+  mutated, currently blocking one model/view result. Both repros and their
+  constraints are recorded in `docs/compiler-issues.md`; neither is filed upstream.
 
 ## Phase 7
-- `UCORE_SET_ALLOC_FAIL` added for allocation-failure injection testing; `UOBJECT_NEW`
+- `UCore_Set_Alloc_Fail` added for allocation-failure injection testing; `UObject_New`
   (and other constructors) check `UALLOC_FAIL_COUNT` before allocating, set
-  `UERR_OUT_OF_MEMORY`, and return `NULL()` on injected failure.
-- `UOBJECT_DELETE` now emits the `destroyed` signal after children and connections are
-  freed (previously before).
+  `UErr_Out_Of_Memory`, and return `NULL()` on injected failure.
+- `UObject_Delete` disconnects inbound and outbound connections immediately after
+  the `destroyed` emission and before detach/unregister/free.
 - ON ERROR handling around `ALLOCATE` in constructors converts PL/I conditions to
-  `UERR_OUT_OF_MEMORY` and returns `NULL()`.
+  `UErr_Out_Of_Memory` and returns `NULL()`.
 
 ## Style
 - PL/I keywords, types, and builtins are lowercase in all hand-written and generated code; identifiers, quoted strings, comments, and preprocessor lines keep their case.

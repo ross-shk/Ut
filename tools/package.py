@@ -6,11 +6,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_DIR = ROOT / "packaging" / "manifests"
+REGISTRY_PATH = ROOT / "packaging" / "registry.json"
+SEMVER = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 
 
 def sha256(path: Path) -> str:
@@ -21,16 +24,82 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
 def load_manifest(name: str) -> dict:
     path = MANIFEST_DIR / f"{name}.json"
     if not path.is_file():
         raise FileNotFoundError(path)
-    return json.loads(path.read_text())
+    return load_json(path)
 
 
-def validate(name: str) -> int:
+def validate(name: str, registry: dict | None = None) -> int:
     manifest = load_manifest(name)
     failures = 0
+    if registry is None:
+        registry = load_json(REGISTRY_PATH)
+
+    if manifest.get("name") != name:
+        print(f"NAME MISMATCH {name}: {manifest.get('name')}", file=sys.stderr)
+        failures += 1
+    package_version = str(manifest.get("version", ""))
+    if not SEMVER.fullmatch(package_version):
+        print(f"INVALID PACKAGE VERSION {name}: {package_version}", file=sys.stderr)
+        failures += 1
+
+    spec_path = ROOT / "specs" / f"{name}.json"
+    spec = load_json(spec_path) if spec_path.is_file() else None
+    if spec is not None:
+        spec_version = str(spec.get("version", ""))
+        module_version = str(manifest.get("moduleVersion", spec_version))
+        if module_version != spec_version:
+            print(
+                f"MODULE VERSION MISMATCH {name}: manifest {module_version}, "
+                f"spec {spec_version}",
+                file=sys.stderr,
+            )
+            failures += 1
+        if "moduleVersion" not in manifest and package_version != spec_version:
+            print(
+                f"PACKAGE VERSION MISMATCH {name}: package {package_version}, "
+                f"spec {spec_version}; add moduleVersion for independent versioning",
+                file=sys.stderr,
+            )
+            failures += 1
+        missing_dependencies = sorted(
+            set(spec.get("dependencies", []))
+            - set(manifest.get("dependencies", []))
+        )
+        for dep in missing_dependencies:
+            print(f"MISSING SPEC DEPENDENCY {name}: {dep}", file=sys.stderr)
+            failures += 1
+    elif "moduleVersion" in manifest:
+        print(f"UNEXPECTED MODULE VERSION {name}: no module spec", file=sys.stderr)
+        failures += 1
+
+    registry_entry = registry.get("packages", {}).get(name)
+    expected_manifest = f"packaging/manifests/{name}.json"
+    if registry_entry is None:
+        print(f"MISSING REGISTRY ENTRY {name}", file=sys.stderr)
+        failures += 1
+    else:
+        if registry_entry.get("version") != package_version:
+            print(
+                f"REGISTRY VERSION MISMATCH {name}: "
+                f"registry {registry_entry.get('version')}, package {package_version}",
+                file=sys.stderr,
+            )
+            failures += 1
+        if registry_entry.get("manifest") != expected_manifest:
+            print(
+                f"REGISTRY MANIFEST MISMATCH {name}: "
+                f"{registry_entry.get('manifest')}",
+                file=sys.stderr,
+            )
+            failures += 1
+
     for rel in manifest.get("files", []):
         path = ROOT / rel
         if not path.is_file():
@@ -38,7 +107,7 @@ def validate(name: str) -> int:
             failures += 1
     for dep in manifest.get("dependencies", []):
         try:
-            validate(dep)
+            failures += validate(dep, registry)
         except FileNotFoundError as exc:
             print(f"MISSING DEP MANIFEST {exc}", file=sys.stderr)
             failures += 1

@@ -12,7 +12,7 @@ Owns geometry value templates, colors, fonts, pens, brushes, images, painters, a
 ## Invariants
 - Colors are packed `FIXED BIN(31)` integers with component accessors.
 - Images own their pixel buffers; delete frees them.
-- Painters are temporary handles ended with `UPAINTER_END`.
+- Painters are temporary handles ended with `UPainter_End`.
 - Text measurement uses `PAL_TEXT_MEASURE`.
 
 ## Tests

@@ -1,8 +1,10 @@
 {
   "name": "utmodelview",
   "version": "1.0.0",
+  "moduleVersion": "1.29.0",
   "dependencies": [
     "utcore",
+    "utgui",
     "utwidgets"
   ],
   "files": [

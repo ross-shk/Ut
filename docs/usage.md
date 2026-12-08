@@ -12,20 +12,26 @@ python3 tools/build.py --examples
 
 ## Minimal program
 
+<!-- ut-example-source: examples/uobject_basic.pli -->
+<!-- ut-example: run -->
 ```pli
-hello: procedure options(MAIN);
+UOBJECT_BASIC: procedure options(MAIN);
   %xinclude gen_utcore_ids;
   %xinclude gen_utcore_api;
+  dcl H pointer;
 
-  dcl APP pointer;
-  dcl UAPPLICATION_NEW entry(pointer) returns(pointer) external;
-  dcl UAPPLICATION_EXEC entry(pointer) returns(fixed bin(31)) external;
-  dcl UAPPLICATION_DELETE entry(pointer) external;
-
-  APP = uapplication_new(null());
-  call uapplication_exec(APP);
-  call uapplication_delete(APP);
-end hello;
+  H = UObject_New(null());
+  if H = null() then do;
+    put skip list('FAIL uobject_basic: allocation');
+    stop;
+  end;
+  if UObject_Tag(H) ^= UObj_Tag_Object then do;
+    put skip list('FAIL uobject_basic: tag');
+    stop;
+  end;
+  call UObject_Delete(H);
+  put skip list('PASS uobject_basic');
+end UOBJECT_BASIC;
 ```
 
 ## Callbacks
@@ -35,7 +41,7 @@ package-level procedures only; nested procedures are not supported.
 
 ## Strings
 
-Strings are UTF-8 bytes. `USTRING_LENGTH` returns bytes, not characters.
+Strings are UTF-8 bytes. `UString_Length` returns bytes, not characters.
 
 ## Packaging
 

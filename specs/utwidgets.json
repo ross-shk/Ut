@@ -280,7 +280,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Creates a widget. If parent is null, it is a top-level window; otherwise it is a child. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a widget. If parent is null, it is a top-level window; otherwise it is a child. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_basic"
             ]
@@ -647,7 +647,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Creates a push button with an empty label. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a push button with an empty label. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_basic"
             ],
@@ -683,7 +683,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Copies the UTF-8 text; emits UPUSHBUTTON_SIG_TEXT_CHANGED after the change.",
+            "semantics": "Copies the UTF-8 text; emits UPushButton_Sig_Text_Changed after the change.",
             "tests": [
                 "t_utwidgets_basic"
             ]
@@ -712,7 +712,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Returns a borrowed UTF-8 view valid until the next UPUSHBUTTON_SET_TEXT on this button.",
+            "semantics": "Returns a borrowed UTF-8 view valid until the next UPushButton_Set_Text on this button.",
             "tests": [
                 "t_utwidgets_basic"
             ]
@@ -740,7 +740,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Emits UPUSHBUTTON_SIG_CLICKED with checked 0.",
+            "semantics": "Emits UPushButton_Sig_Clicked with checked 0.",
             "tests": [
                 "t_utwidgets_basic"
             ]
@@ -775,7 +775,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Creates a label with empty text. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a label with empty text. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_basic"
             ]
@@ -1287,7 +1287,7 @@
         },
         {
             "name": "UAction_New",
-            "summary": "UACTION_NEW",
+            "summary": "UAction_New",
             "params": [
                 {
                     "name": "text",
@@ -1315,7 +1315,7 @@
         },
         {
             "name": "UAction_New_With_Parent",
-            "summary": "UACTION_NEW_WITH_PARENT",
+            "summary": "UAction_New_With_Parent",
             "params": [
                 {
                     "name": "parent",
@@ -1349,7 +1349,7 @@
         },
         {
             "name": "UAction_Delete",
-            "summary": "UACTION_DELETE",
+            "summary": "UAction_Delete",
             "params": [
                 {
                     "name": "action",
@@ -1377,7 +1377,7 @@
         },
         {
             "name": "UAction_Text",
-            "summary": "UACTION_TEXT",
+            "summary": "UAction_Text",
             "params": [
                 {
                     "name": "action",
@@ -1406,7 +1406,7 @@
         },
         {
             "name": "UAction_Set_Text",
-            "summary": "UACTION_SET_TEXT",
+            "summary": "UAction_Set_Text",
             "params": [
                 {
                     "name": "action",
@@ -1438,7 +1438,7 @@
         },
         {
             "name": "UAction_Set_Checkable",
-            "summary": "UACTION_SET_CHECKABLE",
+            "summary": "UAction_Set_Checkable",
             "params": [
                 {
                     "name": "action",
@@ -1470,7 +1470,7 @@
         },
         {
             "name": "UAction_Is_Checkable",
-            "summary": "UACTION_IS_CHECKABLE",
+            "summary": "UAction_Is_Checkable",
             "params": [
                 {
                     "name": "action",
@@ -1498,7 +1498,7 @@
         },
         {
             "name": "UAction_Set_Checked",
-            "summary": "UACTION_SET_CHECKED",
+            "summary": "UAction_Set_Checked",
             "params": [
                 {
                     "name": "action",
@@ -1530,7 +1530,7 @@
         },
         {
             "name": "UAction_Is_Checked",
-            "summary": "UACTION_IS_CHECKED",
+            "summary": "UAction_Is_Checked",
             "params": [
                 {
                     "name": "action",
@@ -1558,7 +1558,7 @@
         },
         {
             "name": "UAction_Set_Enabled",
-            "summary": "UACTION_SET_ENABLED",
+            "summary": "UAction_Set_Enabled",
             "params": [
                 {
                     "name": "action",
@@ -1590,7 +1590,7 @@
         },
         {
             "name": "UAction_Is_Enabled",
-            "summary": "UACTION_IS_ENABLED",
+            "summary": "UAction_Is_Enabled",
             "params": [
                 {
                     "name": "action",
@@ -1618,7 +1618,7 @@
         },
         {
             "name": "UAction_Trigger",
-            "summary": "UACTION_TRIGGER",
+            "summary": "UAction_Trigger",
             "params": [
                 {
                     "name": "action",
@@ -1646,7 +1646,7 @@
         },
         {
             "name": "UMenu_New",
-            "summary": "UMENU_NEW",
+            "summary": "UMenu_New",
             "params": [
                 {
                     "name": "title",
@@ -1674,7 +1674,7 @@
         },
         {
             "name": "UMenu_New_With_Parent",
-            "summary": "UMENU_NEW_WITH_PARENT",
+            "summary": "UMenu_New_With_Parent",
             "params": [
                 {
                     "name": "parent",
@@ -1708,7 +1708,7 @@
         },
         {
             "name": "UMenu_Delete",
-            "summary": "UMENU_DELETE",
+            "summary": "UMenu_Delete",
             "params": [
                 {
                     "name": "menu",
@@ -1736,7 +1736,7 @@
         },
         {
             "name": "UMenu_Title",
-            "summary": "UMENU_TITLE",
+            "summary": "UMenu_Title",
             "params": [
                 {
                     "name": "menu",
@@ -1765,7 +1765,7 @@
         },
         {
             "name": "UMenu_Set_Title",
-            "summary": "UMENU_SET_TITLE",
+            "summary": "UMenu_Set_Title",
             "params": [
                 {
                     "name": "menu",
@@ -1797,7 +1797,7 @@
         },
         {
             "name": "UMenu_Add_Action",
-            "summary": "UMENU_ADD_ACTION",
+            "summary": "UMenu_Add_Action",
             "params": [
                 {
                     "name": "menu",
@@ -1831,7 +1831,7 @@
         },
         {
             "name": "UMenu_Add_Menu",
-            "summary": "UMENU_ADD_MENU",
+            "summary": "UMenu_Add_Menu",
             "params": [
                 {
                     "name": "menu",
@@ -1865,7 +1865,7 @@
         },
         {
             "name": "UMenu_Add_Separator",
-            "summary": "UMENU_ADD_SEPARATOR",
+            "summary": "UMenu_Add_Separator",
             "params": [
                 {
                     "name": "menu",
@@ -1893,7 +1893,7 @@
         },
         {
             "name": "UMenu_Action_Count",
-            "summary": "UMENU_ACTION_COUNT",
+            "summary": "UMenu_Action_Count",
             "params": [
                 {
                     "name": "menu",
@@ -1921,7 +1921,7 @@
         },
         {
             "name": "UMenu_Action_At",
-            "summary": "UMENU_ACTION_AT",
+            "summary": "UMenu_Action_At",
             "params": [
                 {
                     "name": "menu",
@@ -1955,7 +1955,7 @@
         },
         {
             "name": "UMenu_Clear",
-            "summary": "UMENU_CLEAR",
+            "summary": "UMenu_Clear",
             "params": [
                 {
                     "name": "menu",
@@ -1983,7 +1983,7 @@
         },
         {
             "name": "UMenuBar_New",
-            "summary": "UMENUBAR_NEW",
+            "summary": "UMenuBar_New",
             "params": [
                 {
                     "name": "parent",
@@ -2013,7 +2013,7 @@
         },
         {
             "name": "UMenuBar_Delete",
-            "summary": "UMENUBAR_DELETE",
+            "summary": "UMenuBar_Delete",
             "params": [
                 {
                     "name": "menubar",
@@ -2041,7 +2041,7 @@
         },
         {
             "name": "UMenuBar_Add_Menu",
-            "summary": "UMENUBAR_ADD_MENU",
+            "summary": "UMenuBar_Add_Menu",
             "params": [
                 {
                     "name": "menubar",
@@ -2075,7 +2075,7 @@
         },
         {
             "name": "UMenuBar_Menu_Count",
-            "summary": "UMENUBAR_MENU_COUNT",
+            "summary": "UMenuBar_Menu_Count",
             "params": [
                 {
                     "name": "menubar",
@@ -2103,7 +2103,7 @@
         },
         {
             "name": "UMenuBar_Menu_At",
-            "summary": "UMENUBAR_MENU_AT",
+            "summary": "UMenuBar_Menu_At",
             "params": [
                 {
                     "name": "menubar",
@@ -2137,7 +2137,7 @@
         },
         {
             "name": "UMenuBar_Set_Native",
-            "summary": "UMENUBAR_SET_NATIVE",
+            "summary": "UMenuBar_Set_Native",
             "params": [
                 {
                     "name": "menubar",
@@ -2155,7 +2155,7 @@
             "returns": {
                 "type": "int32",
                 "nullable": false,
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -2173,7 +2173,7 @@
         },
         {
             "name": "UMenuBar_Is_Native",
-            "summary": "UMENUBAR_IS_NATIVE",
+            "summary": "UMenuBar_Is_Native",
             "params": [
                 {
                     "name": "menubar",
@@ -2201,7 +2201,7 @@
         },
         {
             "name": "UToolBar_New",
-            "summary": "UTOOLBAR_NEW",
+            "summary": "UToolBar_New",
             "params": [
                 {
                     "name": "title",
@@ -2229,7 +2229,7 @@
         },
         {
             "name": "UToolBar_New_With_Parent",
-            "summary": "UTOOLBAR_NEW_WITH_PARENT",
+            "summary": "UToolBar_New_With_Parent",
             "params": [
                 {
                     "name": "parent",
@@ -2263,7 +2263,7 @@
         },
         {
             "name": "UToolBar_Delete",
-            "summary": "UTOOLBAR_DELETE",
+            "summary": "UToolBar_Delete",
             "params": [
                 {
                     "name": "toolbar",
@@ -2291,7 +2291,7 @@
         },
         {
             "name": "UToolBar_Title",
-            "summary": "UTOOLBAR_TITLE",
+            "summary": "UToolBar_Title",
             "params": [
                 {
                     "name": "toolbar",
@@ -2320,7 +2320,7 @@
         },
         {
             "name": "UToolBar_Set_Title",
-            "summary": "UTOOLBAR_SET_TITLE",
+            "summary": "UToolBar_Set_Title",
             "params": [
                 {
                     "name": "toolbar",
@@ -2352,7 +2352,7 @@
         },
         {
             "name": "UToolBar_Add_Action",
-            "summary": "UTOOLBAR_ADD_ACTION",
+            "summary": "UToolBar_Add_Action",
             "params": [
                 {
                     "name": "toolbar",
@@ -2386,7 +2386,7 @@
         },
         {
             "name": "UToolBar_Add_Widget",
-            "summary": "UTOOLBAR_ADD_WIDGET",
+            "summary": "UToolBar_Add_Widget",
             "params": [
                 {
                     "name": "toolbar",
@@ -2420,7 +2420,7 @@
         },
         {
             "name": "UToolBar_Action_Count",
-            "summary": "UTOOLBAR_ACTION_COUNT",
+            "summary": "UToolBar_Action_Count",
             "params": [
                 {
                     "name": "toolbar",
@@ -2448,7 +2448,7 @@
         },
         {
             "name": "UStatusBar_New",
-            "summary": "USTATUSBAR_NEW",
+            "summary": "UStatusBar_New",
             "params": [
                 {
                     "name": "parent",
@@ -2478,7 +2478,7 @@
         },
         {
             "name": "UStatusBar_Delete",
-            "summary": "USTATUSBAR_DELETE",
+            "summary": "UStatusBar_Delete",
             "params": [
                 {
                     "name": "statusbar",
@@ -2506,7 +2506,7 @@
         },
         {
             "name": "UStatusBar_Show_Message",
-            "summary": "USTATUSBAR_SHOW_MESSAGE",
+            "summary": "UStatusBar_Show_Message",
             "params": [
                 {
                     "name": "statusbar",
@@ -2538,7 +2538,7 @@
         },
         {
             "name": "UStatusBar_Current_Message",
-            "summary": "USTATUSBAR_CURRENT_MESSAGE",
+            "summary": "UStatusBar_Current_Message",
             "params": [
                 {
                     "name": "statusbar",
@@ -2567,7 +2567,7 @@
         },
         {
             "name": "UStatusBar_Clear_Message",
-            "summary": "USTATUSBAR_CLEAR_MESSAGE",
+            "summary": "UStatusBar_Clear_Message",
             "params": [
                 {
                     "name": "statusbar",
@@ -2595,7 +2595,7 @@
         },
         {
             "name": "UMainWindow_New",
-            "summary": "UMAINWINDOW_NEW",
+            "summary": "UMainWindow_New",
             "params": [],
             "returns": {
                 "type": "UMainWindow*",
@@ -2621,7 +2621,7 @@
         },
         {
             "name": "UMainWindow_Delete",
-            "summary": "UMAINWINDOW_DELETE",
+            "summary": "UMainWindow_Delete",
             "params": [
                 {
                     "name": "window",
@@ -2649,7 +2649,7 @@
         },
         {
             "name": "UMainWindow_Set_Central_Widget",
-            "summary": "UMAINWINDOW_SET_CENTRAL_WIDGET",
+            "summary": "UMainWindow_Set_Central_Widget",
             "params": [
                 {
                     "name": "window",
@@ -2683,7 +2683,7 @@
         },
         {
             "name": "UMainWindow_Central_Widget",
-            "summary": "UMAINWINDOW_CENTRAL_WIDGET",
+            "summary": "UMainWindow_Central_Widget",
             "params": [
                 {
                     "name": "window",
@@ -2713,7 +2713,7 @@
         },
         {
             "name": "UMainWindow_Menu_Bar",
-            "summary": "UMAINWINDOW_MENU_BAR",
+            "summary": "UMainWindow_Menu_Bar",
             "params": [
                 {
                     "name": "window",
@@ -2743,7 +2743,7 @@
         },
         {
             "name": "UMainWindow_Status_Bar",
-            "summary": "UMAINWINDOW_STATUS_BAR",
+            "summary": "UMainWindow_Status_Bar",
             "params": [
                 {
                     "name": "window",
@@ -2773,7 +2773,7 @@
         },
         {
             "name": "UMainWindow_Add_Tool_Bar",
-            "summary": "UMAINWINDOW_ADD_TOOL_BAR",
+            "summary": "UMainWindow_Add_Tool_Bar",
             "params": [
                 {
                     "name": "window",
@@ -2807,7 +2807,7 @@
         },
         {
             "name": "UMainWindow_Set_Window_Title",
-            "summary": "UMAINWINDOW_SET_WINDOW_TITLE",
+            "summary": "UMainWindow_Set_Window_Title",
             "params": [
                 {
                     "name": "window",
@@ -2839,7 +2839,7 @@
         },
         {
             "name": "UMainWindow_Window_Title",
-            "summary": "UMAINWINDOW_WINDOW_TITLE",
+            "summary": "UMainWindow_Window_Title",
             "params": [
                 {
                     "name": "window",
@@ -2868,7 +2868,7 @@
         },
         {
             "name": "UMainWindow_Show",
-            "summary": "UMAINWINDOW_SHOW",
+            "summary": "UMainWindow_Show",
             "params": [
                 {
                     "name": "window",
@@ -2924,7 +2924,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Creates a check box, initially unchecked. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a check box, initially unchecked. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_checkbox"
             ]
@@ -2985,7 +2985,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Returns a borrowed UTF-8 view valid until the next UCHECKBOX_SET_TEXT on this check box.",
+            "semantics": "Returns a borrowed UTF-8 view valid until the next UCheckbox_Set_Text on this check box.",
             "tests": [
                 "t_utwidgets_checkbox"
             ]
@@ -3083,7 +3083,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "Creates a radio button, initially unchecked. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a radio button, initially unchecked. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_radiobutton"
             ],
@@ -3109,7 +3109,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -3257,7 +3257,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "Creates a line edit with empty text and read-only set to 0. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a line edit with empty text and read-only set to 0. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_lineedit"
             ],
@@ -3283,7 +3283,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -3431,7 +3431,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "Creates a text edit with empty text. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a text edit with empty text. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_textedit"
             ],
@@ -3457,7 +3457,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -3526,7 +3526,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -3576,7 +3576,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Creates a combo box with empty text and no items. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a combo box with empty text and no items. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_combobox"
             ],
@@ -3602,7 +3602,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -3786,7 +3786,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Creates a spin box with value 0 and range 0..99. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a spin box with value 0 and range 0..99. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_spinbox"
             ],
@@ -3931,7 +3931,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Creates a slider with value 0 and range 0..99. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a slider with value 0 and range 0..99. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_slider"
             ],
@@ -4076,7 +4076,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Creates a progress bar with value 0 and range 0..100. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a progress bar with value 0 and range 0..100. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_progressbar"
             ],
@@ -4221,7 +4221,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a simple frame widget with a border. The frame displays its text as a title if set. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a simple frame widget with a border. The frame displays its text as a title if set. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_frame"
             ],
@@ -4257,7 +4257,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Copies the UTF-8 text as the frame title. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if frame is NULL().",
+            "semantics": "Copies the UTF-8 text as the frame title. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if frame is NULL().",
             "tests": [
                 "t_utwidgets_frame"
             ],
@@ -4278,7 +4278,7 @@
             "returns": {
                 "type": "string",
                 "ownership": "borrowed",
-                "description": "Borrowed frame title, valid until the next UFRAME_SET_TEXT."
+                "description": "Borrowed frame title, valid until the next UFrame_Set_Text."
             },
             "thread": "gui",
             "platforms": [
@@ -4324,7 +4324,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets the frame border line width. Negative values are clamped to 0. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if frame is NULL().",
+            "semantics": "Sets the frame border line width. Negative values are clamped to 0. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if frame is NULL().",
             "tests": [
                 "t_utwidgets_frame"
             ],
@@ -4393,7 +4393,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a group box (frame with a title). The title is displayed at the top of the frame. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a group box (frame with a title). The title is displayed at the top of the frame. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_groupbox"
             ],
@@ -4429,7 +4429,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Copies the UTF-8 text as the group box title. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if groupBox is NULL().",
+            "semantics": "Copies the UTF-8 text as the group box title. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if groupBox is NULL().",
             "tests": [
                 "t_utwidgets_groupbox"
             ],
@@ -4450,7 +4450,7 @@
             "returns": {
                 "type": "string",
                 "ownership": "borrowed",
-                "description": "Borrowed group box title, valid until the next UGROUPBOX_SET_TEXT."
+                "description": "Borrowed group box title, valid until the next UGroupBox_Set_Text."
             },
             "thread": "gui",
             "platforms": [
@@ -4496,7 +4496,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets whether the group box is flat (no frame border). Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if groupBox is NULL().",
+            "semantics": "Sets whether the group box is flat (no frame border). Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if groupBox is NULL().",
             "tests": [
                 "t_utwidgets_groupbox"
             ],
@@ -4565,7 +4565,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a tab widget that switches between child pages. Starts with zero tabs and current index -1. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a tab widget that switches between child pages. Starts with zero tabs and current index -1. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_tabwidget"
             ],
@@ -4608,7 +4608,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Adds a page widget as a new tab with the given label. Returns the index of the new tab (0-based), or UERR_INVALID_ARGUMENT (-3) if tabWidget or page is NULL(). If this is the first tab, it becomes the current tab and currentChanged is emitted with index 0.",
+            "semantics": "Adds a page widget as a new tab with the given label. Returns the index of the new tab (0-based), or UErr_Invalid_Argument (-3) if tabWidget or page is NULL(). If this is the first tab, it becomes the current tab and currentChanged is emitted with index 0.",
             "tests": [
                 "t_utwidgets_tabwidget"
             ],
@@ -4703,7 +4703,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Makes the tab at the given index current. Clamps index to [0, count-1]. Emits currentChanged with the new index. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if tabWidget is NULL().",
+            "semantics": "Makes the tab at the given index current. Clamps index to [0, count-1]. Emits currentChanged with the new index. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if tabWidget is NULL().",
             "tests": [
                 "t_utwidgets_tabwidget"
             ],
@@ -4781,7 +4781,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets the tab label at the given index. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if tabWidget is NULL() or index is out of range.",
+            "semantics": "Sets the tab label at the given index. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if tabWidget is NULL() or index is out of range.",
             "tests": [
                 "t_utwidgets_tabwidget"
             ],
@@ -4820,7 +4820,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a splitter that divides space between adjacent child widgets. Default orientation is horizontal. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a splitter that divides space between adjacent child widgets. Default orientation is horizontal. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_splitter"
             ],
@@ -4857,7 +4857,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Adds a child widget to the splitter. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if splitter or widget is NULL().",
+            "semantics": "Adds a child widget to the splitter. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if splitter or widget is NULL().",
             "tests": [
                 "t_utwidgets_splitter"
             ],
@@ -4922,7 +4922,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets whether the splitter arranges children horizontally (0) or vertically (1). Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if splitter is NULL().",
+            "semantics": "Sets whether the splitter arranges children horizontally (0) or vertically (1). Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if splitter is NULL().",
             "tests": [
                 "t_utwidgets_splitter"
             ],
@@ -4991,7 +4991,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a scrollable viewing area for a single child widget. widgetResizable defaults to 1 (true). On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a scrollable viewing area for a single child widget. widgetResizable defaults to 1 (true). On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_scrollarea"
             ],
@@ -5028,7 +5028,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets the child widget displayed inside the scroll area. Ownership transfers to the scroll area. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if scrollArea is NULL().",
+            "semantics": "Sets the child widget displayed inside the scroll area. Ownership transfers to the scroll area. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if scrollArea is NULL().",
             "tests": [
                 "t_utwidgets_scrollarea"
             ],
@@ -5095,7 +5095,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets whether the scroll area resizes its child to fit the viewport. Defaults to 1 (true). Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if scrollArea is NULL().",
+            "semantics": "Sets whether the scroll area resizes its child to fit the viewport. Defaults to 1 (true). Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if scrollArea is NULL().",
             "tests": [
                 "t_utwidgets_scrollarea"
             ],
@@ -5164,7 +5164,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a modal or modeless dialog window. The dialog result starts as 0 (rejected). On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a modal or modeless dialog window. The dialog result starts as 0 (rejected). On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_dialog"
             ],
@@ -5194,7 +5194,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Runs the dialog modally: blocks until UDIALOG_ACCEPT or UDIALOG_REJECT is called, then returns the dialog result. Returns the result code set by accept (1) or reject (0), or UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "semantics": "Runs the dialog modally: blocks until UDialog_Accept or UDialog_Reject is called, then returns the dialog result. Returns the result code set by accept (1) or reject (0), or UErr_Invalid_Argument (-3) if dialog is NULL().",
             "tests": [
                 "t_utwidgets_dialog"
             ],
@@ -5224,7 +5224,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Closes the dialog with result 1 (accepted), causing UDIALOG_EXEC to return. Emits the accepted signal. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "semantics": "Closes the dialog with result 1 (accepted), causing UDialog_Exec to return. Emits the accepted signal. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if dialog is NULL().",
             "tests": [
                 "t_utwidgets_dialog"
             ],
@@ -5254,7 +5254,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Closes the dialog with result 0 (rejected), causing UDIALOG_EXEC to return. Emits the rejected signal. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "semantics": "Closes the dialog with result 0 (rejected), causing UDialog_Exec to return. Emits the rejected signal. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if dialog is NULL().",
             "tests": [
                 "t_utwidgets_dialog"
             ],
@@ -5284,7 +5284,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Returns the dialog result: 1 if accepted, 0 if rejected, or UERR_INVALID_ARGUMENT (-3) if dialog is NULL().",
+            "semantics": "Returns the dialog result: 1 if accepted, 0 if rejected, or UErr_Invalid_Argument (-3) if dialog is NULL().",
             "tests": [
                 "t_utwidgets_dialog"
             ],
@@ -5323,7 +5323,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a message box dialog with a message, optional informative text, and standard buttons. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a message box dialog with a message, optional informative text, and standard buttons. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5359,7 +5359,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Copies the UTF-8 text as the main message. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "semantics": "Copies the UTF-8 text as the main message. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if messageBox is NULL().",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5380,7 +5380,7 @@
             "returns": {
                 "type": "string",
                 "ownership": "borrowed",
-                "description": "Borrowed main message text, valid until the next UMESSAGEBOX_SET_TEXT."
+                "description": "Borrowed main message text, valid until the next UMessageBox_Set_Text."
             },
             "thread": "gui",
             "platforms": [
@@ -5427,7 +5427,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Copies the UTF-8 text as the informative (secondary) message. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "semantics": "Copies the UTF-8 text as the informative (secondary) message. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if messageBox is NULL().",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5448,7 +5448,7 @@
             "returns": {
                 "type": "string",
                 "ownership": "borrowed",
-                "description": "Borrowed informative text, valid until the next UMESSAGEBOX_SET_INFORMATIVE_TEXT."
+                "description": "Borrowed informative text, valid until the next UMessageBox_Set_Informative_Text."
             },
             "thread": "gui",
             "platforms": [
@@ -5494,7 +5494,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Sets which standard buttons are displayed. Returns UERR_NONE (0) on success, UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "semantics": "Sets which standard buttons are displayed. Returns UErr_None (0) on success, UErr_Invalid_Argument (-3) if messageBox is NULL().",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5554,7 +5554,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Runs the message box modally and returns the standard button that was clicked (Ok=1, Cancel=2, Yes=4, No=8), or 0 if closed without a button. Emits buttonClicked with the clicked button. Returns UERR_INVALID_ARGUMENT (-3) if messageBox is NULL().",
+            "semantics": "Runs the message box modally and returns the standard button that was clicked (Ok=1, Cancel=2, Yes=4, No=8), or 0 if closed without a button. Emits buttonClicked with the clicked button. Returns UErr_Invalid_Argument (-3) if messageBox is NULL().",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5631,7 +5631,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Convenience: creates a question message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "semantics": "Convenience: creates a question message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UErr_Invalid_Argument (-3) on failure.",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5678,7 +5678,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Convenience: creates an information message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "semantics": "Convenience: creates an information message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UErr_Invalid_Argument (-3) on failure.",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5725,7 +5725,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Convenience: creates a warning message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "semantics": "Convenience: creates a warning message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UErr_Invalid_Argument (-3) on failure.",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5772,7 +5772,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Convenience: creates a critical message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UERR_INVALID_ARGUMENT (-3) on failure.",
+            "semantics": "Convenience: creates a critical message box with the given title and text, runs it modally, deletes it, and returns the clicked button. Returns UErr_Invalid_Argument (-3) on failure.",
             "tests": [
                 "t_utwidgets_messagebox"
             ],
@@ -5811,7 +5811,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Creates a file dialog for opening or saving files. Mode defaults to open. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Creates a file dialog for opening or saving files. Mode defaults to open. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "tests": [
                 "t_utwidgets_filedialog"
             ],
@@ -5941,7 +5941,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Runs the file dialog modally and returns 1 if a file was accepted, 0 if cancelled. Returns UERR_INVALID_ARGUMENT (-3) if fileDialog is NULL().",
+            "semantics": "Runs the file dialog modally and returns 1 if a file was accepted, 0 if cancelled. Returns UErr_Invalid_Argument (-3) if fileDialog is NULL().",
             "tests": [
                 "t_utwidgets_filedialog"
             ],

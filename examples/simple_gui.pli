@@ -13,38 +13,38 @@
 
    on error begin; put skip list('fail simple_gui'); stop; end;
 
-   app = uapplication_new();
+   app = UApplication_New();
    if app = null() then do; put skip list('fail app'); stop; end;
 
-   w = umainwindow_new();
+   w = UMainWindow_New();
    if w = null() then do; put skip list('fail window'); stop; end;
-   call umainwindow_set_window_title(w, 'Simple Ut GUI');
+   call UMainWindow_Set_Window_Title(w, 'Simple Ut GUI');
 
-   bl = uboxlayout_new(w);
+   bl = UBoxlayout_New(w);
    if bl = null() then do; put skip list('fail layout'); stop; end;
 
-   l = ulabel_new(w);
+   l = ULabel_New(w);
    if l = null() then do; put skip list('fail label'); stop; end;
-   call ulabel_set_text(l, 'Click the button below');
-   call ulayout_add_widget(bl, l, 0);
+   call ULabel_Set_Text(l, 'Click the button below');
+   call ULayout_Add_Widget(bl, l, 0);
 
-   b = upushbutton_new(w);
+   b = UPushButton_New(w);
    if b = null() then do; put skip list('fail button'); stop; end;
-   call upushbutton_set_text(b, 'Click Me');
-   call ulayout_add_widget(bl, b, 0);
+   call UPushButton_Set_Text(b, 'Click Me');
+   call ULayout_Add_Widget(bl, b, 0);
 
-   call ulayout_activate(bl);
-   call umainwindow_set_central_widget(w, bl);
-   call uwidget_set_geometry(w, 100, 100, 400, 300);
-   call umainwindow_show(w);
+   call ULayout_Activate(bl);
+   call UMainWindow_Set_Central_Widget(w, l);
+   call UWidget_Set_Geometry(w, 100, 100, 400, 300);
+   call UMainWindow_Show(w);
 
    put skip list('simple_gui running (window shows for 5 seconds)');
-   call uapplication_process_events(app, 5000);
-   call uapplication_quit(app);
-   if uapplication_exec(app) ^= 0 then do;
+   call UApplication_Process_Events(app, 5000);
+   call UApplication_Quit(app);
+   if UApplication_Exec(app) ^= 0 then do;
      put skip list('fail exec'); stop;
    end;
-   call umainwindow_delete(w);
-   call uapplication_delete(app);
+   call UMainWindow_Delete(w);
+   call UApplication_Delete(app);
    put skip list('pass simple_gui');
  end simple_gui;

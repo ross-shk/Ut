@@ -18,6 +18,9 @@ rm -rf build/docs-check
 "$PYTHON" tools/utpligen.py docs --specs specs --out build/docs-check
 diff -ru docs/api build/docs-check
 
+echo "== documentation validation =="
+"$PYTHON" tools/check_docs.py
+
 echo "== packaging =="
 "$PYTHON" tools/package.py --check
 "$PYTHON" tools/package.py --verify-checksums

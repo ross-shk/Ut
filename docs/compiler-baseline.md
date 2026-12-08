@@ -28,7 +28,7 @@ pli v0.9-28-g349e16b (LLVM 23.1.3, arm64-apple-darwin27.2.0,
 | `DCL 1 X BASED(P) LIKE T` and inline based views | `src/utcore/uobject.pli`, `ustring.pli` | Compiles and runs. |
 | `ALLOCATE based SET(p)` / `FREE based` | object, string, window allocation | Runs; no leaks observed in bootstrap tests. |
 | `CHAR(n) VARYING` in a based structure, returned as `CHAR(*) VARYING` | objectName, string bytes | Compiles and runs. |
-| `RECURSIVE` on a self-calling procedure | `UOBJECT_DELETE` | Required; without it the compiler reports a recursion error. |
+| `RECURSIVE` on a self-calling procedure | `UObject_Delete` | Required; without it the compiler reports a recursion error. |
 | `%XINCLUDE` inside a `PROCEDURE` body | generated `.inc` files in tests/examples | Resolves from `include/` by walking up from the source. |
 | Directives at top level before `PROCEDURE` | probed | Rejected (`expected ':'`); keep `%XINCLUDE` inside a procedure. |
 | `SELECT` with no `WHEN` arm | probed via generated meta | Rejected (ADR-104); empty name tables emit `RETURN('')` instead. |

@@ -13,23 +13,25 @@
 ## Qt → Ut naming map
 
 This project was renamed from **Qt-PLI** to **Ut**. All `Q`-prefixed identifiers, module names,
-file names, and tool names became `U`-prefixed. When reading Qt documentation or older drafts,
-apply this mapping:
+file names, and tool names became `U`-prefixed. Public procedures use `UType_Method`;
+signals use `_Sig_`, tags use `UObj_Tag_`, and errors use `UErr_`. Internal `USLOT_*`,
+structure fields, and `*_ARGS` templates remain uppercase. PAL procedure and event
+naming exceptions are unchanged. Apply this mapping to older drafts:
 
 | Old (Qt) | New (Ut) | Examples |
 |---|---|---|
 | Product name | Ut | Qt-PLI → Ut |
-| API prefix | U | `QWIDGET_SHOW` → `UWIDGET_SHOW`, `QLABEL_SET_TEXT` → `ULABEL_SET_TEXT` |
+| API prefix | U | `QWIDGET_SHOW` → `UWidget_Show`, `QLABEL_SET_TEXT` → `ULabel_Set_Text` |
 | Handle types | U | `QObject` → `UObject`, `QWidget` → `UWidget`, `QString` → `UString` |
 | Module/package | ut | `qtcore` → `utcore`, `qtgui` → `utgui`, `qtwidgets` → `utwidgets` |
 | Meta-package | ut-all | `qt-all` → `ut-all` |
 | Generator tool | utpligen | `qtpligen` → `utpligen` |
 | Slot pool package | UTSLOTS | `QTSLOTS` → `UTSLOTS`, `QSLOT_*` → `USLOT_*` |
-| Error codes | UERR_* | `QERR_NONE` → `UERR_NONE`, `QERR_OUT_OF_MEMORY` → `UERR_OUT_OF_MEMORY` |
-| Type tags | UOBJ_TAG_* | `QOBJ_TAG_OBJECT` → `UOBJ_TAG_OBJECT` |
-| Events | UEVENT_* | `QEVENT_PAINT` → `UEVENT_PAINT`, `QEVENT_QUIT` → `UEVENT_QUIT` |
-| Memory counters | UMEM_* | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
-| Signal constants | U*_SIG_* | `QPUSHBUTTON_SIG_CLICKED` → `UPUSHBUTTON_SIG_CLICKED` |
+| Error codes | UErr_* | `QERR_NONE` → `UErr_None`, `QERR_OUT_OF_MEMORY` → `UErr_Out_Of_Memory` |
+| Type tags | UObj_Tag_* | `QOBJ_TAG_OBJECT` → `UObj_Tag_Object` |
+| Events | UEVENT_* (unchanged) | `QEVENT_PAINT` → `UEVENT_PAINT`, `QEVENT_QUIT` → `UEVENT_QUIT` |
+| Memory counters | private UMEM_* accessed via UMem_Stats | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
+| Signal constants | U*_Sig_* | `QPUSHBUTTON_SIG_CLICKED` → `UPushButton_Sig_Clicked` |
 | Source files | u*.pli | `qobject.pli` → `uobject.pli`, `qwidget.pli` → `uwidget.pli` |
 | Generated files | gen_ut* | `gen_qtcore_ids.inc` → `gen_utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
 | Include files | ut*.inc | `qtpli.inc` → `utpli.inc` |
@@ -75,13 +77,13 @@ This document answers four questions:
 | P2 | **Generated code is derived and never edited.** | Every generated file has a header and is listed in the manifest. CI fails on drift. |
 | P3 | **Hand-written code is the implementation.** | Procedure bodies, widget behavior, PAL shims, and tests are reviewed like normal code. |
 | P4 | **The compiler is the oracle.** | `pli --fsyntax-only` and the test suite decide whether code is valid, not an agent's confidence. |
-| P5 | **No compiler workarounds.** | Reference-conformant code that fails is a compiler bug; file it and gate the phase (`PLAN.md` §13). |
+| P5 | **No compiler workarounds.** | Reference-conformant code that fails is a compiler bug; file it and gate the phase (`PLAN.md` §2.4). |
 | P6 | **Small, verifiable increments.** | One public procedure or one coherent signal/property group per change. |
 | P7 | **Deterministic generation.** | Stable ordering, no timestamps, no absolute paths, LF endings, idempotent output. |
 | P8 | **Everything an agent needs is in-repo.** | `AGENTS.md`, per-module context, specs, examples, tests, compiler baseline. |
 | P9 | **Headless-first testing.** | GUI logic is tested through the headless PAL; real backends are smoke-tested separately. |
 | P10 | **The FFI boundary is small and audited.** | The C/Objective-C shim never calls PL/I; PL/I calls the shim through a polled contract. |
-| P11 | **Ownership and errors are explicit.** | Every handle/string/args pointer has a documented owner; every fallible procedure has `UERR_*` codes. |
+| P11 | **Ownership and errors are explicit.** | Every handle/string/args pointer has a documented owner; every fallible procedure has `UErr_*` codes. |
 | P12 | **No hidden state.** | Package-level `STATIC` data is allowed only for constants, the slot pool, the application singleton, and counters; document it. |
 | P13 | **Lowercase PL/I keywords.** | All hand-written and generated PL/I uses lowercase keywords, types, and builtins; identifiers and quoted strings keep their case. CI runs `tools/check_lowercase.py`. |
 
@@ -256,7 +258,7 @@ declaration; the semantic linter rejects unsupported combinations.
 **Nullability and ownership**
 
 - `nullable: true` means `NULL()` is a valid input/output. Every handle-returning constructor
-  that can fail with `UERR_OUT_OF_MEMORY` must be nullable and must document that it returns
+  that can fail with `UErr_Out_Of_Memory` must be nullable and must document that it returns
   `NULL()` on failure (L031); this matches `PLAN.md` §3.9.
 - `ownership` is one of:
   - `owned` — the caller receives a new reference and must delete/release it.
@@ -277,7 +279,7 @@ declaration; the semantic linter rejects unsupported combinations.
 
 ```json
 {
-  "name": "UOBJECT_NEW",
+  "name": "UObject_New",
   "summary": "Create a UObject.",
   "description": "Allocates a UObject header and optionally attaches it to a parent.",
   "params": [
@@ -293,18 +295,18 @@ declaration; the semantic linter rejects unsupported combinations.
     "type": "UObject*",
     "nullable": true,
     "ownership": "owned",
-    "description": "New object, or NULL() on allocation failure; delete a non-null result with UOBJECT_DELETE."
+    "description": "New object, or NULL() on allocation failure; delete a non-null result with UObject_Delete."
   },
   "errors": [
-    { "code": "UERR_OUT_OF_MEMORY", "description": "Allocation failed; returns NULL()." }
+    { "code": "UErr_Out_Of_Memory", "description": "Allocation failed; returns NULL()." }
   ],
   "thread": "gui",
   "platforms": ["linux", "macos", "windows", "headless"],
   "since": "0.1.0",
   "stability": "stable",
-  "semantics": "Allocates a UObject. If parent is non-null, appends it to parent's child list; the parent owns it. On allocation failure, sets the last error to UERR_OUT_OF_MEMORY and returns NULL().",
+  "semantics": "Allocates a UObject. If parent is non-null, appends it to parent's child list; the parent owns it. On allocation failure, sets the last error to UErr_Out_Of_Memory and returns NULL().",
   "preconditions": ["parent is NULL() or a valid UObject handle."],
-  "postconditions": ["If non-null, the returned object has tag UOBJ_TAG_OBJECT.", "If non-null and parent is non-null, UOBJECT_PARENT(result) = parent."],
+  "postconditions": ["If non-null, the returned object has tag UObj_Tag_Object.", "If non-null and parent is non-null, UObject_Parent(result) = parent."],
   "reentrant": true,
   "tests": ["t_utcore_uobject_new"],
   "examples": ["examples/uobject_basic.pli"],
@@ -338,10 +340,10 @@ declaration; the semantic linter rejects unsupported combinations.
 
 **Error fields**
 
-- `code` must be a `UERR_*` constant declared in the same module (or a dependency).
+- `code` must be a `UErr_*` constant declared in the same module (or a dependency).
 - `description` explains when the code is returned.
 - A procedure with a `void` return and possible failure should return `int32` instead, so the
-  caller can check `UERR_NONE`. The linter warns about `void` + `errors`.
+  caller can check `UErr_None`. The linter warns about `void` + `errors`.
 
 **Semantics**
 
@@ -375,7 +377,7 @@ If a behavior cannot be stated precisely, the API is not ready.
 
 - `owner` must be a handle type in the same module.
 - `id` is unique **per owner**; the generated constant is
-  `U<OWNER>_SIG_<UPPER_SNAKE_NAME>` (e.g., `UPUSHBUTTON_SIG_CLICKED`).
+  `<Owner>_Sig_<Pascal_Snake>` (for example, `UPushButton_Sig_Clicked`).
 - `argsStruct` is generated from `params`; it is a **template** (no `BASED`):
   ```pli
   DCL 1 UPUSHBUTTON_CLICKED_ARGS,
@@ -385,14 +387,16 @@ If a behavior cannot be stated precisely, the API is not ready.
   ```pli
   DCL 1 A BASED(ARGS) LIKE UPUSHBUTTON_CLICKED_ARGS;
   ```
-  This pattern is verified (`PLAN.md` Appendix A, test P7/P30).
-- `emit` may be `direct` or `queued`. `queued` is implemented in v2 via
-  `UOBJECT_EMIT_QUEUED` and `UAPPLICATION_PROCESS_EVENTS`.
+  Generated argument fields are sorted alphabetically by parameter name, independently
+  of their order in the spec. Use the generated template or exactly the same field order.
+  This overlay pattern is verified (`PLAN.md` Appendix A, test P7/P30).
+- `emit` may be `direct` or `queued`. Queued delivery is implemented through
+  `UObject_Emit_Queued`, `UObject_Process_Queued`, and application event processing.
 - Signal parameters follow the same type/ownership rules as procedure parameters. Handles in
   signal args are **borrowed** and valid only during the callback.
 - A signal is emitted only by its owner (or by a procedure documented as a proxy). The
   generator emits the constant and args template; the implementation calls
-  `UOBJECT_EMIT(sender, U<OWNER>_SIG_<NAME>, ADDR(args))`.
+  `UObject_Emit(sender, <Owner>_Sig_<Pascal_Snake>, ADDR(args))`.
 
 ### 3.5 Property schema
 
@@ -401,8 +405,8 @@ If a behavior cannot be stated precisely, the API is not ready.
   "name": "text",
   "owner": "UPushButton",
   "type": "string",
-  "getter": "UPUSHBUTTON_TEXT",
-  "setter": "UPUSHBUTTON_SET_TEXT",
+  "getter": "UPushButton_Text",
+  "setter": "UPushButton_Set_Text",
   "notify": "textChanged",
   "default": "",
   "readOnly": false,
@@ -413,7 +417,7 @@ If a behavior cannot be stated precisely, the API is not ready.
 
 - `owner` must be a handle type.
 - `getter` is a public procedure with signature `(owner) RETURNS(type)`; `setter` is
-  `(owner, type)` returning `int32` (`UERR_NONE` on success). The linter checks both exist in
+  `(owner, type)` returning `int32` (`UErr_None` on success). The linter checks both exist in
   the same module and match the property type.
 - `notify` is a signal name on the same owner, or `null`. If present, the setter must emit it
   after the value changes.
@@ -432,14 +436,15 @@ If a behavior cannot be stated precisely, the API is not ready.
   "name": "UObject",
   "kind": "handle",
   "tag": 1,
-  "destructor": "UOBJECT_DELETE",
+  "destructor": "UObject_Delete",
   "parentOwned": true,
   "description": "Base object header; every Ut object starts with this layout.",
   "since": "0.1.0"
 }
 ```
 
-- `tag` is unique within the module; the generator emits `UOBJ_TAG_<UPPER_NAME>`.
+- `tag` is unique within the module; the generator emits `UObj_Tag_<TypeNameWithoutU>`
+  (`UObject` → `UObj_Tag_Object`).
 - `destructor` is a public procedure `(handle)`; required for every handle.
 - `parentOwned: true` means deleting the parent deletes the object. The destructor must remove
   the object from its parent and disconnect its connections (`PLAN.md` §3.2, §3.5).
@@ -507,7 +512,7 @@ If a behavior cannot be stated precisely, the API is not ready.
 
 ```json
 {
-  "name": "UERR_OUT_OF_MEMORY",
+  "name": "UErr_Out_Of_Memory",
   "type": "int32",
   "value": -1,
   "description": "Allocation failed.",
@@ -518,7 +523,7 @@ If a behavior cannot be stated precisely, the API is not ready.
 - v1 supports `int32`, `int64`, and `bool` constants, generated as package-scope `INITIAL`
   constants (read-only by convention; L033 rejects assignments):
   ```pli
-  DCL UERR_OUT_OF_MEMORY FIXED BIN(31) INITIAL(-1);
+  DCL UErr_Out_Of_Memory FIXED BIN(31) INITIAL(-1);
   ```
   The compiler rejects `VALUE` on static storage; `VALUE` remains legal for procedure-local
   constants (P24). Generated includes are package-scope, so they use `INITIAL` (P37).
@@ -543,8 +548,8 @@ utcore share one definition without a dependency cycle.
 - Event IDs are unique within the PAL module.
 - The generator emits `gen_pal_ids.inc`; `include/utpli.inc` includes it, so applications see
   `UEVENT_*` constants.
-- Event payload layouts are documented by accessor procedures (`UEVENT_TYPE`, `UEVENT_X`, …),
-  not by a public struct. This keeps the PAL ABI private.
+- Event payload fields use the private `PAL_EVENT` layout in backend code. Public applications
+  receive widget/model signals; no public `UEVENT_TYPE` or `UEVENT_X` accessors exist.
 
 ### 3.8 Module metadata
 
@@ -587,7 +592,7 @@ empty).
 `specs/pal.json` describes the PL/I-side PAL API. It is a normal module spec with:
 
 - `module: "pal"`;
-- no dependencies (or only `utcore` types? Keep it dependency-free; PAL types are standalone);
+- no dependencies; PAL types are standalone and do not depend on `utcore`;
 - procedures: `PAL_INIT`, `PAL_CREATE_WINDOW`, `PAL_SHOW_WINDOW`, `PAL_HIDE_WINDOW`,
   `PAL_SET_TITLE`, `PAL_PRESENT`, `PAL_POLL_EVENT`, `PAL_WAIT_EVENT`, `PAL_NOW_MS`,
   `PAL_QUIT`, `PAL_DESTROY_WINDOW`, `PAL_TEXT_MEASURE`, `PAL_TEXT_DRAW`;
@@ -596,7 +601,7 @@ empty).
 - tests: `t_pal_*` run on the headless backend.
 
 **Naming exception:** PAL procedures keep the documented `PAL_*` prefix (§3.9), not the
-public `U*` prefix. Appendix A therefore permits `^(U|PAL)[A-Z0-9_]+$` for `procedure.name`,
+public `U*` prefix. Appendix A therefore permits `^(U|PAL)[A-Za-z0-9_]+$` for `procedure.name`,
 and lint rule L021 applies the exception only to the `pal` module. PAL constants and events
 still use `U*` / `UEVENT_*`.
 
@@ -635,7 +640,7 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "name": "UObject",
       "kind": "handle",
       "tag": 1,
-      "destructor": "UOBJECT_DELETE",
+      "destructor": "UObject_Delete",
       "parentOwned": true,
       "description": "Base object header."
     },
@@ -643,7 +648,7 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "name": "UString",
       "kind": "handle",
       "tag": 2,
-      "destructor": "USTRING_DELETE",
+      "destructor": "UString_Delete",
       "parentOwned": false,
       "description": "UTF-8 string handle."
     },
@@ -659,36 +664,36 @@ The full JSON Schema is in **Appendix A**. Key rules:
   ],
   "procedures": [
     {
-      "name": "UOBJECT_NEW",
+      "name": "UObject_New",
       "summary": "Create a UObject.",
       "params": [
         { "name": "parent", "type": "UObject*", "nullable": true, "ownership": "borrowed" }
       ],
       "returns": { "type": "UObject*", "nullable": true, "ownership": "owned" },
-      "errors": [{ "code": "UERR_OUT_OF_MEMORY" }],
+      "errors": [{ "code": "UErr_Out_Of_Memory" }],
       "thread": "gui",
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Allocates a UObject. If parent is non-null, appends it to parent's child list; the parent owns it. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+      "semantics": "Allocates a UObject. If parent is non-null, appends it to parent's child list; the parent owns it. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
       "tests": ["t_utcore_uobject_new"]
     },
     {
-      "name": "UOBJECT_DELETE",
+      "name": "UObject_Delete",
       "summary": "Delete an object and its children.",
       "params": [
-        { "name": "object", "type": "UObject*", "nullable": false, "ownership": "transferred" }
+        { "name": "object", "type": "UObject*", "nullable": true, "ownership": "transferred" }
       ],
       "returns": { "type": "void" },
       "thread": "gui",
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Deletes children first, disconnects all connections where object is sender or receiver, frees owned strings/properties, removes it from its parent, and frees the block.",
+      "semantics": "NULL() is a no-op. Otherwise cancels queued sends and deletes children, emits destroyed once, disconnects inbound and outbound connections, detaches from the parent, unregisters the object, frees owned properties, and frees the block.",
       "tests": ["t_utcore_uobject_delete"]
     },
     {
-      "name": "UOBJECT_TAG",
+      "name": "UObject_Tag",
       "summary": "Return the object's type tag.",
       "params": [
         { "name": "object", "type": "UObject*", "nullable": false, "ownership": "borrowed" }
@@ -698,11 +703,11 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Returns UOBJ_TAG_OBJECT for a UObject; widget tags for subclasses. Returns 0 if object is NULL().",
+      "semantics": "Returns UObj_Tag_Object for a UObject; widget tags for subclasses. Returns 0 if object is NULL().",
       "tests": ["t_utcore_uobject_tag"]
     },
     {
-      "name": "UOBJECT_CONNECT",
+      "name": "UObject_Connect",
       "summary": "Connect a signal to a callback.",
       "params": [
         { "name": "sender", "type": "UObject*", "nullable": false, "ownership": "borrowed" },
@@ -711,27 +716,27 @@ The full JSON Schema is in **Appendix A**. Key rules:
         { "name": "callback", "type": "callback:USLOT" }
       ],
       "returns": { "type": "int32" },
-      "errors": [{ "code": "UERR_NO_SLOT" }],
+      "errors": [{ "code": "UErr_No_Slot" }],
       "thread": "gui",
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Allocates a slot, stores callback, prepends a connection node to sender. The callback ABI is ENTRY(receiver, sender, args). Returns UERR_NONE or UERR_NO_SLOT.",
+      "semantics": "Allocates a slot, stores callback, prepends a connection node to sender. The callback ABI is ENTRY(receiver, sender, args). Returns UErr_None or UErr_No_Slot.",
       "tests": ["t_utcore_uobject_connect"]
     },
     {
-      "name": "USTRING_FROM_UTF8",
+      "name": "UString_From_Utf8",
       "summary": "Create a string from UTF-8 bytes.",
       "params": [
         { "name": "text", "type": "string", "ownership": "borrowed" }
       ],
       "returns": { "type": "UString*", "nullable": true, "ownership": "owned" },
-      "errors": [{ "code": "UERR_OUT_OF_MEMORY" }],
+      "errors": [{ "code": "UErr_Out_Of_Memory" }],
       "thread": "any",
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Copies the bytes, including embedded NULs; USTRING_LENGTH returns the byte count. Returns NULL() on allocation failure. Delete with USTRING_DELETE.",
+      "semantics": "Copies the bytes, including embedded NULs; UString_Length returns the byte count. Returns NULL() on allocation failure. Delete with UString_Delete.",
       "tests": ["t_utcore_qstring_from_utf8"]
     }
   ],
@@ -751,8 +756,8 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "name": "objectName",
       "owner": "UObject",
       "type": "string",
-      "getter": "UOBJECT_OBJECT_NAME",
-      "setter": "UOBJECT_SET_OBJECT_NAME",
+      "getter": "UObject_Object_Name",
+      "setter": "UObject_Set_Object_Name",
       "notify": null,
       "default": "",
       "readOnly": false,
@@ -760,18 +765,18 @@ The full JSON Schema is in **Appendix A**. Key rules:
     }
   ],
   "constants": [
-    { "name": "UERR_NONE", "type": "int32", "value": 0 },
-    { "name": "UERR_OUT_OF_MEMORY", "type": "int32", "value": -1 },
-    { "name": "UERR_INVALID_ARGUMENT", "type": "int32", "value": -3 },
-    { "name": "UERR_NO_SLOT", "type": "int32", "value": -4 },
-    { "name": "UOBJ_TAG_OBJECT", "type": "int32", "value": 1 },
-    { "name": "UOBJ_TAG_STRING", "type": "int32", "value": 2 }
+    { "name": "UErr_None", "type": "int32", "value": 0 },
+    { "name": "UErr_Out_Of_Memory", "type": "int32", "value": -1 },
+    { "name": "UErr_Invalid_Argument", "type": "int32", "value": -3 },
+    { "name": "UErr_No_Slot", "type": "int32", "value": -4 },
+    { "name": "UObj_Tag_Object", "type": "int32", "value": 1 },
+    { "name": "UObj_Tag_String", "type": "int32", "value": 2 }
   ]
 }
 ```
 
-> This `utcore` excerpt omits some procedures (`UOBJECT_EMIT`, the `objectName` accessors,
-> `USTRING_DELETE`, `USTRING_LENGTH`, `USTRING_COPY_TO`) and the full error/tag constant set.
+> This `utcore` excerpt omits some procedures (`UObject_Emit`, the `objectName` accessors,
+> `UString_Delete`, `UString_Length`, `UString_Copy_To`) and the full error/tag constant set.
 > A real spec includes them; the excerpt is sized to show the schema, not to lint clean.
 
 **`specs/utwidgets.json` (excerpt)**
@@ -789,7 +794,7 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "name": "UWidget",
       "kind": "handle",
       "tag": 10,
-      "destructor": "UWIDGET_DELETE",
+      "destructor": "UWidget_Delete",
       "parentOwned": true,
       "description": "Base widget; top-level when parent is NULL()."
     },
@@ -797,29 +802,29 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "name": "UPushButton",
       "kind": "handle",
       "tag": 11,
-      "destructor": "UWIDGET_DELETE",
+      "destructor": "UWidget_Delete",
       "parentOwned": true,
       "description": "Push button."
     }
   ],
   "procedures": [
     {
-      "name": "UWIDGET_NEW",
+      "name": "UWidget_New",
       "summary": "Create a widget.",
       "params": [
         { "name": "parent", "type": "UWidget*", "nullable": true, "ownership": "borrowed" }
       ],
       "returns": { "type": "UWidget*", "nullable": true, "ownership": "owned" },
-      "errors": [{ "code": "UERR_OUT_OF_MEMORY" }],
+      "errors": [{ "code": "UErr_Out_Of_Memory" }],
       "thread": "gui",
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Creates a widget. If parent is null, it is a top-level window; otherwise it is a child and is clipped to the parent. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+      "semantics": "Creates a widget. If parent is null, it is a top-level window; otherwise it is a child and is clipped to the parent. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
       "tests": ["t_utwidgets_qwidget_new"]
     },
     {
-      "name": "UWIDGET_SHOW",
+      "name": "UWidget_Show",
       "summary": "Show a widget.",
       "params": [
         { "name": "widget", "type": "UWidget*", "nullable": false, "ownership": "borrowed" }
@@ -833,7 +838,7 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "tests": ["t_utwidgets_qwidget_show"]
     },
     {
-      "name": "UWIDGET_DELETE",
+      "name": "UWidget_Delete",
       "summary": "Delete a widget and its children.",
       "params": [
         { "name": "widget", "type": "UWidget*", "nullable": false, "ownership": "transferred" }
@@ -847,22 +852,22 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "tests": ["t_utwidgets_qwidget_delete"]
     },
     {
-      "name": "UPUSHBUTTON_NEW",
+      "name": "UPushButton_New",
       "summary": "Create a push button.",
       "params": [
         { "name": "parent", "type": "UWidget*", "nullable": true, "ownership": "borrowed" }
       ],
       "returns": { "type": "UPushButton*", "nullable": true, "ownership": "owned" },
-      "errors": [{ "code": "UERR_OUT_OF_MEMORY" }],
+      "errors": [{ "code": "UErr_Out_Of_Memory" }],
       "thread": "gui",
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Creates a push button with an empty label and unchecked state. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+      "semantics": "Creates a push button with an empty label and unchecked state. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
       "tests": ["t_utwidgets_qpushbutton_new"]
     },
     {
-      "name": "UPUSHBUTTON_SET_TEXT",
+      "name": "UPushButton_Set_Text",
       "summary": "Set the button label.",
       "params": [
         { "name": "button", "type": "UPushButton*", "nullable": false, "ownership": "borrowed" },
@@ -873,11 +878,11 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Copies the UTF-8 text; emits UPUSHBUTTON_SIG_TEXT_CHANGED after the change.",
+      "semantics": "Copies the UTF-8 text; emits UPushButton_Sig_Text_Changed after the change.",
       "tests": ["t_utwidgets_qpushbutton_set_text"]
     },
     {
-      "name": "UPUSHBUTTON_TEXT",
+      "name": "UPushButton_Text",
       "summary": "Return the button label.",
       "params": [
         { "name": "button", "type": "UPushButton*", "nullable": false, "ownership": "borrowed" }
@@ -887,7 +892,7 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Returns a borrowed UTF-8 view valid until the next UPUSHBUTTON_SET_TEXT on this button. The caller must copy it to retain it.",
+      "semantics": "Returns a borrowed UTF-8 view valid until the next UPushButton_Set_Text on this button. The caller must copy it to retain it.",
       "tests": ["t_utwidgets_qpushbutton_text"]
     }
   ],
@@ -916,8 +921,8 @@ The full JSON Schema is in **Appendix A**. Key rules:
       "name": "text",
       "owner": "UPushButton",
       "type": "string",
-      "getter": "UPUSHBUTTON_TEXT",
-      "setter": "UPUSHBUTTON_SET_TEXT",
+      "getter": "UPushButton_Text",
+      "setter": "UPushButton_Set_Text",
       "notify": "textChanged",
       "default": "",
       "readOnly": false,
@@ -956,24 +961,26 @@ pointer, and a one-line fix.
 | L014 | Signal owner exists; `argsStruct` is unique and matches `U<OWNER>_<NAME>_ARGS`. | Fix. |
 | L015 | Dependencies exist in `specs/` and are acyclic. | Fix the graph. |
 | L016 | `platforms` non-empty and subset of `linux|macos|windows|headless`. | Fix. |
-| L017 | Callback params use `callback:USLOT`/`callback:UEVENT` only in signal/slot/event contexts. | Use a handle or scalar. |
-| L018 | No generated output contains aggregate `ENTRY` members (ADR-171). | Use the slot pool. |
 | L019 | No forbidden tokens in source: `PTR`, `OPTIONS(ASM)`, `ENTRY('`, runtime `%DECLARE`/`%ACTIVATE`. | Use `POINTER`, `LINKAGE(SYSTEM)`, `EXTERNAL('`, package-scope `INITIAL` or local `VALUE`. |
-| L020 | Generated file headers/manifest hashes are current. | Regenerate. |
-| L021 | Public names match `^U[A-Z0-9_]+$` (`PAL_*` only in `pal.json`); signals/properties lower camel. | Rename. |
+| L021 | Public procedure/constant names match `^(U|PAL)[A-Za-z0-9_]+$`, with the uppercase `PAL_*` exception only in `pal.json`; signals/properties are lower camel. | Rename. |
 | L022 | `stability: deprecated` requires `deprecated.since` and `replacement`. | Add. |
 | L023 | No value-type params/returns in v1 public procedures. | Use out-params or handles. |
 | L024 | `errors[].code` exists as a constant in the module or a dependency. | Add the constant. |
 | L025 | Constant names unique; values fit the declared type. | Fix. |
-| L026 | `emit` is `direct` in v1 (queued is v2). | Change to `direct` or defer. |
+| L026 | `emit` is `direct` or `queued`. | Choose the supported delivery mode. |
 | L027 | Property type is supported (`int32`, `int64`, `bool`, `float64`, `string`, handle). | Fix. |
-| L028 | Every `examples[]` path exists and compiles. | Add/fix the example. |
+| L028 | Every `examples[]` path exists. Example compilation is a separate `build.py --examples` CI stage. | Add/fix the example. |
 | L029 | Platform-specific procedures list platforms; `headless` is allowed for tests. | Fix. |
 | L030 | No duplicate generated symbol across modules (global namespace). | Rename. |
-| L031 | A handle-returning constructor that declares `UERR_OUT_OF_MEMORY` has `returns.nullable: true` and documents `NULL()` on failure. | Set `nullable: true`; update semantics/tests. |
+| L031 | A `_New` handle constructor that declares `UErr_Out_Of_Memory` has `returns.nullable: true` and documents `NULL()` on failure. | Set `nullable: true`; update semantics/tests. |
 | L032 | `void` procedures do not declare recoverable `errors` (warn; use `int32` or document fatal conditions). | Change the return type or remove the error. |
 | L033 | Generated constants from `gen_*_ids.inc` are never assigned in hand-written source (best-effort scan). | Use a local variable; generated constants are read-only by convention. |
-| L034 | Public type names match `^U[A-Z0-9_]+$` (`PAL_*` only in `pal.json`); value-type fields lower camel. | Rename the type or field. |
+| L034 | Public handle/value type names match `^U[A-Za-z0-9_]+$` (`PAL_*` only in `pal.json`); value-type fields lower camel. | Rename the type or field. |
+
+L017, L018, and L020 are design/drift identifiers from the original checklist, not
+diagnostics emitted by the current linter. Aggregate `ENTRY` and callback-design
+checks belong to `tools/audit.py --gate`; generated headers and manifest hashes
+belong to `utpligen check`. Do not describe those stages as `utpligen lint` rules.
 
 ## 4. Code generator (`tools/utpligen`)
 
@@ -1008,7 +1015,7 @@ python3 tools/utpligen.py check --specs specs --out build/gen-check
 python3 tools/utpligen.py docs --specs specs --out docs/api
 
 # Inspect one procedure/signal/property (agent-friendly)
-python3 tools/utpligen.py inspect --specs specs/utcore.json --procedure UOBJECT_NEW
+python3 tools/utpligen.py inspect --specs specs/utcore.json --procedure UObject_New
 python3 tools/utpligen.py inspect --specs specs/utwidgets.json --signal UPushButton.clicked
 
 # Print the symbol table as JSON (for tooling)
@@ -1062,14 +1069,14 @@ and compares the listed files byte-for-byte. It ignores files not owned by the g
 
 | Artifact | Pattern | Example |
 |---|---|---|
-| Signal constant | `Q<OWNER>_SIG_<UPPER_SNAKE>` | `UPUSHBUTTON_SIG_CLICKED` |
-| Signal args template | `U<OWNER>_<UPPER_SNAKE>_ARGS` | `UPUSHBUTTON_CLICKED_ARGS` |
-| Type tag | `UOBJ_TAG_<UPPER_NAME>` | `UOBJ_TAG_WIDGET` |
-| Error | `UERR_<UPPER_SNAKE>` | `UERR_NO_SLOT` |
-| Event | `UEVENT_<UPPER_SNAKE>` | `UEVENT_PAINT` |
-| Enum constant | `<UPPER_ENUM>_<UPPER_VALUE>` if needed | `ALIGN_LEFT` |
+| Signal constant | `<Owner>_Sig_<Pascal_Snake>` | `UPushButton_Sig_Clicked` |
+| Signal args template | `<OWNER>_<UPPER_SNAKE>_ARGS` | `UPUSHBUTTON_CLICKED_ARGS` |
+| Type tag | `UObj_Tag_<TypeName>` | `UObj_Tag_Widget` |
+| Error | `UErr_<Pascal_Snake>` | `UErr_No_Slot` |
+| Event | `UEVENT_<UPPER_SNAKE>` (unchanged PAL convention) | `UEVENT_PAINT` |
+| Enum constant | `U<Enum>_<Value>` | `UHeader_Horizontal` |
 | Generated file | `gen_<module>_<kind>.<ext>` | `gen_utcore_ids.inc` |
-| Meta procedure | `Q<MODULE>_<KIND>_<VERB>` | `UCORE_PROC_NAME` |
+| Meta procedure | `U<MODULE>_<KIND>_<VERB>` | `UTCORE_PROC_NAME` |
 
 Collisions across modules are lint errors (L030). If a collision is intentional (e.g., a
 re-export), document it in the spec and use an alias procedure rather than duplicate symbols.
@@ -1113,13 +1120,13 @@ no unrelated diffs.
 /* GENERATED by utpligen 0.1.0 from specs/utcore.json
    spec-sha256: <hash>  generator-sha256: <hash>
    DO NOT EDIT. */
-DCL UOBJ_TAG_OBJECT FIXED BIN(31) INITIAL(1);
-DCL UOBJ_TAG_STRING FIXED BIN(31) INITIAL(2);
-DCL UOBJECT_SIG_DESTROYED FIXED BIN(31) INITIAL(1);
-DCL UERR_NONE FIXED BIN(31) INITIAL(0);
-DCL UERR_OUT_OF_MEMORY FIXED BIN(31) INITIAL(-1);
-DCL UERR_INVALID_ARGUMENT FIXED BIN(31) INITIAL(-3);
-DCL UERR_NO_SLOT FIXED BIN(31) INITIAL(-4);
+DCL UObj_Tag_Object FIXED BIN(31) INITIAL(1);
+DCL UObj_Tag_String FIXED BIN(31) INITIAL(2);
+DCL UObject_Sig_Destroyed FIXED BIN(31) INITIAL(1);
+DCL UErr_None FIXED BIN(31) INITIAL(0);
+DCL UErr_Out_Of_Memory FIXED BIN(31) INITIAL(-1);
+DCL UErr_Invalid_Argument FIXED BIN(31) INITIAL(-3);
+DCL UErr_No_Slot FIXED BIN(31) INITIAL(-4);
 ```
 
 Generated IDs use `INITIAL` because the compiler rejects `VALUE` on package-scope static
@@ -1141,17 +1148,17 @@ DCL 1 UOBJECT_DESTROYED_ARGS,
 
 ```pli
 /* GENERATED — callers only; do not include in utcore itself. */
-DCL UOBJECT_NEW ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
-DCL UOBJECT_DELETE ENTRY(POINTER) EXTERNAL;
-DCL UOBJECT_TAG ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
-DCL UOBJECT_CONNECT ENTRY(POINTER, FIXED BIN(31), POINTER,
+DCL UObject_New ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
+DCL UObject_Delete ENTRY(POINTER) EXTERNAL;
+DCL UObject_Tag ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
+DCL UObject_Connect ENTRY(POINTER, FIXED BIN(31), POINTER,
                           ENTRY(POINTER, POINTER, POINTER) VARIABLE)
     RETURNS(FIXED BIN(31)) EXTERNAL;
-DCL UOBJECT_EMIT ENTRY(POINTER, FIXED BIN(31), POINTER) EXTERNAL;
-DCL USTRING_FROM_UTF8 ENTRY(CHAR(*) VARYING) RETURNS(POINTER) EXTERNAL;
-DCL USTRING_DELETE ENTRY(POINTER) EXTERNAL;
-DCL USTRING_LENGTH ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
-DCL USTRING_COPY_TO ENTRY(POINTER, CHAR(*) VARYING) EXTERNAL;
+DCL UObject_Emit ENTRY(POINTER, FIXED BIN(31), POINTER) EXTERNAL;
+DCL UString_From_Utf8 ENTRY(CHAR(*) VARYING) RETURNS(POINTER) EXTERNAL;
+DCL UString_Delete ENTRY(POINTER) EXTERNAL;
+DCL UString_Length ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
+DCL UString_Copy_To ENTRY(POINTER, CHAR(*) VARYING) EXTERNAL;
 ```
 
 **`src/utcore/gen_utslots.pli`** (excerpt; the generator emits all `USLOT_MAX` slots)
@@ -1201,6 +1208,7 @@ UTSLOTS: PACKAGE EXPORTS(USLOT_ALLOC, USLOT_FREE, USLOT_SET, USLOT_INVOKE);
       WHEN(1) CALL USLOT_001(RECEIVER, SENDER, ARGS);
       WHEN(2) CALL USLOT_002(RECEIVER, SENDER, ARGS);
       /* ... */
+      OTHERWISE RETURN;
     END;
   END USLOT_INVOKE;
 
@@ -1211,24 +1219,24 @@ END UTSLOTS;
 
 ```pli
 /* GENERATED — do not edit. */
-UTCORE_META: PACKAGE EXPORTS(UCORE_PROC_COUNT, UCORE_PROC_NAME);
+UTCORE_META: PACKAGE EXPORTS(UTCORE_PROC_COUNT, UTCORE_PROC_NAME);
 
-  UCORE_PROC_COUNT: PROCEDURE() RETURNS(FIXED BIN(31));
-    RETURN(6);
-  END UCORE_PROC_COUNT;
+  UTCORE_PROC_COUNT: PROCEDURE() RETURNS(FIXED BIN(31));
+    RETURN(76); /* Generated count; changes with the spec. */
+  END UTCORE_PROC_COUNT;
 
-  UCORE_PROC_NAME: PROCEDURE(I) RETURNS(CHAR(*) VARYING);
+  UTCORE_PROC_NAME: PROCEDURE(I) RETURNS(CHAR(*) VARYING);
     DCL I FIXED BIN(31);
     SELECT(I);
-      WHEN(1) RETURN('UOBJECT_NEW');
-      WHEN(2) RETURN('UOBJECT_DELETE');
-      WHEN(3) RETURN('UOBJECT_TAG');
-      WHEN(4) RETURN('UOBJECT_CONNECT');
-      WHEN(5) RETURN('UOBJECT_EMIT');
-      WHEN(6) RETURN('USTRING_FROM_UTF8');
+      WHEN(1) RETURN('UApplication_Delete');
+      WHEN(2) RETURN('UApplication_Exec');
+      /* ... alphabetically sorted public names ... */
+      WHEN(26) RETURN('UObject_Connect');
+      WHEN(27) RETURN('UObject_Delete');
+      /* ... */
       OTHERWISE RETURN('');
     END;
-  END UCORE_PROC_NAME;
+  END UTCORE_PROC_NAME;
 
 END UTCORE_META;
 ```
@@ -1240,25 +1248,12 @@ in PL/I for v1.
 
 ### 5.1 The gate pipeline
 
-`ci/check.sh` runs, in order:
-
-1. **Spec lint** — `utpligen lint --specs specs` (schema + L001–L034).
-2. **Generate + drift** — `utpligen check --specs specs --out build/gen-check`.
-3. **Docs drift** — `utpligen docs --specs specs --out build/docs-check`; compare with
-   `docs/api/`.
-4. **Forbidden-token scan + design audit** — `ci/check.sh` runs a grep for `PTR`,
-   `OPTIONS(ASM)`, `ENTRY('`, `%DECLARE`, `%ACTIVATE`, aggregate `ENTRY` members, and
-   `CALL <array>(i)(`, followed by `tools/audit.py --gate` (G08 excluded APIs, G09 `stringz`,
-   G10 aggregate/variable `ENTRY`, G11 spec ↔ code parity, G12 test naming).
-5. **Compile** — `pli --fsyntax-only` on every `.pli` (or `-c` for a full check).
-6. **Symbol coverage** — every public procedure has a definition and a test; every test file
-   listed in a spec exists.
-7. **Tests** — `tools/run_tests.py --backend headless`.
-8. **Examples** — compile every `examples/*.pli`.
-9. **Memory smoke** — run the stress test and check counters return to baseline.
-10. **Platform smoke** — optional, on a host with a display; skipped with a recorded reason.
-
-A red gate blocks merge. No step is “best effort” except the platform smoke test.
+`ci/check.sh` is the executable source of truth for gate order; §8.1 summarizes its stages.
+It covers spec lint, generated and documentation drift, documentation validation, packaging,
+package-manager operations, lowercase keywords, self-hosting parity, forbidden constructs,
+the design audit, five backend syntax checks, headless tests, and example builds. Every stage
+is blocking. Real-display smoke tests, coverage, and scheduled stress runs are separate
+release/follow-up work, not steps silently skipped by this script.
 
 ### 5.2 Drift and the manifest
 
@@ -1305,29 +1300,32 @@ The lint rules in §3.12 are not just schema checks. The most important semantic
   documentation. The linter resolves names in the symbol table, not by grepping.
 - **L015 dependency cycles:** a cycle makes build order undefined. The linter builds a graph
   and reports the cycle path.
-- **L018/L019 forbidden constructs:** these catch the exact compiler limitations from
-  `PLAN.md` §2.3. They are hard errors, not style warnings.
+- **L019 forbidden constructs:** this catches the exact compiler limitations from `PLAN.md`
+  §2.3. L018 is an old checklist identifier, not a current lint diagnostic.
 - **L023 value-type params:** v1 public `ENTRY` declarations cannot express a `LIKE` parameter
   portably. Use out-params or a handle; the docs can still describe the value type.
 - **L030 global symbol collisions:** PL/I has a flat external namespace; two modules exporting
-  `USTRING_NEW` is a link error waiting to happen.
+  `UThing_New` under different module prefixes would collide. Keep the type prefix unique.
+- **L031 allocation nullability:** constructors declaring `UErr_Out_Of_Memory` must have a
+  nullable return whose description documents `NULL()`.
 - **L033 generated-constant writes:** package-scope generated constants use `INITIAL` because
   the compiler rejects `VALUE` on static storage. The scan rejects assignments to names
   declared in `gen_*_ids.inc`; use a local variable if a mutable copy is needed.
 
 ### 5.4 Definition and symbol checks
 
-`tools/utpligen.py check` also performs a best-effort source scan:
+The checks have distinct owners:
 
-- For every procedure `NAME` in the spec, search `src/<module>/*.pli` for
-  `^\s*NAME:\s*PROCEDURE\b` (case-insensitive). Generated procedures are exempt.
-- For every test name in `procedure.tests`, check `tests/<name>.pli` exists.
-- For every `examples[]` path, check the file exists and compiles.
-- For every `Q...` identifier called in examples/tests, check it is declared in a spec or is a
-  known local. This is heuristic; false positives are reviewed, not ignored.
+- `utpligen lint` resolves spec references and checks that declared tests and examples exist.
+- `utpligen check` compares generated files and the manifest; it does not scan hand-written
+  definitions or compile examples.
+- `tools/audit.py --gate` performs source/design parity, forbidden-construct, and test-naming
+  checks. Its report identifies missing public definitions and unexpected source exports.
+- `tools/build.py --target host --backend headless --config debug --examples` compiles every
+  example. `tools/check_docs.py` separately checks examples copied into documentation.
 
-A missing definition is an error. A definition without a spec entry is allowed for internal
-procedures but reported as `INFO` so it can be reviewed.
+A public implementation must be traceable to a spec entry and a real test; a green generator
+run alone is not evidence that the implementation exists or behaves correctly.
 
 ### 5.5 Docs drift
 
@@ -1367,7 +1365,7 @@ spec change without regenerated docs fails.
 
 ### 6.2 Anchors and cross-links
 
-- Procedure anchor: `#uobject_new` (lowercase name).
+- Procedure anchor: `#UObject_New` (lowercase name).
 - Type anchor: `#uobject`, `#upoint`.
 - Signal anchor: `#upushbutton-clicked`.
 - Property anchor: `#upushbutton-text`.
@@ -1379,25 +1377,25 @@ spec change without regenerated docs fails.
 ### 6.3 Example output
 
 ````markdown
-### UOBJECT_NEW
+### UObject_New
 
 ```pli
-DCL UOBJECT_NEW ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
+DCL UObject_New ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
 ```
 
 Create a UObject.
 
 **Semantics.** Allocates a UObject. If `parent` is non-null, appends it to the parent's child
-list; the parent owns it. On allocation failure, sets `UERR_OUT_OF_MEMORY` and returns `NULL()`.
+list; the parent owns it. On allocation failure, sets `UErr_Out_Of_Memory` and returns `NULL()`.
 
 | Parameter | Type | Null | Ownership | Description |
 |---|---|---|---|---|
 | `parent` | `UObject*` | yes | borrowed | Parent object, or `NULL()` for a root. |
 
 **Returns.** `UObject*` (owned; nullable, `NULL()` on allocation failure). Delete a non-null
-result with `UOBJECT_DELETE`.
+result with `UObject_Delete`.
 
-**Errors.** `UERR_OUT_OF_MEMORY`.
+**Errors.** `UErr_Out_Of_Memory`.
 
 **Thread.** GUI. **Platforms.** Linux, macOS, Windows, headless. **Since.** 0.1.0. **Stability.** stable.
 
@@ -1408,6 +1406,19 @@ result with `UOBJECT_DELETE`.
 
 Generated docs must not contain generation dates, hostnames, or absolute paths. If a date is
 required for a release note, it is hand-written in `CHANGELOG.md`, not generated.
+
+### 6.5 Documentation checks
+
+Run `python3 tools/check_docs.py` after generating documentation. It checks fences,
+JSON syntax, schema validation for complete spec objects, structural comparison of
+the embedded schema with `specs/spec.schema.json`, local links and anchors, and
+complete PL/I program syntax. `<!-- ut-example: run -->` marks a noninteractive
+program for headless execution; nonzero status or `FAIL` output is an error. A
+`<!-- ut-example-source: examples/name.pli -->` marker compares the copied block
+with its source, ignoring the source's leading comments and PL/I margin.
+
+The only external-link exemption is the documented compiler-repository material
+in `docs/programming.md`. Other missing files and anchors fail the check.
 
 ## 7. Testing strategy for AI
 
@@ -1466,11 +1477,11 @@ independent. Output is buffered per test and printed in deterministic order.
 | Aspect | Test |
 |---|---|
 | Happy path | Valid inputs produce the documented result. |
-| Nullability | `NULL()` where allowed returns the documented default/error; where forbidden returns `UERR_INVALID_ARGUMENT` (or asserts in debug). |
+| Nullability | `NULL()` where allowed returns the documented default/error; where forbidden returns `UErr_Invalid_Argument` (or asserts in debug). |
 | Invalid handle | A wrong-tag handle is rejected; no crash. |
 | Boundary values | 0, 1, max, max+1 for integers; empty string; maximum-length string. |
 | Ownership | Owned results can be deleted; borrowed results are not deleted by the caller; deleting the owner invalidates borrowed values. |
-| Errors | Every declared `UERR_*` is reachable and has the documented meaning. |
+| Errors | Every declared `UErr_*` is reachable and has the documented meaning. |
 | Thread | `thread: "gui"` procedures are not called from worker tests; `thread: "any"` procedures are tested from two threads if the runtime supports it. |
 | Reentrancy | Callbacks that call back into the API do not corrupt state (where `reentrant: true`). |
 | Platforms | The test is skipped or adapted on platforms where the procedure is unavailable. |
@@ -1486,7 +1497,7 @@ Every signal needs tests for:
 - self-disconnect during emit (the saved-next-pointer rule in `PLAN.md` §3.5);
 - receiver deletion disconnects automatically;
 - sender deletion disconnects automatically;
-- slot exhaustion (`UERR_NO_SLOT`) and slot reuse after disconnect;
+- slot exhaustion (`UErr_No_Slot`) and slot reuse after disconnect;
 - args pointer is invalid after the callback returns (do not store it).
 
 Every property needs tests for:
@@ -1519,10 +1530,10 @@ Every property needs tests for:
 
 ```pli
 T_UTCORE_UOBJECT_NEW: PROCEDURE OPTIONS(MAIN);
-  DCL UOBJECT_NEW ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
-  DCL UOBJECT_DELETE ENTRY(POINTER) EXTERNAL;
-  DCL UOBJECT_TAG ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
-  DCL UOBJ_TAG_OBJECT FIXED BIN(31) INITIAL(1);
+  DCL UObject_New ENTRY(POINTER) RETURNS(POINTER) EXTERNAL;
+  DCL UObject_Delete ENTRY(POINTER) EXTERNAL;
+  DCL UObject_Tag ENTRY(POINTER) RETURNS(FIXED BIN(31)) EXTERNAL;
+  DCL UObj_Tag_Object FIXED BIN(31) INITIAL(1);
   DCL H POINTER;
 
   ON ERROR BEGIN;
@@ -1530,16 +1541,16 @@ T_UTCORE_UOBJECT_NEW: PROCEDURE OPTIONS(MAIN);
     STOP;
   END;
 
-  H = UOBJECT_NEW(NULL());
+  H = UObject_New(NULL());
   IF H = NULL() THEN DO;
     PUT SKIP LIST('FAIL t_utcore_uobject_new: null handle');
     STOP;
   END;
-  IF UOBJECT_TAG(H) ^= UOBJ_TAG_OBJECT THEN DO;
+  IF UObject_Tag(H) ^= UObj_Tag_Object THEN DO;
     PUT SKIP LIST('FAIL t_utcore_uobject_new: wrong tag');
     STOP;
   END;
-  CALL UOBJECT_DELETE(H);
+  CALL UObject_Delete(H);
   PUT SKIP LIST('PASS t_utcore_uobject_new');
 END T_UTCORE_UOBJECT_NEW;
 ```
@@ -1550,73 +1561,51 @@ END T_UTCORE_UOBJECT_NEW;
 - Store goldens in `tests/golden/<test>/<case>.ppm`.
 - A test writes `build/test-output/<test>/<case>.ppm`; the harness compares bytes.
 - On mismatch, keep the actual file and print a diff command; CI uploads the artifact.
-- Regenerate with `python3 tools/run_tests.py --update-goldens <test>` after a reviewed
-  rendering change. Golden updates are separate commits from logic changes.
+- `--update-goldens` is a reserved harness option; automatic golden replacement is not yet
+  implemented. Review and replace reference images deliberately, and keep golden updates
+  separate from logic changes.
 
 ### 7.10 Stress and leak tests
 
-- `t_stress_objects.pli`: 10,000 create/connect/emit/delete cycles; assert
-  `UMEM_LIVE_OBJECTS` and `UMEM_LIVE_BYTES` return to baseline.
+- `t_stress_objects.pli`: 1,000 create/connect/emit/delete cycles; call `UMem_Stats` before
+  and after and require object and byte counts to return to baseline.
 - `t_stress_windows.pli`: 1,000 top-level create/show/hide/destroy cycles (headless).
 - `t_stress_signals.pli`: 100,000 emits with 10 receivers; assert callback count and no slot
   leak.
 - `t_stress_layout.pli`: 1,000 resize/activate cycles; assert stable geometry and no drift.
-- Run stress tests in CI on Linux; keep them under 60 s.
+- Select them explicitly with `run_tests.py --stress`. The current merge gate also discovers
+  them with the other `tests/t_*.pli` programs; no scheduled nightly workflow exists.
 
 ## 8. CI/CD
 
 ### 8.1 Local gate
 
-`ci/check.sh` is the single command an agent runs before finishing:
+`ci/check.sh` is the single command an agent runs before finishing. The script is
+canonical; do not maintain a second copied version here. Its stages are:
+
+1. spec lint, generated-source drift, and generated-docs drift;
+2. documentation validation with `tools/check_docs.py`;
+3. package manifests/checksums and package-manager resolve/install checks, including
+   package/spec version mapping, registry agreement, and spec dependency coverage;
+4. lowercase-keyword enforcement;
+5. self-hosted generator syntax and Python/PL/I output parity;
+6. forbidden tokens and the design-guidelines audit;
+7. syntax checks for headless, Wayland, Cocoa, Win32, and X11;
+8. headless tests and example builds.
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
-PLI_BIN="${PLI_BIN:-pli}"
-PYTHON="${PYTHON:-python3}"
-
-echo "== spec lint =="
-"$PYTHON" tools/utpligen.py lint --specs specs
-
-echo "== generated drift =="
-"$PYTHON" tools/utpligen.py check --specs specs --out build/gen-check
-
-echo "== docs drift =="
-rm -rf build/docs-check
-"$PYTHON" tools/utpligen.py docs --specs specs --out build/docs-check
-diff -ru docs/api build/docs-check
-
-echo "== forbidden tokens =="
-matches="$(grep -RInE --include='*.pli' --include='*.inc' \
-  '\bPTR\b|OPTIONS\s*\(\s*ASM\s*\)|ENTRY\s*\(\s*['"'"'"]|dcl[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\([^)]*\)[[:space:]]+entry|%DECLARE|%ACTIVATE' \
-  src include examples tests platform || true)"
-if [ -n "$matches" ]; then
-  printf '%s\n' "$matches" >&2
-  echo "forbidden token found" >&2
-  exit 1
-fi
-
-echo "== design-guidelines audit =="
-"$PYTHON" tools/audit.py --gate
-
-echo "== compile =="
-"$PYTHON" tools/build.py --target host --backend headless --config debug --check
-
-echo "== tests =="
-"$PYTHON" tools/run_tests.py --backend headless
-
-echo "OK"
+PLI_BIN=/path/to/pli ./ci/check.sh
 ```
 
 Notes:
 
 - The forbidden-token grep is intentionally blunt. False positives (e.g., a comment
   explaining why `PTR` is forbidden) must be reworded or annotated; the gate stays simple.
-- `tools/build.py --check` compiles every source with `--fsyntax-only` and then builds the
-  headless configuration. It does not run tests.
-- `ci/check_spec.sh` is the spec/generator/docs subset, used by spec-only PRs.
+- `tools/build.py --check` runs `--fsyntax-only` on every source for the selected backend.
+  It neither builds objects nor runs tests; object builds and example execution are separate steps.
+- `tools/check_docs.py` validates documentation links, anchors, complete JSON spec blocks,
+  complete-program syntax, copied examples, and explicitly marked headless programs.
+- `ci/check_spec.sh` is the spec/generator/docs-drift subset, used by spec-only PRs.
 
 ### 8.2 GitHub Actions matrix
 
@@ -1675,11 +1664,14 @@ jobs:
 | Spec schema + lint | `utpligen lint` | yes |
 | Generated drift | `utpligen check` | yes |
 | Docs drift | `utpligen docs` + diff | yes |
-| Forbidden tokens | `grep` | yes |
-| Compile | `tools/build.py --check` | yes |
-| Unit/integration tests | `run_tests.py` | yes |
+| Documentation semantics | `python3 tools/check_docs.py` | yes |
+| Packaging and install | `tools/package.py`, `tools/utpkg.py` | yes |
+| Naming and generator parity | `check_lowercase.py`, PL/I generator parity | yes |
+| Forbidden tokens/design | `grep`, `tools/audit.py --gate` | yes |
+| Compile | `tools/build.py --check` for all five backends | yes |
+| Unit/integration/stress tests | `run_tests.py --backend headless` | yes |
 | Examples compile | `tools/build.py --examples` | yes |
-| Stress/leak | `run_tests.py --stress` | yes (nightly) |
+| Scheduled stress | no workflow currently configured | not configured |
 | Platform smoke | manual/self-hosted | no (release gate) |
 | Coverage | `llvm-cov` (when available) | no (tracked) |
 
@@ -1701,8 +1693,8 @@ jobs:
   version and verifies `pli --version`.
 - Upgrading the compiler is a dedicated PR: update the baseline, run the full matrix, and
   review any behavior changes. Do not upgrade in the middle of a feature PR.
-- If the compiler is unavailable on a platform, the job compiles with `--fsyntax-only` and
-  skips runtime tests with a recorded reason.
+- A working pinned compiler is mandatory for every matrix job. Installation, backend syntax
+  checks, headless tests, and example builds fail the job rather than silently becoming skips.
 
 ### 8.6 Artifacts
 
@@ -1722,7 +1714,7 @@ Work from the phase checklists in `PLAN.md` §8. A task should be:
 - small enough to review in one sitting.
 
 Do not start a task that depends on an open compiler bug unless the task is specifically to
-write the failing regression test and mark the phase blocked (`PLAN.md` §13).
+write the failing regression test and mark the phase blocked (`PLAN.md` §2.4).
 
 ### 9.2 Read context
 
@@ -1766,7 +1758,7 @@ and the docs disagree, or when a construct is not in the baseline.
   `ENTRY` variable.
 - Use package-level/external procedures for callbacks; never a nested procedure that captures
   state.
-- Convert PL/I conditions to `UERR_*` at API boundaries; `REVERT` before returning.
+- Convert PL/I conditions to `UErr_*` at API boundaries; `REVERT` before returning.
 - Update `UMEM_*` counters for every allocation/free.
 - Keep public semantics identical to the spec. If the spec is wrong, change the spec first.
 
@@ -1838,25 +1830,25 @@ When reference-conformant code fails:
 Example: `UNewThing`.
 
 1. **Spec.** In `specs/utwidgets.json`:
-   - add a handle type `UNewThing` with a unique tag and destructor `UWIDGET_DELETE` (or its
+   - add a handle type `UNewThing` with a unique tag and destructor `UWidget_Delete` (or its
      own destructor);
-   - add `UNEWTHING_NEW`, getters/setters, and any signals/properties;
-   - add `tests: ["t_utwidgets_qnewthing"]`;
+   - add `UNewThing_New`, getters/setters, and any signals/properties;
+   - add `tests: ["t_utwidgets_unewthing"]`;
    - add an example path if user-facing.
 2. **Lint/generate.**
    ```bash
    python3 tools/utpligen.py lint --specs specs
    python3 tools/utpligen.py generate --specs specs --out .
    ```
-3. **Implement.** `src/utwidgets/qnewthing.pli`:
+3. **Implement.** `src/utwidgets/unewthing.pli`:
    - package `UTWIDGETS` exports the public procedures (or a subpackage if the module grows);
-   - allocate the handle with the `UOBJECT`/`UWIDGET` header prefix;
-   - implement `_NEW`, getters/setters, `_PAINT`/event handling, and signal emission;
+   - allocate the handle with the private object/widget header prefix;
+   - implement `UNewThing_New`, getters/setters, private paint/event handling, and signals;
    - use the slot pool for callbacks; no aggregate `ENTRY`.
-4. **Test.** `tests/t_utwidgets_qnewthing.pli`:
+4. **Test.** `tests/t_utwidgets_unewthing.pli`:
    - create, set/get properties, show/hide, inject mouse/key events, assert signals;
-   - assert `UMEM_LIVE_OBJECTS` returns to baseline after delete.
-5. **Demo.** Add the widget to `examples/widgets.pli` or a focused example.
+   - call `UMem_Stats` and assert live counts return to baseline after delete.
+5. **Demo.** Add a focused example and list its real path in the spec.
 6. **Docs.** Regenerate; verify anchors and property links.
 7. **Gate.** `./ci/check.sh`.
 8. **PR.** Include the spec delta, generated list, tests, and screenshots/PPM if visual.
@@ -1875,7 +1867,7 @@ Example: `UNewThing`.
      "since": "0.1.0"
    }
    ```
-2. Generate. The constant `USLIDER_SIG_VALUE_CHANGED` and the template
+2. Generate. The constant `USlider_Sig_Value_Changed` and the template
    `USLIDER_VALUE_CHANGED_ARGS` appear.
 3. Emit inside the emitting procedure:
    ```pli
@@ -1883,7 +1875,7 @@ Example: `UNewThing`.
    DCL 1 A BASED(AP) LIKE USLIDER_VALUE_CHANGED_ARGS;
    ALLOCATE A SET(AP);
    A.VALUE = NEW_VALUE;
-   CALL UOBJECT_EMIT(SELF, USLIDER_SIG_VALUE_CHANGED, AP);
+   CALL UObject_Emit(SELF, USlider_Sig_Value_Changed, AP);
    FREE A;
    ```
    (Or use a stack `DCL 1 A LIKE ...;` and `ADDR(A)`; the args pointer is borrowed for the
@@ -1956,7 +1948,7 @@ python3 tools/utpligen.py lint --specs specs
 python3 tools/utpligen.py generate --specs specs --out .
 
 # Inspect one item
-python3 tools/utpligen.py inspect --specs specs/utcore.json --procedure UOBJECT_NEW
+python3 tools/utpligen.py inspect --specs specs/utcore.json --procedure UObject_New
 
 # Run one test
 python3 tools/run_tests.py --backend headless --test t_utcore_uobject_new --verbose
@@ -1971,12 +1963,12 @@ python3 tools/run_tests.py --backend headless --test t_utcore_uobject_new --verb
 - **Never edit generated files.** They are listed in `build/gen_manifest.json`. Fix the spec or
   the generator and regenerate.
 - **No compiler workarounds.** If reference-conformant PL/I fails, file a bug with a minimal
-  repro, add a `BLOCKED` regression test, and gate the phase (`PLAN.md` §13).
+  repro, add a `BLOCKED` regression test, and gate the phase (`PLAN.md` §2.4).
 - **One public API per change.** Keep diffs reviewable.
 - **Headless tests.** GUI logic is tested through the headless PAL; real backends are smoke
   tests.
 - **Ownership and errors are explicit.** Document who frees every handle/string; return
-  `UERR_*` codes; `REVERT` ON-units before returning.
+  `UErr_*` codes; `REVERT` ON-units before returning.
 - **GUI thread.** Objects, widgets, signals, layouts, and painting are GUI-thread only unless
   the spec says `thread: "any"`.
 
@@ -2166,7 +2158,7 @@ One sentence describing the user-visible or API outcome.
 | `ENTRY('CreateWindowExA')` | `EXTERNAL('CreateWindowExA')` | `ENTRY('...')` is invalid. |
 | `%DECLARE (A,B) FIXED;` | `DCL A FIXED BIN(31) INITIAL(...);` at package scope, `VALUE(...)` locally | Parenthesized form rejected; `VALUE` is rejected on static storage. |
 | `SUBSTR(BITS, I, 1)` | `USED(I)` flag array | `SUBSTR` on `BIT` is rejected. |
-| `ONCODE()` as a code | `UERR_*` return codes | `ONCODE()` returns 1 here. |
+| `ONCODE()` as a code | `UErr_*` return codes | `ONCODE()` returns 1 here. |
 | `PUT LIST(PTR)` | `IF PTR = NULL() THEN ...` | `PUT` cannot print pointers. |
 | `ALLOCATE BUF(10)` for scalar `CHAR` | Based `CHAR(1)` array | Bounds are only valid on arrays. |
 | `STATIC INITIAL(NULL())` | `STATIC` without `INITIAL` | INITIAL requires a constant. |
@@ -2263,7 +2255,7 @@ Markdown as an artifact; the release checklist records the JSON.
 | F03 | **Generated file edited** | Drift check fails; header says generated. | Revert; fix spec/generator; regenerate. |
 | F04 | **Test gaming** | Assertions are tautological, skipped, or only check `PASS`. | Review checklist; mutation/fuzz later; require observable state/args/error checks. |
 | F05 | **Non-determinism** | Golden/docs/output differs across runs; timestamps or unordered maps. | Sorted output, no timestamps, fixed seeds, headless clock, byte comparison. |
-| F06 | **Compiler bug** | Reference-conformant code fails or crashes. | Minimal repro, issue, `BLOCKED` test, phase gate; no product workaround (`PLAN.md` §13). |
+| F06 | **Compiler bug** | Reference-conformant code fails or crashes. | Minimal repro, issue, `BLOCKED` test, phase gate; no product workaround (`PLAN.md` §2.4). |
 | F07 | **Platform drift** | Headless passes; real backend fails or looks different. | Platform smoke matrix; backend-specific tests; visual goldens per platform where needed. |
 | F08 | **Dependency creep** | Qt/C++/third-party library appears in the build. | Dependency lint; only OS libraries and the approved C shim; review `link` fields. |
 | F09 | **FFI/security** | Shim crash, buffer overrun, use-after-free at the boundary. | Small ABI, no C→PL/I calls, length-checked buffers, audit, fuzz the PAL. |
@@ -2277,7 +2269,7 @@ Markdown as an artifact; the release checklist records the JSON.
 | F17 | **ABI break** | Handle layout or signal IDs change silently. | Opaque handles; layout private; IDs stable within major; ABI review at release. |
 | F18 | **Resource leak** | `UMEM_LIVE_*` grows after cycles. | Counters on every alloc/free; stress tests; destructor tests. |
 | F19 | **Thread violation** | GUI call from worker corrupts state. | `thread` metadata; debug thread check; keep GUI calls on the event loop. |
-| F20 | **Error swallowing** | ON-unit returns success; caller sees `UERR_NONE`. | Explicit `UERR_*` mapping; test each error; `REVERT` before return. |
+| F20 | **Error swallowing** | ON-unit returns success; caller sees `UErr_None`. | Explicit `UErr_*` mapping; test each error; `REVERT` before return. |
 
 **Escalation:** an agent that cannot resolve F06/F09/F17 stops, writes the repro and context,
 and marks the task blocked. It does not invent a workaround.
@@ -2317,7 +2309,7 @@ A deprecated item keeps working for the current major:
   "stability": "deprecated",
   "deprecated": {
     "since": "0.4.0",
-    "replacement": "UOBJECT_SET_NAME",
+    "replacement": "UObject_Set_Object_Name",
     "reason": "Renamed for consistency with property accessors."
   }
 }
@@ -2344,7 +2336,7 @@ old call → new call → notes. Examples must compile before and after where po
 
 - [ ] Module versions bumped per semver.
 - [ ] Spec schema/generator versions recorded in the manifest.
-- [ ] `utpligen lint/check/docs` green.
+- [ ] `utpligen lint/check/docs`, `tools/check_docs.py`, and the full `ci/check.sh` gate green.
 - [ ] Full headless suite green on Linux/macOS/Windows.
 - [ ] Real-backend smoke green on all three.
 - [ ] Stress/leak green; memory baseline recorded.
@@ -2375,7 +2367,7 @@ old call → new call → notes. Examples must compile before and after where po
 
 - Land the schema, generator skeleton, PAL headless, utcore skeleton, and CI.
 - Create root `AGENTS.md` and `src/utcore/AGENTS.md`.
-- Write two exemplars: `UOBJECT_NEW` and `USTRING_FROM_UTF8`, each with spec, implementation,
+- Write two exemplars: `UObject_New` and `UString_From_Utf8`, each with spec, implementation,
   test, and docs.
 - Measure: time to add an API, review comments, drift incidents, compiler blockers.
 
@@ -2560,7 +2552,7 @@ the linter (L001–L034).
       "additionalProperties": false,
       "required": ["code"],
       "properties": {
-        "code": { "type": "string", "pattern": "^UERR_[A-Z0-9_]+$" },
+        "code": { "type": "string", "pattern": "^UErr_[A-Za-z0-9_]+$" },
         "description": { "type": "string" }
       }
     },
@@ -2590,7 +2582,7 @@ the linter (L001–L034).
         "tests"
       ],
       "properties": {
-        "name": { "type": "string", "pattern": "^(U|PAL)[A-Z0-9_]+$" },
+        "name": { "type": "string", "pattern": "^(U|PAL)[A-Za-z0-9_]+$" },
         "summary": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
         "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
@@ -2649,8 +2641,8 @@ the linter (L001–L034).
         "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]*$" },
         "owner": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "type": { "$ref": "#/$defs/typeRef" },
-        "getter": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
-        "setter": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "getter": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
+        "setter": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "notify": { "type": ["string", "null"] },
         "default": {},
         "readOnly": { "type": "boolean" },
@@ -2677,7 +2669,7 @@ the linter (L001–L034).
         "kind": { "enum": ["handle", "value", "enum", "alias"] },
         "description": { "type": "string" },
         "tag": { "type": "integer", "minimum": 1 },
-        "destructor": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "destructor": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "parentOwned": { "type": "boolean", "default": false },
         "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
         "values": { "type": "array", "items": { "$ref": "#/$defs/enumValue" } },
@@ -2746,7 +2738,7 @@ the linter (L001–L034).
       "additionalProperties": false,
       "required": ["name", "type", "value"],
       "properties": {
-        "name": { "type": "string", "pattern": "^U[A-Z0-9_]+$" },
+        "name": { "type": "string", "pattern": "^U[A-Za-z0-9_]+$" },
         "type": { "enum": ["int32", "int64", "bool"] },
         "value": {
           "oneOf": [
@@ -2826,12 +2818,12 @@ Use this before writing a spec entry. It catches most review comments early.
 
 **Procedure**
 
-- [ ] Name is `Q...` upper snake; it reads as a verb (`_NEW`, `_SET_`, `_GET_`/noun).
+- [ ] Name is `UType_Method` in Pascal snake case; PAL procedures retain `PAL_*`.
 - [ ] `summary` is one sentence; `semantics` is normative and complete.
 - [ ] Every parameter has a type, nullability, ownership (for handles), and description.
-- [ ] Return nullability/ownership is explicit; constructors with `UERR_OUT_OF_MEMORY` are
+- [ ] Return nullability/ownership is explicit; constructors with `UErr_Out_Of_Memory` are
       nullable and document `NULL()`.
-- [ ] Every recoverable failure has a `UERR_*`; `void` + errors is avoided.
+- [ ] Every recoverable failure has a `UErr_*`; `void` + errors is avoided.
 - [ ] `thread` is correct; GUI-touching procedures are `gui`.
 - [ ] `platforms` match the implementation.
 - [ ] At least one test exists in `tests/` and is listed in `tests`.
@@ -2842,9 +2834,9 @@ Use this before writing a spec entry. It catches most review comments early.
 
 - [ ] Owner is a handle type in the same module.
 - [ ] `id` is unique per owner and never reused after removal.
-- [ ] `argsStruct` matches `U<OWNER>_<NAME>_ARGS`.
+- [ ] `argsStruct` matches the generated uppercase owner/signal plus `_ARGS` convention.
 - [ ] Params are scalar/pointer/handle; handles are borrowed and valid only during the call.
-- [ ] `emit` is `direct` in v1.
+- [ ] `emit` is `direct` or `queued`; queued argument storage and cancellation are tested.
 - [ ] A test covers connect/emit/disconnect and arg values.
 
 **Property**
@@ -2863,11 +2855,11 @@ Use this before writing a spec entry. It catches most review comments early.
 - [ ] Enum: values/names unique; constants do not collide with generated names.
 - [ ] Alias: not used in v1; the schema accepts `kind: "alias"` for forward compatibility,
       but the v1 linter rejects it (§3.6).
-- [ ] Name is `U...` upper snake / PascalCase per kind (L034); `PAL_*` only in `pal.json`.
+- [ ] Name is `UTypeName` for a handle or value type (L034); `PAL_*` only in `pal.json`.
 
 **Constants / events**
 
-- [ ] Constants are `int32`/`int64`/`bool`; names `Q...`; values fit.
+- [ ] Constants are `int32`/`int64`/`bool`; public names use `UPascal_Snake`; values fit.
 - [ ] Generated constants are package-scope `INITIAL`; no source assigns to them (L033).
 - [ ] Event IDs live in `specs/pal.json`; names `UEVENT_*`; unique.
 - [ ] Signal constants are generated, not listed in `constants`.
@@ -2877,15 +2869,15 @@ Use this before writing a spec entry. It catches most review comments early.
 | Term | Meaning |
 |---|---|
 | **PAL** | Platform Abstraction Layer: the small PL/I API (`PAL_*`) that the toolkit uses for windows, events, text, and presentation. Backends implement it. |
-| **Backend** | A platform implementation of PAL: `headless`, `wayland`, `cocoa`, `win32`. |
-| **Shim** | The minimal C/Objective-C code that talks to the OS and enqueues PAL events. It never calls PL/I. |
+| **Backend** | A platform implementation of PAL: `headless`, `wayland`, `cocoa`, `win32`, `x11`; see `docs/capabilities.md` for readiness. |
+| **Shim** | The minimal C/Objective-C code that talks to the OS and enqueues PAL events. It never calls PL/I. Native shims currently exist only for Cocoa and X11. |
 | **Spec** | A JSON module description (`specs/<module>.json`) validated by the schema. Source of truth for the public API. |
 | **Generated file** | A file emitted by `utpligen`; never edited by hand. Listed in the manifest. |
 | **Drift** | A generated file that differs from regeneration, or docs that differ from the spec. |
 | **Manifest** | `build/gen_manifest.json`: spec/generator/file hashes for reproducibility and drift checks. |
 | **Handle** | An opaque `POINTER` to a heap object with a tag, destructor, and ownership rules. |
 | **Value type** | A PL/I structure template (`LIKE`) used locally (`UPoint`, `URect`); not passed through generated `ENTRY` declarations in v1. |
-| **Tag** | An integer identifying a handle's dynamic type (`UOBJ_TAG_*`). |
+| **Tag** | An integer identifying a handle's dynamic type (`UObj_Tag_*`). |
 | **Signal** | A notification emitted by an object; identified by an owner + integer ID; delivered to connected slots. |
 | **Slot** | A callback with the unified ABI `ENTRY(POINTER receiver, POINTER sender, POINTER args)`. Stored in the generated scalar slot pool. |
 | **Property** | A named value with getter/setter/notify metadata. |
@@ -2899,14 +2891,14 @@ Use this before writing a spec entry. It catches most review comments early.
 | **`VALUE` constant** | A protected procedure-local constant (`DCL N FIXED BIN(31) VALUE(1);`); assignment is diagnosed. |
 | **`EXTERNAL('name')`** | Declares the external symbol name for a C/OS entry point. |
 | **`LINKAGE(SYSTEM)`** | PL/I `OPTIONS` linkage for the platform C ABI; replaces the ignored `OPTIONS(ASM)`. |
-| **ON-unit** | A PL/I condition handler (`ON ERROR`, `ON SIZE`, ...); convert to `UERR_*` and `REVERT`. |
-| **`UERR_*`** | Negative/zero error codes returned by fallible procedures; `UERR_NONE` is 0. |
+| **ON-unit** | A PL/I condition handler (`ON ERROR`, `ON SIZE`, ...); convert to `UErr_*` and `REVERT`. |
+| **`UErr_*`** | Negative/zero error codes returned by fallible procedures; `UErr_None` is 0. |
 | **`USLOT_*`** | Generated slot-pool procedures (`ALLOC`, `FREE`, `SET`, `INVOKE`). |
 | **`UEVENT_*`** | PAL event type constants, owned by `specs/pal.json`. |
 | **Headless** | A deterministic backend used by tests; no display, scripted events, PPM output. |
 | **Golden** | A reference output file (usually PPM) compared byte-for-byte. |
 | **ABI** | Application binary interface: handle layout, signal IDs, calling conventions. Private but stable within a major. |
-| **`UMEM_*`** | Allocation counters (`UMEM_LIVE_OBJECTS`, `UMEM_LIVE_BYTES`) used by leak tests. |
+| **`UMEM_*`** | Private allocation counters (`UMEM_LIVE_OBJECTS`, `UMEM_LIVE_BYTES`), read through `UMem_Stats` by leak tests. |
 | **Agent context pack** | The focused set of files given to an AI agent for a task: root/module `AGENTS.md`, relevant PLAN sections, spec excerpt, baseline, exemplars. |
 
 ## Appendix E — Reference index (no duplication)
@@ -2943,9 +2935,10 @@ of copying them.
 - `docs/builtins.md` — PL/I built-in functions.
 - `docs/pl_i_zos_6_2_language_reference.txt` — language semantics (source of truth).
 - `docs/qt6-modules.md` — Qt 6 module scope and Ut inclusion/exclusion.
-- `docs/compiler-baseline.md` (to be created) — exact `pli` version, host triple,
-  verified/blocked constructs.
-- `docs/compiler-issues.md` (to be created) — open compiler bugs, repros, affected phases.
+- `docs/compiler-baseline.md` — exact `pli` version, host triple, verified/blocked constructs.
+- `docs/compiler-issues.md` — open compiler bugs, repros, affected phases.
+- `docs/capabilities.md` — measured implementation and native-runtime evidence.
+- `plans/REFINEMENT.md` — prioritized remaining corrective work.
 
 **Maintenance rule:** when a section moves, update this index and Appendix B in the same
 change. When a generated example changes, update §4.9 and the golden generator tests together.

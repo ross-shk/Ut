@@ -1,6 +1,9 @@
 # Ut v1.0 release
 
-Status: released. All PR-gate checks are green on the local host.
+Status: historical v1.0 release snapshot, not current readiness evidence. The
+counts and green-gate claims below belong to that snapshot. Current status is in
+`docs/capabilities.md`; the current model/view gate is blocked by the optimized
+varying-string compiler issue in `docs/compiler-issues.md`.
 
 ## Gate status
 
@@ -20,6 +23,8 @@ Status: released. All PR-gate checks are green on the local host.
 See `ci/matrix.md`. Headless runtime tests are the PR gate; real-backend smoke tests
 remain a release gate on Linux, macOS, and Windows.
 
-## Open compiler issues
+## Open compiler issues at the historical snapshot
 
-See `docs/compiler-issues.md`: no open blocking bugs.
+The snapshot recorded no open blocking bugs. This is superseded for current work
+by the two open, not-yet-upstreamed issues in `docs/compiler-issues.md`:
+`MAXLENGTH` support and stale optimized varying-string results.

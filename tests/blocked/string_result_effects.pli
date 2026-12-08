@@ -1,0 +1,29 @@
+/* Blocked repro: optimized calls can return a stale varying string. */
+UDebugStore: package exports(UDebug_Init, UDebug_Set, UDebug_Get);
+  dcl DP pointer static;
+  dcl 1 A(1) char(256) varying based(DP);
+  UDebug_Init: procedure();
+    allocate A(1) set(DP); A(1) = '';
+  end UDebug_Init;
+  UDebug_Set: procedure(TEXT);
+    dcl TEXT char(*) varying;
+    A(1) = TEXT;
+  end UDebug_Set;
+  UDebug_Get: procedure() returns(char(*) varying);
+    return(A(1));
+  end UDebug_Get;
+end UDebugStore;
+
+T_STRING_RESULT_EFFECTS: procedure options(MAIN);
+  dcl UDebug_Init entry() external;
+  dcl UDebug_Set entry(char(*) varying) external;
+  dcl UDebug_Get entry() returns(char(*) varying) external;
+  dcl H char(256) varying;
+  call UDebug_Init();
+  H = UDebug_Get();
+  if H ^= '' then stop;
+  call UDebug_Set('col1');
+  H = UDebug_Get();
+  if H = 'col1' then put skip list('PASS string result effects');
+  else put skip list('FAIL stale string result');
+end T_STRING_RESULT_EFFECTS;

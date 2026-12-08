@@ -86,7 +86,7 @@
     "procedures": [
         {
             "name": "UColor_Rgb",
-            "summary": "UCOLOR_RGB",
+            "summary": "UColor_Rgb",
             "params": [
                 {
                     "name": "red",
@@ -120,7 +120,7 @@
         },
         {
             "name": "UColor_Rgba",
-            "summary": "UCOLOR_RGBA",
+            "summary": "UColor_Rgba",
             "params": [
                 {
                     "name": "red",
@@ -158,7 +158,7 @@
         },
         {
             "name": "UColor_Red",
-            "summary": "UCOLOR_RED",
+            "summary": "UColor_Red",
             "params": [
                 {
                     "name": "color",
@@ -184,7 +184,7 @@
         },
         {
             "name": "UColor_Green",
-            "summary": "UCOLOR_GREEN",
+            "summary": "UColor_Green",
             "params": [
                 {
                     "name": "color",
@@ -210,7 +210,7 @@
         },
         {
             "name": "UColor_Blue",
-            "summary": "UCOLOR_BLUE",
+            "summary": "UColor_Blue",
             "params": [
                 {
                     "name": "color",
@@ -236,7 +236,7 @@
         },
         {
             "name": "UColor_Alpha",
-            "summary": "UCOLOR_ALPHA",
+            "summary": "UColor_Alpha",
             "params": [
                 {
                     "name": "color",
@@ -262,7 +262,7 @@
         },
         {
             "name": "UFont_New",
-            "summary": "UFONT_NEW",
+            "summary": "UFont_New",
             "params": [
                 {
                     "name": "family",
@@ -295,7 +295,7 @@
         },
         {
             "name": "UFont_Delete",
-            "summary": "UFONT_DELETE",
+            "summary": "UFont_Delete",
             "params": [
                 {
                     "name": "font",
@@ -323,7 +323,7 @@
         },
         {
             "name": "UFont_Family",
-            "summary": "UFONT_FAMILY",
+            "summary": "UFont_Family",
             "params": [
                 {
                     "name": "font",
@@ -351,7 +351,7 @@
         },
         {
             "name": "UFont_Set_Family",
-            "summary": "UFONT_SET_FAMILY",
+            "summary": "UFont_Set_Family",
             "params": [
                 {
                     "name": "font",
@@ -384,7 +384,7 @@
         },
         {
             "name": "UFont_Point_Size",
-            "summary": "UFONT_POINT_SIZE",
+            "summary": "UFont_Point_Size",
             "params": [
                 {
                     "name": "font",
@@ -412,7 +412,7 @@
         },
         {
             "name": "UFont_Set_Point_Size",
-            "summary": "UFONT_SET_POINT_SIZE",
+            "summary": "UFont_Set_Point_Size",
             "params": [
                 {
                     "name": "font",
@@ -444,7 +444,7 @@
         },
         {
             "name": "UFont_Weight",
-            "summary": "UFONT_WEIGHT",
+            "summary": "UFont_Weight",
             "params": [
                 {
                     "name": "font",
@@ -472,7 +472,7 @@
         },
         {
             "name": "UFont_Set_Weight",
-            "summary": "UFONT_SET_WEIGHT",
+            "summary": "UFont_Set_Weight",
             "params": [
                 {
                     "name": "font",
@@ -504,7 +504,7 @@
         },
         {
             "name": "UFont_Italic",
-            "summary": "UFONT_ITALIC",
+            "summary": "UFont_Italic",
             "params": [
                 {
                     "name": "font",
@@ -532,7 +532,7 @@
         },
         {
             "name": "UFont_Set_Italic",
-            "summary": "UFONT_SET_ITALIC",
+            "summary": "UFont_Set_Italic",
             "params": [
                 {
                     "name": "font",
@@ -564,7 +564,7 @@
         },
         {
             "name": "UPen_New",
-            "summary": "UPEN_NEW",
+            "summary": "UPen_New",
             "params": [
                 {
                     "name": "color",
@@ -596,7 +596,7 @@
         },
         {
             "name": "UPen_Delete",
-            "summary": "UPEN_DELETE",
+            "summary": "UPen_Delete",
             "params": [
                 {
                     "name": "pen",
@@ -624,7 +624,7 @@
         },
         {
             "name": "UPen_Color",
-            "summary": "UPEN_COLOR",
+            "summary": "UPen_Color",
             "params": [
                 {
                     "name": "pen",
@@ -652,7 +652,7 @@
         },
         {
             "name": "UPen_Set_Color",
-            "summary": "UPEN_SET_COLOR",
+            "summary": "UPen_Set_Color",
             "params": [
                 {
                     "name": "pen",
@@ -684,7 +684,7 @@
         },
         {
             "name": "UPen_Width",
-            "summary": "UPEN_WIDTH",
+            "summary": "UPen_Width",
             "params": [
                 {
                     "name": "pen",
@@ -712,7 +712,7 @@
         },
         {
             "name": "UPen_Set_Width",
-            "summary": "UPEN_SET_WIDTH",
+            "summary": "UPen_Set_Width",
             "params": [
                 {
                     "name": "pen",
@@ -744,7 +744,7 @@
         },
         {
             "name": "UBrush_New",
-            "summary": "UBRUSH_NEW",
+            "summary": "UBrush_New",
             "params": [
                 {
                     "name": "color",
@@ -772,7 +772,7 @@
         },
         {
             "name": "UBrush_Delete",
-            "summary": "UBRUSH_DELETE",
+            "summary": "UBrush_Delete",
             "params": [
                 {
                     "name": "brush",
@@ -800,7 +800,7 @@
         },
         {
             "name": "UBrush_Color",
-            "summary": "UBRUSH_COLOR",
+            "summary": "UBrush_Color",
             "params": [
                 {
                     "name": "brush",
@@ -828,7 +828,7 @@
         },
         {
             "name": "UBrush_Set_Color",
-            "summary": "UBRUSH_SET_COLOR",
+            "summary": "UBrush_Set_Color",
             "params": [
                 {
                     "name": "brush",
@@ -860,7 +860,7 @@
         },
         {
             "name": "UImage_New",
-            "summary": "UIMAGE_NEW",
+            "summary": "UImage_New",
             "params": [
                 {
                     "name": "width",
@@ -892,7 +892,7 @@
         },
         {
             "name": "UImage_Delete",
-            "summary": "UIMAGE_DELETE",
+            "summary": "UImage_Delete",
             "params": [
                 {
                     "name": "image",
@@ -920,7 +920,7 @@
         },
         {
             "name": "UImage_Width",
-            "summary": "UIMAGE_WIDTH",
+            "summary": "UImage_Width",
             "params": [
                 {
                     "name": "image",
@@ -948,7 +948,7 @@
         },
         {
             "name": "UImage_Height",
-            "summary": "UIMAGE_HEIGHT",
+            "summary": "UImage_Height",
             "params": [
                 {
                     "name": "image",
@@ -976,7 +976,7 @@
         },
         {
             "name": "UImage_Stride",
-            "summary": "UIMAGE_STRIDE",
+            "summary": "UImage_Stride",
             "params": [
                 {
                     "name": "image",
@@ -1004,7 +1004,7 @@
         },
         {
             "name": "UImage_Bits",
-            "summary": "UIMAGE_BITS",
+            "summary": "UImage_Bits",
             "params": [
                 {
                     "name": "image",
@@ -1033,7 +1033,7 @@
         },
         {
             "name": "UImage_Fill",
-            "summary": "UIMAGE_FILL",
+            "summary": "UImage_Fill",
             "params": [
                 {
                     "name": "image",
@@ -1065,7 +1065,7 @@
         },
         {
             "name": "UImage_Save_Ppm",
-            "summary": "UIMAGE_SAVE_PPM",
+            "summary": "UImage_Save_Ppm",
             "params": [
                 {
                     "name": "image",
@@ -1100,7 +1100,7 @@
         },
         {
             "name": "UPainter_Begin",
-            "summary": "UPAINTER_BEGIN",
+            "summary": "UPainter_Begin",
             "params": [
                 {
                     "name": "image",
@@ -1130,7 +1130,7 @@
         },
         {
             "name": "UPainter_End",
-            "summary": "UPAINTER_END",
+            "summary": "UPainter_End",
             "params": [
                 {
                     "name": "painter",
@@ -1158,7 +1158,7 @@
         },
         {
             "name": "UPainter_Set_Pen",
-            "summary": "UPAINTER_SET_PEN",
+            "summary": "UPainter_Set_Pen",
             "params": [
                 {
                     "name": "painter",
@@ -1192,7 +1192,7 @@
         },
         {
             "name": "UPainter_Set_Brush",
-            "summary": "UPAINTER_SET_BRUSH",
+            "summary": "UPainter_Set_Brush",
             "params": [
                 {
                     "name": "painter",
@@ -1226,7 +1226,7 @@
         },
         {
             "name": "UPainter_Set_Font",
-            "summary": "UPAINTER_SET_FONT",
+            "summary": "UPainter_Set_Font",
             "params": [
                 {
                     "name": "painter",
@@ -1260,7 +1260,7 @@
         },
         {
             "name": "UPainter_Set_Clip_Rect",
-            "summary": "UPAINTER_SET_CLIP_RECT",
+            "summary": "UPainter_Set_Clip_Rect",
             "params": [
                 {
                     "name": "painter",
@@ -1304,7 +1304,7 @@
         },
         {
             "name": "UPainter_Translate",
-            "summary": "UPAINTER_TRANSLATE",
+            "summary": "UPainter_Translate",
             "params": [
                 {
                     "name": "painter",
@@ -1340,7 +1340,7 @@
         },
         {
             "name": "UPainter_Fill_Rect",
-            "summary": "UPAINTER_FILL_RECT",
+            "summary": "UPainter_Fill_Rect",
             "params": [
                 {
                     "name": "painter",
@@ -1384,7 +1384,7 @@
         },
         {
             "name": "UPainter_Draw_Rect",
-            "summary": "UPAINTER_DRAW_RECT",
+            "summary": "UPainter_Draw_Rect",
             "params": [
                 {
                     "name": "painter",
@@ -1428,7 +1428,7 @@
         },
         {
             "name": "UPainter_Draw_Line",
-            "summary": "UPAINTER_DRAW_LINE",
+            "summary": "UPainter_Draw_Line",
             "params": [
                 {
                     "name": "painter",
@@ -1472,7 +1472,7 @@
         },
         {
             "name": "UPainter_Draw_Image",
-            "summary": "UPAINTER_DRAW_IMAGE",
+            "summary": "UPainter_Draw_Image",
             "params": [
                 {
                     "name": "painter",
@@ -1514,7 +1514,7 @@
         },
         {
             "name": "UPainter_Draw_Text",
-            "summary": "UPAINTER_DRAW_TEXT",
+            "summary": "UPainter_Draw_Text",
             "params": [
                 {
                     "name": "painter",
@@ -1555,7 +1555,7 @@
         },
         {
             "name": "UText_Width",
-            "summary": "UTEXT_WIDTH",
+            "summary": "UText_Width",
             "params": [
                 {
                     "name": "text",
@@ -1586,7 +1586,7 @@
         },
         {
             "name": "UText_Height",
-            "summary": "UTEXT_HEIGHT",
+            "summary": "UText_Height",
             "params": [
                 {
                     "name": "text",
@@ -1617,7 +1617,7 @@
         },
         {
             "name": "UText_Ascent",
-            "summary": "UTEXT_ASCENT",
+            "summary": "UText_Ascent",
             "params": [
                 {
                     "name": "text",
@@ -1648,7 +1648,7 @@
         },
         {
             "name": "UText_Descent",
-            "summary": "UTEXT_DESCENT",
+            "summary": "UText_Descent",
             "params": [
                 {
                     "name": "text",

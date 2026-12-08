@@ -6,34 +6,37 @@
 > every phase with deliverables, gates, and acceptance tests.
 >
 > **Verification legend**
-> - ✅ **verified** — compiled and ran with `pli` on 2026-11-30 (see Appendix A).
+> - ✅ **verified** — compiled and ran with `pli` on 2026-11-30; see
+>   [`docs/compiler-baseline.md`](docs/compiler-baseline.md) for the retained evidence.
 > - ⚠️ **documented** — stated by the compiler documentation, not re-verified here.
 > - ❌ **unsupported** — rejected or unreliable in the current compiler; treated as a gate.
 >
-> Examples in this document are written to compile. If an example fails, treat it as a
-> compiler bug or a documentation bug — do not "fix" it with a non-conforming workaround
-> (see §13).
+> Complete PL/I examples are checked by `tools/check_docs.py`. If an example fails, treat it
+> as a compiler bug or a documentation bug — do not "fix" it with a non-conforming workaround.
+> See [`docs/compiler-issues.md`](docs/compiler-issues.md) and §2.4.
 
 ## Qt → Ut naming map
 
 This project was renamed from **Qt-PLI** to **Ut**. All `Q`-prefixed identifiers, module names,
-file names, and tool names became `U`-prefixed. When reading Qt documentation or older drafts,
-apply this mapping:
+file names, and tool names became `U`-prefixed. Public procedures use `UType_Method`;
+signals use `_Sig_`, tags use `UObj_Tag_`, and errors use `UErr_`. Internal `USLOT_*`,
+structure fields, and `*_ARGS` templates remain uppercase. PAL procedure and event
+naming exceptions are unchanged. Apply this mapping to older drafts:
 
 | Old (Qt) | New (Ut) | Examples |
 |---|---|---|
 | Product name | Ut | Qt-PLI → Ut |
-| API prefix | U | `QWIDGET_SHOW` → `UWIDGET_SHOW`, `QLABEL_SET_TEXT` → `ULABEL_SET_TEXT` |
+| API prefix | U | `QWIDGET_SHOW` → `UWidget_Show`, `QLABEL_SET_TEXT` → `ULabel_Set_Text` |
 | Handle types | U | `QObject` → `UObject`, `QWidget` → `UWidget`, `QString` → `UString` |
 | Module/package | ut | `qtcore` → `utcore`, `qtgui` → `utgui`, `qtwidgets` → `utwidgets` |
 | Meta-package | ut-all | `qt-all` → `ut-all` |
 | Generator tool | utpligen | `qtpligen` → `utpligen` |
 | Slot pool package | UTSLOTS | `QTSLOTS` → `UTSLOTS`, `QSLOT_*` → `USLOT_*` |
-| Error codes | UERR_* | `QERR_NONE` → `UERR_NONE`, `QERR_OUT_OF_MEMORY` → `UERR_OUT_OF_MEMORY` |
-| Type tags | UOBJ_TAG_* | `QOBJ_TAG_OBJECT` → `UOBJ_TAG_OBJECT` |
-| Events | UEVENT_* | `QEVENT_PAINT` → `UEVENT_PAINT`, `QEVENT_QUIT` → `UEVENT_QUIT` |
-| Memory counters | UMEM_* | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
-| Signal constants | U*_SIG_* | `QPUSHBUTTON_SIG_CLICKED` → `UPUSHBUTTON_SIG_CLICKED` |
+| Error codes | UErr_* | `QERR_NONE` → `UErr_None`, `QERR_OUT_OF_MEMORY` → `UErr_Out_Of_Memory` |
+| Type tags | UObj_Tag_* | `QOBJ_TAG_OBJECT` → `UObj_Tag_Object` |
+| Events | UEVENT_* (unchanged PAL convention) | `QEVENT_PAINT` → `UEVENT_PAINT`, `QEVENT_QUIT` → `UEVENT_QUIT` |
+| Memory counters | private UMEM_* accessed via UMem_Stats | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
+| Signal constants | U*_Sig_* | `QPUSHBUTTON_SIG_CLICKED` → `UPushButton_Sig_Clicked` |
 | Source files | u*.pli | `qobject.pli` → `uobject.pli`, `qwidget.pli` → `uwidget.pli` |
 | Generated files | gen_ut* | `gen_qtcore_ids.inc` → `gen_utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
 | Include files | ut*.inc | `qtpli.inc` → `utpli.inc` |
@@ -73,6 +76,9 @@ top of this plan.
 | `docs/programming.md` | Compiler usage, C interoperability, supported constructs |
 | `docs/builtins.md` | Built-in function reference |
 | `docs/qt6-modules.md` | Qt 6 module list used for scope decisions |
+| `docs/compiler-baseline.md` | Pinned compiler and retained construct probes |
+| `docs/compiler-issues.md` | Current compiler blockers and reproduction commands |
+| `plans/REFINEMENT.md` | Prioritized corrective work and unresolved release risks |
 | `AI-IMPLEMENTATION.md` | Spec schema, generator, CI, agent workflow |
 | `AGENTS.md` | Compact root agent guide; see `AI-IMPLEMENTATION.md` §10 |
 
@@ -200,7 +206,7 @@ style preferences.
 | `SUBSTR` on `BIT` strings is rejected | `SUBSTR(BITS, I, 1)` fails | Use a `FIXED BIN(31)` flag array for slot allocation. |
 | `ADDR(procedure)` is rejected; `FETCH` is unsupported | `ADDR(T9)` and `FETCH('NAME')` fail | No dynamic procedure lookup; use the generated slot pool. |
 | `STATIC INITIAL(NULL())` is rejected | “STATIC INITIAL requires constant expressions” | Omit `INITIAL`; `STATIC` pointers default to null. |
-| `ONCODE()` returns 1 inside a unit, not a code | `ON ERROR` test printed `oncode 1` | Use `ONCODE()` only as a flag; use explicit `UERR_*` codes. |
+| `ONCODE()` returns 1 inside a unit, not a code | `ON ERROR` test printed `oncode 1` | Use `ONCODE()` only as a flag; use explicit `UErr_*` codes. |
 | `PUT LIST` cannot print `POINTER` values | “POINTER value cannot be written with PUT LIST” | Tests compare pointers to `NULL()` or print an integer flag. |
 | `BASED(locator)` must be declared where the locator is in scope | Package-level `BASED(CP)` with a procedure-local `CP` fails | Declare based views **inside each procedure**, with the locator in scope (§4.2). |
 | `ALLOCATE` bounds on a scalar `CHAR` are rejected | `ALLOCATE BUF(10)` fails | Use a based array of `CHAR(1)`: `DCL C(1) CHAR(1) BASED(DP); ALLOCATE C(n) SET(DP);` |
@@ -208,10 +214,13 @@ style preferences.
 | PL/I entry variables are not C function pointers | Passing a PL/I entry variable to C hung | No direct PL/I callbacks into C; the shim owns OS callbacks and enqueues events. |
 | Structure-valued C returns are diagnosed | Documented in `docs/programming.md` | C shims return scalars/pointers and use out-parameters for structs. |
 | `EXPORTS` lists procedures only | `EXPORTS(UCALLED)` fails | Export a getter procedure (`UCALLED_GET`) instead of data. |
+| `MAXLENGTH` is rejected | `tests/blocked/max_length.pli` | Checked-buffer APIs are blocked; do not substitute unchecked behavior. |
+| Based-storage string results can be stale under default optimization | `tests/blocked/string_result_effects.pli`; `--no-memory-effects` avoids the symptom | One model/view result remains blocked; do not adopt the diagnostic compiler flag in product code. |
 
-**Rule:** every limitation above gets a compiler bug report with a minimal repro. The
-architecture must not depend on a limitation being fixed; the slot pool and polled PAL are
-the supported paths.
+**Rule:** every limitation needs a minimal repro and an upstream compiler report. The slot
+pool and polled PAL are supported architectural choices; the last two rows are unresolved
+blockers. Neither has been filed upstream yet; `docs/compiler-issues.md` records their exact
+reproduction commands and affected tests.
 
 ### 2.4 Compiler policy
 
@@ -279,10 +288,10 @@ an implementation detail of a backend and is never visible to application code.
   procedures. A `UWIDGET` handle's first bytes are layout-compatible with `UOBJECT`, so common
   operations use a `UOBJECT` based view at the same address.
 - Public procedures take handles; internal procedures take handles and validate the tag.
-- Parent/child ownership: `UOBJECT_NEW(parent)` appends to the parent's child list;
-  `UOBJECT_DELETE` deletes children first, disconnects connections, frees owned strings and
+- Parent/child ownership: `UObject_New(parent)` appends to the parent's child list;
+  `UObject_Delete` deletes children first, disconnects connections, frees owned strings and
   properties, removes itself from its parent, and frees the block.
-- Handles are never recycled while a connection or layout references them. `UOBJECT_DELETE`
+- Handles are never recycled while a connection or layout references them. `UObject_Delete`
   removes all connections where the object is sender or receiver.
 
 ### 3.3 Event loop and PAL contract
@@ -290,7 +299,7 @@ an implementation detail of a backend and is never visible to application code.
 The event loop is **poll-based**, not callback-based:
 
 ```
-UAPPLICATION_EXEC:
+UApplication_Exec:
   loop:
     PAL_WAIT_EVENT(event, timeout)       /* backend fills a PAL_EVENT */
     if event: UAPPLICATION_DISPATCH(event)
@@ -346,15 +355,15 @@ Qt 3 signal/slot semantics, implemented without aggregate `ENTRY` variables:
   `USLOT_INVOKE` calls the selected scalar entry variable.
 - **Connection node:** `{ next, receiver, signal_id, slot_index, flags }`. It stores an
   integer slot index, not an entry variable.
-- **`UOBJECT_CONNECT(sender, signal_id, receiver, callback)`** allocates a slot, stores the
-  callback, prepends a connection node to the sender's list, and returns `UERR_NONE` or
-  `UERR_NO_SLOT`.
-- **`UOBJECT_EMIT(sender, signal_id, args)`** walks the sender's connection list, filters by
+- **`UObject_Connect(sender, signal_id, receiver, callback)`** allocates a slot, stores the
+  callback, prepends a connection node to the sender's list, and returns `UErr_None` or
+  `UErr_No_Slot`.
+- **`UObject_Emit(sender, signal_id, args)`** walks the sender's connection list, filters by
   `signal_id`, and calls `USLOT_INVOKE(slot, receiver, sender, args)`.
 - **Disconnect:** remove the node and free the slot. If a callback disconnects itself during
   emission, the current emit uses a saved `next` pointer and defers freeing until the walk
   completes; a `CONN_BUSY` flag implements this.
-- **Lifetime:** `UOBJECT_DELETE` disconnects all connections where the object is sender or
+- **Lifetime:** `UObject_Delete` disconnects all connections where the object is sender or
   receiver before freeing it.
 - **Threading:** v1 connections are direct and must be made/emitted on the GUI thread.
   Queued connections are v2.
@@ -370,34 +379,35 @@ mechanical; a binary dispatch tree can replace it later without changing the API
 
 - **Ownership:** constructors return owned handles. Getters return borrowed handles/pointers
   valid until the next mutation or until the owner is deleted.
-- **Parent-owned:** child objects are deleted with the parent. `UOBJECT_DELETE(child)` also
-  removes it from the parent's list.
-- **Strings:** `USTRING_FROM_UTF8` allocates a new handle; `USTRING_DELETE` frees it.
-  `USTRING_DATA` returns a borrowed pointer + length. `USTRING_COPY_TO` copies into a
-  caller-owned PL/I string.
+- **Parent-owned:** child objects are deleted with the parent. `UObject_Delete(child)` also
+  removes it from the parent's list. `NULL()` deletion is a no-op.
+- **Strings:** `UString_From_Utf8` allocates a new handle; `UString_Delete` frees it.
+  `UString_Length` returns the byte count and `UString_Copy_To` copies into a caller-owned
+  PL/I string. No public `USTRING_DATA` accessor exists.
 - **Signal args:** borrowed, valid only during the callback. Queued connections must copy.
 - **No cycles:** the parent/child tree must be acyclic. Layouts and connections hold borrowed
   references, not ownership.
-- **Allocation accounting:** constructors/destructors increment `UMEM_LIVE_OBJECTS` and
-  `UMEM_LIVE_BYTES` counters exposed by `UMEM_STATS`. Tests assert that counts return to
-  baseline.
-- **Failure:** allocation failure sets `UERR_OUT_OF_MEMORY`; constructors return `NULL()`.
-  API boundaries catch PL/I conditions with `ON ERROR`/`ON SIZE` and convert them to `UERR_*`
-  codes; conditions never escape to application code.
+- **Allocation accounting:** private `UMEM_LIVE_OBJECTS` and `UMEM_LIVE_BYTES` counters are
+  read through `UMem_Stats`; they are not public constants. Tests assert that counts return
+  to baseline.
+- **Failure:** allocation failure sets `UErr_Out_Of_Memory`; constructors return `NULL()`.
+  API boundaries catch PL/I conditions and convert them to declared `UErr_*` codes rather
+  than inventing an undeclared internal error.
 
 ### 3.7 Strings and text
 
 - Internal encoding: **UTF-8 bytes**. PL/I `CHARACTER` is byte-oriented; `LENGTH` returns
-  bytes, not code points. `USTRING_LENGTH` returns bytes; `USTRING_CHAR_COUNT` (v1.1) will
-  count code points.
-- `USTRING_FROM_UTF8(CHAR(*) VARYING)` copies bytes, including embedded NULs (the handle
+  bytes, not code points. `UString_Length` likewise returns bytes. Code-point counting is
+  not a current public API.
+- `UString_From_Utf8(CHAR(*) VARYING)` copies bytes, including embedded NULs (the handle
   stores an explicit length).
-- `USTRING_COPY_TO(US, CHAR(*) VARYING)` copies bytes into a caller buffer, truncating to the
-  caller's maximum; returns the number of bytes copied.
-- `USTRING_TO_UTF8(US) RETURNS(CHAR(*) VARYING)` is a convenience with a caller-sized result;
-  document truncation.
-- C boundaries use `CHAR(*) VARYINGZ` (NUL-terminated) where the compiler supports it; the
-  shim receives a `char *`. Embedded NULs truncate at the C boundary.
+- `UString_Copy_To(US, CHAR(*) VARYING)` copies bytes into a caller buffer, truncating to the
+  caller's maximum; it returns `void`, not a copied-byte count.
+- `UString_To_Utf8(US) RETURNS(CHAR(*) VARYING)` is a convenience with a caller-sized result;
+  document truncation. Checked-buffer APIs remain blocked by the compiler's missing
+  `MAXLENGTH` support (`docs/compiler-issues.md`).
+- C boundaries use explicit lengths or a verified NUL-terminated representation; embedded
+  NULs truncate at a NUL-terminated boundary. Do not assume unverified string interop.
 - Text rendering accepts UTF-8 bytes; the shim performs shaping/fallback. v1 targets Latin
   scripts with basic kerning; complex shaping (Arabic, Indic) is v2.
 - No locale-dependent case folding or collation in v1.
@@ -406,39 +416,44 @@ mechanical; a binary dispatch tree can replace it later without changing the API
 
 - All GUI objects, signals, layouts, and painting are **GUI-thread only**.
 - The PAL event queue is thread-safe; OS callbacks may enqueue from other threads.
-- Timers and posted events are processed on the GUI thread.
-- Worker threads may use pure PL/I data structures that are not shared with the GUI, or
-  `UOBJECT_POST` (v2) to hand work to the GUI thread.
+- Timers and queued signal emissions are processed on the GUI thread through
+  `UObject_Emit_Queued`, `UObject_Process_Queued`, and application event processing.
+- Worker threads may use pure PL/I data structures that are not shared with the GUI. There
+  is no public `UOBJECT_POST` API.
 - The PL/I runtime's tasks/fibers are not used for GUI concurrency in v1.
 
 ### 3.9 Error model
 
-- Procedures that can fail return `FIXED BIN(31)`: `UERR_NONE` (0) or a negative `UERR_*`.
+- Procedures that can fail return `FIXED BIN(31)`: `UErr_None` (0) or a declared negative
+  `UErr_*` value. The current utcore errors are `UErr_Out_Of_Memory`,
+  `UErr_Invalid_Argument`, and `UErr_No_Slot`; there is no `UERR_INTERNAL`.
 - Constructors return `NULL()` on failure and set the last error.
-- `UERROR_LAST()` returns the last error code for the current thread (v1: global, GUI thread).
-- `UERROR_TEXT(code)` returns a static UTF-8 string.
-- API boundaries install `ON ERROR`, `ON SIZE`, `ON SUBSCRIPTRANGE`, `ON ZERODIVIDE`, and
-  `ON CONVERSION` handlers, convert the condition to `UERR_*`, and `REVERT` before returning.
+- `UError_Last()` returns the last error code (currently global, GUI-thread-only state).
+- `UError_Text(code)` returns a static UTF-8 string.
+- Where implemented, API boundaries convert supported PL/I conditions to a declared error
+  and restore the previous condition handler before returning. Do not claim blanket condition
+  containment without a test.
 - `ONCODE()` is used only as a flag (it returns 1 inside a unit in this compiler); do not use it
   as a condition code.
 - Programming errors (invalid handle tag, null required pointer) are detected by assertions in
-  debug builds; release builds return `UERR_INVALID_ARGUMENT` where practical.
+  debug builds; release builds return `UErr_Invalid_Argument` where practical.
 
 ### 3.10 Naming and API conventions
 
 | Kind | Convention | Example |
 |---|---|---|
-| Public procedure | `U<CLASS>_<VERB>` | `UWIDGET_SHOW`, `ULABEL_SET_TEXT` |
-| Constructor | `U<CLASS>_NEW` | `UOBJECT_NEW` |
-| Destructor | `U<CLASS>_DELETE` or `UOBJECT_DELETE` | `USTRING_DELETE` |
-| Getter | `U<CLASS>_<PROP>` | `ULABEL_TEXT` |
-| Setter | `U<CLASS>_SET_<PROP>` | `ULABEL_SET_TEXT` |
-| Signal constant | `U<CLASS>_SIG_<NAME>` | `UPUSHBUTTON_SIG_CLICKED` |
-| Event constant | `UEVENT_<NAME>` | `UEVENT_PAINT` |
-| Error constant | `UERR_<NAME>` | `UERR_OUT_OF_MEMORY` |
-| Type tag | `UOBJ_TAG_<NAME>` | `UOBJ_TAG_WIDGET` |
-| Handle type | `U<CLASS>` (documentation only; PL/I has no typedef) | `UWidget` → `POINTER` |
-| Value type | `U<NAME>` structure, used via `LIKE` | `URECT`, `UPOINT`, `USIZE` |
+| Public procedure | `U<Type>_<Method>` | `UWidget_Show`, `ULabel_Set_Text` |
+| Constructor | `U<Type>_New` | `UObject_New` |
+| Destructor | `U<Type>_Delete` | `UString_Delete` |
+| Getter | `U<Type>_<Property>` | `ULabel_Text` |
+| Setter | `U<Type>_Set_<Property>` | `ULabel_Set_Text` |
+| Signal constant | `<Owner>_Sig_<Pascal_Snake>` | `UPushButton_Sig_Clicked` |
+| Event constant | `UEVENT_<UPPER_SNAKE>` | `UEVENT_PAINT` |
+| Error constant | `UErr_<Pascal_Snake>` | `UErr_Out_Of_Memory` |
+| Type tag | `UObj_Tag_<TypeName>` | `UObj_Tag_Widget` |
+| Handle type | `U<Type>` (documentation only; PL/I has no typedef) | `UWidget` → `POINTER` |
+| Value template | Uppercase structure, used via `LIKE` | `URECT`, `UPOINT`, `USIZE` |
+| Signal args template | Uppercase owner/signal plus `_ARGS` | `UPUSHBUTTON_CLICKED_ARGS` |
 | Package | uppercase, no underscores | `UTCORE`, `UTGUI`, `UTWIDGETS` |
 | Source file | lowercase | `uobject.pli`, `uwidget.pli` |
 | Generated file | `gen_<module>_<kind>.<ext>` | `include/gen_utcore_ids.inc` |
@@ -455,24 +470,24 @@ to C.
 ### 4.1 Package skeleton
 
 ```pli
-UTWIDGETS: PACKAGE EXPORTS(UWIDGET_SHOW, ULABEL_NEW, ULABEL_SET_TEXT);
+UTWIDGETS: PACKAGE EXPORTS(UWidget_Show, ULabel_New, ULabel_Set_Text);
 
-  UWIDGET_SHOW: PROCEDURE(W);
+  UWidget_Show: PROCEDURE(W);
     DCL W POINTER;
     /* body */
-  END UWIDGET_SHOW;
+  END UWidget_Show;
 
-  ULABEL_NEW: PROCEDURE(TEXT) RETURNS(POINTER);
+  ULabel_New: PROCEDURE(TEXT) RETURNS(POINTER);
     DCL TEXT CHAR(*) VARYING;
     /* allocate and return a handle */
     RETURN(NULL());
-  END ULABEL_NEW;
+  END ULabel_New;
 
-  ULABEL_SET_TEXT: PROCEDURE(W, TEXT);
+  ULabel_Set_Text: PROCEDURE(W, TEXT);
     DCL W POINTER;
     DCL TEXT CHAR(*) VARYING;
     /* body */
-  END ULABEL_SET_TEXT;
+  END ULabel_Set_Text;
 
 END UTWIDGETS;
 ```
@@ -490,13 +505,13 @@ A `BASED` declaration must be in the same scope as its locator. The common patte
 declare a small view inside each procedure:
 
 ```pli
-UOBJECT_TAG: PROCEDURE(H) RETURNS(FIXED BIN(31));
+UObject_Tag: PROCEDURE(H) RETURNS(FIXED BIN(31));
   DCL H POINTER;
   DCL 1 UOBJECT BASED(H),
       2 TAG FIXED BIN(31),
       2 FLAGS FIXED BIN(31);
   RETURN(UOBJECT.TAG);
-END UOBJECT_TAG;
+END UObject_Tag;
 ```
 
 Both forms below are valid and equivalent:
@@ -513,23 +528,23 @@ compiler rejects it.
 ### 4.3 PAL binding (PL/I → C)
 
 ```pli
-/* platform/wayland/pal_wayland_shim.pli — declarations of the C shim */
-DCL PALW_INIT ENTRY(POINTER) RETURNS(POINTER)
-    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palw_init');
+/* platform/x11/pal_x11.pli — declarations of the C shim */
+DCL PALX_INIT ENTRY() RETURNS(FIXED BIN(31))
+    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palx_init');
 
-DCL PALW_POLL ENTRY(POINTER) RETURNS(FIXED BIN(31))
-    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palw_poll');
+DCL PALX_POLL_EVENT ENTRY(POINTER) RETURNS(FIXED BIN(31))
+    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palx_poll_event');
 
-DCL PALW_PRESENT ENTRY(POINTER, POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31))
-    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palw_present');
+DCL PALX_PRESENT ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31), POINTER)
+    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palx_present');
 ```
 
-Matching C header:
+Matching C functions in `platform/x11/pal_x11_shim.c`:
 
 ```c
-void *palw_init(void *config);
-int   palw_poll(void *event_out);          /* 1 = event, 0 = none */
-void  palw_present(void *pixels, int w, int h, int stride, void *window);
+int  palx_init(void);
+int  palx_poll_event(void *event_ptr);
+void palx_present(void *pixels, int width, int height, int stride, void *window);
 ```
 
 Rules:
@@ -543,111 +558,19 @@ Rules:
 
 ### 4.4 Signals/slots (generated slot pool)
 
-Generated slot pool (excerpt; the generator emits `USLOT_MAX` slots):
+The canonical implementation is generated [`src/utcore/gen_utslots.pli`](src/utcore/gen_utslots.pli).
+It provides 256 scalar `ENTRY(POINTER, POINTER, POINTER) VARIABLE` slots, allocation/free,
+assignment, and dispatch. `USLOT_INVOKE` has an `OTHERWISE RETURN` arm so an invalid index does
+not fall through into undefined behavior.
 
-```pli
-UTSLOTS: PACKAGE EXPORTS(USLOT_ALLOC, USLOT_FREE, USLOT_SET, USLOT_INVOKE);
-
-  DCL USLOT_USED(256) FIXED BIN(31) STATIC INITIAL((256)0);
-
-  DCL USLOT_001 ENTRY(POINTER, POINTER, POINTER) VARIABLE;
-  DCL USLOT_002 ENTRY(POINTER, POINTER, POINTER) VARIABLE;
-  /* ... up to USLOT_256 ... */
-
-  USLOT_ALLOC: PROCEDURE() RETURNS(FIXED BIN(31));
-    DCL I FIXED BIN(31);
-    DO I = 1 TO 256;
-      IF USLOT_USED(I) = 0 THEN DO;
-        USLOT_USED(I) = 1;
-        RETURN(I);
-      END;
-    END;
-    RETURN(0);
-  END USLOT_ALLOC;
-
-  USLOT_FREE: PROCEDURE(N);
-    DCL N FIXED BIN(31);
-    IF N >= 1 & N <= 256 THEN USLOT_USED(N) = 0;
-  END USLOT_FREE;
-
-  USLOT_SET: PROCEDURE(N, CB);
-    DCL N FIXED BIN(31);
-    DCL CB ENTRY(POINTER, POINTER, POINTER) VARIABLE;
-    SELECT(N);
-      WHEN(1) USLOT_001 = CB;
-      WHEN(2) USLOT_002 = CB;
-      /* ... */
-    END;
-  END USLOT_SET;
-
-  USLOT_INVOKE: PROCEDURE(N, RECEIVER, SENDER, ARGS);
-    DCL N FIXED BIN(31);
-    DCL RECEIVER POINTER;
-    DCL SENDER POINTER;
-    DCL ARGS POINTER;
-    SELECT(N);
-      WHEN(1) CALL USLOT_001(RECEIVER, SENDER, ARGS);
-      WHEN(2) CALL USLOT_002(RECEIVER, SENDER, ARGS);
-      /* ... */
-    END;
-  END USLOT_INVOKE;
-
-END UTSLOTS;
-```
-
-Connection and emit:
-
-```pli
-UOBJECT_CONNECT: PROCEDURE(SRC, SIGNAL_ID, RECEIVER, CB) RETURNS(FIXED BIN(31));
-  DCL SRC POINTER;
-  DCL SIGNAL_ID FIXED BIN(31);
-  DCL RECEIVER POINTER;
-  DCL CB ENTRY(POINTER, POINTER, POINTER) VARIABLE;
-  DCL CP POINTER;
-  DCL N FIXED BIN(31);
-  DCL 1 UCONN BASED(CP),
-      2 NEXT POINTER,
-      2 RECEIVER_OBJ POINTER,
-      2 SIGNAL_ID2 FIXED BIN(31),
-      2 SLOT_INDEX FIXED BIN(31);
-  DCL 1 UOBJ BASED(SRC),
-      2 FIRST_CONN POINTER;
-
-  N = USLOT_ALLOC();
-  IF N = 0 THEN RETURN(UERR_NO_SLOT);
-  CALL USLOT_SET(N, CB);
-  ALLOCATE UCONN SET(CP);
-  UCONN.NEXT = UOBJ.FIRST_CONN;
-  UCONN.RECEIVER_OBJ = RECEIVER;
-  UCONN.SIGNAL_ID2 = SIGNAL_ID;
-  UCONN.SLOT_INDEX = N;
-  UOBJ.FIRST_CONN = CP;
-  RETURN(UERR_NONE);
-END UOBJECT_CONNECT;
-
-UOBJECT_EMIT: PROCEDURE(SENDER, SIGNAL_ID, ARGS);
-  DCL SENDER POINTER;
-  DCL SIGNAL_ID FIXED BIN(31);
-  DCL ARGS POINTER;
-  DCL CP POINTER;
-  DCL NEXT_CP POINTER;
-  DCL 1 UCONN BASED(CP),
-      2 NEXT POINTER,
-      2 RECEIVER_OBJ POINTER,
-      2 SIGNAL_ID2 FIXED BIN(31),
-      2 SLOT_INDEX FIXED BIN(31);
-  DCL 1 UOBJ BASED(SENDER),
-      2 FIRST_CONN POINTER;
-
-  CP = UOBJ.FIRST_CONN;
-  DO WHILE (CP ^= NULL());
-    NEXT_CP = UCONN.NEXT;
-    IF UCONN.SIGNAL_ID2 = SIGNAL_ID THEN
-      CALL USLOT_INVOKE(UCONN.SLOT_INDEX, UCONN.RECEIVER_OBJ, SENDER, ARGS);
-    CP = NEXT_CP;
-  END;
-END UOBJECT_EMIT;
-```
+[`src/utcore/uobject.pli`](src/utcore/uobject.pli) owns the private connection and object
+layouts and implements direct and queued delivery. Direct emission saves the next connection
+before invoking a callback; disconnection during emission is deferred and reclaimed at the
+outermost emission boundary. Queued emission copies the argument bytes, and object destruction
+cancels queued sends before deleting children and emitting `UObject_Sig_Destroyed`. After that
+emission it disconnects inbound and outbound connections, detaches/unregisters the object, and
+frees its storage. Do not copy those private layouts into examples; use the public generated
+declarations and the signal argument templates described in §3.4.
 
 Callback:
 
@@ -688,7 +611,7 @@ DCL 1 ULIST_NODE,
 ```
 
 ```pli
-ULIST_NEW: PROCEDURE() RETURNS(POINTER);
+UList_New: PROCEDURE() RETURNS(POINTER);
   DCL UL POINTER;
   DCL 1 L BASED(UL) LIKE ULIST;
 
@@ -697,9 +620,9 @@ ULIST_NEW: PROCEDURE() RETURNS(POINTER);
   L.HEAD = NULL();
   L.TAIL = NULL();
   RETURN(UL);
-END ULIST_NEW;
+END UList_New;
 
-ULIST_APPEND: PROCEDURE(UL, ITEM);
+UList_Append: PROCEDURE(UL, ITEM);
   DCL UL POINTER;
   DCL ITEM POINTER;
   DCL NP POINTER;
@@ -719,11 +642,11 @@ ULIST_APPEND: PROCEDURE(UL, ITEM);
   END;
   L.TAIL = NP;
   L.COUNT = L.COUNT + 1;
-END ULIST_APPEND;
+END UList_Append;
 ```
 
-`ULIST_APPEND` links the new node after the old tail. `P` is a second view for `TP`, so the
-old tail's `NEXT` pointer is updated without duplicating declarations. `ULIST_DELETE` walks
+`UList_Append` links the new node after the old tail. `P` is a second view for `TP`, so the
+old tail's `NEXT` pointer is updated without duplicating declarations. `UList_Delete` walks
 `HEAD`/`NEXT`, frees each node, then the header; it uses the same based-view pattern.
 
 A growable `UVector` uses a based array:
@@ -768,7 +691,7 @@ DCL 1 USTRING,
     2 CAP FIXED BIN(31),
     2 DATA POINTER;
 
-USTRING_FROM_UTF8: PROCEDURE(TEXT) RETURNS(POINTER);
+UString_From_Utf8: PROCEDURE(TEXT) RETURNS(POINTER);
   DCL TEXT CHAR(*) VARYING;
   DCL US POINTER;
   DCL DP POINTER;
@@ -787,30 +710,31 @@ USTRING_FROM_UTF8: PROCEDURE(TEXT) RETURNS(POINTER);
     CHARS(I) = SUBSTR(TEXT, I, 1);
   END;
   RETURN(US);
-END USTRING_FROM_UTF8;
+END UString_From_Utf8;
 ```
 
-`USTRING_FROM_UTF8` allocates the handle and `MAX(N,1)` bytes as a `CHAR(1)` based array, then
-copies the bytes. `USTRING_COPY_TO` walks `LEN`/`DATA` and appends to the caller's
-`CHAR(*) VARYING`; `USTRING_DELETE` frees the data block, then the handle. The allocation/copy
-pattern is compile-checked and round-trips UTF-8 bytes (Appendix A, P31). The snippet omits
-`ON ERROR`/`UERROR_SET` for brevity; API boundaries add them (§4.7).
+`UString_From_Utf8` allocates the handle and `MAX(N,1)` bytes as a `CHAR(1)` based array, then
+copies the bytes. `UString_Copy_To` walks `LEN`/`DATA` and appends to the caller's
+`CHAR(*) VARYING`; `UString_Delete` frees the data block, then the handle. The allocation/copy
+pattern is compile-checked and round-trips UTF-8 bytes (probe P31 in
+`docs/compiler-baseline.md`). The snippet omits
+`ON ERROR`/`UError_Set` for brevity; API boundaries add them (§4.7).
 
 ### 4.7 Error handling
 
 ```pli
-UOBJECT_NEW: PROCEDURE(PARENT) RETURNS(POINTER);
+UObject_New: PROCEDURE(PARENT) RETURNS(POINTER);
   DCL PARENT POINTER;
   DCL H POINTER;
   ON ERROR BEGIN;
-    CALL UERROR_SET(UERR_INTERNAL);
+    CALL UError_Set(UErr_Out_Of_Memory);
     REVERT ERROR;
     RETURN(NULL());
   END;
   /* allocate; on failure: */
-  CALL UERROR_SET(UERR_OUT_OF_MEMORY);
+  CALL UError_Set(UErr_Out_Of_Memory);
   RETURN(NULL());
-END UOBJECT_NEW;
+END UObject_New;
 ```
 
 `ONCODE()` is a flag in this compiler. Use explicit error codes. Always `REVERT` before
@@ -818,19 +742,46 @@ returning from an ON-unit to avoid leaking the handler into the caller.
 
 ### 4.8 Main application / event loop
 
+<!-- ut-example-source: examples/hello.pli -->
+<!-- ut-example: run -->
 ```pli
-HELLO: PROCEDURE OPTIONS(MAIN);
-  DCL APP POINTER;
-  DCL LBL POINTER;
-  DCL RC FIXED BIN(31);
-  APP = UAPPLICATION_NEW();
-  LBL = ULABEL_NEW('Hello, Ut!');
-  CALL UWIDGET_SHOW(LBL);
-  RC = UAPPLICATION_EXEC(APP);
-END HELLO;
+hello: procedure options(main);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+
+  dcl app pointer;
+  dcl w pointer;
+  dcl l pointer;
+
+  on error begin; put skip list('fail hello'); stop; end;
+
+  app = UApplication_New();
+  if app = null() then do; put skip list('fail app'); stop; end;
+
+  w = UMainWindow_New();
+  if w = null() then do; put skip list('fail window'); stop; end;
+  call UMainWindow_Set_Window_Title(w, 'Hello Ut');
+
+  l = ULabel_New(w);
+  if l = null() then do; put skip list('fail label'); stop; end;
+  call ULabel_Set_Text(l, 'Hello, world!');
+
+  call UMainWindow_Set_Central_Widget(w, l);
+  call UMainWindow_Show(w);
+
+  call UApplication_Quit(app);
+  if UApplication_Exec(app) ^= 0 then do;
+    put skip list('fail exec'); stop;
+  end;
+  call UMainWindow_Delete(w);
+  call UApplication_Delete(app);
+  put skip list('pass hello');
+end hello;
 ```
 
-`UAPPLICATION_EXEC` returns 0 on normal quit, a negative `UERR_*` on failure. The event loop is
+`UApplication_Exec` returns 0 on normal quit, a negative `UErr_*` on failure. The event loop is
 described in §3.3; it calls `PAL_WAIT_EVENT`, dispatches, processes timers and posted events,
 and checks the quit flag.
 
@@ -845,9 +796,9 @@ DCL UEVENT_PAINT      FIXED BIN(31) INITIAL(1);
 DCL UEVENT_RESIZE     FIXED BIN(31) INITIAL(2);
 
 /* include/gen_utcore_ids.inc — GENERATED, do not edit */
-DCL UOBJECT_SIG_DESTROYED FIXED BIN(31) INITIAL(1);
-DCL UERR_NONE         FIXED BIN(31) INITIAL(0);
-DCL UERR_OUT_OF_MEMORY FIXED BIN(31) INITIAL(-1);
+DCL UObject_Sig_Destroyed FIXED BIN(31) INITIAL(1);
+DCL UErr_None         FIXED BIN(31) INITIAL(0);
+DCL UErr_Out_Of_Memory FIXED BIN(31) INITIAL(-1);
 ```
 
 `VALUE` constants are protected, but the compiler rejects `VALUE` on static storage, which is
@@ -909,11 +860,11 @@ Xt/
       gen_utmodelview_meta.pli
     utnetwork/  utsq/  utxml/  utopengl/  utprint/     # implemented modules
   platform/
-    pal.pli pal_types.pli pal_event.pli
-    headless/  pal_headless.pli
-    wayland/   pal_wayland.pli pal_wayland_shim.c pal_wayland_shim.h
-    cocoa/     pal_cocoa.pli pal_cocoa_shim.m pal_cocoa_shim.h
-    win32/     pal_win32.pli pal_win32_shim.c pal_win32_shim.h
+    pal.pli                         # common headless PAL
+    wayland/   pal_wayland.pli      # native integration not implemented
+    cocoa/     pal_cocoa.pli pal_cocoa_shim.m
+    win32/     pal_win32.pli        # native integration not implemented
+    x11/       pal_x11.pli pal_x11_shim.c
   specs/
     spec.schema.json utcore.json utgui.json utwidgets.json utmodelview.json pal.json ...
   tools/
@@ -946,7 +897,8 @@ utcore  <- utgui  <- utwidgets  <- utmodelview
 - `utgui` depends on `utcore` and the PAL (for text/present).
 - `utwidgets` depends on `utgui` and `utcore`.
 - `utmodelview` depends on `utcore`, `utgui`, `utwidgets`.
-- Optional modules depend on `utcore` (and their third-party C library).
+- Optional modules declare their actual dependencies; only modules that need one use a native
+  C library. PAL remains independent of `utcore`.
 - No cycles. The spec lint enforces this.
 
 **Public vs internal**
@@ -967,85 +919,86 @@ this section is the design intent.
 
 ### 6.1 utcore
 
-| Area | Public procedures (representative) | Notes |
+The representative APIs below are examples, not a substitute for `specs/utcore.json`.
+
+| Area | Current public procedures | Notes |
 |---|---|---|
-| Object | `UOBJECT_NEW`, `UOBJECT_DELETE`, `UOBJECT_PARENT`, `UOBJECT_SET_PARENT`, `UOBJECT_CHILDREN`, `UOBJECT_TAG`, `UOBJECT_SET_OBJECT_NAME`, `UOBJECT_OBJECT_NAME` | Parent/child ownership; type tag validation. |
-| Signals | `UOBJECT_CONNECT`, `UOBJECT_DISCONNECT`, `UOBJECT_DISCONNECT_ALL`, `UOBJECT_EMIT` | Slot pool; direct connections only in v1. |
-| Properties | `UOBJECT_PROPERTY_GET`, `UOBJECT_PROPERTY_SET`, `UOBJECT_PROPERTY_NAMES` | `UVariant` values; property bag. |
-| Strings | `USTRING_FROM_UTF8`, `USTRING_DELETE`, `USTRING_LENGTH`, `USTRING_COPY_TO`, `USTRING_TO_UTF8`, `USTRING_APPEND`, `USTRING_COMPARE` | UTF-8 bytes; embedded NUL supported in handle. |
-| Variant | `UVARIANT_NEW_INT`, `UVARIANT_NEW_FLOAT`, `UVARIANT_NEW_BOOL`, `UVARIANT_NEW_STRING`, `UVARIANT_NEW_POINTER`, `UVARIANT_TYPE`, `UVARIANT_INT`, `UVARIANT_STRING`, `UVARIANT_DELETE` | Tagged struct; no union. |
-| Containers | `ULIST_NEW`, `ULIST_DELETE`, `ULIST_COUNT`, `ULIST_AT`, `ULIST_APPEND`, `ULIST_REMOVE`, `ULIST_CLEAR`; `UVECTOR_*`; `UMAP_*` (v1.1) | Opaque handles; linked list / growable array. |
-| Geometry | `UPOINT_*`, `USIZE_*`, `URECT_*` | Value types via `LIKE`; out-params for compound results. |
-| Events | `UEVENT_TYPE`, `UEVENT_X`, `UEVENT_Y`, `UEVENT_KEY`, `UEVENT_MODIFIERS`, `UEVENT_ACCEPT`, `UEVENT_IGNORE` | Accessors over the PAL event; no public struct layout. |
-| Application | `UAPPLICATION_NEW`, `UAPPLICATION_DELETE`, `UAPPLICATION_EXEC`, `UAPPLICATION_QUIT`, `UAPPLICATION_PROCESS_EVENTS` | One application per process. |
-| Timers | `UTIMER_NEW`, `UTIMER_DELETE`, `UTIMER_START`, `UTIMER_STOP`, `UTIMER_SET_INTERVAL`, `UTIMER_SET_SINGLE_SHOT`, `UTIMER_ACTIVE` | GUI-thread timer list; no OS timer handles. |
-| Errors/memory | `UERROR_LAST`, `UERROR_TEXT`, `UERROR_SET`, `UMEM_STATS` | Error codes; allocation counters. |
+| Object | `UObject_New`, `UObject_Delete`, `UObject_Parent`, `UObject_Set_Parent`, `UObject_Tag`, `UObject_Set_Object_Name`, `UObject_Object_Name` | Parent/child ownership; no public children-enumeration procedure. |
+| Signals | `UObject_Connect`, `UObject_Disconnect`, `UObject_Disconnect_All`, `UObject_Emit`, `UObject_Emit_Queued`, `UObject_Process_Queued` | Scalar slot pool; direct and queued delivery. |
+| Properties | `UObject_Property_Get`, `UObject_Property_Set`, `UObject_Property_Names` | `UVariant` values; property bag. |
+| Strings | `UString_From_Utf8`, `UString_Delete`, `UString_Length`, `UString_Copy_To`, `UString_To_Utf8`, `UString_Append`, `UString_Compare` | UTF-8 bytes; embedded NULs in handles. |
+| Variants/containers | `UVariant_*`, `UList_*`, `UVector_*`, `UMap_*` | Spec-defined constructors, accessors, mutation, and deletion. |
+| Geometry | `UPoint_*`, `USize_*`, `URect_*` | Value templates via `LIKE`; scalar parameters/results. |
+| Application/timers | `UApplication_*`, `UTimer_*` | One application; GUI-thread event and timer processing. |
+| Errors/memory | `UError_Last`, `UError_Text`, `UError_Set`, `UMem_Stats` | Declared errors and private allocation counters. |
+
+PAL event IDs are generated in `gen_pal_ids.inc`; utcore does not export `UEVENT_TYPE`
+or other event-field accessors.
 
 ### 6.2 utgui
 
-| Area | Public procedures (representative) | Notes |
+| Area | Representative procedures | Notes |
 |---|---|---|
-| Color | `UCOLOR_RGB`, `UCOLOR_RGBA`, `UCOLOR_RED`, `UCOLOR_GREEN`, `UCOLOR_BLUE`, `UCOLOR_ALPHA` | 0xAARRGGBB; value struct. |
-| Font | `UFONT_NEW`, `UFONT_DELETE`, `UFONT_FAMILY`, `UFONT_SET_FAMILY`, `UFONT_POINT_SIZE`, `UFONT_SET_POINT_SIZE`, `UFONT_WEIGHT`, `UFONT_SET_WEIGHT`, `UFONT_ITALIC`, `UFONT_SET_ITALIC` | Handle; platform font owned by backend/shim. |
-| Pen/Brush | `UPEN_NEW`, `UPEN_DELETE`, `UPEN_SET_COLOR`, `UPEN_SET_WIDTH`, `UBRUSH_NEW`, `UBRUSH_DELETE`, `UBRUSH_SET_COLOR` | Value/handle; v1 solid only. |
-| Image | `UIMAGE_NEW`, `UIMAGE_DELETE`, `UIMAGE_WIDTH`, `UIMAGE_HEIGHT`, `UIMAGE_STRIDE`, `UIMAGE_BITS`, `UIMAGE_FILL`, `UIMAGE_SAVE_PPM` | 32-bit ARGB; PPM for golden tests. |
-| Painter | `UPAINTER_BEGIN`, `UPAINTER_END`, `UPAINTER_SET_PEN`, `UPAINTER_SET_BRUSH`, `UPAINTER_SET_FONT`, `UPAINTER_SET_CLIP_RECT`, `UPAINTER_TRANSLATE`, `UPAINTER_FILL_RECT`, `UPAINTER_DRAW_RECT`, `UPAINTER_DRAW_LINE`, `UPAINTER_DRAW_IMAGE`, `UPAINTER_DRAW_TEXT` | Software raster for primitives; text via shim. |
-| Raster | Internal: `RASTER_FILL_RECT`, `RASTER_LINE`, `RASTER_BLEND`, `RASTER_BLIT` | No public API; tested via painter. |
-| Text | `UTEXT_WIDTH`, `UTEXT_HEIGHT`, `UTEXT_ASCENT`, `UTEXT_DESCENT` | Calls `PAL_TEXT_MEASURE`; UTF-8. |
+| Color/font | `UColor_*`, `UFont_*` | Colors and font properties. |
+| Pen/brush | `UPen_*`, `UBrush_*` | Solid painting attributes. |
+| Image | `UImage_New`, `UImage_Delete`, `UImage_Width`, `UImage_Height`, `UImage_Stride`, `UImage_Bits`, `UImage_Fill`, `UImage_Save_Ppm` | 32-bit ARGB and PPM evidence. |
+| Painter | `UPainter_Begin`, `UPainter_End`, `UPainter_Set_Pen`, `UPainter_Set_Brush`, `UPainter_Set_Font`, `UPainter_Set_Clip_Rect`, `UPainter_Translate`, `UPainter_Fill_Rect`, `UPainter_Draw_Rect`, `UPainter_Draw_Line`, `UPainter_Draw_Image`, `UPainter_Draw_Text` | Software raster plus PAL text/presentation. |
+| Text | `UText_Width`, `UText_Height`, `UText_Ascent`, `UText_Descent` | UTF-8 measurement through PAL. |
 
 ### 6.3 utwidgets
 
-| Group | Public procedures (representative) | Notes |
-|---|---|---|
-| Base | `UWIDGET_NEW`, `UWIDGET_DELETE`, `UWIDGET_SHOW`, `UWIDGET_HIDE`, `UWIDGET_SET_VISIBLE`, `UWIDGET_VISIBLE`, `UWIDGET_SET_GEOMETRY`, `UWIDGET_GEOMETRY`, `UWIDGET_SET_ENABLED`, `UWIDGET_ENABLED`, `UWIDGET_SET_FONT`, `UWIDGET_FONT`, `UWIDGET_SET_EVENT_HANDLER`, `UWIDGET_UPDATE`, `UWIDGET_CLOSE` | Top-level if parent is `NULL()`; children paint into the parent. |
-| Leaves | `ULABEL_*`, `UPUSHBUTTON_*`, `UCHECKBOX_*`, `URADIOBUTTON_*`, `ULINEEDIT_*`, `UTEXTEDIT_*`, `UCOMBOBOX_*`, `USPINBOX_*`, `USLIDER_*`, `UPROGRESSBAR_*` | Each has `_NEW`, getters/setters, signal constants. |
-| Containers | `UFRAME_*`, `UGROUPBOX_*`, `UTABWIDGET_*`, `USPLITTER_*`, `USCROLLAREA_*` | Child clipping/scrolling; v1 basic. |
-| Top-level | `UMAINWINDOW_*`, `UDIALOG_*`, `UMESSAGEBOX_*`, `UFILEDIALOG_*` | `UFILEDIALOG` v1: simple path prompt/list; native dialog v2. |
-| Layouts | `ULAYOUT_*`, `UBOXLAYOUT_*`, `UGRIDLAYOUT_*`, `UFORMLAYOUT_*` | See §6.4. |
-| Menus/actions | `UACTION_*`, `UMENU_*`, `UMENUBAR_*`, `UTOOLBAR_*`, `USTATUSBAR_*` | In-window menus in v1; native menus v2. |
+Use the actual `U<Type>_<Method>` names in `specs/utwidgets.json`; wildcard names in
+older drafts are not callable APIs.
 
-Signals (representative): `UPUSHBUTTON_SIG_CLICKED`, `UCHECKBOX_SIG_TOGGLED`,
-`ULINEEDIT_SIG_TEXT_CHANGED`, `ULINEEDIT_SIG_RETURN_PRESSED`, `UCOMBOBOX_SIG_CURRENT_INDEX_CHANGED`,
-`USLIDER_SIG_VALUE_CHANGED`, `UACTION_SIG_TRIGGERED`, `UWIDGET_SIG_DESTROYED`.
+| Group | Representative types/procedures | Notes |
+|---|---|---|
+| Base | `UWidget_New`, `UWidget_Delete`, `UWidget_Show`, `UWidget_Hide`, `UWidget_Is_Visible`, `UWidget_Set_Geometry`, `UWidget_X`, `UWidget_Y`, `UWidget_Width`, `UWidget_Height`, `UWidget_Update` | Top-level with a null parent; child painting. |
+| Leaves | `ULabel_*`, `UPushButton_*`, `UCheckbox_*`, `URadioButton_*`, `ULineEdit_*`, `UTextEdit_*`, `UComboBox_*`, `USpinBox_*`, `USlider_*`, `UProgressBar_*` | Spec-defined construction, properties, and signals. |
+| Containers | `UFrame_*`, `UGroupBox_*`, `UTabWidget_*`, `USplitter_*`, `UScrollArea_*` | Clipping/scrolling as specified. |
+| Top-level | `UMainWindow_*`, `UDialog_*`, `UMessageBox_*`, `UFileDialog_*` | Basic windows and dialogs. |
+| Layouts | `ULayout_*`, `UBoxlayout_*`, `UGridlayout_*`, `UFormlayout_*` | See §6.4 and exact spec spelling. |
+| Menus/actions | `UAction_*`, `UMenu_*`, `UMenuBar_*`, `UToolBar_*`, `UStatusBar_*` | In-window menus; native integration deferred. |
+
+Signals include `UPushButton_Sig_Clicked`, `UCheckbox_Sig_Toggled`,
+`ULineEdit_Sig_Text_Changed`, `ULineEdit_Sig_Return_Pressed`,
+`UComboBox_Sig_Current_Index_Changed`, `USlider_Sig_Value_Changed`, and
+`UAction_Sig_Triggered`. Destruction uses `UObject_Sig_Destroyed`.
 
 ### 6.4 Layouts
 
-- `ULAYOUT` is an abstract handle with a type tag (`BOX`, `GRID`, `FORM`).
-- `ULAYOUT_ADD_WIDGET(layout, widget, stretch)`, `ULAYOUT_ADD_LAYOUT(layout, child, stretch)`,
-  `ULAYOUT_SET_CONTENTS_MARGINS(layout, l, t, r, b)`, `ULAYOUT_SET_SPACING(layout, n)`,
-  `ULAYOUT_ACTIVATE(layout)`, `ULAYOUT_SIZE_HINT(layout, w, h)`,
-  `ULAYOUT_MINIMUM_SIZE(layout, w, h)`.
-- Box layout: distribute extra space by stretch; honor minimum/maximum sizes; support
-  horizontal/vertical.
-- Grid layout: row/column hints from `ULAYOUT_ADD_WIDGET(layout, widget, row, col, row_span,
-  col_span)`; column widths are the max of child size hints; extra space distributed by
-  stretch.
-- Form layout: two-column grid with label/field pairs.
-- v1 has no constraint solver, no baseline alignment, no RTL mirroring. Document.
+- `ULAYOUT` is an abstract internal handle with box/grid/form tags.
+- `ULayout_Add_Widget`, `ULayout_Add_Layout`, `ULayout_Set_Contents_Margins`,
+  `ULayout_Set_Spacing`, `ULayout_Activate`, `ULayout_Size_Hint`, and
+  `ULayout_Minimum_Size` implement the common layout operations; use the spec for exact
+  signatures.
+- Box layout distributes extra space by stretch and honors size constraints. Grid layout
+  uses row/column spans; form layout provides label/field pairs.
+- Constraint solving, baseline alignment, and RTL mirroring are not v1 features.
 
-### 6.5 Model/view (basic)
+### 6.5 Model/view
 
-- `UABSTRACTITEMMODEL` is an interface handle; v1 ships concrete models only:
+- `UABSTRACTITEMMODEL` is an interface concept; concrete models include
   `USTRINGLISTMODEL` and `USTANDARDITEMMODEL`.
-- `UMODELINDEX` is a value struct: `{ row, column, internal }`; `UMODELINDEX_ROW`,
-  `UMODELINDEX_COLUMN`, `UMODELINDEX_IS_VALID`.
-- `ULISTVIEW`, `UTABLEVIEW`: paint rows/columns, handle selection, emit
-  `SIG_SELECTION_CHANGED`; no editing in v1.
-- Custom models (callbacks for `rowCount`, `data`, `setData`) are v2; they would require
-  slot-pool callbacks per model operation.
+- `UMODELINDEX` is a value template with row/column/internal fields and the specified
+  `UModelIndex_*` accessors.
+- `ULISTVIEW`, `UTABLEVIEW`, and `UTREEVIEW` expose model data, headers, current cells,
+  and selection through their specified APIs. `UITEMSELECTIONMODEL` owns selection state;
+  `USORTFILTERPROXYMODEL` provides sorting/filtering.
+- Generated signal argument overlays must use the generated alphabetical field order.
 
 ### 6.6 Optional modules (Phase 7)
 
-| Module | v1 scope | Dependency |
+| Module | Scope | Dependency/readiness |
 |---|---|---|
-| `utnetwork` | `UTcpSocket` (connect/read/write/close), `UNetworkAccessManager` HTTP GET (no TLS) | PAL sockets (POSIX/WinSock) |
-| `utsq` | `USqlDatabase` (open/close), `USqlQuery` (exec/fetch) | sqlite3 C library |
-| `utxml` | `UXmlDocument` (parse string, traverse elements) | expat C library |
-| `utopengl` | OpenGL widget and context management | PAL GL |
-| `utprint` | Printer abstraction, page size, resolution, print | PAL printing |
+| `utnetwork` | `UTcpSocket`, `UNetworkAccessManager` HTTP GET | OS sockets; HTTP/TLS/error behavior experimental. |
+| `utsq` | `USqlDatabase`, `USqlQuery` | SQLite; text/error/lifetime work remains. |
+| `utxml` | `UXmlDocument`, `UXmlElement` | XML parsing and traversal. |
+| `utopengl` | OpenGL widget/context | Experimental; no rendering-readiness claim. |
+| `utprint` | Printer/page settings | Experimental; no document-output-readiness claim. |
 
-Optional modules are included in the v1.0 release; if a dependency is unavailable, CI skips
-the module and records the skip.
+Historical release contents do not establish current readiness. Use
+`docs/capabilities.md` for measured evidence and complete optional components one at
+a time.
 
 ---
 
@@ -1053,15 +1006,14 @@ the module and records the skip.
 
 ### 7.1 Event types
 
-`UEVENT_NONE`, `UEVENT_PAINT`, `UEVENT_RESIZE`, `UEVENT_CLOSE`, `UEVENT_KEY_PRESS`,
-`UEVENT_KEY_RELEASE`, `UEVENT_MOUSE_MOVE`, `UEVENT_MOUSE_PRESS`, `UEVENT_MOUSE_RELEASE`,
-`UEVENT_WHEEL`, `UEVENT_FOCUS_IN`, `UEVENT_FOCUS_OUT`, `UEVENT_TIMER`, `UEVENT_COMMAND`,
-`UEVENT_QUIT`.
+The generated PAL events are `UEVENT_PAINT`, `UEVENT_QUIT`, `UEVENT_RESIZE`,
+`UEVENT_KEY`, `UEVENT_MOUSE`, `UEVENT_TIMER`, and `UEVENT_CLOSE`. Event payloads use the
+private PAL layout, not nonexistent public `UEVENT_*` accessor procedures.
 
 ### 7.2 PAL event struct
 
-The PAL event is a fixed-layout struct shared by the backend and the shim. Public code uses
-accessors, not the layout.
+The PAL event is a fixed-layout struct shared by the backend and the shim. Only PAL/backend
+implementation code uses this private layout; applications use procedural APIs.
 
 ```pli
 DCL 1 PAL_EVENT,
@@ -1090,25 +1042,24 @@ Expected size: 64 bytes on 64-bit targets. The C shim has a matching struct and
 ### 7.3 PAL procedures (PL/I API)
 
 ```pli
-DCL PAL_INIT ENTRY(POINTER) RETURNS(POINTER);
-DCL PAL_CREATE_WINDOW ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31),
-                            FIXED BIN(31), FIXED BIN(31), FIXED BIN(31))
-    RETURNS(POINTER);
-DCL PAL_SHOW_WINDOW ENTRY(POINTER);
-DCL PAL_HIDE_WINDOW ENTRY(POINTER);
-DCL PAL_SET_TITLE ENTRY(POINTER, CHAR(*) VARYING);
-DCL PAL_PRESENT ENTRY(POINTER, POINTER, FIXED BIN(31), FIXED BIN(31),
-                      FIXED BIN(31));
-DCL PAL_POLL_EVENT ENTRY(POINTER) RETURNS(FIXED BIN(31));
-DCL PAL_WAIT_EVENT ENTRY(POINTER, FIXED BIN(31)) RETURNS(FIXED BIN(31));
-DCL PAL_NOW_MS ENTRY() RETURNS(FIXED BIN(63));
-DCL PAL_QUIT ENTRY();
+/* Declarations generated in include/gen_pal_api.inc; parameter order is contractual. */
+DCL PAL_CREATE_WINDOW ENTRY(CHAR(*) VARYING, FIXED BIN(31), FIXED BIN(31),
+                            FIXED BIN(31)) RETURNS(POINTER);
 DCL PAL_DESTROY_WINDOW ENTRY(POINTER);
-DCL PAL_TEXT_MEASURE ENTRY(POINTER, POINTER, FIXED BIN(31),
-                           POINTER, POINTER, POINTER, POINTER);
+DCL PAL_HIDE_WINDOW ENTRY(POINTER);
+DCL PAL_INIT ENTRY() RETURNS(FIXED BIN(31));
+DCL PAL_INJECT_EVENT ENTRY(FIXED BIN(31), POINTER, FIXED BIN(31), FIXED BIN(31),
+                           FIXED BIN(31), FIXED BIN(31));
+DCL PAL_NOW_MS ENTRY() RETURNS(FIXED BIN(63));
+DCL PAL_POLL_EVENT ENTRY(POINTER) RETURNS(FIXED BIN(31));
+DCL PAL_PRESENT ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31), POINTER);
+DCL PAL_QUIT ENTRY();
+DCL PAL_SET_TITLE ENTRY(POINTER, CHAR(*) VARYING);
+DCL PAL_SHOW_WINDOW ENTRY(POINTER);
 DCL PAL_TEXT_DRAW ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31),
-                        FIXED BIN(31), FIXED BIN(31), POINTER, FIXED BIN(31),
-                        POINTER, FIXED BIN(31));
+                        CHAR(*) VARYING, FIXED BIN(31), FIXED BIN(31));
+DCL PAL_TEXT_MEASURE ENTRY(CHAR(*) VARYING, FIXED BIN(31)) RETURNS(FIXED BIN(31));
+DCL PAL_WAIT_EVENT ENTRY(POINTER, FIXED BIN(31)) RETURNS(FIXED BIN(31));
 ```
 
 Exact signatures are in `specs/pal.json`. The backend implements these procedures; the
@@ -1116,12 +1067,16 @@ application links exactly one backend.
 
 ### 7.4 Backends
 
-| Backend | File(s) | Responsibilities |
+| Backend | Current source(s) | Current implementation state |
 |---|---|---|
-| Headless | `platform/headless/pal_headless.pli` | In-memory window/surface; scripted event injection; PPM present; no shim. |
-| Wayland | `platform/wayland/pal_wayland.pli` + `pal_wayland_shim.c` | `wl_display`, `wl_shm`, `xdg_shell`, seat/pointer/keyboard; shim generates protocol stubs and enqueues events. |
-| Cocoa | `platform/cocoa/pal_cocoa.pli` + `pal_cocoa_shim.m` | `NSApplication`, `NSWindow`, `NSView` subclass; delegate methods enqueue; CoreText text. |
-| Win32 | `platform/win32/pal_win32.pli` + `pal_win32_shim.c` | Window class/WndProc, DIB present, GDI/DirectWrite text, DPI awareness. |
+| Headless | `platform/pal.pli` | In-memory windows, scripted input, and presentation used by the runtime gate. |
+| Wayland | `platform/wayland/pal_wayland.pli` | Pure PL/I scaffold; native Wayland shim is not implemented. |
+| Cocoa | `platform/cocoa/pal_cocoa.pli` + `pal_cocoa_shim.m` | Native shim present; native runtime not verified in this review. |
+| Win32 | `platform/win32/pal_win32.pli` | Pure PL/I scaffold; native Win32 shim is not implemented. |
+| X11 | `platform/x11/pal_x11.pli` + `pal_x11_shim.c` | Native window/presentation shim present; event delivery is incomplete and native runtime is unverified. |
+
+The backend-specific design notes below are target architecture, not evidence of completed
+native integration. `docs/capabilities.md` records measured build/runtime status.
 
 **Wayland specifics**
 
@@ -1163,41 +1118,51 @@ application links exactly one backend.
 
 ## 8. Phases
 
-### Phase 0 — Toolchain & Platform Bindings (2 weeks)
-- Set up PL/I compiler (Enterprise PL/I) + platform SDKs (Wayland headers, WinAPI). Define EXTERNAL ENTRY bindings for PAL.
-- PL/I `EXTERNAL ENTRY` declarations + `OPTIONS(ASSEMBLER)` linkage if needed.
+Phases use relative sizes, not calendar estimates. Current corrective priorities and
+measured blockers are in `plans/REFINEMENT.md`; the historical phase sequence below
+describes the original architecture rollout, not current release readiness.
 
-### Phase 1 — Core Object Model (3 weeks)
-- UObject struct with parent/children list, object name, property bag (UVariant map).
-- Manual meta-object: signal/slot id tables (compile-time generated by a small preprocessor `utmoc` reading `/*SIGNAL*/`/`/*SLOT*/` comments — optional; simpler: registration at runtime).
-- `CONNECT`, `DISCONNECT`, `EMIT`.
-- Event loop: `UAPPLICATION_EXEC()` calls platform bindings to pump events and invoke PL/I callbacks via registered function pointers.
+### Phase 0 — Toolchain & Platform Bindings (S)
+- Pin the desktop `pli` compiler and platform SDKs. Define PAL declarations from
+  `specs/pal.json` and use `OPTIONS(LINKAGE(SYSTEM))` plus `EXTERNAL('ExactName')`.
+- Prove the headless backend and the minimal C/Objective-C shim boundary before
+  adding native backends.
 
-### Phase 2 — Geometry & Painting (2 weeks)
-- UPoint, USize, URect, UColor, UFont, UPen, UBrush, UPixmap, UImage.
-- UPainter wrapping platform paint calls.
+### Phase 1 — Core Object Model (M)
+- Implement the UObject header, parent/child ownership, object name, and property bag.
+- Generate signal metadata and the scalar slot pool from specs; implement connect,
+  disconnect, direct/queued emit, and destruction-lifetime tests.
+- `UApplication_Exec` polls PAL events. Native callbacks only enqueue events and
+  never call PL/I or receive PL/I entry variables as C function pointers.
 
-### Phase 3 — Widgets (4 weeks)
-- UWidget base: geometry, show/hide, paintEvent, key/mouse events, layout.
-- Leaf widgets: ULabel, UPushButton, UCheckBox, URadioButton, ULineEdit, UTextEdit, UComboBox, USpinBox, USlider, UProgressBar.
-- Containers: UFrame, UGroupBox, UTabWidget, USplitter, UScrollArea.
-- Top-level: UMainWindow, UDialog, UMessageBox, UFileDialog.
+### Phase 2 — Geometry & Painting (M)
+- Implement UPoint, USize, URect, UColor, UFont, UPen, UBrush, UPixmap, and UImage.
+- Keep raster/layout logic in PL/I and isolate OS presentation/text operations in PAL.
 
-### Phase 4 — Layouts (2 weeks)
-- ULayout abstract + UBoxLayout, UGridLayout, UFormLayout; size hints via PAL.
+### Phase 3 — Widgets (L)
+- Implement the UWidget geometry, visibility, paint, input, and layout contracts.
+- Add leaf and container widgets and the basic top-level windows/dialogs listed in
+  their specs, with behavioral tests rather than constructor-only smoke checks.
 
-### Phase 5 — Application, Menus, Actions (2 weeks)
-- UAction, UMenu, UMenuBar, UToolBar, UStatusBar, UDockWidget (deferred for v1; basic main window + menus/toolbars only).
+### Phase 4 — Layouts (M)
+- Implement UBoxLayout, UGridLayout, and UFormLayout, including size hints, margins,
+  activation, and deterministic headless geometry tests.
 
-### Phase 6 — Model/View (3 weeks) [Qt3→Qt4+ feature, present in latest → include]
-- UAbstractItemModel, UStringListModel, UStandardItemModel, UListView, UTreeView, UTableView, delegates.
+### Phase 5 — Application, Menus, Actions (M)
+- Implement UAction, UMenu, UMenuBar, UToolBar, and UStatusBar. Docking remains
+  deferred; distinguish in-window menus from platform-native integration.
 
-### Phase 7 — Networking/SQL/Xml (optional, 3 weeks)
-- Only features present in latest Qt: QtNetwork (UNetworkAccessManager), USql (USqlDatabase), UXml (UXmlDocument) — via POSIX sockets/WinSock and file I/O.
+### Phase 6 — Model/View (L)
+- Implement the specified models, list/table/tree views, selection models, and
+  sort/filter proxy. Verify data, headers, selection/current signals, and deletion.
 
-### Phase 8 — Testing & Docs (2 weeks)
-- Unit tests per module; example apps (hello world, calculator, MDI→tabbed).
-- Documentation: PL/I usage guide.
+### Phase 7 — Networking/SQL/XML (L per component)
+- Complete one optional component at a time against local fixtures, with explicit
+  result lengths, error behavior, ownership, and dependency/link evidence.
+
+### Phase 8 — Testing & Docs (M)
+- Require per-procedure tests, meaningful examples, generated API docs, capability
+  evidence, packaging checks, and the full `ci/check.sh` gate.
 
 ---
 
@@ -1234,35 +1199,35 @@ accommodate the compiler defect.
 
 ## 10. Use Native PL/I Features (Do Not Reimplement)
 
-Qt implements its own equivalents (exceptions, RTTI, containers, string handling, memory,
-signals). Ut instead uses PL/I's built-in facilities, including the planned modern builtins
-(see pli-llvm modern-features plan): `SHA2DIGEST256`, `UUID4`, `ADDDAYS`, `DAYSDIFF`,
-`ISLEAP`, `LASTDAY`, `WEEKDAY`, `HEXENCODE`, `HEXENCODE8`, `MEMUVALID8`. Do not reimplement
-crypto, date/time, or hex encoding; call these builtins. Defer JSON typed structures (Wave 2)
-— use string-based JSON via hex/text until available.
+Prefer PL/I facilities where the pinned compiler and a focused test prove them
+available. `docs/compiler-baseline.md` and `docs/builtins.md` are the availability
+references; `docs/compiler-issues.md` records blockers. A name in the Enterprise PL/I
+reference or a compiler roadmap is not evidence that this compiler supports it.
 
-- **Error/exception handling**: PL/I `ON`-blocks (`ON ERROR`, `ON ENDFILE`, `ON CONDITION`,
-  `ON FIXEDOVERFLOW`, `ON ZERODIVIDE`, `ON SUBSCRIPTRANGE`, `ON STRINGRANGE`, `ON CONVERSION`,
-  `ON OVERFLOW`, `ON UNDERFLOW`, `ON SIZE`, `ON STRINGSIZE`) for all control flow and error
-  recovery. No custom exception framework.
-- **Memory**: `ALLOCATE`/`FREE`, `AREA`/`HEAP`, `BASED`/`POINTER`, `ADDR`, `NULL()`,
-  `DIM`, `LBOUND`/`UBOUND` for arrays.
-- **Strings**: PL/I native `CHARACTER`/`VARYING` strings, `SUBSTR`, `INDEX`, `LENGTH`,
-  `TRIM`, `TRANSLATE`, `VERIFY`, `REPEAT`, `COPY`; use `PICTURE`/`FORMAT` where applicable.
-  Avoid reimplementing string classes beyond a thin handle wrapper.
-- **Data conversion**: `CONVERSION` condition + `CHAR`/`FIXED`/`FLOAT`/`DECIMAL` built-ins;
-  `HEX`/`UNSPEC`.
-- **I/O**: PL/I `GET`/`PUT`, `READ`/`WRITE`, `OPEN`/`CLOSE`, stream/record I/O instead of
-  reimplementing file handling.
-- **Concurrency**: PL/I `TASK`/`EVENT`/`WAIT`/`POST` and `MULTITASK` rather than
-  reimplementing threading primitives.
-- **Metaprogramming**: `PREPROCESSOR` statements (`%DECLARE`, `%IF`, `%DO`, `%REPLACE`,
-  `%INCLUDE`) for compile-time code generation instead of external moc.
-- **Introspection**: `%SIZE`, `%OFFSET`, `%LENGTH`, `%SUBSTR` built-ins for compile-time
-  reflection.
+- **Error handling:** use `ON` units for condition handling and declared `UErr_*` values
+  for public API results. Do not build a parallel exception framework or treat `ONCODE()`
+  as a numeric condition identifier.
+- **Memory:** use verified `ALLOCATE`/`FREE`, `BASED`/`POINTER`, `ADDR`, `NULL()`, and
+  array bounds. `AREA`/`HEAP` require their own evidence before adoption.
+- **Strings:** use native `CHARACTER`/`VARYING`, `SUBSTR`, `INDEX`, `LENGTH`, `TRIM`,
+  `TRANSLATE`, `VERIFY`, `REPEAT`, and `COPY` where tested. `MAXLENGTH` is currently
+  rejected, so checked caller-buffer designs are blocked rather than assumed available.
+- **Data conversion and I/O:** use the verified conversion builtins and PL/I stream/record
+  I/O instead of recreating those facilities in the toolkit.
+- **Concurrency:** GUI work stays on the single event-loop thread. Do not make the core
+  depend on `TASK`, `EVENT`, `WAIT`, `POST`, or `MULTITASK` without per-feature compiler
+  and runtime evidence.
+- **Metaprogramming:** use the spec/generator for public boilerplate. `%DECLARE` and
+  `%ACTIVATE` are not runtime-constant mechanisms in the verified baseline; generated
+  package-scope constants use `INITIAL` and local constants may use `VALUE`.
+- **Introspection and modern builtins:** `DECLARESIZE(:TEMPLATE:)` is verified for the PAL
+  layout. Other preprocessor reflection forms and proposed builtins such as
+  `SHA2DIGEST256`, `UUID4`, date functions, and hex/UTF-8 validators require a minimal
+  compiled probe before use; they are not available by assertion in this plan.
 
-Only reimplement what PL/I lacks (GUI, windowing, 2D rasterization, layout algorithms,
-platform event loop).
+Only reimplement what PL/I lacks: GUI/windowing, rasterization, layout, and the polled
+platform event integration. Native-language preference never justifies an unverified
+compiler feature or a product workaround for a confirmed compiler defect.
 
 ---
 

@@ -16,7 +16,7 @@
       "platforms": ["linux", "macos", "windows", "headless"],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Initializes the selected backend. Returns UERR_NONE on success (0 in the v1 headless scaffold). Idempotent; call before other PAL procedures.",
+      "semantics": "Initializes the selected backend. Returns UErr_None on success (0 in the v1 headless scaffold). Idempotent; call before other PAL procedures.",
       "tests": ["t_pal_basic"]
     },
     {

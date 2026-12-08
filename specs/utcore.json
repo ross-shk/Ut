@@ -149,7 +149,7 @@
                 "type": "UObject*",
                 "nullable": true,
                 "ownership": "owned",
-                "description": "New object, or NULL() on allocation failure; delete a non-null result with UOBJECT_DELETE."
+                "description": "New object, or NULL() on allocation failure; delete a non-null result with UObject_Delete."
             },
             "errors": [
                 {
@@ -166,12 +166,12 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Allocates a UObject with tag UOBJ_TAG_OBJECT and an empty objectName. If parent is non-null, appends the object to the parent's child list; the parent owns it. On allocation failure, returns NULL() and sets UERR_OUT_OF_MEMORY.",
+            "semantics": "Allocates a UObject with tag UObj_Tag_Object and an empty objectName. If parent is non-null, appends the object to the parent's child list; the parent owns it. On allocation failure, returns NULL() and sets UErr_Out_Of_Memory.",
             "preconditions": [
                 "parent is NULL() or a valid UObject handle."
             ],
             "postconditions": [
-                "If non-null, UOBJECT_TAG(result) = UOBJ_TAG_OBJECT.",
+                "If non-null, UObject_Tag(result) = UObj_Tag_Object.",
                 "If parent is non-null, the result is linked as a child of parent."
             ],
             "reentrant": true,
@@ -207,7 +207,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Deletes children first, frees every connection and its slot, emits the destroyed signal, detaches the object from its parent, unregisters it, frees property entries, and frees the block. NULL() is a no-op in the v1 scaffold. After this call every borrowed pointer into the object is invalid.",
+            "semantics": "NULL() is a no-op. Otherwise deletion cancels queued sends and deletes children, emits destroyed exactly once, disconnects all inbound and outbound connections, detaches the object from its parent, unregisters it, frees property entries, and frees the block. After this call every borrowed pointer into the object is invalid.",
             "tests": [
                 "t_utcore_basic",
                 "t_utcore_receiver_lifetime"
@@ -236,7 +236,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Returns UOBJ_TAG_OBJECT for a UObject and subclass tags for derived handles. Returns 0 if object is NULL().",
+            "semantics": "Returns UObj_Tag_Object for a UObject and subclass tags for derived handles. Returns 0 if object is NULL().",
             "tests": [
                 "t_utcore_basic"
             ]
@@ -285,7 +285,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Allocates a slot from the generated scalar slot pool, stores the callback, and prepends a connection node to sender. Returns UERR_NONE or UERR_NO_SLOT. The callback may re-enter the API; emit saves the next connection pointer before invoking it.",
+            "semantics": "Allocates a slot from the generated scalar slot pool, stores the callback, and prepends a connection node to sender. Returns UErr_None or UErr_No_Slot. The callback may re-enter the API; emit saves the next connection pointer before invoking it.",
             "tests": [
                 "t_utcore_basic"
             ]
@@ -354,7 +354,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Returns a borrowed UTF-8 view of objectName. The caller must copy it to retain it after UOBJECT_SET_OBJECT_NAME or UOBJECT_DELETE.",
+            "semantics": "Returns a borrowed UTF-8 view of objectName. The caller must copy it to retain it after UObject_Set_Object_Name or UObject_Delete.",
             "tests": [
                 "t_utcore_basic"
             ]
@@ -388,7 +388,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Copies name into the object's fixed-size field (truncated at 63 bytes) and returns UERR_NONE. No notify signal is defined for objectName in v1.",
+            "semantics": "Copies name into the object's fixed-size field (truncated at 63 bytes) and returns UErr_None. No notify signal is defined for objectName in v1.",
             "tests": [
                 "t_utcore_basic"
             ]
@@ -409,7 +409,7 @@
                 "type": "UString*",
                 "nullable": true,
                 "ownership": "owned",
-                "description": "New string, or NULL() on allocation failure; delete with USTRING_DELETE."
+                "description": "New string, or NULL() on allocation failure; delete with UString_Delete."
             },
             "errors": [
                 {
@@ -426,7 +426,7 @@
             ],
             "since": "0.1.0",
             "stability": "stable",
-            "semantics": "Copies the bytes into a heap handle and records the byte count. USTRING_LENGTH returns that byte count. Returns NULL() on allocation failure. The caller owns a non-null result and must delete it with USTRING_DELETE.",
+            "semantics": "Copies the bytes into a heap handle and records the byte count. UString_Length returns that byte count. Returns NULL() on allocation failure. The caller owns a non-null result and must delete it with UString_Delete.",
             "tests": [
                 "t_utcore_ustring_from_utf8"
             ],
@@ -580,7 +580,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -630,7 +630,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE."
+                "description": "UErr_None."
             },
             "thread": "gui",
             "platforms": [
@@ -821,7 +821,7 @@
             ],
             "since": "1.4.0",
             "stability": "stable",
-            "semantics": "Causes the next N utcore heap allocations to fail by setting UERR_OUT_OF_MEMORY and returning NULL(). Pass 0 to disable injection. Used for testing allocation-failure paths in constructors and container operations.",
+            "semantics": "Causes the next N utcore heap allocations to fail by setting UErr_Out_Of_Memory and returning NULL(). Pass 0 to disable injection. Used for testing allocation-failure paths in constructors and container operations.",
             "tests": [
                 "t_utcore_alloc_fail"
             ],
@@ -1281,7 +1281,7 @@
         },
         {
             "name": "UObject_Emit_Queued",
-            "summary": "UOBJECT_EMIT_QUEUED",
+            "summary": "UObject_Emit_Queued",
             "params": [
                 {
                     "name": "sender",
@@ -1332,7 +1332,7 @@
         },
         {
             "name": "UObject_Process_Queued",
-            "summary": "UOBJECT_PROCESS_QUEUED",
+            "summary": "UObject_Process_Queued",
             "params": [],
             "returns": {
                 "type": "void"
@@ -1354,7 +1354,7 @@
         },
         {
             "name": "UObject_Abi_Version",
-            "summary": "UOBJECT_ABI_VERSION",
+            "summary": "UObject_Abi_Version",
             "params": [],
             "returns": {
                 "type": "int32",
@@ -1377,7 +1377,7 @@
         },
         {
             "name": "UObject_Has_Capability",
-            "summary": "UOBJECT_HAS_CAPABILITY",
+            "summary": "UObject_Has_Capability",
             "params": [
                 {
                     "name": "name",
@@ -1476,7 +1476,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -1493,7 +1493,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Copies the variant's value into the object's property bag, replacing any existing value with the same name. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure.",
+            "semantics": "Copies the variant's value into the object's property bag, replacing any existing value with the same name. Returns UErr_None on success, UErr_Out_Of_Memory on allocation failure.",
             "tests": [
                 "t_utcore_property_get_set"
             ],
@@ -1525,7 +1525,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Returns a new UString holding comma-separated property names, or NULL() if the object has no properties. Delete with USTRING_DELETE.",
+            "semantics": "Returns a new UString holding comma-separated property names, or NULL() if the object has no properties. Delete with UString_Delete.",
             "tests": [
                 "t_utcore_property_get_set"
             ],
@@ -1551,7 +1551,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -1568,7 +1568,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Appends the bytes of text to the string's data, growing the buffer as needed. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if string is NULL().",
+            "semantics": "Appends the bytes of text to the string's data, growing the buffer as needed. Returns UErr_None on success, UErr_Out_Of_Memory on allocation failure. Returns UErr_Invalid_Argument if string is NULL().",
             "tests": [
                 "t_utcore_ustring_append_compare"
             ],
@@ -1746,7 +1746,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Allocates a timer with the given interval and single-shot flag. The timer is not started; call UTIMER_START to arm it.",
+            "semantics": "Allocates a timer with the given interval and single-shot flag. The timer is not started; call UTimer_Start to arm it.",
             "tests": [
                 "t_utcore_timer"
             ],
@@ -1794,7 +1794,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -1805,7 +1805,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Arms the timer. A running timer is restarted. Returns UERR_NONE or UERR_INVALID_ARGUMENT if timer is NULL().",
+            "semantics": "Arms the timer. A running timer is restarted. Returns UErr_None or UErr_Invalid_Argument if timer is NULL().",
             "tests": [
                 "t_utcore_timer"
             ],
@@ -1824,7 +1824,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -1835,7 +1835,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Disarms the timer. A stopped timer does not fire. Returns UERR_NONE or UERR_INVALID_ARGUMENT if timer is NULL().",
+            "semantics": "Disarms the timer. A stopped timer does not fire. Returns UErr_None or UErr_Invalid_Argument if timer is NULL().",
             "tests": [
                 "t_utcore_timer"
             ],
@@ -1889,7 +1889,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "thread": "gui",
             "platforms": [
@@ -1900,7 +1900,7 @@
             ],
             "since": "1.1.0",
             "stability": "stable",
-            "semantics": "Updates the interval. If the timer is running, the new interval takes effect on the next fire. Returns UERR_NONE or UERR_INVALID_ARGUMENT if timer is NULL().",
+            "semantics": "Updates the interval. If the timer is running, the new interval takes effect on the next fire. Returns UErr_None or UErr_Invalid_Argument if timer is NULL().",
             "tests": [
                 "t_utcore_timer"
             ],
@@ -1948,7 +1948,7 @@
                 "type": "UMap*",
                 "nullable": true,
                 "ownership": "owned",
-                "description": "New map, or NULL() on allocation failure; delete with UMAP_DELETE."
+                "description": "New map, or NULL() on allocation failure; delete with UMap_Delete."
             },
             "errors": [
                 {
@@ -1965,7 +1965,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "Allocates a UMap with no entries. Returns NULL() and sets UERR_OUT_OF_MEMORY on allocation failure.",
+            "semantics": "Allocates a UMap with no entries. Returns NULL() and sets UErr_Out_Of_Memory on allocation failure.",
             "tests": [
                 "t_utcore_umap"
             ],
@@ -2028,7 +2028,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -2045,7 +2045,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "If key exists, replaces its value (old value handle is freed via USTRING_DELETE). Otherwise appends a new entry at the end. Keys are compared byte-by-byte; duplicates are not allowed.",
+            "semantics": "If key exists, replaces its value (old value handle is freed via UString_Delete). Otherwise appends a new entry at the end. Keys are compared byte-by-byte; duplicates are not allowed.",
             "tests": [
                 "t_utcore_umap"
             ],
@@ -2085,7 +2085,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "Returns a borrowed UString handle for the value, valid until the next UMAP_SET or UMAP_DELETE on this map. Returns NULL() if the key is not present.",
+            "semantics": "Returns a borrowed UString handle for the value, valid until the next UMap_Set or UMap_Delete on this map. Returns NULL() if the key is not present.",
             "tests": [
                 "t_utcore_umap"
             ],
@@ -2112,7 +2112,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE if removed, UERR_INVALID_ARGUMENT if key not found."
+                "description": "UErr_None if removed, UErr_Invalid_Argument if key not found."
             },
             "errors": [
                 {
@@ -2129,7 +2129,7 @@
             ],
             "since": "1.2.0",
             "stability": "stable",
-            "semantics": "Removes the entry matching key and frees its node. The value's UString handle is freed via USTRING_DELETE. Returns UERR_NONE on success, UERR_INVALID_ARGUMENT if key not found.",
+            "semantics": "Removes the entry matching key and frees its node. The value's UString handle is freed via UString_Delete. Returns UErr_None on success, UErr_Invalid_Argument if key not found.",
             "tests": [
                 "t_utcore_umap"
             ],
@@ -2203,7 +2203,7 @@
                 "type": "UList*",
                 "nullable": true,
                 "ownership": "owned",
-                "description": "New list, or NULL() on allocation failure; delete with ULIST_DELETE."
+                "description": "New list, or NULL() on allocation failure; delete with UList_Delete."
             },
             "errors": [
                 {
@@ -2220,7 +2220,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Allocates a UList with count 0, no head, no tail. Returns NULL() and sets UERR_OUT_OF_MEMORY on allocation failure.",
+            "semantics": "Allocates a UList with count 0, no head, no tail. Returns NULL() and sets UErr_Out_Of_Memory on allocation failure.",
             "tests": [
                 "t_utcore_ulist"
             ],
@@ -2345,7 +2345,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -2362,7 +2362,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Allocates a node, links it after the tail, and increments the count. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if list is NULL().",
+            "semantics": "Allocates a node, links it after the tail, and increments the count. Returns UErr_None on success, UErr_Out_Of_Memory on allocation failure. Returns UErr_Invalid_Argument if list is NULL().",
             "tests": [
                 "t_utcore_ulist"
             ],
@@ -2387,7 +2387,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE if removed, UERR_INVALID_ARGUMENT if index out of bounds."
+                "description": "UErr_None if removed, UErr_Invalid_Argument if index out of bounds."
             },
             "errors": [
                 {
@@ -2447,7 +2447,7 @@
                 "type": "UVector*",
                 "nullable": true,
                 "ownership": "owned",
-                "description": "New vector, or NULL() on allocation failure; delete with UVECTOR_DELETE."
+                "description": "New vector, or NULL() on allocation failure; delete with UVector_Delete."
             },
             "errors": [
                 {
@@ -2464,7 +2464,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Allocates a UVector with count 0, capacity 0, and a null data pointer. Returns NULL() and sets UERR_OUT_OF_MEMORY on allocation failure.",
+            "semantics": "Allocates a UVector with count 0, capacity 0, and a null data pointer. Returns NULL() and sets UErr_Out_Of_Memory on allocation failure.",
             "tests": [
                 "t_utcore_uvector"
             ],
@@ -2589,7 +2589,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -2606,7 +2606,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "Grows the data array if needed (doubling capacity), stores the item at DATA[count], and increments the count. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if vector is NULL().",
+            "semantics": "Grows the data array if needed (doubling capacity), stores the item at DATA[count], and increments the count. Returns UErr_None on success, UErr_Out_Of_Memory on allocation failure. Returns UErr_Invalid_Argument if vector is NULL().",
             "tests": [
                 "t_utcore_uvector"
             ],
@@ -2631,7 +2631,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE if removed, UERR_INVALID_ARGUMENT if index out of bounds."
+                "description": "UErr_None if removed, UErr_Invalid_Argument if index out of bounds."
             },
             "errors": [
                 {
@@ -2702,7 +2702,7 @@
             ],
             "returns": {
                 "type": "int32",
-                "description": "UERR_NONE on success."
+                "description": "UErr_None on success."
             },
             "errors": [
                 {
@@ -2719,7 +2719,7 @@
             ],
             "since": "1.3.0",
             "stability": "stable",
-            "semantics": "If capacity is greater than the current capacity, allocates a new data array and copies existing items. Returns UERR_NONE on success, UERR_OUT_OF_MEMORY on allocation failure. Returns UERR_INVALID_ARGUMENT if vector is NULL().",
+            "semantics": "If capacity is greater than the current capacity, allocates a new data array and copies existing items. Returns UErr_None on success, UErr_Out_Of_Memory on allocation failure. Returns UErr_Invalid_Argument if vector is NULL().",
             "tests": [
                 "t_utcore_uvector"
             ],

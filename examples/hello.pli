@@ -11,25 +11,25 @@
 
    on error begin; put skip list('fail hello'); stop; end;
 
-   app = uapplication_new();
+   app = UApplication_New();
    if app = null() then do; put skip list('fail app'); stop; end;
 
-   w = umainwindow_new();
+   w = UMainWindow_New();
    if w = null() then do; put skip list('fail window'); stop; end;
-   call umainwindow_set_window_title(w, 'Hello Ut');
+   call UMainWindow_Set_Window_Title(w, 'Hello Ut');
 
-   l = ulabel_new(w);
+   l = ULabel_New(w);
    if l = null() then do; put skip list('fail label'); stop; end;
-   call ulabel_set_text(l, 'Hello, world!');
+   call ULabel_Set_Text(l, 'Hello, world!');
 
-   call umainwindow_set_central_widget(w, l);
-   call umainwindow_show(w);
+   call UMainWindow_Set_Central_Widget(w, l);
+   call UMainWindow_Show(w);
 
-   call uapplication_quit(app);
-   if uapplication_exec(app) ^= 0 then do;
+   call UApplication_Quit(app);
+   if UApplication_Exec(app) ^= 0 then do;
      put skip list('fail exec'); stop;
    end;
-   call umainwindow_delete(w);
-   call uapplication_delete(app);
+   call UMainWindow_Delete(w);
+   call UApplication_Delete(app);
    put skip list('pass hello');
  end hello;

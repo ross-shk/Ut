@@ -2,12 +2,24 @@
 
 ## Review result
 
-The previous plan was directionally sound, but too broad in places and had two important feasibility problems:
+The previous plan was directionally sound, but too broad in places and had three important feasibility problems:
 
 1. **Receiver-lifetime safety should not wait for an ABI revision.** A minimal corrective patch can be made now, with the fuller lifecycle redesign reserved for the next major release.
-2. **The proposed checked-buffer implementation is currently blocked.** I compiled and ran a probe against the pinned compiler; it rejects `MAXLENGTH` as an unknown function. The earlier snippet must therefore be treated as a blocked target, not ready implementation guidance.
+2. **The proposed checked-buffer implementation is currently blocked.** A probe against the pinned compiler rejects `MAXLENGTH` as an unknown function. The earlier snippet must therefore be treated as a blocked target, not ready implementation guidance.
+3. **A second confirmed compiler issue blocks one model/view result.** Default optimization can return a stale varying string across a package call after based storage is mutated. The 29-line `tests/blocked/string_result_effects.pli` repro fails normally and passes with `--no-memory-effects`. Do not adopt that flag or temporary string copies as a product workaround. The exact internal compiler pass is not established.
 
 The plan also needs tighter boundaries around type hierarchy work, schema metadata, package versioning, and optional modules.
+
+### Measured review findings and precedence
+
+- The renamed serial model/view suite passes 29/30 tests. Only `t_utmodelview_view_header_data` fails, at `tv get h0`. The failing result is compiler-blocked, not evidence that model/view is release-ready.
+- Every signal-capable concrete model must begin with the complete utcore-compatible object-header prefix: tag, parent, child/sibling links, first connection, and name. Constructors register the object; concrete destructors disconnect inbound/outbound connections and unregister it before freeing model storage. `UObject_Delete` must not receive a non-core model pointer in place of its concrete destructor.
+- Generated signal argument fields are alphabetical. Every overlay must use the generated template or the identical field order, regardless of source-spec parameter order. Tests must use the actual connection and selection APIs, not assumptions inherited from old failures.
+- Receiver-lifetime coverage now includes direct and queued delivery, sender cancellation with a live receiver, exactly-once destruction, parent-owned children, 300 create/connect/delete cycles, and unchanged `UMem_Stats` object/byte counts. The pool has 256 entries; these cycles exercise reuse but do not directly inspect slot counters.
+- Documentation validation is a required gate, not a warning-only script. The compiler-repository links explicitly identified in root `AGENTS.md` are a narrow exemption; other missing local links and anchors are errors. Complete programs are syntax-checked, while explicitly marked noninteractive examples run headless.
+- Current naming is `UType_Method`, `UObject_Sig_Destroyed`, `UObj_Tag_Object`, and `UErr_None`. Keep internal `USLOT_*`, structure fields, generated `*_ARGS` templates, and the documented PAL naming exceptions. Update specs and both generators before regenerating public names; do not restore the old all-capital public API.
+
+Phase completion requires measured exit criteria, not merely the presence of code. Concrete destruction/classification safety precedes ABI 3 tag renumbering. Package version mapping, clean-install consumers, optional-component completion, and native runtime evidence remain later work, not completed release claims.
 
 ---
 
@@ -16,7 +28,7 @@ The plan also needs tighter boundaries around type hierarchy work, schema metada
 | Previous direction                                                                      | Refined direction                                                                                                                      |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Handle all lifetime work in the next major                                              | Immediately add inbound/outbound disconnection after the current `destroyed` emission; redesign reentrant destruction later            |
-| Introduce `base` metadata and a general `UOBJECT_IS_A` hierarchy during identity repair | Defer the general hierarchy. First audit tag ranges and concrete destructor dispatch so renumbering cannot break deletion or painting  |
+| Introduce `base` metadata and a general `UObject_Is_A` hierarchy during identity repair | Defer the general hierarchy. First audit tag ranges and concrete destructor dispatch so renumbering cannot break deletion or painting  |
 | Put `implementation` status in the public API schema                                    | Keep specs focused on API contracts. Put implementation/readiness evidence in the capability matrix and release evidence               |
 | Fix OpenGL/printing quick-start success checks                                          | Remove them from the working quick start until they perform meaningful operations. Do not make stubs appear functional                 |
 | Treat all truncating string APIs as unsound                                             | Allow explicitly documented caller-sized truncation for convenience APIs. Treat hidden truncation in network/data APIs as unacceptable |
@@ -60,6 +72,34 @@ Place the repro under a location such as `tests/blocked/` so the current harness
    - `src/utwidgets/uwidget.pli:4868`
    - `src/utwidgets/uwidget.pli:4944`
 
+### Current ABI 2 audit result
+
+The deletion check treats every child whose tag is at least 20 as a widget; the
+other two checks use the same rule during recursive painting. Replacing these
+with a list of widget tag equality checks is not safe while tags collide across
+modules:
+
+| Tags | Collision |
+| --- | --- |
+| 40–47 | utwidgets text/input/container types collide with model/view models, views, and selection models |
+| 50–51 | utwidgets dialogs collide with utxml document/element handles |
+| 10 | utcore `UList` collides with utgui `UFont` |
+
+Model/view list, table, and tree views are allocated through `WIDGET_ALLOC`, but
+their public destructors also remove a `VIEW_REG_HEAD` record before calling
+`UWidget_Delete`. Parent deletion through the base widget path therefore cannot
+prove concrete view cleanup. Models are registered with utcore and have their
+own destructors, but their numeric tags alone do not distinguish them from
+widgets.
+
+The non-breaking prerequisite is an allocation/registration design that records
+which module owns each handle and dispatches to that module's concrete
+destructor without a utcore dependency on downstream modules. It must use
+scalar PL/I `ENTRY` variables or another verified PL/I mechanism; aggregate
+`ENTRY` members and unverified based-callback layouts are not permitted. Until
+that design and its deletion/painting tests exist, retain the current ABI 2 tags
+and do not claim Phase 3.1 complete.
+
 ## Exit criteria
 
 - Clean, repeatable baseline.
@@ -76,21 +116,21 @@ Place the repro under a location such as `tests/blocked/` so the current harness
 
 ## 1.1 Patch receiver disconnection now
 
-The existing `UOBJECT_DELETE` emits `destroyed` at `src/utcore/uobject.pli:222` and then proceeds toward detach/unregister/free. Preserve that ordering for the corrective patch, but disconnect all remaining inbound and outbound connections immediately afterward:
+The current `UObject_Delete` begins at `src/utcore/uobject.pli:109`, emits `destroyed`, and then proceeds toward detach/unregister/free. Preserve that ordering for the corrective patch, but disconnect all remaining inbound and outbound connections immediately afterward:
 
 ```pli
  allocate UA set(AP);
  UA.OBJECT = H;
- call UOBJECT_EMIT(H, 1, AP);
+ call UObject_Emit(H, UObject_Sig_Destroyed, AP);
  free UA;
 
- call UOBJECT_DISCONNECT_ALL(H);
+ call UObject_Disconnect_All(H);
 
  /* Existing detach, unregister, property cleanup, and free follow. */
 
 ```
 
-This retains current destruction behavior while ensuring that `UOBJECT_DISCONNECT_ALL`:
+This retains current destruction behavior while ensuring that `UObject_Disconnect_All`:
 
 - releases the outgoing connection nodes;
 - removes connections where the object is a receiver;
@@ -104,14 +144,16 @@ Do not attempt a complete reentrancy redesign in this patch.
 - Delete a receiver with a queued emission pending: processing must not invoke it.
 - Delete a sender with queued emissions: existing sender cancellation must discard them.
 - `destroyed` must still be delivered exactly once.
-- Repeated create/connect/delete cycles must return slot and memory counters to baseline.
+- Repeated create/connect/delete cycles must exercise slot reuse and return `UMem_Stats`
+  object/byte counts to baseline. Direct slot-pool counters require a separate assertion.
 - Deleting a parent must not leave connections to deleted children.
 
 ## 1.2 Align current metadata with current behavior
 
 Where behavior is already intentional and tested, correct the spec rather than the code:
 
-- If null deletion is supported as a no-op, mark the parameter `nullable: true`. `UOBJECT_DELETE` currently implements a null no-op but specifies `nullable: false` at `specs/utcore.json:187`.
+- `UObject_Delete` accepts `NULL()` as a no-op and specifies `nullable: true` at
+  `specs/utcore.json:187`.
 - Clarify parent-owned constructor lifetime: a caller may explicitly delete a child before its parent, but must not use it after the parent has destroyed it.
 - Document existing caller-sized string truncation where it is intentional.
 - Mark HTTP body retrieval, printing, and OpenGL as experimental until their data/error behavior is complete.
@@ -125,7 +167,7 @@ These are documentation corrections, not silent semantic changes.
 - Fix the HTTP example’s local string type and missing includes.
 - Replace external HTTPS usage with a local HTTP example or remove it from the runnable quick start.
 - Remove printing and OpenGL from the working quick start until they produce meaningful results.
-- Pass a `UWidget*`, not a `ULayout*`, to `UMAINWINDOW_SET_CENTRAL_WIDGET`.
+- Pass a `UWidget*`, not a `ULayout*`, to `UMainWindow_Set_Central_Widget`.
 - Publish `docs/capabilities.md` with separate columns for:
 
   - implementation state;
@@ -183,6 +225,7 @@ Do not patch generated Markdown manually.
 The checker should:
 
 - validate Markdown fences and JSON blocks;
+- compare the embedded schema structurally with `specs/spec.schema.json`;
 - validate local files and anchors;
 - detect unresolved generated links;
 - compile every complete documented program;
@@ -231,16 +274,17 @@ Keep `implementation` and verification evidence out of the public API schema. `s
 
 Before assigning new tags:
 
-1. Replace the three tag-range checks identified in Phase 0.
-2. Prove that parent deletion invokes the correct concrete cleanup for:
+1. Specify and prototype the module-aware registration/destructor mechanism from the Phase 0 audit. Verify the PL/I callback representation in a standalone probe before changing product code; do not introduce aggregate `ENTRY` members or a downstream dependency in utcore.
+2. Replace the three tag-range checks only after that mechanism can distinguish colliding ABI 2 tags by registered ownership.
+3. Prove that parent deletion invokes the correct concrete cleanup for:
 
    - base objects;
    - ordinary widgets;
    - main windows/dialogs;
    - list/table/tree views;
    - non-widget child objects.
-3. Add memory-baseline tests for every concrete child type.
-4. Do not introduce a general generated `UOBJECT_IS_A` hierarchy until its dependency direction and destructor dispatch are designed. A generated utcore dependency on downstream widget/model modules would create a cycle.
+4. Add memory-baseline tests for every concrete child type.
+5. Do not introduce a general generated `UObject_Is_A` hierarchy until its dependency direction and destructor dispatch are designed. A generated utcore dependency on downstream widget/model modules would create a cycle.
 
 If concrete destruction cannot yet be made independent of numeric ranges, stop this phase and fix that design first.
 
@@ -343,7 +387,7 @@ Do not add structure-member `ENTRY` variables or another unsupported mechanism.
 
 Also:
 
-- reject parent/child cycles in `UOBJECT_SET_PARENT`;
+- reject parent/child cycles in `UObject_Set_Parent`;
 - validate sender and receiver registration before connecting;
 - specify which operations are legal from a `destroyed` callback;
 - test deletion of another receiver during emission;
@@ -383,7 +427,7 @@ For migration:
 
 Use:
 
-- `UERR_NONE`/negative errors for status APIs;
+- `UErr_None`/negative errors for status APIs;
 - explicit `1`/`0` for Boolean queries;
 - named result constants for tri-state operations such as row/no row/error;
 - direct errors or reply-object errors for worker-thread operations.

@@ -1431,11 +1431,11 @@ quoted strings, comments, and preprocessor directives keep their original case. 
 files follow the same rule. CI enforces this with `tools/check_lowercase.py`.
 
 ```pli
- utgui: package exports(ucolor_rgb);
-   ucolor_rgb: procedure(r, g, b) returns(fixed bin(31));
+ utgui: package exports(UColor_Rgb);
+   UColor_Rgb: procedure(r, g, b) returns(fixed bin(31));
      dcl r fixed bin(31);
      return(r * 65536 + g * 256 + b);
-   end ucolor_rgb;
+   end UColor_Rgb;
  end utgui;
 ```
 

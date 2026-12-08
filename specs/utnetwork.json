@@ -247,7 +247,8 @@
         },
         {
             "name": "UNetworkAccessManager_Get",
-            "summary": "Perform HTTP GET and return body.",
+            "summary": "Perform an experimental HTTP GET.",
+            "description": "The current scaffold supports plain HTTP only and has bounded response storage; status reporting, exact-length delivery, timeouts, and TLS are incomplete.",
             "params": [
                 {
                     "name": "manager",
@@ -265,7 +266,8 @@
             "returns": {
                 "type": "string",
                 "nullable": false,
-                "ownership": "owned"
+                "ownership": "owned",
+                "description": "Bounded response body; an empty string is ambiguous between an empty response and an error."
             },
             "thread": "any",
             "platforms": [
@@ -275,8 +277,8 @@
                 "headless"
             ],
             "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Perform HTTP GET and return body.",
+            "stability": "experimental",
+            "semantics": "Performs a blocking plain-HTTP GET and returns a bounded response body. HTTPS is not supported. Connection failure and an empty successful body are not distinguishable in the current experimental contract; callers must not rely on complete large responses or HTTP status reporting.",
             "tests": [
                 "t_utnetwork_basic"
             ]

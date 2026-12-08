@@ -25,7 +25,7 @@ from .specio import Spec
 
 SEMVER = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 IDENT = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
-UPPER_NAME = re.compile(r"^(?:U|PAL)[A-Za-z0-9_]+$")
+PUBLIC_NAME = re.compile(r"^(?:U|PAL)[A-Za-z0-9_]+$")
 PAL_NAME = re.compile(r"^PAL[A-Z0-9_]+$")
 TYPE_NAME = re.compile(r"^U[A-Za-z0-9_]+$")
 PAL_TYPE_NAME = re.compile(r"^(?:U|PAL)[A-Za-z0-9_]+$")
@@ -304,8 +304,8 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
             ok = PAL_TYPE_NAME.match(str(name)) if pal_type_exception else TYPE_NAME.match(str(name))
             if not ok:
                 add(LintIssue("L034", "error", w(f"types[{index}].name"),
-                              f"type {name!r} is not an uppercase U name (PAL_* is the pal-module exception)",
-                              "Use ^U[A-Z0-9_]+$ or PAL_* in specs/pal.json."))
+                              f"type {name!r} is not a valid U type name (PAL_* is the pal-module exception)",
+                              "Use ^U[A-Za-z0-9_]+$ or PAL_* in specs/pal.json."))
             if kind == "value":
                 for findex, field in enumerate(typedef.get("fields", [])):
                     if not LOWER_CAMEL.match(str(field.get("name", ""))):
@@ -384,7 +384,7 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
             for index, item in enumerate(data.get(collection, [])):
                 name = str(item.get("name", ""))
                 pal_exception = collection == "procedures" and module == "pal" and PAL_NAME.match(name)
-                if not pal_exception and not UPPER_NAME.match(name):
+                if not pal_exception and not PUBLIC_NAME.match(name):
                     add(LintIssue("L021", "error", w(f"{collection}[{index}].name"),
                                   f"{name!r} is not a valid U name (PAL_* is the pal-module exception)",
                                   "Use ^(U|PAL)[A-Za-z0-9_]+$ or PAL_* in specs/pal.json."))
@@ -421,7 +421,7 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
                 if error.get("code") not in available_errors:
                     add(LintIssue("L024", "error", w(f"procedures[{index}].errors[{eindex}].code"),
                                   f"unknown error code {error.get('code')!r}",
-                                  "Declare the UERR_* constant."))
+                                  "Declare the UErr_* constant."))
 
         # L025 — constant uniqueness and value fit.
         constant_names = set()
@@ -497,9 +497,9 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
         for index, proc in enumerate(data.get("procedures", [])):
             returns = proc.get("returns", {})
             ref = returns.get("type", "")
-            is_constructor = proc.get("name", "").endswith("_NEW") and model.resolve(ref, module) == "handle"
+            is_constructor = proc.get("name", "").endswith("_New") and model.resolve(ref, module) == "handle"
             errors = {e.get("code") for e in proc.get("errors", [])}
-            if is_constructor and "UERR_OUT_OF_MEMORY" in errors:
+            if is_constructor and "UErr_Out_Of_Memory" in errors:
                 if not returns.get("nullable") or "NULL" not in proc.get("semantics", ""):
                     add(LintIssue("L031", "error", w(f"procedures[{index}].returns"),
                                   f"{proc.get('name')} must be nullable and document NULL() on failure",

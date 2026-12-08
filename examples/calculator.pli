@@ -3,7 +3,7 @@
      calc_digit_cb,
      calc_op_cb, calc_equals_cb, calc_clear_cb);
 
-   dcl ulabel_set_text entry(pointer, char(*) varying)
+   dcl ULabel_Set_Text entry(pointer, char(*) varying)
        returns(fixed bin(31)) external;
 
    dcl label pointer static;
@@ -42,7 +42,7 @@
      do i = 1 to 64;
        if substr(t, i, 1) ^= ' ' then b = b || substr(t, i, 1);
      end;
-     if label ^= null() then call ulabel_set_text(label, b);
+     if label ^= null() then call ULabel_Set_Text(label, b);
    end calc_refresh;
 
    calc_digit_cb: procedure(r, s, a);
@@ -129,60 +129,60 @@
 
    on error begin; put skip list('FAIL calculator'); stop; end;
 
-   app = uapplication_new();
-   w = umainwindow_new();
+   app = UApplication_New();
+   w = UMainWindow_New();
    if w = null() | app = null() then do;
      put skip list('FAIL alloc'); stop;
    end;
-   call umainwindow_set_window_title(w, 'Calculator');
+   call UMainWindow_Set_Window_Title(w, 'Calculator');
 
-   display = ulabel_new(w);
-   call ulabel_set_text(display, '0');
+   display = ULabel_New(w);
+   call ULabel_Set_Text(display, '0');
    call calc_set_label(display);
 
-   l = uboxlayout_new(w);
-   call ulayout_add_widget(l, display, 1);
+   l = UBoxlayout_New(w);
+   call ULayout_Add_Widget(l, display, 1);
 
    digcb = calc_digit_cb;
    do i = 0 to 9;
-     b = upushbutton_new(w);
-     call upushbutton_set_text(b, digitchar(i));
+     b = UPushButton_New(w);
+     call UPushButton_Set_Text(b, digitchar(i));
      call calc_set_digit(i, b);
-     call uobject_connect(b, UPushButton_Sig_Clicked, b, digcb);
-     call ulayout_add_widget(l, b, 1);
+     call UObject_Connect(b, UPushButton_Sig_Clicked, b, digcb);
+     call ULayout_Add_Widget(l, b, 1);
    end;
 
    opcb = calc_op_cb;
    do i = 0 to 3;
-     b = upushbutton_new(w);
-     call upushbutton_set_text(b, opnames(i));
+     b = UPushButton_New(w);
+     call UPushButton_Set_Text(b, opnames(i));
      call calc_set_op(i, b);
-     call uobject_connect(b, UPushButton_Sig_Clicked, b, opcb);
-     call ulayout_add_widget(l, b, 1);
+     call UObject_Connect(b, UPushButton_Sig_Clicked, b, opcb);
+     call ULayout_Add_Widget(l, b, 1);
    end;
 
-   b = upushbutton_new(w);
-   call upushbutton_set_text(b, '=');
+   b = UPushButton_New(w);
+   call UPushButton_Set_Text(b, '=');
    eqcb = calc_equals_cb;
-   call uobject_connect(b, UPushButton_Sig_Clicked, b, eqcb);
-   call ulayout_add_widget(l, b, 1);
+   call UObject_Connect(b, UPushButton_Sig_Clicked, b, eqcb);
+   call ULayout_Add_Widget(l, b, 1);
 
-   b = upushbutton_new(w);
-   call upushbutton_set_text(b, 'C');
+   b = UPushButton_New(w);
+   call UPushButton_Set_Text(b, 'C');
    clrcb = calc_clear_cb;
-   call uobject_connect(b, UPushButton_Sig_Clicked, b, clrcb);
-   call ulayout_add_widget(l, b, 1);
+   call UObject_Connect(b, UPushButton_Sig_Clicked, b, clrcb);
+   call ULayout_Add_Widget(l, b, 1);
 
-   call ulayout_activate(l);
-   call umainwindow_set_central_widget(w, null());
-   call umainwindow_show(w);
+   call ULayout_Activate(l);
+   call UMainWindow_Set_Central_Widget(w, null());
+   call UMainWindow_Show(w);
 
-   call uapplication_quit(app);
-   if uapplication_exec(app) ^= 0 then do;
+   call UApplication_Quit(app);
+   if UApplication_Exec(app) ^= 0 then do;
      put skip list('FAIL exec'); stop;
    end;
-   call umainwindow_delete(w);
-   call uapplication_delete(app);
+   call UMainWindow_Delete(w);
+   call UApplication_Delete(app);
    put skip list('PASS calculator');
    return;
  end calculator;

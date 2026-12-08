@@ -21,33 +21,26 @@ def _badges(values) -> str:
 
 def _link_type(ref: str, model=None, module: str = "") -> str:
     name = ref.rstrip("*")
-    enum = False
     if name.startswith("enum:"):
         name = name[5:]
-        enum = True
     if ref.startswith("callback:") or ref in {"void", "int32", "int64", "bool", "float64",
                                              "pointer", "string"}:
         return f"`{ref}`"
     if model is not None:
         owner, typedef = model.find_type(name, module)
-        if owner is not None and owner != module:
-            return f"[`{ref}`]({owner}.md#{name.lower()})"
-    return f"[`{ref}`](#{name.lower()})"
+        if owner is not None:
+            target = f"{owner}.md" if owner != module else ""
+            return f"[`{ref}`]({target}#{name.lower()})"
+    return f"`{ref}`"
 
 
 def _link_error(code: str, model=None, module: str = "") -> str:
     if model is not None:
-        defining = None
         for candidate in model.search_order(module):
-            for constant in model.constants(candidate):
-                if constant.get("name") == code:
-                    defining = candidate
-                    break
-            if defining:
-                break
-        if defining is not None and defining != module:
-            return f"[`{code}`]({defining}.md#{code.lower()})"
-    return f"[`{code}`](#{code.lower()})"
+            if any(c.get("name") == code for c in model.constants(candidate)):
+                target = f"{candidate}.md" if candidate != module else ""
+                return f"[`{code}`]({target}#{code.lower()})"
+    return f"`{code}`"
 
 
 def _params_table(items, model, module) -> list[str]:
