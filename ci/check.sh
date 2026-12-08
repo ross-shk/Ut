@@ -31,21 +31,21 @@ for m in utcore utgui utwidgets utmodelview utnetwork utsq utxml utopengl utprin
 done
 
 echo "== package manager install =="
-rm -rf /tmp/utpkg_install
-"$PYTHON" tools/utpkg.py install ut-all /tmp/utpkg_install > /dev/null
+rm -rf build/utpkg_install
+"$PYTHON" tools/utpkg.py install ut-all build/utpkg_install > /dev/null
 
 echo "== lowercase keywords =="
 "$PYTHON" tools/check_lowercase.py
 
 echo "== self-hosting generator compile =="
-"$PLI_BIN" --fsyntax-only tools/utpligen.pli
+"$PLI_BIN" -O0 -fsyntax-only tools/utpligen.pli
 
 echo "== self-hosting generator parity =="
-"$PLI_BIN" tools/utpligen.pli -o /tmp/utpligen_bin 2>/dev/null
-/tmp/utpligen_bin > /tmp/utpligen_stdout.txt
-rm -rf /tmp/utpligen_python_ref
-"$PYTHON" tools/utpligen.py generate --specs specs --out /tmp/utpligen_python_ref
-"$PYTHON" tools/utpligen_parity.py /tmp/utpligen_stdout.txt /tmp/utpligen_python_ref
+"$PLI_BIN" -O0 tools/utpligen.pli -o build/utpligen_bin.exe 2>/dev/null
+"$PYTHON" -c "import subprocess,pathlib; r=subprocess.run(['build/utpligen_bin.exe'],capture_output=True); pathlib.Path('build/utpligen_stdout.txt').write_bytes(r.stdout)"
+rm -rf build/utpligen_python_ref
+"$PYTHON" tools/utpligen.py generate --specs specs --out build/utpligen_python_ref
+"$PYTHON" tools/utpligen_parity.py build/utpligen_stdout.txt build/utpligen_python_ref
 
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \

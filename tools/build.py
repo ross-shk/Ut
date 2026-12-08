@@ -12,15 +12,23 @@ import os
 import subprocess
 import sys
 import shutil
+import glob
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLI = os.environ.get("PLI_BIN", "pli")
+CC = None
+for _c in ("cc", "gcc"):
+    if shutil.which(_c) is not None:
+        CC = _c
+        break
+if CC is None:
+    CC = "cc"
 
 
 def pli_env() -> dict:
     env = os.environ.copy()
-    include = str(ROOT / "include")
+    include = (ROOT / "include").as_posix()
     existing = env.get("PLI_INCLUDE_PATH", "")
     env["PLI_INCLUDE_PATH"] = include + (os.pathsep + existing if existing else "")
     return env
@@ -64,6 +72,14 @@ def sqlite_link_args() -> list[str]:
                 args.append(path)
         if args:
             return args
+    if _p.system() == "Windows":
+        args = []
+        for libdir in ("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/lib",
+                       "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/lib"):
+            if os.path.isdir(libdir):
+                args += ["-L", libdir]
+        args += ["-lsqlite3", "-lws2_32"]
+        return args
     return ["-lsqlite3"]
 
 def backend_link_args(backend: str) -> list[str]:
@@ -116,7 +132,7 @@ def ensure_cocoa_dylib(outdir: Path) -> bool:
     if dylib.is_file() and all(dylib.stat().st_mtime >= s.stat().st_mtime
                                for s in sources):
         return True
-    cmd = ["cc", "-shared", "-fobjc-arc"] + [str(x) for x in sources] + [
+    cmd = [CC, "-shared", "-fobjc-arc"] + [str(x) for x in sources] + [
         "-framework", "Cocoa", "-framework", "Foundation",
         "-framework", "AppKit", "-o", str(dylib)]
     result = subprocess.run(cmd, capture_output=True, text=True)
@@ -129,7 +145,7 @@ def ensure_cocoa_dylib(outdir: Path) -> bool:
 def compile_c(source: Path, outdir: Path) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
     obj = c_object_path(source, outdir)
-    cmd = ["cc", "-c"]
+    cmd = [CC, "-c"]
     if source.suffix == ".m":
         cmd += ["-fobjc-arc"]
     cflags = []
@@ -147,6 +163,14 @@ def compile_c(source: Path, outdir: Path) -> int:
             split_cflags.append(token)
     if not split_cflags and source.suffix != ".m":
         for inc in ("/opt/homebrew/include", "/opt/X11/include", "/usr/include"):
+            if Path(inc).is_dir():
+                split_cflags += ["-I", inc]
+    if os.name == "nt":
+        for inc in ("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/include",
+                    "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/include"):
+            if Path(inc).is_dir():
+                split_cflags += ["-I", inc]
+        for inc in glob.glob("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/lib/gcc/x86_64-w64-mingw32/*/include"):
             if Path(inc).is_dir():
                 split_cflags += ["-I", inc]
     cmd += split_cflags
@@ -184,10 +208,10 @@ def ensure_c_objects(backend: str, config: str) -> list[Path]:
     return objects
 
 
-def run(cmd: list[str], *, cwd: Path | None = None, timeout: int = 120):
+def run(cmd: list[str], *, cwd: Path | None = None, timeout: int = 120, creationflags: int = 0):
     try:
         return subprocess.run(cmd, cwd=cwd, env=pli_env(), capture_output=True,
-                              text=True, timeout=timeout)
+                              text=True, timeout=timeout, creationflags=creationflags)
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"timeout: {' '.join(cmd)}") from exc
 
@@ -196,7 +220,7 @@ def syntax_check(backend: str) -> int:
     failures = 0
     files = sources(backend)
     for source in files:
-        result = run([PLI, "--fsyntax-only", str(source)])
+        result = run([PLI, "-fsyntax-only", str(source)])
         if result.returncode != 0:
             failures += 1
             print(f"FAIL {source.relative_to(ROOT)}", file=sys.stderr)
@@ -252,7 +276,13 @@ def compile_examples(backend: str, *, execute: bool = True) -> int:
             print(result.stderr.strip()[:2000], file=sys.stderr)
             continue
         if execute:
-            run_result = run([str(binary)], timeout=30)
+            exe = binary
+            if not exe.is_file() and exe.with_suffix(".exe").is_file():
+                exe = exe.with_suffix(".exe")
+            run_env = os.environ.copy()
+            run_result = subprocess.run([str(exe)], env=run_env, capture_output=True,
+                                        text=True, timeout=30,
+                                        creationflags=0x00000010 if os.name == "nt" else 0)
             output = run_result.stdout + run_result.stderr
             if run_result.returncode != 0 or "FAIL" in output:
                 failures += 1
@@ -267,7 +297,7 @@ def main() -> int:
     parser.add_argument("--backend", default="headless",
                         choices=["headless", "wayland", "cocoa", "win32", "x11"])
     parser.add_argument("--config", default="debug", choices=["debug", "release"])
-    parser.add_argument("--check", action="store_true", help="pli --fsyntax-only on every source")
+    parser.add_argument("--check", action="store_true", help="pli -fsyntax-only on every source")
     parser.add_argument("--examples", action="store_true", help="compile and run examples")
     args = parser.parse_args()
 

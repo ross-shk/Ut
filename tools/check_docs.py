@@ -275,7 +275,7 @@ def main() -> int:
         for path, block in programs:
             source = work / f"syntax_{len(list(work.iterdir()))}.pli"
             source.write_text(block["text"], encoding="utf-8")
-            compiled = subprocess.run([PLI, "--fsyntax-only", str(source)],
+            compiled = subprocess.run([PLI, "-fsyntax-only", str(source)],
                                       env=pli_env(), capture_output=True,
                                       text=True, timeout=30)
             if compiled.returncode:

@@ -72,7 +72,7 @@ def split_pli_output(stdout_text: str) -> dict:
         if stripped.startswith('===FILE:') and stripped.endswith('==='):
             if current_file is not None:
                 files[current_file] = '\n'.join(current_content)
-            current_file = stripped[len('===FILE:'):-len('===')].strip()
+            current_file = stripped[len('===FILE:'):-len('===')].strip().replace('\\', '/')
             current_content = []
         elif stripped == '===END===':
             if current_file is not None:
@@ -86,7 +86,7 @@ def split_pli_output(stdout_text: str) -> dict:
     return files
 
 def main():
-    pli_stdout = Path(sys.argv[1]).read_text()
+    pli_stdout = Path(sys.argv[1]).read_text(encoding='utf-8')
     python_dir = Path(sys.argv[2])
     pli_files = split_pli_output(pli_stdout)
     errors = []
@@ -96,13 +96,13 @@ def main():
         if not py_file.is_file():
             errors.append(f"MISSING in Python output: {relpath}")
             continue
-        py_content = py_file.read_text()
+        py_content = py_file.read_text(encoding='utf-8')
         checked += 1
         if normalize(pli_content) != normalize(py_content):
             errors.append(f"MISMATCH: {relpath}")
     for py_file in sorted(python_dir.rglob('*')):
         if py_file.is_file():
-            relpath = str(py_file.relative_to(python_dir))
+            relpath = str(py_file.relative_to(python_dir)).replace('\\', '/')
             if relpath not in pli_files and relpath != 'build/gen_manifest.json':
                 errors.append(f"EXTRA in Python output: {relpath}")
     if errors:

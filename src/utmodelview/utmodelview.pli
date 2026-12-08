@@ -2189,6 +2189,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     if HP = null() then return('');
     if SECTION < 0 | SECTION >= HC then return('');
     DP = HP;
+    put skip;
     return(H(SECTION + 1));
   end UStringListModel_Header_Data;
 
@@ -2303,6 +2304,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     if HP = null() then return('');
     if SECTION < 0 | SECTION >= HC then return('');
     DP = HP;
+    put skip;
     return(H(SECTION + 1));
   end UStandardItemModel_Header_Data;
 

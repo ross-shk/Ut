@@ -522,9 +522,10 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     end;
     PATHBUF(length(PATH) + 1) = '00'x;
 
-    allocate MODEBUF(2) set(MP);
+    allocate MODEBUF(3) set(MP);
     MODEBUF(1) = 'w';
-    MODEBUF(2) = '00'x;
+    MODEBUF(2) = 'b';
+    MODEBUF(3) = '00'x;
 
     F = fopen(PP, MP);
     if F = null() then do;

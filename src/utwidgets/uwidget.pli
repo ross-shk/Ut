@@ -284,6 +284,15 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 TEXT2 char(256) varying,
         2 PALWIN2 pointer,
         2 DIRTY2 fixed bin(31);
+    dcl 1 UF based(W),
+        2 UFTAG fixed bin(31),
+        2 UFPARENT pointer,
+        2 UFFIRST_CHILD pointer,
+        2 UFCHILD_NEXT pointer,
+        2 UFFIRST_CONN pointer,
+        2 UFNAME char(64) varying,
+        2 UFSELECTED_FILE char(256) varying,
+        2 UFMODE fixed bin(31);
     dcl R pointer;
     dcl CURTB pointer;
     dcl NEXTTB pointer;
@@ -341,6 +350,12 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 NAMEPV char(64) varying;
 
     if W = null() then return;
+
+    if UObject_Tag(W) = UObj_Tag_FileDialog then do;
+      call UObject_Unregister(W);
+      free W -> UF;
+      return;
+    end;
 
     dcl AP pointer;
     dcl 1 UA based(AP),
