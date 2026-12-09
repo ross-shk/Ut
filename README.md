@@ -27,6 +27,8 @@ Current feature readiness is recorded in the [capability matrix](docs/capabiliti
 - `pli` compiler (`/Users/yarro/.local/bin/pli`, set `PLI_BIN` or add to PATH)
 - macOS: Xcode Command Line Tools (cocoa backend)
 - Linux: Wayland/X11 development headers
+- Windows: MinGW-w64 (x86_64-w64-mingw32-gcc) for the Win32 C shim; the Win32
+  backend links `-luser32 -lgdi32`.
 
 ### Build
 
@@ -38,12 +40,27 @@ python3 tools/build.py --backend cocoa --examples
 
 # Or headless (no display needed)
 python3 tools/build.py --backend headless --examples
+
+### Windows build (native Win32 GUI)
+
+```powershell
+$env:PLI_BIN = "C:\Users\yarro\.local\bin\pli.exe"
+
+# Build all modules + examples for the Win32 backend
+python3 tools/build.py --backend win32 --examples
 ```
+
+Win32 binaries are placed under `build/examples/win32/` (rather than `build/examples/`)
+because the headless and Win32 builds use different object files.
 
 ### Run an example
 
 ```bash
+# headless / macOS / Linux
 ./build/examples/simple_gui
+
+# Windows (native Win32 GUI)
+.\build\examples\win32\simple_gui.exe
 ```
 
 ### Run tests
@@ -277,6 +294,26 @@ pli examples/hello.pli \
   build/obj/cocoa-debug/*.o build/obj/cocoa-debug/libpal_cocoa.dylib \
   -o build/examples/hello
 ./build/examples/hello
+```
+
+#### Windows (single example)
+
+```powershell
+$env:PLI_BIN = "C:\Users\yarro\.local\bin\pli.exe"
+$env:PLI_INCLUDE_PATH = "include"
+
+# MinGW library paths
+$libdir1 = "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/lib"
+$libdir2 = "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/lib"
+
+# Gather all built objects (skip utmodelview which has a pre-existing compiler error)
+$objs = Get-ChildItem -Filter "*.obj" -Path "build\obj\win32-debug"
+$objs += Get-ChildItem -Filter "*.o" -Path "build\obj\win32-debug"
+
+pli examples\hello.pli @($objs | ForEach-Object { $_.FullName }) `
+  -L $libdir1 -L $libdir2 -lsqlite3 -lws2_32 -luser32 -lgdi32 `
+  -o build\examples\win32\hello.exe
+.\build\examples\win32\hello.exe
 ```
 
 ## Key APIs by module
