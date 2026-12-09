@@ -10,6 +10,7 @@
    dcl bl pointer;
    dcl l pointer;
    dcl b pointer;
+   dcl i fixed bin(31);
 
    on error begin; put skip list('fail simple_gui'); stop; end;
 
@@ -39,7 +40,9 @@
    call UMainWindow_Show(w);
 
    put skip list('simple_gui running (window shows for 5 seconds)');
-   call UApplication_Process_Events(app, 5000);
+   do i = 1 to 50;
+     call UApplication_Process_Events(app, 100);
+   end;
    call UApplication_Quit(app);
    if UApplication_Exec(app) ^= 0 then do;
      put skip list('fail exec'); stop;

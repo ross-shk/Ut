@@ -21,8 +21,17 @@ implementation is complete.
 | backend: headless | implemented | runtime gate; currently blocked by model/view | PL/I syntax checked; test executables linked | n/a | stable |
 | backend: wayland | scaffold / incomplete native integration | n/a | PL/I syntax checked only | not exercised | experimental |
 | backend: cocoa | native shim present | n/a | PL/I syntax checked only in this review | not exercised | experimental |
-| backend: win32 | scaffold / incomplete native integration | n/a | PL/I syntax checked only | not exercised | experimental |
+| backend: win32 | native shim present; basic window/event/raster integration | n/a | 29/29 PL/I syntax checks and 34/34 object builds passed | `simple_gui` native window verified | experimental |
 | backend: x11 | native shim present | n/a | PL/I syntax checked only in this review | not exercised | experimental |
+
+On 2026-12-08, the Win32 shim compiled with MinGW GCC 12.2.0 under
+`-Wall -Wextra -Werror`. `tools/check_win32_gui.py` passed native assertions for
+initial-window titles, queued-event cleanup at destruction, padded-stride raster
+presentation, and cross-thread quit wakeups. It also linked and ran
+`examples/simple_gui.pli`, found a visible top-level window titled
+`Simple Ut GUI` measuring 416 by 339 pixels, and observed a clean exit after
+5.44 seconds. These checks do not establish native child controls or complete
+input behavior.
 
 The latest serial `ci/check.sh` run reached the headless suite with 89 passed,
 1 failed, and 0 skipped; the only failure is the model/view case below. All five

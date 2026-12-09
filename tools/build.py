@@ -17,11 +17,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLI = os.environ.get("PLI_BIN", "pli")
-CC = None
-for _c in ("cc", "gcc"):
-    if shutil.which(_c) is not None:
-        CC = _c
-        break
+CC = os.environ.get("CC")
+if CC is None and os.name == "nt":
+    _mingw_gcc = Path(
+        "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/bin/gcc.exe")
+    if _mingw_gcc.is_file():
+        CC = str(_mingw_gcc)
+if CC is None:
+    for _c in ("cc", "gcc"):
+        if shutil.which(_c) is not None:
+            CC = _c
+            break
 if CC is None:
     CC = "cc"
 
@@ -84,6 +90,8 @@ def sqlite_link_args() -> list[str]:
 
 def backend_link_args(backend: str) -> list[str]:
     args: list[str] = []
+    if backend == "win32":
+        args += ["-luser32", "-lgdi32"]
     if backend == "x11":
         libs = []
         if shutil.which("pkg-config") is not None:
