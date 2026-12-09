@@ -19,7 +19,7 @@ implementation is complete.
 | utprint | experimental | partial scaffold tests; no document-output proof | PL/I syntax checked | not exercised | experimental |
 | ut-all | meta-package | not green while model/view is blocked | no independent native build | not exercised | mixed; see modules |
 | backend: headless | implemented | runtime gate; currently blocked by model/view | PL/I syntax checked; test executables linked | n/a | stable |
-| backend: wayland | scaffold / incomplete native integration | n/a | PL/I syntax checked only | not exercised | experimental |
+| backend: wayland | native shim implemented (palwl_*); PL/I binding + PAL_INJECT_EVENT; build wiring added | n/a | PL/I syntax checked (29/29); C shim not yet compiled (needs Linux host) | not exercised (needs Wayland compositor) | experimental |
 | backend: cocoa | native shim present | n/a | PL/I syntax checked only in this review | not exercised | experimental |
 | backend: win32 | native shim present; basic window/event/raster integration | n/a | 29/29 PL/I syntax checks and 34/34 object builds passed | `simple_gui` native window verified | experimental |
 | backend: x11 | native shim present | n/a | PL/I syntax checked only in this review | not exercised | experimental |

@@ -1,0 +1,43 @@
+/* t_pal_wayland_present.pli — Wayland PAL present guard smoke test.
+   Spec: specs/pal.json. Prints PASS t_pal_wayland_present on success. */
+T_PAL_WAYLAND_PRESENT: procedure options(MAIN);
+  dcl PAL_INIT entry() returns(fixed bin(31)) external;
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31),
+      fixed bin(31)) returns(pointer) external;
+  dcl PAL_SHOW_WINDOW entry(pointer) external;
+  dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+      pointer) external;
+  dcl PAL_DESTROY_WINDOW entry(pointer) external;
+  dcl W pointer;
+  dcl PIXELS char(16);
+
+  on error begin;
+    put skip list('FAIL t_pal_wayland_present: unexpected condition');
+    stop;
+  end;
+
+  if PAL_INIT() ^= 0 then do;
+    put skip list('FAIL t_pal_wayland_present: init');
+    stop;
+  end;
+  W = PAL_CREATE_WINDOW('present', 64, 32, 1);
+  if W = null() then do;
+    put skip list('FAIL t_pal_wayland_present: create window');
+    stop;
+  end;
+  call PAL_SHOW_WINDOW(W);
+
+  /* Valid present: non-null pixels, valid dimensions, stride >= width. */
+  call PAL_PRESENT(addr(PIXELS), 2, 2, 2, W);
+
+  /* Guarded presents: NULL pixels, zero dimensions, stride too small.
+     Must not crash; return is void so we only assert no condition. */
+  call PAL_PRESENT(null(), 2, 2, 2, W);
+  call PAL_PRESENT(addr(PIXELS), 0, 2, 2, W);
+  call PAL_PRESENT(addr(PIXELS), 2, 0, 2, W);
+  call PAL_PRESENT(addr(PIXELS), 2, 2, 1, W);
+  call PAL_PRESENT(addr(PIXELS), 2, 2, 2, null());
+
+  call PAL_DESTROY_WINDOW(W);
+  put skip list('PASS t_pal_wayland_present');
+end T_PAL_WAYLAND_PRESENT;

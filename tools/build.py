@@ -58,6 +58,10 @@ def c_sources(backend: str) -> list[Path]:
     found.update(ROOT.glob("src/*/*.m"))
     found.update(ROOT.glob(f"platform/{backend}/*.c"))
     found.update(ROOT.glob(f"platform/{backend}/*.m"))
+    if backend == "wayland":
+        gen = ROOT / "build" / "gen-wayland" / "xdg-shell-protocol.c"
+        if gen.is_file():
+            found.add(gen)
     return sorted(path for path in found if path.is_file())
 
 
@@ -112,6 +116,23 @@ def backend_link_args(backend: str) -> list[str]:
             else:
                 split_libs.append(token)
         args += split_libs
+    if backend == "wayland":
+        libs = []
+        if shutil.which("pkg-config") is not None:
+            try:
+                libs = subprocess.check_output(
+                    ["pkg-config", "--libs", "wayland-client"], text=True).split()
+            except subprocess.CalledProcessError:
+                libs = []
+        if not libs:
+            libs = ["-lwayland-client"]
+        split_libs = []
+        for token in libs:
+            if token.startswith("-L") and len(token) > 2:
+                split_libs += ["-L", token[2:]]
+            else:
+                split_libs.append(token)
+        args += split_libs
     if backend == "cocoa":
         dylib = ROOT / "build" / "obj" / "cocoa-debug" / "libpal_cocoa.dylib"
         if dylib.is_file():
@@ -120,6 +141,59 @@ def backend_link_args(backend: str) -> list[str]:
             args += ["-framework", "Cocoa"]
     args += sqlite_link_args()
     return args
+
+def ensure_wayland_protocol() -> bool:
+    """Generate xdg-shell client header + private code via wayland-scanner.
+
+    Outputs land in build/gen-wayland/ (build artifacts, not sources). Returns
+    True on success or when outputs already exist. Returns False (without raising)
+    when wayland-scanner/wayland-protocols are unavailable, so that --check on
+    hosts without Wayland tooling stays unaffected.
+    """
+    gen_dir = ROOT / "build" / "gen-wayland"
+    gen_dir.mkdir(parents=True, exist_ok=True)
+    header = gen_dir / "xdg-shell-client-protocol.h"
+    code = gen_dir / "xdg-shell-protocol.c"
+    if header.is_file() and code.is_file():
+        return True
+    scanner = None
+    if shutil.which("wayland-scanner") is not None:
+        scanner = shutil.which("wayland-scanner")
+    if scanner is None and shutil.which("pkg-config") is not None:
+        try:
+            scanner = subprocess.check_output(
+                ["pkg-config", "--variable=wayland_scanner", "wayland-scanner"],
+                text=True).strip()
+        except subprocess.CalledProcessError:
+            scanner = None
+    if not scanner:
+        return False
+    protodir = None
+    if shutil.which("pkg-config") is not None:
+        try:
+            protodir = subprocess.check_output(
+                ["pkg-config", "--variable=pkgdatadir", "wayland-protocols"],
+                text=True).strip()
+        except subprocess.CalledProcessError:
+            protodir = None
+    if not protodir:
+        for cand in ("/usr/share/wayland-protocols", "/opt/homebrew/share/wayland-protocols"):
+            if Path(cand).is_dir():
+                protodir = cand
+                break
+    if not protodir:
+        return False
+    xml = Path(protodir) / "stable" / "xdg-shell" / "xdg-shell.xml"
+    if not xml.is_file():
+        return False
+    for args_out in (["client-header", str(xml), str(header)],
+                     ["private-code", str(xml), str(code)]):
+        result = subprocess.run([scanner] + args_out, capture_output=True, text=True)
+        if result.returncode != 0:
+            print("FAIL wayland-scanner", file=sys.stderr)
+            print(result.stderr.strip()[:2000], file=sys.stderr)
+            return False
+    return True
 
 def c_object_path(source: Path, outdir: Path) -> Path:
     return outdir / (source.stem + ".o")
@@ -163,6 +237,23 @@ def compile_c(source: Path, outdir: Path) -> int:
                 ["pkg-config", "--cflags", "x11"], text=True).split()
         except subprocess.CalledProcessError:
             cflags = []
+    if "platform/wayland" in str(source):
+        if shutil.which("pkg-config") is not None:
+            try:
+                cflags = subprocess.check_output(
+                    ["pkg-config", "--cflags", "wayland-client"], text=True).split()
+            except subprocess.CalledProcessError:
+                cflags = []
+        if not cflags:
+            for inc in ("/usr/include", "/opt/homebrew/include"):
+                if Path(inc).is_dir():
+                    cflags += ["-I", inc]
+        gen_dir = ROOT / "build" / "gen-wayland"
+        if gen_dir.is_dir():
+            cflags = ["-I", str(gen_dir)] + cflags
+        # warning flags for hand-written shim only
+        if source.name != "xdg-shell-protocol.c":
+            cflags = ["-Wall", "-Wextra", "-Werror"] + cflags
     split_cflags = []
     for token in cflags:
         if (token.startswith("-I") or token.startswith("-L")) and len(token) > 2:
@@ -206,6 +297,8 @@ def ensure_c_objects(backend: str, config: str) -> list[Path]:
                     return []
             objects.append(obj)
         return objects
+    if backend == "wayland":
+        ensure_wayland_protocol()
     objects = []
     for source in c_sources(backend):
         obj = c_object_path(source, outdir)
@@ -254,6 +347,8 @@ def build_objects(backend: str, config: str) -> int:
         extra_objects = 1
         if not ensure_cocoa_dylib(outdir):
             failures += 1
+    if backend == "wayland":
+        ensure_wayland_protocol()
     for source in sources(backend):
         result = run([PLI, "-c", str(source)], cwd=outdir)
         if result.returncode != 0:
