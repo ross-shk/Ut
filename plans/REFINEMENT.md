@@ -523,7 +523,7 @@ Keep backend status accurate: a successful scaffold build is not a native backen
 | **utxml**         | Malformed input, entity/encoding policy, ownership, large documents, failure-path tests                                                                                                               |
 | **utprint**       | Real page/document pipeline, meaningful headless output, native print smoke; tests must verify output                                                                                                 |
 | **utopengl**      | Real context/current/proc-address behavior and a native rendering smoke                                                                                                                               |
-| **Wayland/Win32** | Actual native PAL implementation and runtime conformance                                                                                                                                              |
+| **Wayland/Windows** | Actual native PAL implementation and runtime conformance                                                                                                                                              |
 | **Cocoa/X11**     | Native build plus window/event/paint/text/close runtime evidence                                                                                                                                      |
 
 Native adapters must use explicit lengths, check allocations, define buffer ownership, and avoid C→PL/I calls.

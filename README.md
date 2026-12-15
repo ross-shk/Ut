@@ -5,11 +5,13 @@ painting, and model logic is implemented in PL/I. It has no C++, `moc`, Qt
 runtime dependency, or Qt ABI. A minimal C/Objective-C platform abstraction
 layer (PAL) handles native OS integration.
 
+## Quick Start
+
 ## Project status
 
 Source availability does not imply runtime readiness. The latest recorded
 headless run has one known model/view failure, so the full CI gate is not green.
-Native GUI execution is limited to the documented Win32 evidence; Cocoa,
+Native GUI execution is limited to the documented Windows evidence; Cocoa,
 Wayland, and X11 still lack native runtime verification.
 
 The [capability matrix](docs/capabilities.md) is the authoritative record of
@@ -35,7 +37,7 @@ The generated module references list complete signatures, ownership rules,
 return values, and platform constraints. The JSON files in [`specs/`](specs/)
 are the API source of truth.
 
-## Quick start
+## Building
 
 ### Prerequisites
 
@@ -48,7 +50,7 @@ are the API source of truth.
   - **Linux/Wayland:** Wayland client headers, `wayland-scanner`, and
     `wayland-protocols`.
   - **Linux/X11:** X11 development headers.
-  - **Windows/Win32:** MinGW-w64 and SQLite. The build links `user32`, `gdi32`,
+  - **Windows:** MinGW-w64 and SQLite. The build links `user32`, `gdi32`,
     and Winsock.
 
 ### Build and run with the headless backend
@@ -60,15 +62,15 @@ python3 tools/build.py --backend headless --examples
 
 `--check` runs `pli -fsyntax-only` on every source (syntax check only). Omit `--examples` to build objects without compiling the examples.
 
-### Win32 build
+### Windows build
 
 ```powershell
-python3 tools/build.py --backend win32 --examples
+python3 tools/build.py --backend win --examples
 .\build\examples\simple_gui.exe
 ```
 
 All backends write example binaries to `build/examples/`. Backend-specific
-objects are kept separate under `build/obj/<backend>-<config>/`. A native Win32
+objects are kept separate under `build/obj/<backend>-<config>/`. A native Windows
 `simple_gui` window has been verified; this does not establish complete native
 child-control or input support.
 
@@ -93,6 +95,403 @@ A typical Ut program:
 3. Calls package-level procedures and connects scalar callback entry variables.
 4. Releases owned objects with their documented destructors, respecting
    parent ownership and borrowed return values.
+
+### GUI program
+
+This example creates a window with a grid layout, name entry, greeting
+button, checkboxes, combo box, slider, and status bar. With the headless
+backend it exercises the same PL/I logic without a visible window.
+
+<!-- ut-example-source: examples/ut_demo.pli -->
+```pli
+/* examples/ut_demo.pli — simple interactive Ut GUI demo. */
+UT_DEMO_STATE: package exports(UT_DEMO_INIT, UT_DEMO_GREET,
+    UT_DEMO_TOGGLED, UT_DEMO_SLIDER, UT_DEMO_STYLE,
+    UT_DEMO_CLEAR);
+
+  dcl ULineEdit_Text entry(pointer) returns(char(*) varying) external;
+  dcl ULineEdit_Set_Text entry(pointer, char(*) varying)
+      returns(fixed bin(31)) external;
+  dcl ULabel_Set_Text entry(pointer, char(*) varying)
+      returns(fixed bin(31)) external;
+  dcl UCheckbox_Is_Checked entry(pointer) returns(fixed bin(31))
+      external;
+  dcl UCheckbox_Set_Checked entry(pointer, fixed bin(31)) external;
+  dcl USlider_Value entry(pointer) returns(fixed bin(31)) external;
+  dcl USlider_Set_Value entry(pointer, fixed bin(31)) external;
+  dcl UComboBox_Current_Index entry(pointer) returns(fixed bin(31))
+      external;
+  dcl UComboBox_Set_Text entry(pointer, char(*) varying)
+      returns(fixed bin(31)) external;
+  dcl UComboBox_Set_Current_Index entry(pointer, fixed bin(31))
+      external;
+  dcl UStatusBar_Show_Message entry(pointer, char(*) varying)
+      external;
+
+  dcl NAME_EDIT pointer static;
+  dcl OUTPUT_LABEL pointer static;
+  dcl EXCITED_BOX pointer static;
+  dcl LEVEL_SLIDER pointer static;
+  dcl STATUS_BAR pointer static;
+  dcl STYLE_COMBO pointer static;
+  dcl SHOUT_BOX pointer static;
+
+  UT_DEMO_INIT: procedure(N, O, C, S, B, Y, H);
+    dcl N pointer;
+    dcl O pointer;
+    dcl C pointer;
+    dcl S pointer;
+    dcl B pointer;
+    dcl Y pointer;
+    dcl H pointer;
+    NAME_EDIT = N;
+    OUTPUT_LABEL = O;
+    EXCITED_BOX = C;
+    LEVEL_SLIDER = S;
+    STATUS_BAR = B;
+    STYLE_COMBO = Y;
+    SHOUT_BOX = H;
+  end UT_DEMO_INIT;
+
+  UT_DEMO_REFRESH: procedure;
+    dcl NAME char(80) varying;
+    dcl MSG char(160) varying;
+    dcl I fixed bin(31);
+    dcl N fixed bin(31);
+    dcl STYLE fixed bin(31);
+    dcl EXCITED fixed bin(31);
+
+    NAME = ULineEdit_Text(NAME_EDIT);
+
+    if UCheckbox_Is_Checked(SHOUT_BOX) = 1 then
+      NAME = uppercase(NAME);
+
+    do while (length(NAME) > 0);
+      if substr(NAME, length(NAME), 1) ^= ' ' then leave;
+      NAME = substr(NAME, 1, length(NAME) - 1);
+    end;
+
+    if NAME = '' then NAME = 'world';
+
+    STYLE = UComboBox_Current_Index(STYLE_COMBO);
+    if STYLE = 1 then
+      MSG = 'Hi, ' || NAME;
+    else if STYLE = 2 then
+      MSG = 'Howdy, ' || NAME;
+    else
+      MSG = 'Hello, ' || NAME;
+
+    EXCITED = UCheckbox_Is_Checked(EXCITED_BOX);
+    if EXCITED = 1 then
+      MSG = MSG || '!';
+    else
+      MSG = MSG || '.';
+
+    if EXCITED = 1 then do;
+      N = USlider_Value(LEVEL_SLIDER);
+      do I = 1 to N;
+        MSG = MSG || '!';
+      end;
+    end;
+
+    if STYLE = 1 then
+      call UComboBox_Set_Text(STYLE_COMBO, 'Hi');
+    else if STYLE = 2 then
+      call UComboBox_Set_Text(STYLE_COMBO, 'Howdy');
+    else
+      call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
+
+    call ULabel_Set_Text(OUTPUT_LABEL, MSG);
+    call UStatusBar_Show_Message(STATUS_BAR, 'Greeting updated');
+  end UT_DEMO_REFRESH;
+
+  UT_DEMO_GREET: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_GREET;
+
+  UT_DEMO_TOGGLED: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_TOGGLED;
+
+  UT_DEMO_SLIDER: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_SLIDER;
+
+  UT_DEMO_STYLE: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_STYLE;
+
+  UT_DEMO_CLEAR: procedure(R, S, A);
+    dcl R pointer;
+    dcl S pointer;
+    dcl A pointer;
+    call ULineEdit_Set_Text(NAME_EDIT, 'Ada Lovelace');
+    call UCheckbox_Set_Checked(EXCITED_BOX, 1);
+    call UCheckbox_Set_Checked(SHOUT_BOX, 0);
+    call USlider_Set_Value(LEVEL_SLIDER, 2);
+    call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
+    call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_CLEAR;
+
+end UT_DEMO_STATE;
+
+UT_DEMO: procedure options(MAIN);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+
+  dcl UT_DEMO_INIT entry(pointer, pointer, pointer, pointer,
+      pointer, pointer, pointer) external;
+  dcl UT_DEMO_GREET entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_TOGGLED entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_SLIDER entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_STYLE entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_CLEAR entry(pointer, pointer, pointer) external;
+
+  dcl APP pointer;
+  dcl W pointer;
+  dcl LAYOUT pointer;
+  dcl HEADER pointer;
+  dcl NAME_LABEL pointer;
+  dcl NAME_EDIT pointer;
+  dcl GREET_BUTTON pointer;
+  dcl EXCITED_BOX pointer;
+  dcl SHOUT_BOX pointer;
+  dcl STYLE_LABEL pointer;
+  dcl STYLE_COMBO pointer;
+  dcl LEVEL_LABEL pointer;
+  dcl LEVEL_SLIDER pointer;
+  dcl OUTPUT_LABEL pointer;
+  dcl CLEAR_BUTTON pointer;
+  dcl STATUS_BAR pointer;
+  dcl I fixed bin(31);
+  dcl GREET_CB entry(pointer, pointer, pointer) variable;
+  dcl TOGGLE_CB entry(pointer, pointer, pointer) variable;
+  dcl SLIDER_CB entry(pointer, pointer, pointer) variable;
+  dcl STYLE_CB entry(pointer, pointer, pointer) variable;
+  dcl CLEAR_CB entry(pointer, pointer, pointer) variable;
+
+  on error begin;
+    put skip list('FAIL ut_demo');
+    stop;
+  end;
+
+  APP = UApplication_New();
+  if APP = null() then do;
+    put skip list('FAIL app');
+    stop;
+  end;
+
+  W = UMainWindow_New();
+  if W = null() then do;
+    put skip list('FAIL window');
+    stop;
+  end;
+  call UMainWindow_Set_Window_Title(W, 'Ut GUI Demo');
+  call UWidget_Set_Geometry(W, 100, 80, 520, 440);
+
+  STATUS_BAR = UMainWindow_Status_Bar(W);
+  if STATUS_BAR = null() then do;
+    put skip list('FAIL status bar');
+    stop;
+  end;
+  call UStatusBar_Show_Message(STATUS_BAR, 'Ready');
+
+  LAYOUT = UGridlayout_New(W);
+  if LAYOUT = null() then do;
+    put skip list('FAIL layout');
+    stop;
+  end;
+  call ULayout_Set_Contents_Margins(LAYOUT, 12, 12, 12, 12);
+  call ULayout_Set_Spacing(LAYOUT, 6);
+
+  HEADER = ULabel_New(W);
+  if HEADER = null() then do;
+    put skip list('FAIL header');
+    stop;
+  end;
+  call ULabel_Set_Text(HEADER, 'Welcome to the Ut GUI demo');
+  call UGridlayout_Add_Widget(LAYOUT, HEADER, 0, 0, 1, 1);
+
+  NAME_LABEL = ULabel_New(W);
+  if NAME_LABEL = null() then do;
+    put skip list('FAIL name label');
+    stop;
+  end;
+  call ULabel_Set_Text(NAME_LABEL, 'Your name:');
+  call UGridlayout_Add_Widget(LAYOUT, NAME_LABEL, 1, 0, 1, 1);
+
+  NAME_EDIT = ULineEdit_New(W);
+  if NAME_EDIT = null() then do;
+    put skip list('FAIL line edit');
+    stop;
+  end;
+  call ULineEdit_Set_Text(NAME_EDIT, 'Ada Lovelace');
+  call UGridlayout_Add_Widget(LAYOUT, NAME_EDIT, 2, 0, 1, 1);
+
+  GREET_BUTTON = UPushButton_New(W);
+  if GREET_BUTTON = null() then do;
+    put skip list('FAIL button');
+    stop;
+  end;
+  call UPushButton_Set_Text(GREET_BUTTON, 'Say hello');
+  call UGridlayout_Add_Widget(LAYOUT, GREET_BUTTON, 3, 0, 1, 1);
+
+  EXCITED_BOX = UCheckbox_New(W);
+  if EXCITED_BOX = null() then do;
+    put skip list('FAIL checkbox');
+    stop;
+  end;
+  call UCheckbox_Set_Text(EXCITED_BOX, 'Excited');
+  call UCheckbox_Set_Checked(EXCITED_BOX, 1);
+  call UGridlayout_Add_Widget(LAYOUT, EXCITED_BOX, 4, 0, 1, 1);
+
+  SHOUT_BOX = UCheckbox_New(W);
+  if SHOUT_BOX = null() then do;
+    put skip list('FAIL shout checkbox');
+    stop;
+  end;
+  call UCheckbox_Set_Text(SHOUT_BOX, 'Shout (uppercase)');
+  call UCheckbox_Set_Checked(SHOUT_BOX, 0);
+  call UGridlayout_Add_Widget(LAYOUT, SHOUT_BOX, 5, 0, 1, 1);
+
+  STYLE_LABEL = ULabel_New(W);
+  if STYLE_LABEL = null() then do;
+    put skip list('FAIL style label');
+    stop;
+  end;
+  call ULabel_Set_Text(STYLE_LABEL, 'Greeting style');
+  call UGridlayout_Add_Widget(LAYOUT, STYLE_LABEL, 6, 0, 1, 1);
+
+  STYLE_COMBO = UComboBox_New(W);
+  if STYLE_COMBO = null() then do;
+    put skip list('FAIL style combo');
+    stop;
+  end;
+  call UComboBox_Add_Item(STYLE_COMBO, 'Hello');
+  call UComboBox_Add_Item(STYLE_COMBO, 'Hi');
+  call UComboBox_Add_Item(STYLE_COMBO, 'Howdy');
+  call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
+  call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
+  call UGridlayout_Add_Widget(LAYOUT, STYLE_COMBO, 7, 0, 1, 1);
+
+  LEVEL_LABEL = ULabel_New(W);
+  if LEVEL_LABEL = null() then do;
+    put skip list('FAIL level label');
+    stop;
+  end;
+  call ULabel_Set_Text(LEVEL_LABEL, 'Excitement level');
+  call UGridlayout_Add_Widget(LAYOUT, LEVEL_LABEL, 8, 0, 1, 1);
+
+  LEVEL_SLIDER = USlider_New(W);
+  if LEVEL_SLIDER = null() then do;
+    put skip list('FAIL slider');
+    stop;
+  end;
+  call USlider_Set_Range(LEVEL_SLIDER, 0, 5);
+  call USlider_Set_Value(LEVEL_SLIDER, 2);
+  call UGridlayout_Add_Widget(LAYOUT, LEVEL_SLIDER, 9, 0, 1, 1);
+
+  OUTPUT_LABEL = ULabel_New(W);
+  if OUTPUT_LABEL = null() then do;
+    put skip list('FAIL output label');
+    stop;
+  end;
+  call ULabel_Set_Text(OUTPUT_LABEL, 'Hello, Ada Lovelace!!!');
+  call UGridlayout_Add_Widget(LAYOUT, OUTPUT_LABEL, 11, 0, 1, 1);
+
+  CLEAR_BUTTON = UPushButton_New(W);
+  if CLEAR_BUTTON = null() then do;
+    put skip list('FAIL clear button');
+    stop;
+  end;
+  call UPushButton_Set_Text(CLEAR_BUTTON, 'Reset demo');
+  call UGridlayout_Add_Widget(LAYOUT, CLEAR_BUTTON, 10, 0, 1, 1);
+
+  call ULayout_Activate(LAYOUT);
+
+  call UT_DEMO_INIT(NAME_EDIT, OUTPUT_LABEL, EXCITED_BOX,
+      LEVEL_SLIDER, STATUS_BAR, STYLE_COMBO, SHOUT_BOX);
+
+  GREET_CB = UT_DEMO_GREET;
+  TOGGLE_CB = UT_DEMO_TOGGLED;
+  SLIDER_CB = UT_DEMO_SLIDER;
+  STYLE_CB = UT_DEMO_STYLE;
+  CLEAR_CB = UT_DEMO_CLEAR;
+
+  if UObject_Connect(GREET_BUTTON, UPushButton_Sig_Clicked,
+      GREET_BUTTON, GREET_CB) ^= UErr_None then do;
+    put skip list('FAIL connect button');
+    stop;
+  end;
+  if UObject_Connect(NAME_EDIT, ULineEdit_Sig_Return_Pressed,
+      NAME_EDIT, GREET_CB) ^= UErr_None then do;
+    put skip list('FAIL connect line edit');
+    stop;
+  end;
+  if UObject_Connect(EXCITED_BOX, UCheckbox_Sig_Toggled,
+      EXCITED_BOX, TOGGLE_CB) ^= UErr_None then do;
+    put skip list('FAIL connect checkbox');
+    stop;
+  end;
+  if UObject_Connect(LEVEL_SLIDER, USlider_Sig_Value_Changed,
+      LEVEL_SLIDER, SLIDER_CB) ^= UErr_None then do;
+    put skip list('FAIL connect slider');
+    stop;
+  end;
+  if UObject_Connect(SHOUT_BOX, UCheckbox_Sig_Toggled,
+      SHOUT_BOX, TOGGLE_CB) ^= UErr_None then do;
+    put skip list('FAIL connect shout');
+    stop;
+  end;
+  if UObject_Connect(STYLE_COMBO,
+      UComboBox_Sig_Current_Index_Changed,
+      STYLE_COMBO, STYLE_CB) ^= UErr_None then do;
+    put skip list('FAIL connect style');
+    stop;
+  end;
+  if UObject_Connect(CLEAR_BUTTON, UPushButton_Sig_Clicked,
+      CLEAR_BUTTON, CLEAR_CB) ^= UErr_None then do;
+    put skip list('FAIL connect clear');
+    stop;
+  end;
+
+  call UMainWindow_Show(W);
+
+  put skip list('ut_demo running (window shows for 8 seconds)');
+  do I = 1 to 80;
+    call UApplication_Process_Events(APP, 100);
+  end;
+
+  call UApplication_Quit(APP);
+  if UApplication_Exec(APP) ^= 0 then do;
+    put skip list('FAIL exec');
+    stop;
+  end;
+
+  call UMainWindow_Delete(W);
+  call UApplication_Delete(APP);
+  put skip list('PASS ut_demo');
+end UT_DEMO;
+```
+
+Strings are UTF-8 bytes: `UString_Length` returns a byte count, not a character
+count. Callback slots are scalar `ENTRY(POINTER, POINTER, POINTER) VARIABLE`
+values; use package-level procedures rather than nested procedures.
 
 ### Minimal console program
 
@@ -119,72 +518,6 @@ minimal: procedure options(main);
 end minimal;
 ```
 
-Strings are UTF-8 bytes: `UString_Length` returns a byte count, not a character
-count. Callback slots are scalar `ENTRY(POINTER, POINTER, POINTER) VARIABLE`
-values; use package-level procedures rather than nested procedures.
-
-### GUI program
-
-This example creates a window, vertical layout, label, and button. With the
-headless backend it exercises the same PL/I logic without a visible window.
-
-<!-- ut-example-source: examples/simple_gui.pli -->
-```pli
-/* examples/simple_gui.pli — window with layout, label, and button. */
-simple_gui: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-
-  dcl app pointer;
-  dcl w pointer;
-  dcl bl pointer;
-  dcl l pointer;
-  dcl b pointer;
-  dcl i fixed bin(31);
-
-  on error begin; put skip list('fail simple_gui'); stop; end;
-
-  app = UApplication_New();
-  if app = null() then do; put skip list('fail app'); stop; end;
-
-  w = UMainWindow_New();
-  if w = null() then do; put skip list('fail window'); stop; end;
-  call UMainWindow_Set_Window_Title(w, 'Simple Ut GUI');
-
-  bl = UBoxlayout_New(w);
-  if bl = null() then do; put skip list('fail layout'); stop; end;
-
-  l = ULabel_New(w);
-  if l = null() then do; put skip list('fail label'); stop; end;
-  call ULabel_Set_Text(l, 'Click the button below');
-  call ULayout_Add_Widget(bl, l, 0);
-
-  b = UPushButton_New(w);
-  if b = null() then do; put skip list('fail button'); stop; end;
-  call UPushButton_Set_Text(b, 'Click Me');
-  call ULayout_Add_Widget(bl, b, 0);
-
-  call ULayout_Activate(bl);
-  call UMainWindow_Set_Central_Widget(w, l);
-  call UWidget_Set_Geometry(w, 100, 100, 400, 300);
-  call UMainWindow_Show(w);
-
-  put skip list('simple_gui running (window shows for 5 seconds)');
-  do i = 1 to 50;
-    call UApplication_Process_Events(app, 100);
-  end;
-  call UApplication_Quit(app);
-  if UApplication_Exec(app) ^= 0 then do;
-    put skip list('fail exec'); stop;
-  end;
-  call UMainWindow_Delete(w);
-  call UApplication_Delete(app);
-  put skip list('pass simple_gui');
-end simple_gui;
-```
-
 More complete programs are in [`examples/`](examples/), including
 [`hello.pli`](examples/hello.pli),
 [`calculator.pli`](examples/calculator.pli), and
@@ -198,7 +531,7 @@ build option.
 - [`include/`](include/) — generated ID, API, and type headers; do not edit these
   files directly.
 - [`src/`](src/) — PL/I module implementations and generated metadata.
-- [`platform/`](platform/) — headless, Cocoa, Wayland, Win32, and X11 PAL
+- [`platform/`](platform/) — headless, Cocoa, Wayland, Windows, and X11 PAL
   adapters and native shims.
 - [`tests/`](tests/) — headless runtime tests, native checks, and blocked
   compiler reproductions.

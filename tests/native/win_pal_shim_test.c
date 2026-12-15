@@ -46,7 +46,7 @@ static BOOL CALLBACK find_ut_window(HWND hwnd, LPARAM result) {
 }
 
 static int fail(const char *message) {
-    fprintf(stderr, "FAIL win32 shim: %s\n", message);
+    fprintf(stderr, "FAIL win shim: %s\n", message);
     return 1;
 }
 
@@ -120,7 +120,7 @@ static int test_padded_present(void) {
     bottom = GetPixel(hdc, width / 2, height / 2);
     ReleaseDC(hwnd, hdc);
     if (top != RGB(255, 0, 0) || bottom != RGB(0, 255, 0)) {
-        fprintf(stderr, "FAIL win32 shim: padded raster colors top=%08lx bottom=%08lx\n",
+        fprintf(stderr, "FAIL win shim: padded raster colors top=%08lx bottom=%08lx\n",
             (unsigned long)top, (unsigned long)bottom);
         goto cleanup;
     }
@@ -159,7 +159,7 @@ static int test_cross_thread_quit_wakes_wait(void) {
     CloseHandle(thread);
     palw_destroy_window(window);
     if (elapsed >= 1000) {
-        fprintf(stderr, "FAIL win32 shim: cross-thread quit woke wait after %llums\n",
+        fprintf(stderr, "FAIL win shim: cross-thread quit woke wait after %llums\n",
             (unsigned long long)elapsed);
         return 1;
     }
@@ -171,6 +171,6 @@ int main(void) {
     if (test_destroy_purges_events() != 0) return 1;
     if (test_padded_present() != 0) return 1;
     if (test_cross_thread_quit_wakes_wait() != 0) return 1;
-    puts("PASS win32 shim: initial title, destroy cleanup, padded raster, cross-thread quit");
+    puts("PASS win shim: initial title, destroy cleanup, padded raster, cross-thread quit");
     return 0;
 }

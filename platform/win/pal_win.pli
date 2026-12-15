@@ -1,5 +1,5 @@
-/* platform/win32/pal_win32.pli — Win32 backend PAL (v2).
-   Spec: specs/pal.json. Owner: platform. Binds to platform/win32/pal_win32_shim.c. */
+/* platform/win/pal_win.pli — Windows backend PAL (v2).
+   Spec: specs/pal.json. Owner: platform. Binds to platform/win/pal_win_shim.c. */
 PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,

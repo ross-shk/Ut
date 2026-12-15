@@ -35,7 +35,7 @@ python3 tools/build.py --target host --backend headless --config debug
 ```
 
 ## Known issues
-- Backends `wayland` and `win32` are not implemented; the headless scaffold
+- Backends `wayland` and `windows` are not implemented; the headless scaffold
   records state and returns immediately for poll/wait/present/draw. Real X11 and Cocoa backends are implemented.
 
 ## Style

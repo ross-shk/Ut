@@ -94,7 +94,7 @@ def sqlite_link_args() -> list[str]:
 
 def backend_link_args(backend: str) -> list[str]:
     args: list[str] = []
-    if backend == "win32":
+    if backend == "win":
         args += ["-luser32", "-lgdi32"]
     if backend == "x11":
         libs = []
@@ -398,7 +398,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Ut build driver")
     parser.add_argument("--target", default="host", choices=["host"])
     parser.add_argument("--backend", default="headless",
-                        choices=["headless", "wayland", "cocoa", "win32", "x11"])
+                        choices=["headless", "wayland", "cocoa", "win", "x11"])
     parser.add_argument("--config", default="debug", choices=["debug", "release"])
     parser.add_argument("--check", action="store_true", help="pli -fsyntax-only on every source")
     parser.add_argument("--examples", action="store_true", help="compile and run examples")

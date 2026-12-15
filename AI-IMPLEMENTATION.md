@@ -112,7 +112,7 @@ Xt/
     utgui/ utwidgets/ utmodelview/ utnetwork/ utsq/ utxml/ utopengl/ utprint/
   platform/
     pal.pli pal_types.pli pal_event.pli
-    headless/ wayland/ cocoa/ win32/
+    headless/ wayland/ cocoa/ windows/
   specs/
     spec.schema.json            # JSON Schema (Appendix A)
     utcore.json utgui.json utwidgets.json utmodelview.json pal.json ...
@@ -1590,7 +1590,7 @@ canonical; do not maintain a second copied version here. Its stages are:
 4. lowercase-keyword enforcement;
 5. self-hosted generator syntax and Python/PL/I output parity;
 6. forbidden tokens and the design-guidelines audit;
-7. syntax checks for headless, Wayland, Cocoa, Win32, and X11;
+7. syntax checks for headless, Wayland, Cocoa, Windows, and X11;
 8. headless tests and example builds.
 
 ```bash
@@ -1653,7 +1653,7 @@ jobs:
 - Linux installs Wayland headers (`libwayland-dev`, `wayland-protocols`) for the Wayland
   shim build; the test job still uses the headless backend.
 - macOS uses the Cocoa shim for a compile-only check and headless tests.
-- Windows uses the Win32 shim for a compile-only check and headless tests.
+- Windows uses the Windows shim for a compile-only check and headless tests.
 - Real-window smoke tests run on a self-hosted runner or manually; they are not required for
   every PR because headless CI runners have no display.
 
@@ -2418,7 +2418,7 @@ Only after v1 ships:
 
 - PL/I-written generator/build tool (self-hosting) with output parity tests.
 - Queued signal/slot connections (copy args, post event).
-- Native menu-bar toggling is implemented; platform-native menu integration (Cocoa/Win32/GTK? decide per platform) remains deferred.
+- Native menu-bar toggling is implemented; platform-native menu integration (Cocoa/Windows/GTK? decide per platform) remains deferred.
 - X11 backend alongside Wayland.
 - ABI evolution (handle versioning, capability queries).
 - Package manager and registry.
@@ -2869,7 +2869,7 @@ Use this before writing a spec entry. It catches most review comments early.
 | Term | Meaning |
 |---|---|
 | **PAL** | Platform Abstraction Layer: the small PL/I API (`PAL_*`) that the toolkit uses for windows, events, text, and presentation. Backends implement it. |
-| **Backend** | A platform implementation of PAL: `headless`, `wayland`, `cocoa`, `win32`, `x11`; see `docs/capabilities.md` for readiness. |
+| **Backend** | A platform implementation of PAL: `headless`, `wayland`, `cocoa`, `windows`, `x11`; see `docs/capabilities.md` for readiness. |
 | **Shim** | The minimal C/Objective-C code that talks to the OS and enqueues PAL events. It never calls PL/I. Native shims currently exist only for Cocoa and X11. |
 | **Spec** | A JSON module description (`specs/<module>.json`) validated by the schema. Source of truth for the public API. |
 | **Generated file** | A file emitted by `utpligen`; never edited by hand. Listed in the manifest. |
