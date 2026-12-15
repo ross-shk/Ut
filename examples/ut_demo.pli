@@ -172,7 +172,6 @@ UT_DEMO: procedure options(MAIN);
   dcl OUTPUT_LABEL pointer;
   dcl CLEAR_BUTTON pointer;
   dcl STATUS_BAR pointer;
-  dcl I fixed bin(31);
   dcl GREET_CB entry(pointer, pointer, pointer) variable;
   dcl TOGGLE_CB entry(pointer, pointer, pointer) variable;
   dcl SLIDER_CB entry(pointer, pointer, pointer) variable;
@@ -366,12 +365,7 @@ UT_DEMO: procedure options(MAIN);
 
   call UMainWindow_Show(W);
 
-  put skip list('ut_demo running (window shows for 8 seconds)');
-  do I = 1 to 80;
-    call UApplication_Process_Events(APP, 100);
-  end;
-
-  call UApplication_Quit(APP);
+  put skip list('ut_demo running (close window or press Ctrl+C to exit)');
   if UApplication_Exec(APP) ^= 0 then do;
     put skip list('FAIL exec');
     stop;
