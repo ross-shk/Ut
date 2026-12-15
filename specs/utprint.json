@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "module": "utprint",
-    "version": "1.1.0",
+    "version": "0.1.0",
     "description": "Printing support: printer handles, page size, resolution, and print execution.",
     "dependencies": [
         "utcore",
