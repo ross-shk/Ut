@@ -4,11 +4,14 @@
 # Usage: curl -fsSL <release-url>/install.sh | sh
 #
 # Installs prebuilt Ut binaries (headers + static libraries + Cocoa shim)
-# and a `pli` wrapper so the end user needs only `pli` on PATH:
+# into the current directory by default, or into PREFIX via --prefix:
 #
 #     curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh
-#     export PATH="$HOME/.local/bin:$PATH"
-#     pli app.pli -o app && ./app
+#     pli examples/ut_demo.pli -o ut_demo -L ./lib/headless -lutall_headless && ./ut_demo   # run from the install directory
+#
+#     # Install into /usr (system-wide):
+#     curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix /usr
+#     pli examples/ut_demo.pli -o ut_demo -L /usr/lib/headless -lutall_headless && ./ut_demo   # run from /usr
 #
 # Depends on (for the install itself): curl or wget, tar, sha256sum/shasum.
 # Depends on (for the end user): `pli` on PATH only.
@@ -30,10 +33,17 @@ case "$ARCH" in
     *) echo "error: unsupported architecture '$ARCH'" >&2; exit 1 ;;
 esac
 
-PREFIX="${UT_PREFIX:-$HOME/.local}"
-BINDIR="$PREFIX/bin"
-INCLUDEDIR="$PREFIX/include/ut"
-LIBDIR="$PREFIX/lib/ut"
+PREFIX="."
+[ -n "${UT_PREFIX:-}" ] && PREFIX="$UT_PREFIX"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --prefix) shift; PREFIX="${1:-.}" ;;
+        --prefix=*) PREFIX="${1#--prefix=}" ;;
+        -p) shift; PREFIX="${1:-.}" ;;
+        *) echo "error: unknown option '$1'" >&2; exit 1 ;;
+    esac
+    shift
+done
 
 ARCHIVE="ut-0.1-macos-${ARCH}.tar.gz"
 DL_URL="${RELEASE_BASE}/${ARCHIVE}"
@@ -63,13 +73,13 @@ else
     echo "error: neither curl nor wget is available" >&2
     exit 1
 fi
+HASH_CMD=""
 if command -v sha256sum >/dev/null 2>&1; then
     HASH_CMD="sha256sum -c"
 elif command -v shasum >/dev/null 2>&1; then
     HASH_CMD="shasum -a 256 -c"
 else
-    echo "error: neither sha256sum nor shasum is available" >&2
-    exit 1
+    echo "warning: neither sha256sum nor shasum is available; skipping checksum verification"
 fi
 
 mkdir -p "$WORK"
@@ -82,7 +92,9 @@ else
 fi
 
 echo "==> Verifying checksum ..."
-if $FETCH_CMD "${RELEASE_BASE}/checksums.sha256" -o "$WORK/checksums.sha256" 2>/dev/null; then
+if [ -z "$HASH_CMD" ]; then
+    echo "warning: no checksum utility available; skipping verification"
+elif $FETCH_CMD "${RELEASE_BASE}/checksums.sha256" -o "$WORK/checksums.sha256" 2>/dev/null; then
     grep "$ARCHIVE" "$WORK/checksums.sha256" > "$WORK/our-checksums.sha256" 2>/dev/null || true
     if [ -s "$WORK/our-checksums.sha256" ]; then
         (cd "$WORK" && $HASH_CMD our-checksums.sha256)
@@ -95,28 +107,30 @@ fi
 
 echo "==> Extracting to $PREFIX ..."
 mkdir -p "$PREFIX"
-tar -xzf "$TARBALL" -C "$PREFIX"
-
-echo "==> Installing pli wrapper ..."
-mkdir -p "$BINDIR"
-PLI_REAL="$(command -v pli)"
-cat > "$BINDIR/pli" <<WRAPPER
-#!/bin/sh
-# Default backend: headless (stable, no OS frameworks needed).
-# For native macOS Cocoa GUI, use build.py or link cocoa manually:
-#   pli app.pli -o app -I$INCLUDEDIR -L$LIBDIR/cocoa -lutall_cocoa \
-#     $LIBDIR/cocoa/libpal_cocoa.dylib -Wl,-framework -Wl,Cocoa ...
-exec "$PLI_REAL" \\
-  -I$INCLUDEDIR \\
-  -L$LIBDIR/headless -lutall_headless \\
-  "\$@"
-WRAPPER
-chmod +x "$BINDIR/pli"
+EXTRACT="$WORK/extract"
+mkdir -p "$EXTRACT"
+tar -xzf "$TARBALL" -C "$EXTRACT"
+mkdir -p "$PREFIX/include" "$PREFIX/lib"
+cp -R "$EXTRACT/include/ut/." "$PREFIX/include/"
+cp -R "$EXTRACT/lib/ut/." "$PREFIX/lib/"
 
 echo
 echo "==> Ut v0.1 installed to $PREFIX"
-echo "    Add $BINDIR to your PATH:"
-echo "      export PATH=\"$BINDIR:\$PATH\""
-echo "    Then compile and run a Ut program:"
-echo "      pli app.pli -o app && ./app"
-echo "    Default link includes headless and cocoa backends."
+echo "    Headers: $PREFIX/include/"
+echo "    Libraries: $PREFIX/lib/"
+echo "    Run from the install directory (pli searches ./include/):"
+echo "      pli examples/ut_demo.pli -o ut_demo -L ./lib/headless -lutall_headless && ./ut_demo"
+echo "    For native macOS Cocoa windows, Xcode Command Line Tools are required:"
+echo "      xcode-select --install"
+echo "    Build a self-contained binary (no external dylib to bundle):"
+echo "      SDK=\$(xcrun --show-sdk-path)"
+echo "      SV=\$(xcrun --show-sdk-version)"
+echo "      clang -c -arch arm64 -isysroot \"\$SDK\" platform/cocoa/pal_cocoa_shim.m -o pal_cocoa_shim.o"
+echo "      pli examples/ut_demo.pli -o ut_demo -I ./include \\"
+echo "        ./lib/cocoa/libutall_cocoa.a pal_cocoa_shim.o -lSystem -lobjc \\"
+echo "        --extra \"-arch,arm64,-platform_version,macos,\$SV,\$SV,-syslibroot,\$SDK\" \\"
+echo "        -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \\"
+echo "        -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \\"
+echo "        -Wl,-framework -Wl,CoreGraphics"
+echo "    The resulting binary depends only on macOS system frameworks — no dylib to bundle."
+echo "    Then ut_demo can be moved to another Mac and run without the Ut source tree."

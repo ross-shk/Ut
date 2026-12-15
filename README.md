@@ -5,6 +5,54 @@ painting, and model logic is implemented in PL/I. It has no C++, `moc`, Qt
 runtime dependency, or Qt ABI. A minimal C/Objective-C platform abstraction
 layer (PAL) handles native OS integration.
 
+## Install
+
+Install Ut from a release asset:
+
+```bash
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh
+```
+
+The installer extracts Ut headers into `./include/` and prebuilt libraries  
+into `./lib/` in the current directory by default.
+
+macOS Cocoa backend requires Xcode Command Line Tools:
+
+```bash
+xcode-select --install
+```
+
+The headless backend needs only `pli` on PATH — no Xcode CLT required.
+
+Override the install location by setting `UT_PREFIX` or with the `--prefix` option (installs into  
+`<path>/include/` and `<path>/lib/`):
+
+```bash
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix /usr
+```
+
+For native macOS Cocoa windows, compile the PAL shim and link statically.  
+Xcode Command Line Tools are required (`xcode-select --install`):
+
+```bash
+SDK=$(xcrun --show-sdk-path)
+SV=$(xcrun --show-sdk-version)
+
+clang -c -arch arm64 -isysroot "$SDK" platform/cocoa/pal_cocoa_shim.m -o pal_cocoa_shim.o
+
+pli examples/ut_demo.pli -o ut_demo \
+  -I ./include \
+  ./lib/cocoa/libutall_cocoa.a \
+  pal_cocoa_shim.o \
+  -lSystem -lobjc \
+  --extra "-arch,arm64,-platform_version,macos,$SV,$SV,-syslibroot,$SDK" \
+  -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \
+  -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \
+  -Wl,-framework -Wl,CoreGraphics
+```
+
+The resulting binary depends only on macOS system frameworks — no external dylib to bundle.
+
 ## Quick Start
 
 Install / build from source:
@@ -16,16 +64,6 @@ Install / build from source:
 python3 tools/build.py --backend headless --examples
 ./build/examples/simple_gui
 ```
-
-For a macOS native (Cocoa) build:
-
-```bash
-python3 tools/build.py --backend cocoa --examples
-./build/examples/ut_demo
-```
-
-All example binaries are written to `build/examples/`. Use `--check` instead of `--examples`
-for a syntax-only pass over every source file.
 
 ## Project status
 
@@ -57,7 +95,7 @@ The generated module references list complete signatures, ownership rules,
 return values, and platform constraints. The JSON files in [`specs/`](specs/)
 are the API source of truth.
 
-## Building
+## Building from Source
 
 ### Prerequisites
 
@@ -98,7 +136,7 @@ python3 tools/build.py --backend cocoa --examples
 ./build/examples/ut_demo
 ```
 
-The demo runs for a few seconds, then prints `PASS ut_demo` and exits. With the Cocoa backend it also opens a visible window. It requires the `utcore` and `utwidgets` generated headers, which `build.py` links automatically.
+The demo runs until the window is closed, then prints `PASS ut_demo`. With the Cocoa backend it also opens a visible window.
 
 ### Windows build
 
@@ -316,7 +354,6 @@ UT_DEMO: procedure options(MAIN);
   dcl OUTPUT_LABEL pointer;
   dcl CLEAR_BUTTON pointer;
   dcl STATUS_BAR pointer;
-  dcl I fixed bin(31);
   dcl GREET_CB entry(pointer, pointer, pointer) variable;
   dcl TOGGLE_CB entry(pointer, pointer, pointer) variable;
   dcl SLIDER_CB entry(pointer, pointer, pointer) variable;
@@ -510,12 +547,7 @@ UT_DEMO: procedure options(MAIN);
 
   call UMainWindow_Show(W);
 
-  put skip list('ut_demo running (window shows for 8 seconds)');
-  do I = 1 to 80;
-    call UApplication_Process_Events(APP, 100);
-  end;
-
-  call UApplication_Quit(APP);
+  put skip list('ut_demo running (close window or press Ctrl+C to exit)');
   if UApplication_Exec(APP) ^= 0 then do;
     put skip list('FAIL exec');
     stop;
