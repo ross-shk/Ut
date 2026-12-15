@@ -31,7 +31,7 @@ You can override the install location by setting `UT_PREFIX` or with the `--pref
 curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix /usr
 ```
 
-For native macOS Cocoa windows, link the prebuilt PAL shim statically.  
+For native macOS Cocoa windows, link statically:
 Xcode Command Line Tools are required (`xcode-select --install`) for the macOS SDK and system frameworks:
 
 ```bash
@@ -39,14 +39,11 @@ SDK=$(xcrun --show-sdk-path)
 SV=$(xcrun --show-sdk-version)
 
 pli examples/ut_demo.pli -o ut_demo \
-  -I ./include \
-  ./lib/cocoa/libutall_cocoa.a \
-  ./lib/cocoa/pal_cocoa_shim.o \
-  -lSystem -lobjc \
-  --extra "-arch,arm64,-platform_version,macos,$SV,$SV,-syslibroot,$SDK" \
-  -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \
-  -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \
-  -Wl,-framework -Wl,CoreGraphics
+        ./lib/cocoa/libutall_cocoa.a -lSystem -lobjc \
+        --extra "-arch,arm64,-platform_version,macos,$SV,$SV,-syslibroot,$SDK" \
+        -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \
+        -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \
+        -Wl,-framework -Wl,CoreGraphics
 ```
 
 The resulting binary depends only on macOS system frameworks — no external dylib to bundle.
