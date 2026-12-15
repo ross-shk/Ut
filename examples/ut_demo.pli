@@ -1,7 +1,7 @@
-/* examples/xt_demo.pli — simple interactive Ut GUI demo. */
-XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
-    XT_DEMO_TOGGLED, XT_DEMO_SLIDER, XT_DEMO_STYLE,
-    XT_DEMO_CLEAR);
+/* examples/ut_demo.pli — simple interactive Ut GUI demo. */
+UT_DEMO_STATE: package exports(UT_DEMO_INIT, UT_DEMO_GREET,
+    UT_DEMO_TOGGLED, UT_DEMO_SLIDER, UT_DEMO_STYLE,
+    UT_DEMO_CLEAR);
 
   dcl ULineEdit_Text entry(pointer) returns(char(*) varying) external;
   dcl ULineEdit_Set_Text entry(pointer, char(*) varying)
@@ -30,7 +30,7 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
   dcl STYLE_COMBO pointer static;
   dcl SHOUT_BOX pointer static;
 
-  XT_DEMO_INIT: procedure(N, O, C, S, B, Y, H);
+  UT_DEMO_INIT: procedure(N, O, C, S, B, Y, H);
     dcl N pointer;
     dcl O pointer;
     dcl C pointer;
@@ -45,9 +45,9 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
     STATUS_BAR = B;
     STYLE_COMBO = Y;
     SHOUT_BOX = H;
-  end XT_DEMO_INIT;
+  end UT_DEMO_INIT;
 
-  XT_DEMO_REFRESH: procedure;
+  UT_DEMO_REFRESH: procedure;
     dcl NAME char(80) varying;
     dcl MSG char(160) varying;
     dcl I fixed bin(31);
@@ -97,37 +97,37 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
 
     call ULabel_Set_Text(OUTPUT_LABEL, MSG);
     call UStatusBar_Show_Message(STATUS_BAR, 'Greeting updated');
-  end XT_DEMO_REFRESH;
+  end UT_DEMO_REFRESH;
 
-  XT_DEMO_GREET: procedure(R, S, A);
+  UT_DEMO_GREET: procedure(R, S, A);
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call XT_DEMO_REFRESH();
-  end XT_DEMO_GREET;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_GREET;
 
-  XT_DEMO_TOGGLED: procedure(R, S, A);
+  UT_DEMO_TOGGLED: procedure(R, S, A);
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call XT_DEMO_REFRESH();
-  end XT_DEMO_TOGGLED;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_TOGGLED;
 
-  XT_DEMO_SLIDER: procedure(R, S, A);
+  UT_DEMO_SLIDER: procedure(R, S, A);
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call XT_DEMO_REFRESH();
-  end XT_DEMO_SLIDER;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_SLIDER;
 
-  XT_DEMO_STYLE: procedure(R, S, A);
+  UT_DEMO_STYLE: procedure(R, S, A);
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
-    call XT_DEMO_REFRESH();
-  end XT_DEMO_STYLE;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_STYLE;
 
-  XT_DEMO_CLEAR: procedure(R, S, A);
+  UT_DEMO_CLEAR: procedure(R, S, A);
     dcl R pointer;
     dcl S pointer;
     dcl A pointer;
@@ -137,24 +137,24 @@ XT_DEMO_STATE: package exports(XT_DEMO_INIT, XT_DEMO_GREET,
     call USlider_Set_Value(LEVEL_SLIDER, 2);
     call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
     call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
-    call XT_DEMO_REFRESH();
-  end XT_DEMO_CLEAR;
+    call UT_DEMO_REFRESH();
+  end UT_DEMO_CLEAR;
 
-end XT_DEMO_STATE;
+end UT_DEMO_STATE;
 
-XT_DEMO: procedure options(MAIN);
+UT_DEMO: procedure options(MAIN);
   %xinclude gen_utcore_ids;
   %xinclude gen_utcore_api;
   %xinclude gen_utwidgets_ids;
   %xinclude gen_utwidgets_api;
 
-  dcl XT_DEMO_INIT entry(pointer, pointer, pointer, pointer,
+  dcl UT_DEMO_INIT entry(pointer, pointer, pointer, pointer,
       pointer, pointer, pointer) external;
-  dcl XT_DEMO_GREET entry(pointer, pointer, pointer) external;
-  dcl XT_DEMO_TOGGLED entry(pointer, pointer, pointer) external;
-  dcl XT_DEMO_SLIDER entry(pointer, pointer, pointer) external;
-  dcl XT_DEMO_STYLE entry(pointer, pointer, pointer) external;
-  dcl XT_DEMO_CLEAR entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_GREET entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_TOGGLED entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_SLIDER entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_STYLE entry(pointer, pointer, pointer) external;
+  dcl UT_DEMO_CLEAR entry(pointer, pointer, pointer) external;
 
   dcl APP pointer;
   dcl W pointer;
@@ -180,7 +180,7 @@ XT_DEMO: procedure options(MAIN);
   dcl CLEAR_CB entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL xt_demo');
+    put skip list('FAIL ut_demo');
     stop;
   end;
 
@@ -318,14 +318,14 @@ XT_DEMO: procedure options(MAIN);
 
   call ULayout_Activate(LAYOUT);
 
-  call XT_DEMO_INIT(NAME_EDIT, OUTPUT_LABEL, EXCITED_BOX,
+  call UT_DEMO_INIT(NAME_EDIT, OUTPUT_LABEL, EXCITED_BOX,
       LEVEL_SLIDER, STATUS_BAR, STYLE_COMBO, SHOUT_BOX);
 
-  GREET_CB = XT_DEMO_GREET;
-  TOGGLE_CB = XT_DEMO_TOGGLED;
-  SLIDER_CB = XT_DEMO_SLIDER;
-  STYLE_CB = XT_DEMO_STYLE;
-  CLEAR_CB = XT_DEMO_CLEAR;
+  GREET_CB = UT_DEMO_GREET;
+  TOGGLE_CB = UT_DEMO_TOGGLED;
+  SLIDER_CB = UT_DEMO_SLIDER;
+  STYLE_CB = UT_DEMO_STYLE;
+  CLEAR_CB = UT_DEMO_CLEAR;
 
   if UObject_Connect(GREET_BUTTON, UPushButton_Sig_Clicked,
       GREET_BUTTON, GREET_CB) ^= UErr_None then do;
@@ -366,7 +366,7 @@ XT_DEMO: procedure options(MAIN);
 
   call UMainWindow_Show(W);
 
-  put skip list('xt_demo running (window shows for 8 seconds)');
+  put skip list('ut_demo running (window shows for 8 seconds)');
   do I = 1 to 80;
     call UApplication_Process_Events(APP, 100);
   end;
@@ -379,5 +379,5 @@ XT_DEMO: procedure options(MAIN);
 
   call UMainWindow_Delete(W);
   call UApplication_Delete(APP);
-  put skip list('PASS xt_demo');
-end XT_DEMO;
+  put skip list('PASS ut_demo');
+end UT_DEMO;

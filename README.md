@@ -40,7 +40,7 @@ are the API source of truth.
 ### Prerequisites
 
 - Python 3.9 or newer.
-- The `pli` compiler. Add it to `PATH`, or set `PLI_BIN` to its absolute path.
+- The `pli` compiler, installed and on `PATH`.
 - A C toolchain and SQLite development library; these are also required by the
   headless build.
 - For native backends:
@@ -54,26 +54,15 @@ are the API source of truth.
 ### Build and run with the headless backend
 
 ```bash
-# Only needed when pli is not on PATH.
-export PLI_BIN=/path/to/pli
-
-# Build all modules and examples, then run every example.
 python3 tools/build.py --backend headless --examples
-
 ./build/examples/simple_gui
 ```
 
-The headless backend exercises application logic without displaying a native
-window. To build without compiling the examples, omit `--examples`. To perform
-only PL/I syntax checks, use `--check`; this is not an object build or runtime
-test.
+`--check` runs `pli -fsyntax-only` on every source (syntax check only). Omit `--examples` to build objects without compiling the examples.
 
 ### Win32 build
 
 ```powershell
-# Only needed when pli is not on PATH.
-$env:PLI_BIN = "C:\path\to\pli.exe"
-
 python3 tools/build.py --backend win32 --examples
 .\build\examples\simple_gui.exe
 ```
@@ -92,8 +81,8 @@ python3 tools/run_tests.py --backend headless
 ./ci/check_spec.sh     # Spec-focused subset
 ```
 
-Set `PLI_BIN` first if `pli` is not on `PATH`. The full gate currently stops at
-the known model/view runtime failure documented in the capability matrix.
+The full gate currently stops at the known model/view runtime failure documented
+in the capability matrix.
 
 ## Writing a program
 
