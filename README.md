@@ -7,6 +7,26 @@ layer (PAL) handles native OS integration.
 
 ## Quick Start
 
+Install / build from source:
+
+```bash
+# Requires Python 3.9+ and the `pli` compiler on PATH (PLI_BIN may be set).
+# macOS native GUI builds additionally need Xcode Command Line Tools.
+
+python3 tools/build.py --backend headless --examples
+./build/examples/simple_gui
+```
+
+For a macOS native (Cocoa) build:
+
+```bash
+python3 tools/build.py --backend cocoa --examples
+./build/examples/ut_demo
+```
+
+All example binaries are written to `build/examples/`. Use `--check` instead of `--examples`
+for a syntax-only pass over every source file.
+
 ## Project status
 
 Source availability does not imply runtime readiness. The latest recorded
@@ -61,6 +81,24 @@ python3 tools/build.py --backend headless --examples
 ```
 
 `--check` runs `pli -fsyntax-only` on every source (syntax check only). Omit `--examples` to build objects without compiling the examples.
+
+### Run ut_demo.pli
+
+`ut_demo.pli` is one of the examples built by `--examples`. To compile and run it:
+
+```bash
+python3 tools/build.py --backend headless --examples
+./build/examples/ut_demo
+```
+
+For a native macOS window (Cocoa):
+
+```bash
+python3 tools/build.py --backend cocoa --examples
+./build/examples/ut_demo
+```
+
+The demo runs for a few seconds, then prints `PASS ut_demo` and exits. With the Cocoa backend it also opens a visible window. It requires the `utcore` and `utwidgets` generated headers, which `build.py` links automatically.
 
 ### Windows build
 
