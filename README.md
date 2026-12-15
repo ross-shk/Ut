@@ -39,11 +39,11 @@ SDK=$(xcrun --show-sdk-path)
 SV=$(xcrun --show-sdk-version)
 
 pli examples/ut_demo.pli -o ut_demo \
-        ./lib/cocoa/libutall_cocoa.a -lSystem -lobjc \
-        --extra "-arch,arm64,-platform_version,macos,$SV,$SV,-syslibroot,$SDK" \
-        -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \
-        -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \
-        -Wl,-framework -Wl,CoreGraphics
+  ./lib/cocoa/libutall_cocoa.a -lSystem \
+  --extra "-arch,arm64,-platform_version,macos,$SV,$SV,-syslibroot,$SDK" \
+  -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \
+  -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \
+  -Wl,-framework -Wl,CoreGraphics
 ```
 
 The resulting binary depends only on macOS system frameworks — no external dylib to bundle.
