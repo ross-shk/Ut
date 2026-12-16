@@ -7,69 +7,85 @@ layer (PAL) handles native OS integration.
 
 ## Install
 
-Install Ut from a release asset:
+### Prebuilt macOS package
+
+The v0.1 release provides prebuilt headless and Cocoa static libraries for
+macOS on Apple silicon (arm64). No prebuilt Linux, Windows, or Intel macOS
+packages are published; see [Building from Source](#building-from-source) for
+other platforms.
+
+With `pli` on `PATH`, install into the current directory:
 
 ```bash
 curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh
 ```
 
-The installer extracts Ut headers into `./include/` and prebuilt libraries  
-into `./lib/` in the current directory by default.
-
-macOS Cocoa backend requires Xcode Command Line Tools:
+The macOS-only installer copies generated headers into `./include/` and static
+libraries into `./lib/headless/` and `./lib/cocoa/`. It does not install the
+examples. The headless package does not require Xcode Command Line Tools;
+linking the Cocoa backend does:
 
 ```bash
 xcode-select --install
 ```
 
-The headless backend needs only `pli` on PATH — no Xcode CLT required.
-
-You can override the install location by setting `UT_PREFIX` or with the `--prefix` option (installs into  
-`<path>/include/` and `<path>/lib/`):
+Set `UT_PREFIX` or pass `--prefix` to install into `<path>/include/` and
+`<path>/lib/` instead:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix /usr
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix "$HOME/.local"
 ```
 
-For native macOS Cocoa windows, link statically:
-Xcode Command Line Tools are required (`xcode-select --install`) for the macOS SDK and system frameworks:
+The compile commands below assume the default current-directory installation.
+For a custom prefix, pass its header and library locations to `pli` explicitly.
+
+## Quick Start
+
+Run these commands from an Ut source checkout after using the default install
+location; the checkout supplies the example sources.
+
+### Headless smoke test
+
+```bash
+pli examples/uobject_basic.pli -o uobject_basic \
+  -L ./lib/headless -lutall_headless
+./uobject_basic
+```
+
+A successful run prints `PASS uobject_basic`.
+
+### macOS Cocoa demo
+
+Link the demo and Cocoa shim statically:
 
 ```bash
 SDK=$(xcrun --show-sdk-path)
 SV=$(xcrun --show-sdk-version)
 
 pli examples/ut_demo.pli -o ut_demo \
-  ./lib/cocoa/libutall_cocoa.a -lSystem \
+  ./lib/cocoa/libutall_cocoa.a -lSystem -lobjc \
   --extra "-arch,arm64,-platform_version,macos,$SV,$SV,-syslibroot,$SDK" \
   -Wl,-framework -Wl,Cocoa -Wl,-framework -Wl,Foundation \
   -Wl,-framework -Wl,AppKit -Wl,-framework -Wl,CoreFoundation \
   -Wl,-framework -Wl,CoreGraphics
 ```
 
-The resulting binary depends only on macOS system frameworks — no external dylib to bundle.
-
-## Quick Start
-
-Install / build from source:
-
-```bash
-# Requires Python 3.9+ and the `pli` compiler on PATH (PLI_BIN may be set).
-# macOS native GUI builds additionally need Xcode Command Line Tools.
-
-python3 tools/build.py --backend headless --examples
-./build/examples/simple_gui
-```
+The resulting executable needs macOS system libraries and frameworks, but no
+separate Ut dynamic library to bundle.
 
 ## Project status
 
-Source availability does not imply runtime readiness. The latest recorded
-headless run has one known model/view failure, so the full CI gate is not green.
-Native GUI execution is limited to the documented Windows evidence; Cocoa,
-Wayland, and X11 still lack native runtime verification.
+A local full-gate run on 2026-12-16 passed: all 91 headless runtime tests, all
+9 examples, and 29/29 PL/I syntax checks for each of the five backends. These
+results supersede the earlier headless failure totals in the capability matrix.
 
-The [capability matrix](docs/capabilities.md) is the authoritative record of
-implementation, build, and runtime evidence. A `stable` label in a spec describes
-API compatibility intent, not feature completeness or release readiness.
+Source availability and a green headless gate do not imply native GUI readiness.
+Native GUI execution evidence remains limited to the documented Windows
+`simple_gui` run; Cocoa, Wayland, and X11 still lack native runtime verification.
+
+The [capability matrix](docs/capabilities.md) records implementation and
+platform-specific evidence. A `stable` label in a spec describes API
+compatibility intent, not feature completeness or release readiness.
 
 ## Modules
 
@@ -78,7 +94,7 @@ API compatibility intent, not feature completeness or release readiness.
 | [`utcore`](docs/api/utcore.md) | Objects, UTF-8 strings, containers, variants, signals, timers, and the application event loop |
 | [`utgui`](docs/api/utgui.md) | Brushes, colors, fonts, images, painters, pens, and text metrics |
 | [`utwidgets`](docs/api/utwidgets.md) | Windows, controls, layouts, dialogs, menus, and message boxes |
-| [`utmodelview`](docs/api/utmodelview.md) | Item models, list/table/tree views, selection models, and sort/filter proxies; one runtime test is currently compiler-blocked |
+| [`utmodelview`](docs/api/utmodelview.md) | Item models, list/table/tree views, selection models, and sort/filter proxies |
 | [`utnetwork`](docs/api/utnetwork.md) | TCP sockets and experimental blocking plain-HTTP GET; HTTPS/TLS is not supported |
 | [`utsq`](docs/api/utsq.md) | Experimental SQLite databases and queries |
 | [`utxml`](docs/api/utxml.md) | XML document parsing and element traversal |
@@ -95,9 +111,10 @@ are the API source of truth.
 ### Prerequisites
 
 - Python 3.9 or newer.
-- The `pli` compiler, installed and on `PATH`.
+- The `pli` compiler, either on `PATH` or named by the `PLI_BIN` environment
+  variable.
 - A C toolchain and SQLite development library; these are also required by the
-  headless build.
+  headless source build.
 - For native backends:
   - **macOS/Cocoa:** Xcode Command Line Tools.
   - **Linux/Wayland:** Wayland client headers, `wayland-scanner`, and
@@ -113,11 +130,19 @@ python3 tools/build.py --backend headless --examples
 ./build/examples/simple_gui
 ```
 
-`--check` runs `pli -fsyntax-only` on every source (syntax check only). Omit `--examples` to build objects without compiling the examples.
+`--check` runs `pli -fsyntax-only` on the PL/I sources selected for the chosen
+backend; it does not build objects or run tests. Omit `--examples` to build
+objects without compiling the examples.
+
+`--examples` compiles every example and then runs each one with a 30-second
+timeout. A compile error, nonzero exit, or `FAIL` output fails the build. An
+interactive demo that keeps running is reported as a timeout warning, not a
+failure.
 
 ### Run ut_demo.pli
 
-`ut_demo.pli` is one of the examples built by `--examples`. To compile and run it:
+`ut_demo.pli` is one of the examples built by `--examples`. To build all
+examples and then launch this demo yourself:
 
 ```bash
 python3 tools/build.py --backend headless --examples
@@ -131,7 +156,8 @@ python3 tools/build.py --backend cocoa --examples
 ./build/examples/ut_demo
 ```
 
-The demo runs until the window is closed, then prints `PASS ut_demo`. With the Cocoa backend it also opens a visible window.
+The demo runs until its event loop exits. Close the Cocoa window to exit; with
+the headless backend, use Ctrl+C. A normal exit prints `PASS ut_demo`.
 
 ### Windows build
 
@@ -140,10 +166,11 @@ python3 tools/build.py --backend win --examples
 .\build\examples\simple_gui.exe
 ```
 
-All backends write example binaries to `build/examples/`. Backend-specific
-objects are kept separate under `build/obj/<backend>-<config>/`. A native Windows
-`simple_gui` window has been verified; this does not establish complete native
-child-control or input support.
+All backends write example binaries to `build/examples/`, so rebuild after
+switching backends. Backend-specific objects are kept separate under
+`build/obj/<backend>-<config>/`. A native Windows `simple_gui` window has been
+verified; this does not establish complete native child-control or input
+support.
 
 ### Tests and CI
 
@@ -154,8 +181,9 @@ python3 tools/run_tests.py --backend headless
 ./ci/check_spec.sh     # Spec-focused subset
 ```
 
-The full gate currently stops at the known model/view runtime failure documented
-in the capability matrix.
+The full gate currently passes locally. GitHub Actions runs it on Ubuntu,
+macOS, and Windows, using the headless backend for runtime tests on all three;
+these jobs are not native GUI smoke tests.
 
 ## Writing a program
 
