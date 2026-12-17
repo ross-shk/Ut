@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "module": "utcore",
-    "version": "1.4.0",
+    "version": "0.1.0",
     "description": "Core object model, strings, value types, signals, properties, timers, memory counters, ordered maps, growable lists/vectors, and allocation-failure injection for testing.",
     "dependencies": [],
     "platforms": [

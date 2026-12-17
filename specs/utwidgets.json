@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "module": "utwidgets",
-    "version": "1.4.0",
+    "version": "0.1.0",
     "description": "Widgets, layouts, menus, dialogs, and input widgets. v1.4 adds container widgets (UFrame, UGroupBox, UTabWidget, USplitter, UScrollArea) and dialogs (UDialog, UMessageBox, UFileDialog).",
     "dependencies": [
         "utcore",

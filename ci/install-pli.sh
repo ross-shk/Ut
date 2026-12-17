@@ -3,7 +3,7 @@
 # v1: PLI_BIN may point at a preinstalled compiler; PLI_VERSION, when set, is
 # checked against `pli --version`. A missing compiler is reported, not hidden.
 set -euo pipefail
-PLI_BIN="${PLI_BIN:-pli}"
+PLI_BIN="${PLI_BIN:-/Users/yarro/.pli/bin/pli}"
 EXPECTED="${PLI_VERSION:-}"
 
 if ! command -v "$PLI_BIN" >/dev/null 2>&1; then

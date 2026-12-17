@@ -56,7 +56,7 @@ consistency, even though they refer to Qt features Ut does not implement.
 
 ## Compiler and tool facts
 
-- Compiler is `pli` at `/Users/yarro/.local/bin/pli` (not on default PATH; set `PLI_BIN` or extend PATH). Use `pli --fsyntax-only file.pli` for semantic checks and `pli file.pli -o bin && ./bin` to run. The `pli_rtplat.bc` target-triple warning is harmless.
+- Compiler is `pli` at `/Users/yarro/.pli/bin/pli` (not on default PATH; set `PLI_BIN` or extend PATH). Use `pli --fsyntax-only file.pli` for semantic checks and `pli file.pli -o bin && ./bin` to run. The `pli_rtplat.bc` target-triple warning is harmless.
 - PAL procedures deliberately keep `PAL_*` names and PAL events keep `UEVENT_*`; the schema permits the procedure exception only in `specs/pal.json` (see `AI-IMPLEMENTATION.md` §3.9).
 - PL/I snippets use one leading space, start in column 2, and stop before column 72; `pli` enforces this.
 - C interop: `OPTIONS(LINKAGE(SYSTEM))` plus `EXTERNAL('ExactName')`; never `OPTIONS(ASM)` or `ENTRY('name')`. C→PL/I calls with pointer parameters crash; PL/I entry variables are not C function pointers.
@@ -76,5 +76,5 @@ consistency, even though they refer to Qt features Ut does not implement.
 - Verification scripts exist and work: `python3 tools/utpligen.py lint --specs specs`, `generate`, `check`, `docs`; `python3 tools/run_tests.py --backend headless`; `python3 tools/build.py --check`; `python3 tools/check_docs.py`; `./ci/check.sh` (full gate); `./ci/check_spec.sh` (spec subset). Set `PLI_BIN` if `pli` is not on PATH.
 - When editing the docs: keep fences balanced; validate complete JSON spec blocks and compare the embedded schema against `specs/spec.schema.json` (Appendix A); run `tools/check_docs.py` to validate links/anchors, compile complete programs, run marked headless examples, and compare copied example sources.
 - In `AI-IMPLEMENTATION.md` §3.11, the `utcore` excerpt is intentionally lint-incomplete; the `utwidgets` excerpt is schema-valid and semantically coherent. Keep those notes accurate.
-- All five PL/I backend adapters (headless, wayland, cocoa, win32, x11) pass syntax checks. Headless is the runtime test gate; native object builds and GUI runs require separate evidence in `docs/capabilities.md`.
+- All five PL/I backend adapters (headless, wayland, cocoa, windows, x11) pass syntax checks. Headless is the runtime test gate; native object builds and GUI runs require separate evidence in `docs/capabilities.md`.
 - Package manager `tools/utpkg.py` provides `resolve`, `install`, and `registry` commands; validated in `ci/check.sh`.

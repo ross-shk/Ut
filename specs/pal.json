@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "module": "pal",
-  "version": "1.1.0",
+  "version": "0.1.0",
   "description": "Platform abstraction layer: windows, events, text, presentation; headless backend has a deterministic event queue and clock.",
   "dependencies": [],
   "platforms": ["linux", "macos", "windows", "headless"],

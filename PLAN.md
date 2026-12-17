@@ -271,7 +271,7 @@ PL/I application
   -> Ut public API        (PL/I packages: utcore, utgui, utwidgets, ...)
   -> Ut internals         (object model, layouts, painting, event dispatch)
   -> PAL                  (PL/I API; exactly one backend is linked)
-  -> Backend PL/I         (pal_wayland.pli / pal_cocoa.pli / pal_win32.pli / pal_headless.pli)
+  -> Backend PL/I         (pal_wayland.pli / pal_cocoa.pli / pal_win.pli / pal_headless.pli)
   -> C / Objective-C shim     (OS ABI, protocol stubs, callbacks, text)  [not present in headless]
   -> OS
 ```
@@ -863,7 +863,7 @@ Xt/
     pal.pli                         # common headless PAL
     wayland/   pal_wayland.pli      # native integration not implemented
     cocoa/     pal_cocoa.pli pal_cocoa_shim.m
-    win32/     pal_win32.pli        # native integration not implemented
+     win/     pal_win.pli        # native integration not implemented
     x11/       pal_x11.pli pal_x11_shim.c
   specs/
     spec.schema.json utcore.json utgui.json utwidgets.json utmodelview.json pal.json ...
@@ -1072,7 +1072,7 @@ application links exactly one backend.
 | Headless | `platform/pal.pli` | In-memory windows, scripted input, and presentation used by the runtime gate. |
 | Wayland | `platform/wayland/pal_wayland.pli` | Pure PL/I scaffold; native Wayland shim is not implemented. |
 | Cocoa | `platform/cocoa/pal_cocoa.pli` + `pal_cocoa_shim.m` | Native shim present; native runtime not verified in this review. |
-| Win32 | `platform/win32/pal_win32.pli` | Pure PL/I scaffold; native Win32 shim is not implemented. |
+| Windows | `platform/win/pal_win.pli` | Pure PL/I scaffold; native Windows shim is not implemented. |
 | X11 | `platform/x11/pal_x11.pli` + `pal_x11_shim.c` | Native window/presentation shim present; event delivery is incomplete and native runtime is unverified. |
 
 The backend-specific design notes below are target architecture, not evidence of completed
@@ -1099,7 +1099,7 @@ native integration. `docs/capabilities.md` records measured build/runtime status
   `windowDidResize:`, `windowWillClose:` enqueue.
 - ARC (`-fobjc-arc`); no C++.
 
-**Win32 specifics**
+**Windows specifics**
 
 - The shim registers a window class and `WndProc`; messages are translated to `UEVENT_*`
   and enqueued.

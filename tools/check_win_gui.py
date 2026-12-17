@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build simple_gui for Win32 and verify its native window is visible."""
+"""Build simple_gui for Windows and verify its native window is visible."""
 
 from __future__ import annotations
 
@@ -25,15 +25,15 @@ CREATE_NEW_CONSOLE = 0x00000010
 
 
 def run_shim_tests() -> None:
-    binary = ROOT / "build" / "tests" / "win32_pal_shim_test.exe"
+    binary = ROOT / "build" / "tests" / "win_pal_shim_test.exe"
     binary.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         build.CC,
         "-Wall",
         "-Wextra",
         "-Werror",
-        str(ROOT / "tests" / "native" / "win32_pal_shim_test.c"),
-        str(ROOT / "platform" / "win32" / "pal_win32_shim.c"),
+        str(ROOT / "tests" / "native" / "win_pal_shim_test.c"),
+        str(ROOT / "platform" / "win" / "pal_win_shim.c"),
         "-o",
         str(binary),
         "-luser32",
@@ -41,7 +41,7 @@ def run_shim_tests() -> None:
     ]
     compiled = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if compiled.returncode != 0:
-        print("FAIL win32 shim: native test compile", file=sys.stderr)
+        print("FAIL win shim: native test compile", file=sys.stderr)
         print((compiled.stdout + compiled.stderr).strip()[:6000], file=sys.stderr)
         raise SystemExit(1)
     result = subprocess.run(
@@ -54,21 +54,21 @@ def run_shim_tests() -> None:
 
 
 def compile_example() -> Path:
-    for source in build.c_sources("win32"):
+    for source in build.c_sources("win"):
         obj = build.c_object_path(
-            source, ROOT / "build" / "obj" / "win32-debug")
+            source, ROOT / "build" / "obj" / "win-debug")
         if obj.is_file() and obj.stat().st_mtime < source.stat().st_mtime:
             obj.unlink()
-    objects = build.ensure_c_objects("win32", "debug")
+    objects = build.ensure_c_objects("win", "debug")
     binary = ROOT / "build" / "examples" / "simple_gui.exe"
     cmd = [build.PLI, str(ROOT / "examples" / "simple_gui.pli")]
-    cmd += [str(path) for path in build.sources("win32")]
+    cmd += [str(path) for path in build.sources("win")]
     cmd += [str(path) for path in objects]
     cmd += ["-o", str(binary)]
-    cmd += build.backend_link_args("win32")
+    cmd += build.backend_link_args("win")
     result = build.run(cmd)
     if result.returncode != 0:
-        print("FAIL win32 simple_gui: compile", file=sys.stderr)
+        print("FAIL win simple_gui: compile", file=sys.stderr)
         print((result.stdout + result.stderr).strip()[:6000], file=sys.stderr)
         raise SystemExit(1)
     return binary
@@ -135,7 +135,7 @@ def verify_window(binary: Path) -> None:
         if observed is None:
             stdout, stderr = process.communicate(timeout=1)
             print(
-                "FAIL win32 simple_gui: no visible native window titled "
+                "FAIL win simple_gui: no visible native window titled "
                 f"{TITLE!r}; process rc={process.returncode}; "
                 f"elapsed={time.monotonic() - started:.3f}s; "
                 f"output={(stdout + stderr).strip()!r}",
@@ -148,32 +148,32 @@ def verify_window(binary: Path) -> None:
         elapsed = time.monotonic() - started
         if process.returncode != 0:
             print(
-                f"FAIL win32 simple_gui: rc={process.returncode}; "
+                f"FAIL win simple_gui: rc={process.returncode}; "
                 f"output={(stdout + stderr).strip()!r}",
                 file=sys.stderr,
             )
             raise SystemExit(1)
         if elapsed < 4.0:
             print(
-                f"FAIL win32 simple_gui: event wait returned after {elapsed:.2f}s",
+                f"FAIL win simple_gui: event wait returned after {elapsed:.2f}s",
                 file=sys.stderr,
             )
             raise SystemExit(1)
         if "pass simple_gui" not in stdout:
             print(
-                f"FAIL win32 simple_gui: missing success output: {stdout!r} {stderr!r}",
+                f"FAIL win simple_gui: missing success output: {stdout!r} {stderr!r}",
                 file=sys.stderr,
             )
             raise SystemExit(1)
         print(
-            f"PASS win32 simple_gui: visible hwnd=0x{hwnd:x}, "
+            f"PASS win simple_gui: visible hwnd=0x{hwnd:x}, "
             f"size={width}x{height}, valid={still_valid}, elapsed={elapsed:.2f}s"
         )
     except subprocess.TimeoutExpired:
         process.kill()
         stdout, stderr = process.communicate()
         print(
-            "FAIL win32 simple_gui: process timeout; "
+            "FAIL win simple_gui: process timeout; "
             f"output={(stdout + stderr).strip()!r}",
             file=sys.stderr,
         )
@@ -186,7 +186,7 @@ def verify_window(binary: Path) -> None:
 
 def main() -> int:
     if os.name != "nt":
-        print("SKIP win32 simple_gui: Windows only")
+        print("SKIP win simple_gui: Windows only")
         return 0
     run_shim_tests()
     binary = compile_example()

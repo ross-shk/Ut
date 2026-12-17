@@ -12,7 +12,7 @@ pli v0.9-28-g349e16b (LLVM 23.1.3, arm64-apple-darwin27.2.0,
                      runtime 302832 bytes, sysroot 18580018 bytes)
 ```
 
-- Compiler path used locally: `/Users/yarro/.local/bin/pli` (not on default `PATH`;
+- Compiler path used locally: `/Users/yarro/.pli/bin/pli` (not on default `PATH`;
   set `PLI_BIN` or extend `PATH` when running `ci/check.sh`).
 - The `pli_rtplat.bc` target-triple warning on link (`arm64-apple-macosx26.2.0`
   vs `arm64-apple-darwin27.2.0`) is harmless and appears on every link.

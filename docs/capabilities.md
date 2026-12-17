@@ -21,11 +21,11 @@ implementation is complete.
 | backend: headless | implemented | runtime gate; currently blocked by model/view | PL/I syntax checked; test executables linked | n/a | stable |
 | backend: wayland | native shim implemented (palwl_*); PL/I binding + PAL_INJECT_EVENT; build wiring added | n/a | PL/I syntax checked (29/29); C shim not yet compiled (needs Linux host) | not exercised (needs Wayland compositor) | experimental |
 | backend: cocoa | native shim present | n/a | PL/I syntax checked only in this review | not exercised | experimental |
-| backend: win32 | native shim present; basic window/event/raster integration | n/a | 29/29 PL/I syntax checks and 34/34 object builds passed | `simple_gui` native window verified | experimental |
+| backend: windows | native shim present; basic window/event/raster integration | n/a | 29/29 PL/I syntax checks and 34/34 object builds passed | `simple_gui` native window verified | experimental |
 | backend: x11 | native shim present | n/a | PL/I syntax checked only in this review | not exercised | experimental |
 
-On 2026-12-08, the Win32 shim compiled with MinGW GCC 12.2.0 under
-`-Wall -Wextra -Werror`. `tools/check_win32_gui.py` passed native assertions for
+On 2026-12-08, the Windows shim compiled with MinGW GCC 12.2.0 under
+`-Wall -Wextra -Werror`. `tools/check_win_gui.py` passed native assertions for
 initial-window titles, queued-event cleanup at destruction, padded-stride raster
 presentation, and cross-thread quit wakeups. It also linked and ran
 `examples/simple_gui.pli`, found a visible top-level window titled

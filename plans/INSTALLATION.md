@@ -82,7 +82,7 @@ Install Ut under a versioned prefix:
         ...
       wayland/
       cocoa/
-      win32/
+      windows/
       x11/
     pkgconfig/
       utcore.pc
@@ -286,7 +286,7 @@ libutnetwork.a:
 
 - POSIX socket code remains in a POSIX-specific shim.
 - Windows uses a Winsock shim.
-- X11/Cocoa/Wayland/Win32 PAL shims remain backend-specific.
+- X11/Cocoa/Wayland/Windows PAL shims remain backend-specific.
 - Build metadata records which shim is included in each library.
 
 ### 8.4 Pre-built multi-target distribution
