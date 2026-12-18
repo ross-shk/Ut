@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -110,6 +111,26 @@ class CompilerInstallTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(RuntimeError, "version mismatch"):
                 install_pli.verify_version(Path("pli"), "v1.0a")
+
+    def test_github_export_uses_absolute_compiler_path(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            binary = (root / "toolchain" / "pli.exe").resolve()
+            github_env = root / "github-env"
+            github_path = root / "github-path"
+            environment = {
+                "GITHUB_ENV": str(github_env),
+                "GITHUB_PATH": str(github_path),
+            }
+            with mock.patch.dict(os.environ, environment, clear=False):
+                install_pli.export_github_environment(binary)
+
+            self.assertEqual(
+                github_env.read_text(encoding="utf-8"), f"PLI_BIN={binary}\n"
+            )
+            self.assertEqual(
+                github_path.read_text(encoding="utf-8"), f"{binary.parent}\n"
+            )
 
 
 if __name__ == "__main__":

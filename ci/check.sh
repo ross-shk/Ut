@@ -28,6 +28,7 @@ echo "== compiler bootstrap =="
 "$PYTHON" tests/test_install_pli.py
 
 echo "== Windows packaging =="
+"$PYTHON" tests/test_build_dependencies.py
 "$PYTHON" tests/test_install_ps1.py
 "$PYTHON" tests/test_package_windows.py
 

@@ -140,6 +140,20 @@ def verify_version(binary: Path, expected: str) -> str:
     return output
 
 
+def export_github_environment(binary: Path) -> None:
+    binary = binary.resolve()
+    github_path = os.environ.get("GITHUB_PATH")
+    if github_path:
+        with Path(github_path).open("a", encoding="utf-8") as stream:
+            stream.write(str(binary.parent) + "\n")
+        print(f"PATH: added {binary.parent} for subsequent workflow steps")
+    github_env = os.environ.get("GITHUB_ENV")
+    if github_env:
+        with Path(github_env).open("a", encoding="utf-8") as stream:
+            stream.write(f"PLI_BIN={binary}\n")
+        print(f"ENV: exported PLI_BIN={binary}")
+
+
 def resolve_executable(command: str) -> Path | None:
     direct = Path(command)
     if direct.is_file():
@@ -173,11 +187,7 @@ def main() -> int:
             install_archive(archive, binary, binary_name)
 
     version_output = verify_version(binary, version)
-    github_path = os.environ.get("GITHUB_PATH")
-    if github_path:
-        with Path(github_path).open("a", encoding="utf-8") as stream:
-            stream.write(str(binary.parent) + os.linesep)
-        print(f"PATH: added {binary.parent} for subsequent workflow steps")
+    export_github_environment(binary)
 
     print(f"compiler: {binary}")
     print(version_output.splitlines()[0])

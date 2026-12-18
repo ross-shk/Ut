@@ -16,6 +16,7 @@ import glob
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MSYS2_UCRT64 = Path(os.environ.get("MSYS2_UCRT64", "C:/msys64/ucrt64"))
 PLI = os.environ.get("PLI_BIN", "pli")
 CC = os.environ.get("CC")
 if CC is None and os.name == "nt":
@@ -84,7 +85,8 @@ def sqlite_link_args() -> list[str]:
             return args
     if _p.system() == "Windows":
         args = []
-        for libdir in ("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/lib",
+        for libdir in (str(MSYS2_UCRT64 / "lib"),
+                       "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/lib",
                        "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/lib"):
             if os.path.isdir(libdir):
                 args += ["-L", libdir]
@@ -213,6 +215,18 @@ def cocoa_link_args() -> list[str]:
         f"-arch,arm64,-platform_version,macos,{sv},{sv},-syslibroot,{sdk}",
     ]
 
+def windows_include_dirs() -> list[str]:
+    return [
+        str(MSYS2_UCRT64 / "include"),
+        "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/include",
+        "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/include",
+        *glob.glob(
+            "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/"
+            "lib/gcc/x86_64-w64-mingw32/*/include"
+        ),
+    ]
+
+
 def compile_c(source: Path, outdir: Path) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
     obj = c_object_path(source, outdir)
@@ -254,11 +268,7 @@ def compile_c(source: Path, outdir: Path) -> int:
             if Path(inc).is_dir():
                 split_cflags += ["-I", inc]
     if os.name == "nt":
-        for inc in ("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/include",
-                    "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/include"):
-            if Path(inc).is_dir():
-                split_cflags += ["-I", inc]
-        for inc in glob.glob("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/lib/gcc/x86_64-w64-mingw32/*/include"):
+        for inc in windows_include_dirs():
             if Path(inc).is_dir():
                 split_cflags += ["-I", inc]
     cmd += split_cflags

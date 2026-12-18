@@ -27,7 +27,6 @@ jobs:
         shell: bash
         run: ./ci/check.sh
         env:
-          PLI_BIN: pli
           UTPLI_BACKEND: headless
       - name: Upload failure artifacts
         if: failure()

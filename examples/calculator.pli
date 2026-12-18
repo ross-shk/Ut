@@ -181,6 +181,8 @@
    if UApplication_Exec(app) ^= 0 then do;
      put skip list('FAIL exec'); stop;
    end;
+   /* Deletion emits signal 1, which is also clicked for push buttons. */
+   call calc_set_label(null());
    call UMainWindow_Delete(w);
    call UApplication_Delete(app);
    put skip list('PASS calculator');
