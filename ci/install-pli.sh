@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 # Install/pin the PL/I compiler for CI (AI-IMPLEMENTATION.md §8.5).
-# v1: PLI_BIN may point at a preinstalled compiler; PLI_VERSION, when set, is
-# checked against `pli --version`. A missing compiler is reported, not hidden.
+# Python performs host detection, pinned-hash verification, safe extraction,
+# compiler version checks, and GITHUB_PATH export.
 set -euo pipefail
-PLI_BIN="${PLI_BIN:-/Users/yarro/.pli/bin/pli}"
-EXPECTED="${PLI_VERSION:-}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-if ! command -v "$PLI_BIN" >/dev/null 2>&1; then
-  echo "compiler not found: $PLI_BIN" >&2
-  echo "set PLI_BIN to the compiler path, or install the pinned PLI_VERSION" >&2
-  exit 1
+if [[ -n "${PYTHON:-}" ]]; then
+  PYTHON_BIN="$PYTHON"
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN=python3
+else
+  PYTHON_BIN=python
 fi
 
-VERSION="$("$PLI_BIN" --version 2>&1 | head -1)"
-echo "compiler: $PLI_BIN ($VERSION)"
-if [ -n "$EXPECTED" ] && [[ "$VERSION" != *"$EXPECTED"* ]]; then
-  echo "version mismatch: expected $EXPECTED, found $VERSION" >&2
-  exit 1
-fi
+exec "$PYTHON_BIN" "$ROOT/ci/install_pli.py"

@@ -16,7 +16,12 @@ pli v0.9-28-g349e16b (LLVM 23.1.3, arm64-apple-darwin27.2.0,
   set `PLI_BIN` or extend `PATH` when running `ci/check.sh`).
 - The `pli_rtplat.bc` target-triple warning on link (`arm64-apple-macosx26.2.0`
   vs `arm64-apple-darwin27.2.0`) is harmless and appears on every link.
-- CI pins the compiler with `PLI_VERSION` through `ci/install-pli.sh`.
+- CI installs `pli v1.0a` (LLVM 23.1.3) by default through `ci/install-pli.sh`.
+  The bootstrap uses repository-pinned archive hashes and supports Linux x86_64,
+  macOS arm64, and Windows x86_64. `PLI_VERSION` selects a pinned release;
+  `PLI_HOME` changes the `build/toolchain/` install location and
+  `PLI_RELEASE_BASE` selects a release mirror. An existing compatible `PLI_BIN`
+  is still supported.
 
 ## Verified in this workspace
 

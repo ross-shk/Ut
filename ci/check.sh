@@ -21,6 +21,13 @@ diff -ru docs/api build/docs-check
 echo "== documentation validation =="
 "$PYTHON" tools/check_docs.py
 
+echo "== compiler bootstrap =="
+"$PYTHON" tests/test_install_pli.py
+
+echo "== Windows packaging =="
+"$PYTHON" tests/test_install_ps1.py
+"$PYTHON" tests/test_package_windows.py
+
 echo "== packaging =="
 "$PYTHON" tools/package.py --check
 "$PYTHON" tools/package.py --verify-checksums

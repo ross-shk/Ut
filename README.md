@@ -20,9 +20,9 @@ module or backend is currently release-ready.
 ### Prebuilt macOS package
 
 The v0.1 release provides prebuilt headless and Cocoa static libraries for
-macOS on Apple silicon (arm64). No prebuilt Linux, Windows, or Intel macOS
-packages are published; see [Building from Source](#building-from-source) for
-other platforms.
+macOS on Apple silicon (arm64). No prebuilt Linux or Intel macOS packages are
+published; see [Building from Source](#building-from-source) for other
+platforms. Windows x64 package support is described below.
 
 With `pli` on `PATH`, install into the current directory:
 
@@ -47,6 +47,60 @@ curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh
 ```
 
 The compile commands below assume the default current-directory installation.
+For a custom prefix, pass its header and library locations to `pli` explicitly.
+
+### Prebuilt Windows package
+
+`install.ps1` provides the same installation flow for Windows x64. It expects
+`ut-0.1-windows-x86_64.zip` in the v0.1 release, verifies its SHA-256 checksum
+when a matching release checksum is available, and installs generated headers
+into `./include/` and static libraries into `./lib/headless/` and `./lib/win/`.
+Publishing that ZIP is a separate release step; source checkouts do not contain
+prebuilt libraries. Maintainers can build and upload the v0.1 assets with the
+manual `release-windows` GitHub Actions workflow. CI and the release workflow
+install pinned `pli v1.0a` archives into `build/toolchain/` with mandatory
+SHA-256 verification; `PLI_HOME` and `PLI_RELEASE_BASE` can override the install
+location and release mirror. An existing compatible `PLI_BIN` is also accepted.
+The release workflow preserves existing release checksums.
+
+With `pli` on `PATH`, install into the current directory:
+
+```powershell
+iwr -UseBasicParsing https://github.com/ross-shk/Ut/releases/download/v0.1/install.ps1 | iex
+```
+
+The installer does not install examples or modify `PATH`. Set `UT_PREFIX`
+before running the command to install into `<path>/include/` and `<path>/lib/`
+instead:
+
+```powershell
+$env:UT_PREFIX = "$env:LOCALAPPDATA\Ut"
+iwr -UseBasicParsing https://github.com/ross-shk/Ut/releases/download/v0.1/install.ps1 | iex
+```
+
+You can also download the script and pass `-Prefix` directly:
+
+```powershell
+.\install.ps1 -Prefix "$env:LOCALAPPDATA\Ut"
+```
+
+Run a headless smoke test from the install directory, using an Ut source
+checkout for the example:
+
+```powershell
+pli examples/uobject_basic.pli -o uobject_basic.exe `
+  -L ./lib/headless -lutall_headless
+.\uobject_basic.exe
+```
+
+Link the native WinAPI demo statically:
+
+```powershell
+pli examples/ut_demo.pli -o ut_demo.exe `
+  .\lib\win\libutall_win.a -luser32 -lgdi32 -lsqlite3 -lws2_32
+.\ut_demo.exe
+```
+
 For a custom prefix, pass its header and library locations to `pli` explicitly.
 
 ## Quick Start
