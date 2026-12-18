@@ -43,6 +43,13 @@ jobs:
         run: ./ci/check.sh
         env:
           UTPLI_BACKEND: headless
+      - name: Diagnose SQLite runtime (Ubuntu)
+        if: failure() && startsWith(matrix.os, 'ubuntu-')
+        run: |
+          file build/tests/t_utsq_basic
+          ldd build/tests/t_utsq_basic || true
+          readelf -l build/tests/t_utsq_basic | grep -A1 interpreter || true
+          build/tests/t_utsq_basic; echo "SQLite test exit status: $?"
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4

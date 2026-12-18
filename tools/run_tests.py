@@ -58,6 +58,8 @@ def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool
         executed = subprocess.run([str(binary)], env=env, capture_output=True,
                                   text=True, timeout=timeout)
         output = (executed.stdout + executed.stderr).strip()
+        if executed.returncode != 0:
+            output = f"exit status {executed.returncode}: {output}"
         ok = executed.returncode == 0 and f"PASS {name}" in output and "FAIL" not in output
     except subprocess.TimeoutExpired:
         output = f"timeout after {timeout}s"
