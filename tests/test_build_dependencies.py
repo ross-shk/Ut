@@ -44,10 +44,11 @@ class WindowsDependencyTests(unittest.TestCase):
                 "subprocess.check_output",
                 return_value="/usr/lib/x86_64-linux-gnu\n",
             ),
+            mock.patch("build.Path.is_file", return_value=True),
         ):
             arguments = build.sqlite_link_args()
         self.assertEqual(
-            arguments, ["-L", "/usr/lib/x86_64-linux-gnu", "-lsqlite3"]
+            arguments, [str(Path("/usr/lib/x86_64-linux-gnu") / "libsqlite3.so")]
         )
 
 
