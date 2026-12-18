@@ -92,17 +92,17 @@ def sqlite_link_args() -> list[str]:
                 args += ["-L", libdir]
         args += ["-lsqlite3", "-lws2_32"]
         return args
-    args = []
+    args = ["-Wl,-Bstatic"]
     if shutil.which("pkg-config") is not None:
         try:
             libdir = subprocess.check_output(
                 ["pkg-config", "--variable=libdir", "sqlite3"], text=True
             ).strip()
             if libdir:
-                args += ["-Wl,-Bdynamic", "-L", libdir]
+                args += ["-L", libdir]
         except subprocess.CalledProcessError:
             pass
-    return args + ["-lsqlite3", "-lc", "-lm"]
+    return args + ["-lsqlite3", "-Wl,-Bdynamic", "-lc", "-lm"]
 
 def backend_link_args(backend: str) -> list[str]:
     args: list[str] = []

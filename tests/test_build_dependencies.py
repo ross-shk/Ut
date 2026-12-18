@@ -48,7 +48,7 @@ class WindowsDependencyTests(unittest.TestCase):
             arguments = build.sqlite_link_args()
         self.assertEqual(
             arguments,
-            ["-Wl,-Bdynamic", "-L", "/usr/lib/x86_64-linux-gnu", "-lsqlite3", "-lc", "-lm"],
+            ["-Wl,-Bstatic", "-L", "/usr/lib/x86_64-linux-gnu", "-lsqlite3", "-Wl,-Bdynamic", "-lc", "-lm"],
         )
 
 
