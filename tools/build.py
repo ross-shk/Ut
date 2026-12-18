@@ -99,10 +99,7 @@ def sqlite_link_args() -> list[str]:
                 ["pkg-config", "--variable=libdir", "sqlite3"], text=True
             ).strip()
             if libdir:
-                shared = Path(libdir) / "libsqlite3.so"
-                if shared.is_file():
-                    return [str(shared)]
-                args += ["-L", libdir]
+                args += ["-Wl,-Bdynamic", "-L", libdir]
         except subprocess.CalledProcessError:
             pass
     return args + ["-lsqlite3"]

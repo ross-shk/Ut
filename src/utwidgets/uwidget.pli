@@ -229,8 +229,21 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 TEXT char(256) varying,
         2 PALWIN pointer,
         2 DIRTY fixed bin(31);
+    dcl 1 UD based(H),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 RESULT fixed bin(31);
 
     if H = null() then return;
+    if UObject_Tag(H) = UObj_Tag_Dialog then do;
+      call UObject_Unregister(H);
+      free UD;
+      return;
+    end;
     call UObject_Unregister(H);
     if UW.PALWIN ^= null() then
       call PAL_DESTROY_WINDOW(UW.PALWIN);
