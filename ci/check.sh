@@ -10,6 +10,9 @@ export PLI_BIN
 echo "== spec lint =="
 "$PYTHON" tools/utpligen.py lint --specs specs
 
+echo "== repository line endings =="
+"$PYTHON" tests/test_repository_line_endings.py
+
 echo "== generated drift =="
 "$PYTHON" tools/utpligen.py check --specs specs --out build/gen-check
 
