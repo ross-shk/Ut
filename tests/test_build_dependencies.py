@@ -36,6 +36,20 @@ class WindowsDependencyTests(unittest.TestCase):
                 arguments = build.sqlite_link_args()
             self.assertEqual(arguments[:2], ["-L", str(ucrt64 / "lib")])
 
+    def test_pkg_config_library_directory_is_used_for_sqlite(self) -> None:
+        with (
+            mock.patch("platform.system", return_value="Linux"),
+            mock.patch("build.shutil.which", return_value="/usr/bin/pkg-config"),
+            mock.patch(
+                "subprocess.check_output",
+                return_value="/usr/lib/x86_64-linux-gnu\n",
+            ),
+        ):
+            arguments = build.sqlite_link_args()
+        self.assertEqual(
+            arguments, ["-L", "/usr/lib/x86_64-linux-gnu", "-lsqlite3"]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,6 +30,7 @@ jobs:
           C:/msys64/usr/bin/pacman.exe -S --noconfirm --needed \
             mingw-w64-ucrt-x86_64-gcc \
             mingw-w64-ucrt-x86_64-sqlite3
+          echo "C:/msys64/ucrt64/bin" >> "$GITHUB_PATH"
           echo "CC=C:/msys64/ucrt64/bin/gcc.exe" >> "$GITHUB_ENV"
           echo "AR=C:/msys64/ucrt64/bin/ar.exe" >> "$GITHUB_ENV"
       - name: Install/pin PL/I compiler
