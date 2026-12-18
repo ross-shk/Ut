@@ -18,6 +18,20 @@ jobs:
           python-version: "3.11"
       - name: Install Ut tool deps
         run: python -m pip install -r tools/requirements.txt
+      - name: Install native build deps (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential libsqlite3-dev
+      - name: Install native build deps (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          C:/msys64/usr/bin/pacman.exe -S --noconfirm --needed \
+            mingw-w64-ucrt-x86_64-gcc \
+            mingw-w64-ucrt-x86_64-sqlite3
+          echo "CC=C:/msys64/ucrt64/bin/gcc.exe" >> "$GITHUB_ENV"
+          echo "AR=C:/msys64/ucrt64/bin/ar.exe" >> "$GITHUB_ENV"
       - name: Install/pin PL/I compiler
         shell: bash
         run: ./ci/install-pli.sh
