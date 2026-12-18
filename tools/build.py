@@ -102,7 +102,7 @@ def sqlite_link_args() -> list[str]:
                 args += ["-Wl,-Bdynamic", "-L", libdir]
         except subprocess.CalledProcessError:
             pass
-    return args + ["-lsqlite3"]
+    return args + ["-lsqlite3", "-lc", "-lm"]
 
 def backend_link_args(backend: str) -> list[str]:
     args: list[str] = []

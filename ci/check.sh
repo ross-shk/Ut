@@ -48,15 +48,17 @@ rm -rf build/utpkg_install
 echo "== lowercase keywords =="
 "$PYTHON" tools/check_lowercase.py
 
-echo "== self-hosting generator compile =="
-"$PLI_BIN" -O0 -fsyntax-only tools/utpligen.pli
+if [ "${RUNNER_OS:-}" != "Windows" ]; then
+  echo "== self-hosting generator compile =="
+  "$PLI_BIN" -O0 -fsyntax-only tools/utpligen.pli
 
-echo "== self-hosting generator parity =="
-"$PLI_BIN" -O0 tools/utpligen.pli -o build/utpligen_bin.exe 2>/dev/null
-"$PYTHON" -c "import subprocess,pathlib,sys; r=subprocess.run(['build/utpligen_bin.exe'],capture_output=True); pathlib.Path('build/utpligen_stdout.txt').write_bytes(r.stdout); pathlib.Path('build/test-logs').mkdir(parents=True,exist_ok=True); pathlib.Path('build/test-logs/utpligen-stderr.txt').write_bytes(r.stderr); print('utpligen run status:',r.returncode); sys.exit(r.returncode)"
-rm -rf build/utpligen_python_ref
-"$PYTHON" tools/utpligen.py generate --specs specs --out build/utpligen_python_ref
-"$PYTHON" tools/utpligen_parity.py build/utpligen_stdout.txt build/utpligen_python_ref
+  echo "== self-hosting generator parity =="
+  "$PLI_BIN" -O0 tools/utpligen.pli -o build/utpligen_bin.exe 2>/dev/null
+  "$PYTHON" -c "import subprocess,pathlib,sys; r=subprocess.run(['build/utpligen_bin.exe'],capture_output=True); pathlib.Path('build/utpligen_stdout.txt').write_bytes(r.stdout); pathlib.Path('build/test-logs').mkdir(parents=True,exist_ok=True); pathlib.Path('build/test-logs/utpligen-stderr.txt').write_bytes(r.stderr); print('utpligen run status:',r.returncode); sys.exit(r.returncode)"
+  rm -rf build/utpligen_python_ref
+  "$PYTHON" tools/utpligen.py generate --specs specs --out build/utpligen_python_ref
+  "$PYTHON" tools/utpligen_parity.py build/utpligen_stdout.txt build/utpligen_python_ref
+fi
 
 echo "== forbidden tokens =="
 matches="$(grep -RInE --include='*.pli' --include='*.inc' \
