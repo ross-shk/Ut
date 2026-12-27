@@ -2,17 +2,65 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/time.h>
+#include <sys/select.h>
 #include <X11/Xlib.h>
+#include <X11/Xutil.h>
+#include <X11/Xatom.h>
+#include <X11/keysym.h>
 
-typedef struct {
+#define PAL_EVENT_PAINT 1
+#define PAL_EVENT_QUIT 2
+#define PAL_EVENT_RESIZE 3
+#define PAL_EVENT_KEY 4
+#define PAL_EVENT_MOUSE 5
+#define PAL_EVENT_CLOSE 7
+
+typedef struct xwin_t {
     Display *display;
     Window window;
     int width;
     int height;
+    int destroying;
     char *title;
+    unsigned char *pixels;
+    int pixels_width;
+    int pixels_height;
+    struct xwin_t *next;
 } xwin_t;
 
+typedef struct pal_event {
+    int type;
+    int pad;
+    void *window;
+    int x;
+    int y;
+    int key;
+    int button;
+    struct pal_event *next;
+} pal_event;
+
+typedef struct {
+    int type;
+    int pad;
+    void *window;
+    int x;
+    int y;
+    int key;
+    int button;
+} pal_event_output;
+
 static Display *xdisplay = NULL;
+static Atom g_wm_delete = 0;
+static xwin_t *g_windows = NULL;
+static pal_event *g_event_head = NULL;
+static pal_event *g_event_tail = NULL;
+static int g_quit = 0;
+static int g_quit_reported = 0;
+static XFontStruct *g_font = NULL;
+static int g_font_tried = 0;
+
+long long palx_now_ms(void);
+static void blit_xwin(xwin_t *w, const unsigned char *src, int width, int height);
 
 static int desc_len(const void *desc) {
     if (desc == NULL) return 0;
@@ -33,19 +81,195 @@ static char *desc_to_c(const void *desc) {
     return buf;
 }
 
+static void enqueue_event(int type, xwin_t *window,
+        int x, int y, int key, int button) {
+    pal_event *event;
+    if (window != NULL && window->destroying) return;
+    event = (pal_event *)calloc(1, sizeof(pal_event));
+    if (event == NULL) return;
+    event->type = type;
+    event->window = window;
+    event->x = x;
+    event->y = y;
+    event->key = key;
+    event->button = button;
+    if (g_event_tail == NULL) g_event_head = event;
+    else g_event_tail->next = event;
+    g_event_tail = event;
+}
+
+static int dequeue_event(void *event_ptr) {
+    pal_event *event;
+    pal_event_output *output;
+    if (event_ptr == NULL || g_event_head == NULL) return 0;
+    event = g_event_head;
+    g_event_head = event->next;
+    if (g_event_head == NULL) g_event_tail = NULL;
+    output = (pal_event_output *)event_ptr;
+    output->type = event->type;
+    output->pad = 0;
+    output->window = event->window;
+    output->x = event->x;
+    output->y = event->y;
+    output->key = event->key;
+    output->button = event->button;
+    free(event);
+    return 1;
+}
+
+static void purge_events_for_window(xwin_t *window) {
+    pal_event *event = g_event_head;
+    pal_event *previous = NULL;
+    while (event != NULL) {
+        pal_event *next = event->next;
+        if (event->window == window) {
+            free(event);
+            if (previous == NULL) g_event_head = next;
+            else previous->next = next;
+            if (g_event_tail == event) g_event_tail = previous;
+        } else {
+            previous = event;
+        }
+        event = next;
+    }
+}
+
+static xwin_t *find_window(Window xid) {
+    xwin_t *w;
+    if (xid == 0) return NULL;
+    for (w = g_windows; w != NULL; w = w->next) {
+        if (w->window == xid && !w->destroying) return w;
+    }
+    return NULL;
+}
+
+static int map_button(unsigned int button) {
+    if (button == Button1) return 1;
+    if (button == Button3) return 2;
+    if (button == Button2) return 3;
+    return 0;
+}
+
+static void enqueue_char_key(xwin_t *w, int code) {
+    if (code == 127) code = 8;
+    if ((code >= 32 && code < 127) || code == 8 || code == 13 || code == 27)
+        enqueue_event(PAL_EVENT_KEY, w, 2, 0, code, 0);
+}
+
+static void handle_key_press(xwin_t *w, XKeyEvent *kev) {
+    char buf[16];
+    KeySym ksym = NoSymbol;
+    int n = XLookupString(kev, buf, (int)sizeof(buf), &ksym, NULL);
+    int i;
+    if (n > 0) {
+        for (i = 0; i < n; ++i) enqueue_char_key(w, (unsigned char)buf[i]);
+        return;
+    }
+    if (ksym == XK_Escape) enqueue_char_key(w, 27);
+    else if (ksym == XK_Return || ksym == XK_KP_Enter) enqueue_char_key(w, 13);
+    else if (ksym == XK_BackSpace) enqueue_char_key(w, 8);
+}
+
+static void pump_xevents(void) {
+    XEvent ev;
+    if (xdisplay == NULL) return;
+    while (XPending(xdisplay) > 0) {
+        XNextEvent(xdisplay, &ev);
+        switch (ev.type) {
+        case Expose: {
+            xwin_t *w = find_window(ev.xexpose.window);
+            if (w != NULL && ev.xexpose.count == 0) {
+                if (w->pixels != NULL)
+                    blit_xwin(w, w->pixels, w->pixels_width, w->pixels_height);
+                enqueue_event(PAL_EVENT_PAINT, w, 0, 0, 0, 0);
+            }
+            break;
+        }
+        case ConfigureNotify: {
+            xwin_t *w = find_window(ev.xconfigure.window);
+            if (w != NULL) {
+                w->width = ev.xconfigure.width;
+                w->height = ev.xconfigure.height;
+                enqueue_event(PAL_EVENT_RESIZE, w, w->width, w->height, 0, 0);
+            }
+            break;
+        }
+        case ClientMessage:
+            if (ev.xclient.message_type == XA_WM_PROTOCOLS &&
+                    (Atom)ev.xclient.data.l[0] == g_wm_delete)
+                enqueue_event(PAL_EVENT_CLOSE, find_window(ev.xclient.window),
+                    0, 0, 0, 0);
+            break;
+        case DestroyNotify: {
+            xwin_t *w = find_window(ev.xdestroywindow.window);
+            if (w != NULL && !w->destroying) {
+                w->window = 0;
+                enqueue_event(PAL_EVENT_CLOSE, w, 0, 0, 0, 0);
+            }
+            break;
+        }
+        case ButtonPress: {
+            xwin_t *w = find_window(ev.xbutton.window);
+            int btn = map_button(ev.xbutton.button);
+            if (w != NULL && btn != 0) {
+                XSetInputFocus(w->display, w->window, RevertToPointerRoot,
+                    CurrentTime);
+                enqueue_event(PAL_EVENT_MOUSE, w,
+                    ev.xbutton.x, ev.xbutton.y, 1, btn);
+            }
+            break;
+        }
+        case ButtonRelease: {
+            xwin_t *w = find_window(ev.xbutton.window);
+            int btn = map_button(ev.xbutton.button);
+            if (w != NULL && btn != 0)
+                enqueue_event(PAL_EVENT_MOUSE, w,
+                    ev.xbutton.x, ev.xbutton.y, 0, btn);
+            break;
+        }
+        case MotionNotify: {
+            xwin_t *w = find_window(ev.xmotion.window);
+            if (w != NULL && (ev.xmotion.state & Button1Mask))
+                enqueue_event(PAL_EVENT_MOUSE, w,
+                    ev.xmotion.x, ev.xmotion.y, 1, 1);
+            break;
+        }
+        case KeyPress: {
+            xwin_t *w = find_window(ev.xkey.window);
+            if (w != NULL) handle_key_press(w, &ev.xkey);
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
+static void ensure_font(void) {
+    if (g_font_tried || xdisplay == NULL) return;
+    g_font_tried = 1;
+    g_font = XLoadQueryFont(xdisplay,
+        "-misc-fixed-medium-r-normal--16-140-75-75-c-80-iso10646-1");
+    if (g_font == NULL) g_font = XLoadQueryFont(xdisplay, "fixed");
+    if (g_font == NULL) g_font = XLoadQueryFont(xdisplay, "12x13");
+}
+
 int palx_init(void) {
     if (xdisplay == NULL) xdisplay = XOpenDisplay(NULL);
+    if (xdisplay != NULL && g_wm_delete == 0)
+        g_wm_delete = XInternAtom(xdisplay, "WM_DELETE_WINDOW", False);
     return 0;
 }
 
 void *palx_create_window(const void *title_desc, int width, int height, int flags) {
     (void)flags;
-    xwin_t *w = (xwin_t *)calloc(1, sizeof(xwin_t));
+    xwin_t *w;
+    if (xdisplay == NULL) palx_init();
+    w = (xwin_t *)calloc(1, sizeof(xwin_t));
     if (w == NULL) return NULL;
     w->width = width;
     w->height = height;
     w->title = desc_to_c(title_desc);
-    if (xdisplay == NULL) xdisplay = XOpenDisplay(NULL);
     w->display = xdisplay;
     if (xdisplay != NULL) {
         int screen = DefaultScreen(xdisplay);
@@ -54,8 +278,13 @@ void *palx_create_window(const void *title_desc, int width, int height, int flag
             (unsigned int)height, 1, BlackPixel(xdisplay, screen),
             WhitePixel(xdisplay, screen));
         if (w->title != NULL) XStoreName(xdisplay, w->window, w->title);
+        if (g_wm_delete != 0)
+            XSetWMProtocols(xdisplay, w->window, &g_wm_delete, 1);
         XSelectInput(xdisplay, w->window, ExposureMask | KeyPressMask |
-            ButtonPressMask | StructureNotifyMask);
+            ButtonPressMask | ButtonReleaseMask | ButtonMotionMask |
+            StructureNotifyMask);
+        w->next = g_windows;
+        g_windows = w;
     }
     return w;
 }
@@ -65,6 +294,7 @@ void palx_show_window(void *p) {
     if (w == NULL || w->display == NULL || w->window == 0) return;
     XMapWindow(w->display, w->window);
     XFlush(w->display);
+    enqueue_event(PAL_EVENT_PAINT, w, 0, 0, 0, 0);
 }
 
 void palx_hide_window(void *p) {
@@ -83,29 +313,87 @@ void palx_set_title(void *p, const void *title_desc) {
         XStoreName(w->display, w->window, w->title);
 }
 
-void palx_present(void *pixels, int width, int height, int stride, void *p) {
-    xwin_t *w = (xwin_t *)p;
+static void blit_xwin(xwin_t *w, const unsigned char *src, int width, int height) {
     XImage *image;
-    if (w == NULL || w->display == NULL || w->window == 0 || pixels == NULL ||
-        width <= 0 || height <= 0 || stride < width) return;
+    char *data;
+    int row;
+    if (w->display == NULL || w->window == 0 || width <= 0 || height <= 0) return;
+    data = (char *)malloc((size_t)width * (size_t)height * 4);
+    if (data == NULL) return;
+    for (row = 0; row < height; ++row)
+        memcpy(data + (size_t)row * width * 4, src + (size_t)row * width * 4,
+            (size_t)width * 4);
     image = XCreateImage(w->display, DefaultVisual(w->display, DefaultScreen(w->display)),
-        24, ZPixmap, 0, (char *)pixels, (unsigned int)width, (unsigned int)height, 32,
-        stride * 4);
-    if (image == NULL) return;
+        (unsigned int)DefaultDepth(w->display, DefaultScreen(w->display)),
+        ZPixmap, 0, data, (unsigned int)width, (unsigned int)height, 32, width * 4);
+    if (image == NULL) {
+        free(data);
+        return;
+    }
     XPutImage(w->display, w->window, DefaultGC(w->display, DefaultScreen(w->display)),
         image, 0, 0, 0, 0, (unsigned int)width, (unsigned int)height);
+    XDestroyImage(image);
     XFlush(w->display);
 }
 
+void palx_present(void *pixels, int width, int height, int stride, void *p) {
+    xwin_t *w = (xwin_t *)p;
+    int row;
+    if (w == NULL || w->display == NULL || w->window == 0 || pixels == NULL ||
+            width <= 0 || height <= 0 || stride < width * 4) return;
+    if (w->pixels == NULL || w->pixels_width != width || w->pixels_height != height) {
+        unsigned char *next = (unsigned char *)realloc(w->pixels,
+            (size_t)width * (size_t)height * 4);
+        if (next == NULL) return;
+        w->pixels = next;
+        w->pixels_width = width;
+        w->pixels_height = height;
+    }
+    for (row = 0; row < height; ++row)
+        memcpy(w->pixels + (size_t)row * width * 4,
+            (const unsigned char *)pixels + (size_t)row * stride,
+            (size_t)width * 4);
+    blit_xwin(w, w->pixels, width, height);
+}
+
 int palx_poll_event(void *event_ptr) {
-    (void)event_ptr;
-    return 0;
+    if (g_quit && !g_quit_reported) {
+        g_quit_reported = 1;
+        enqueue_event(PAL_EVENT_QUIT, NULL, 0, 0, 0, 0);
+    }
+    if (dequeue_event(event_ptr)) return 1;
+    pump_xevents();
+    if (g_quit && !g_quit_reported) {
+        g_quit_reported = 1;
+        enqueue_event(PAL_EVENT_QUIT, NULL, 0, 0, 0, 0);
+    }
+    return dequeue_event(event_ptr);
 }
 
 int palx_wait_event(void *event_ptr, int timeout) {
-    (void)event_ptr;
-    if (timeout > 0) usleep((useconds_t)timeout * 1000);
-    return 0;
+    long long deadline;
+    if (palx_poll_event(event_ptr)) return 1;
+    if (timeout <= 0) return 0;
+    deadline = palx_now_ms() + timeout;
+    while (!g_quit) {
+        long long now = palx_now_ms();
+        long long remain = deadline - now;
+        struct timeval tv;
+        fd_set fds;
+        int fd = -1;
+        if (remain <= 0) break;
+        if (remain > 50) remain = 50;
+        tv.tv_sec = (time_t)(remain / 1000);
+        tv.tv_usec = (long)((remain % 1000) * 1000);
+        FD_ZERO(&fds);
+        if (xdisplay != NULL) {
+            fd = ConnectionNumber(xdisplay);
+            FD_SET(fd, &fds);
+        }
+        select(fd + 1, &fds, NULL, NULL, &tv);
+        if (palx_poll_event(event_ptr)) return 1;
+    }
+    return palx_poll_event(event_ptr);
 }
 
 long long palx_now_ms(void) {
@@ -115,23 +403,134 @@ long long palx_now_ms(void) {
 }
 
 void palx_quit(void) {
+    g_quit = 1;
 }
 
 void palx_destroy_window(void *p) {
     xwin_t *w = (xwin_t *)p;
+    xwin_t **link;
     if (w == NULL) return;
-    if (w->display != NULL && w->window != 0) XDestroyWindow(w->display, w->window);
+    w->destroying = 1;
+    purge_events_for_window(w);
+    for (link = &g_windows; *link != NULL; link = &(*link)->next) {
+        if (*link == w) {
+            *link = w->next;
+            break;
+        }
+    }
+    if (w->display != NULL && w->window != 0) {
+        XDestroyWindow(w->display, w->window);
+        XFlush(w->display);
+    }
+    free(w->pixels);
     free(w->title);
     free(w);
 }
 
+void palx_inject_event(int type, void *window, int x, int y, int key, int button) {
+    enqueue_event(type, (xwin_t *)window, x, y, key, button);
+}
+
 int palx_text_measure(const void *text_desc, int size) {
-    (void)size;
-    return desc_len(text_desc) * 8;
+    char *text = desc_to_c(text_desc);
+    int result = 0;
+    int len = desc_len(text_desc);
+    if (size <= 0) size = 16;
+    ensure_font();
+    if (text != NULL && g_font != NULL && xdisplay != NULL) {
+        result = XTextWidth(g_font, text, len);
+        if (size != 16) result = (result * size + 8) / 16;
+    }
+    free(text);
+    return result > 0 ? result : len * (size > 8 ? size / 2 : 8);
+}
+
+static unsigned long mask_shift(unsigned long mask) {
+    unsigned long shift = 0;
+    while (mask != 0 && (mask & 1UL) == 0) {
+        mask >>= 1;
+        ++shift;
+    }
+    return shift;
+}
+
+static unsigned int channel_8bit(unsigned long pixel, unsigned long mask) {
+    unsigned long shift = mask_shift(mask);
+    unsigned long m = mask >> shift;
+    unsigned long v = (pixel & mask) >> shift;
+    if (m == 0) return 0;
+    return (unsigned int)((v * 255UL) / m);
 }
 
 void palx_text_draw(void *pixels, int width, int height, int stride,
-    const void *text_desc, int x, int y) {
-    (void)pixels; (void)width; (void)height; (void)stride;
-    (void)text_desc; (void)x; (void)y;
+        const void *text_desc, int x, int y) {
+    char *text;
+    int len = desc_len(text_desc);
+    Pixmap pm;
+    GC gc;
+    XImage *src_img;
+    XImage *back;
+    char *data;
+    int screen;
+    int row, col;
+    int ascent = 13;
+    unsigned int fg;
+
+    if (pixels == NULL || width <= 0 || height <= 0 || stride < width * 4 ||
+            text_desc == NULL || len <= 0 || xdisplay == NULL) return;
+    text = desc_to_c(text_desc);
+    if (text == NULL) return;
+    screen = DefaultScreen(xdisplay);
+    ensure_font();
+    if (g_font != NULL) ascent = g_font->ascent;
+
+    pm = XCreatePixmap(xdisplay, RootWindow(xdisplay, screen),
+        (unsigned int)width, (unsigned int)height,
+        (unsigned int)DefaultDepth(xdisplay, screen));
+    gc = XCreateGC(xdisplay, pm, 0, NULL);
+
+    data = (char *)malloc((size_t)width * (size_t)height * 4);
+    if (data != NULL) {
+        for (row = 0; row < height; ++row)
+            memcpy(data + (size_t)row * width * 4,
+                (const unsigned char *)pixels + (size_t)row * stride,
+                (size_t)width * 4);
+        src_img = XCreateImage(xdisplay,
+            DefaultVisual(xdisplay, screen),
+            (unsigned int)DefaultDepth(xdisplay, screen),
+            ZPixmap, 0, data, (unsigned int)width, (unsigned int)height, 32,
+            width * 4);
+        if (src_img != NULL) {
+            XPutImage(xdisplay, pm, gc, src_img, 0, 0, 0, 0,
+                (unsigned int)width, (unsigned int)height);
+            XDestroyImage(src_img);
+        } else {
+            free(data);
+        }
+    }
+
+    fg = (unsigned int)BlackPixel(xdisplay, screen);
+    XSetForeground(xdisplay, gc, fg);
+    if (g_font != NULL) XSetFont(xdisplay, gc, g_font->fid);
+    XDrawString(xdisplay, pm, gc, x, y + ascent, text, len);
+
+    back = XGetImage(xdisplay, pm, 0, 0, (unsigned int)width,
+        (unsigned int)height, AllPlanes, ZPixmap);
+    if (back != NULL) {
+        for (row = 0; row < height; ++row) {
+            unsigned int *dst = (unsigned int *)((unsigned char *)pixels +
+                (size_t)row * stride);
+            for (col = 0; col < width; ++col) {
+                unsigned long px = XGetPixel(back, col, row);
+                dst[col] = (channel_8bit(px, back->red_mask) << 16) |
+                    (channel_8bit(px, back->green_mask) << 8) |
+                    channel_8bit(px, back->blue_mask);
+            }
+        }
+        XDestroyImage(back);
+    }
+
+    XFreeGC(xdisplay, gc);
+    XFreePixmap(xdisplay, pm);
+    free(text);
 }
