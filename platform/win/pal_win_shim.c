@@ -52,6 +52,7 @@ static ATOM g_window_class;
 static pal_event *g_event_head;
 static pal_event *g_event_tail;
 static volatile LONG g_quit;
+static int g_quit_reported;
 static DWORD g_gui_thread;
 static UINT g_quit_message;
 
@@ -223,6 +224,11 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message,
             enqueue_event(PAL_EVENT_KEY, window,
                 message == WM_KEYDOWN, 0, (int)wparam, 0);
         return 0;
+    case WM_CHAR:
+        /* x == 2 marks translated character input; key is the character code. */
+        if (window != NULL)
+            enqueue_event(PAL_EVENT_KEY, window, 2, 0, (int)wparam, 0);
+        return 0;
     case WM_MOUSEMOVE:
     case WM_LBUTTONDOWN:
     case WM_LBUTTONUP:
@@ -376,6 +382,10 @@ void palw_present(void *pixels, int width, int height, int stride, void *ptr) {
 
 int palw_poll_event(void *event_ptr) {
     MSG message;
+    if (quit_requested() && !g_quit_reported) {
+        g_quit_reported = 1;
+        enqueue_event(PAL_EVENT_QUIT, NULL, 0, 0, 0, 0);
+    }
     if (dequeue_event(event_ptr)) return 1;
     while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) {
         if (message.message == WM_QUIT ||
@@ -386,6 +396,10 @@ int palw_poll_event(void *event_ptr) {
         TranslateMessage(&message);
         DispatchMessageW(&message);
         if (dequeue_event(event_ptr)) return 1;
+    }
+    if (quit_requested() && !g_quit_reported) {
+        g_quit_reported = 1;
+        enqueue_event(PAL_EVENT_QUIT, NULL, 0, 0, 0, 0);
     }
     return dequeue_event(event_ptr);
 }

@@ -1,7 +1,7 @@
 /* utcore/uapplication.pli — Application and event loop. */
 UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     UApplication_Exec, UApplication_Quit, UApplication_Process_Events,
-    UAPPLICATION_SET_PAINT_HANDLER);
+    UAPPLICATION_SET_PAINT_HANDLER, UAPPLICATION_SET_EVENT_HANDLER);
 
   dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
   dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
@@ -11,12 +11,62 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
   dcl PAINT_HANDLER entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable static;
   dcl PAINT_HANDLER_SET fixed bin(31) static initial(0);
 
+  /* Input handler: (pal_window, type, x, y, key, button) -> repaint */
+  dcl EVENT_HANDLER entry(pointer, fixed bin(31), fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31))
+      returns(fixed bin(31)) variable static;
+  dcl EVENT_HANDLER_SET fixed bin(31) static initial(0);
+
   UAPPLICATION_SET_PAINT_HANDLER: procedure(handler) returns(fixed bin(31));
     dcl handler entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable;
     PAINT_HANDLER = handler;
     PAINT_HANDLER_SET = 1;
     return(0);
   end UAPPLICATION_SET_PAINT_HANDLER;
+
+  UAPPLICATION_SET_EVENT_HANDLER: procedure(handler) returns(fixed bin(31));
+    dcl handler entry(pointer, fixed bin(31), fixed bin(31),
+        fixed bin(31), fixed bin(31), fixed bin(31))
+        returns(fixed bin(31)) variable;
+    EVENT_HANDLER = handler;
+    EVENT_HANDLER_SET = 1;
+    return(0);
+  end UAPPLICATION_SET_EVENT_HANDLER;
+
+  UA_HANDLE_EVENT: procedure(app, ptr) returns(fixed bin(31));
+    dcl app pointer;
+    dcl ptr pointer;
+    dcl 1 ua based(app),
+        2 tag fixed bin(31),
+        2 quit fixed bin(31);
+    dcl 1 ev based(ptr),
+        2 ev_type fixed bin(31),
+        2 ev_pad fixed bin(31),
+        2 ev_window pointer,
+        2 ev_x fixed bin(31),
+        2 ev_y fixed bin(31),
+        2 ev_key fixed bin(31),
+        2 ev_button fixed bin(31);
+    dcl repaint fixed bin(31);
+
+    /* UEVENT_PAINT = 1, UEVENT_QUIT = 2, UEVENT_CLOSE = 7 */
+    if ev.ev_type = 1 then do;
+      if PAINT_HANDLER_SET = 1 then
+        call PAINT_HANDLER(ev.ev_window, ev.ev_type);
+      return(1);
+    end;
+    if ev.ev_type = 2 | ev.ev_type = 7 then do;
+      ua.quit = 1;
+      return(1);
+    end;
+    if EVENT_HANDLER_SET = 1 then do;
+      repaint = EVENT_HANDLER(ev.ev_window, ev.ev_type, ev.ev_x,
+          ev.ev_y, ev.ev_key, ev.ev_button);
+      if repaint ^= 0 & PAINT_HANDLER_SET = 1 then
+        call PAINT_HANDLER(ev.ev_window, 1);
+    end;
+    return(1);
+  end UA_HANDLE_EVENT;
 
   UApplication_New: procedure() returns(pointer);
     dcl h pointer;
@@ -55,32 +105,23 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     dcl ptr pointer;
     dcl rc fixed bin(31);
     dcl count fixed bin(31);
-    dcl 1 ev based(ptr),
-        2 ev_type fixed bin(31),
-        2 ev_pad fixed bin(31),
-        2 ev_window pointer,
-        2 ev_x fixed bin(31),
-        2 ev_y fixed bin(31),
-        2 ev_key fixed bin(31),
-        2 ev_button fixed bin(31);
 
     if app = null() then return(0);
     ptr = addr(buf);
     count = 0;
     rc = pal_poll_event(ptr);
     do while (rc = 1);
-      if ev.ev_type = 1 & PAINT_HANDLER_SET = 1 then
-        call PAINT_HANDLER(ev.ev_window, ev.ev_type);
-      count = count + 1;
+      count = count + UA_HANDLE_EVENT(app, ptr);
+      if ua.quit = 1 then leave;
       rc = pal_poll_event(ptr);
     end;
     call uobject_process_queued();
-    if count = 0 & timeout > 0 then do;
+    if count = 0 & timeout > 0 & ua.quit = 0 then do;
       rc = pal_wait_event(ptr, timeout);
-      if rc = 1 then do;
-        if ev.ev_type = 1 & PAINT_HANDLER_SET = 1 then
-          call PAINT_HANDLER(ev.ev_window, ev.ev_type);
-        count = 1;
+      do while (rc = 1);
+        count = count + UA_HANDLE_EVENT(app, ptr);
+        if ua.quit = 1 then leave;
+        rc = pal_poll_event(ptr);
       end;
     end;
     return(count);
@@ -95,7 +136,7 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     if ua.quit = 1 then return(0);
     ua.quit = 0;
     do while (ua.quit = 0);
-      call UApplication_Process_Events(app, 0);
+      call UApplication_Process_Events(app, 50);
     end;
     return(0);
   end UApplication_Exec;
