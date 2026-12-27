@@ -99,6 +99,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl UPainter_Set_Brush entry(pointer, pointer) external;
   dcl PAINT_REG_HEAD pointer static;
   dcl FOCUSED_EDIT pointer static;
+  dcl OPEN_COMBO pointer static;
+  dcl CITEM_HEAD pointer static;
   dcl LREG_W(32) pointer;
   dcl LREG_L(32) pointer;
   dcl LREG_N fixed bin(31) static initial(0);
@@ -120,6 +122,206 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       LREG_L(LREG_N) = L;
     end;
   end REGISTER_ROOT_LAYOUT;
+
+  CITEM_ADD: procedure(C, TXT);
+    dcl C pointer;
+    dcl TXT char(*) varying;
+    dcl CUR pointer;
+    dcl LAST pointer;
+    dcl 1 CI based(CUR),
+        2 CNEXT pointer,
+        2 COWNER pointer,
+        2 CTEXT char(256) varying;
+    dcl 1 CLAST based(LAST), 2 LNEXT pointer;
+    allocate CI set(CUR);
+    CI.CNEXT = null();
+    CI.COWNER = C;
+    CI.CTEXT = TXT;
+    if CITEM_HEAD = null() then CITEM_HEAD = CUR;
+    else do;
+      LAST = CITEM_HEAD;
+      do while (CLAST.LNEXT ^= null());
+        LAST = CLAST.LNEXT;
+      end;
+      CLAST.LNEXT = CUR;
+    end;
+  end CITEM_ADD;
+
+  CITEM_TEXT: procedure(C, IDX) returns(char(256) varying);
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl CUR pointer;
+    dcl N fixed bin(31);
+    dcl 1 CI based(CUR),
+        2 CNEXT pointer,
+        2 COWNER pointer,
+        2 CTEXT char(256) varying;
+    N = 0;
+    CUR = CITEM_HEAD;
+    do while (CUR ^= null());
+      if CI.COWNER = C then do;
+        if N = IDX then return(CI.CTEXT);
+        N = N + 1;
+      end;
+      CUR = CI.CNEXT;
+    end;
+    return('');
+  end CITEM_TEXT;
+
+  COMBO_COUNT: procedure(C) returns(fixed bin(31));
+    dcl C pointer;
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 W2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY2 fixed bin(31),
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    if C = null() then return(0);
+    return(UC.ITEM_COUNT);
+  end COMBO_COUNT;
+
+  CITEM_FREE: procedure(C);
+    dcl C pointer;
+    dcl CUR pointer;
+    dcl NXT pointer;
+    dcl PREV pointer;
+    dcl 1 CI based(CUR),
+        2 CNEXT pointer,
+        2 COWNER pointer,
+        2 CTEXT char(256) varying;
+    dcl 1 CPI based(PREV), 2 PNEXT pointer;
+    PREV = null();
+    CUR = CITEM_HEAD;
+    do while (CUR ^= null());
+      NXT = CI.CNEXT;
+      if CI.COWNER = C then do;
+        if PREV = null() then CITEM_HEAD = NXT;
+        else CPI.PNEXT = NXT;
+        free CI;
+      end;
+      else PREV = CUR;
+      CUR = NXT;
+    end;
+  end CITEM_FREE;
+
+  WIDGET_ROOT_OF: procedure(W) returns(pointer);
+    dcl W pointer;
+    dcl CUR pointer;
+    dcl 1 UC based(CUR), 2 TAG fixed bin(31), 2 PARENT2 pointer;
+    CUR = W;
+    do while (CUR ^= null());
+      if UC.PARENT2 = null() then return(CUR);
+      CUR = UC.PARENT2;
+    end;
+    return(W);
+  end WIDGET_ROOT_OF;
+
+  /* Sum offsets of W and its ancestors below the top-level window. */
+  WIDGET_ROOT_POS: procedure(W, OX, OY);
+    dcl W pointer;
+    dcl OX fixed bin(31);
+    dcl OY fixed bin(31);
+    dcl CUR pointer;
+    dcl 1 UC based(CUR),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31);
+    OX = 0;
+    OY = 0;
+    CUR = W;
+    do while (CUR ^= null());
+      if UC.PARENT2 ^= null() then do;
+        OX = OX + UC.X2;
+        OY = OY + UC.Y2;
+      end;
+      CUR = UC.PARENT2;
+    end;
+  end WIDGET_ROOT_POS;
+
+  COMBO_POPUP_RECT: procedure(C, PX, PY, PW, PH);
+    dcl C pointer;
+    dcl PX fixed bin(31);
+    dcl PY fixed bin(31);
+    dcl PW fixed bin(31);
+    dcl PH fixed bin(31);
+    dcl OX fixed bin(31);
+    dcl OY fixed bin(31);
+    dcl CH fixed bin(31);
+    dcl RH fixed bin(31);
+    dcl VR fixed bin(31);
+    dcl ROOT pointer;
+    dcl 1 UC based(C),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 W2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT2 char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY2 fixed bin(31),
+        2 CURRENT_INDEX fixed bin(31),
+        2 ITEM_COUNT fixed bin(31);
+    call WIDGET_ROOT_POS(C, OX, OY);
+    ROOT = WIDGET_ROOT_OF(C);
+    if ROOT ^= null() then RH = UWidget_Height(ROOT); else RH = 10000;
+    CH = UWidget_Height(C);
+    VR = UC.ITEM_COUNT;
+    if VR > 10 then VR = 10;
+    if VR < 1 then VR = 1;
+    PW = UWidget_Width(C);
+    if PW < 80 then PW = 80;
+    PH = VR * 24 + 2;
+    PX = OX;
+    PY = OY + CH + 2;
+    /* Open upward if the popup would overlap the bottom status area. */
+    if PY + PH > RH - 28 & OY - PH - 2 >= 0 then PY = OY - PH - 2;
+    if PY < 0 then PY = 0;
+  end COMBO_POPUP_RECT;
+
+  /* Trim a drawn string so its measured width fits inside MAXW pixels. */
+  FIT_DRAW_TEXT: procedure(TXT, MAXW) returns(char(256) varying);
+    dcl TXT char(*) varying;
+    dcl MAXW fixed bin(31);
+    dcl LO fixed bin(31);
+    dcl HI fixed bin(31);
+    dcl MID fixed bin(31);
+    dcl S char(256) varying;
+    S = TXT;
+    if MAXW <= 0 then return('');
+    if UText_Width(S, 16) <= MAXW then return(S);
+    LO = 0;
+    HI = length(S);
+    do while (LO < HI);
+      MID = (LO + HI + 1) / 2;
+      if UText_Width(substr(S, 1, MID), 16) <= MAXW then LO = MID;
+      else HI = MID - 1;
+    end;
+    if LO <= 0 then return('');
+    return(substr(S, 1, LO));
+  end FIT_DRAW_TEXT;
 
   WIDGET_ALLOC: procedure(PARENT, TAGV) returns(pointer);
     dcl PARENT pointer;
@@ -265,6 +467,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 RESULT fixed bin(31);
 
     if H = null() then return;
+    if OPEN_COMBO = H then OPEN_COMBO = null();
+    if FOCUSED_EDIT = H then FOCUSED_EDIT = null();
+    if UObject_Tag(H) = UObj_Tag_ComboBox then call CITEM_FREE(H);
     if UObject_Tag(H) = UObj_Tag_Dialog then do;
       call UObject_Unregister(H);
       free UD;
@@ -3415,9 +3620,12 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return;
+    call CITEM_ADD(C, TEXT);
     UC.ITEM_COUNT = UC.ITEM_COUNT + 1;
-    if UC.CURRENT_INDEX = -1 then
+    if UC.CURRENT_INDEX = -1 then do;
       UC.CURRENT_INDEX = 0;
+      UC.TEXT = TEXT;
+    end;
   end UComboBox_Add_Item;
 
   UComboBox_Current_Index: procedure(C) returns(fixed bin(31));
@@ -3468,6 +3676,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return;
     UC.CURRENT_INDEX = INDEX;
+    if INDEX >= 0 & INDEX < UC.ITEM_COUNT then
+      UC.TEXT = CITEM_TEXT(C, INDEX);
     allocate UA set(AP);
     UA.INDEXV = INDEX;
     call UObject_Emit(C, UComboBox_Sig_Current_Index_Changed, AP);
@@ -4828,6 +5038,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl HANDLEX fixed bin(31);
     dcl TX fixed bin(31);
     dcl TY fixed bin(31);
+    dcl MAXTW fixed bin(31);
 
     if W = null() then return;
     if UW.VISIBLE = 0 then return;
@@ -4980,7 +5191,10 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
           TX = 4;
         TY = (UW.HEIGHT2 - 22) / 2;
         if TY < 1 then TY = 1;
-        call UPainter_Draw_Text(P, UW.TEXT, TX, TY);
+        MAXTW = UW.WIDTH2 - TX - 6;
+        if UW.TAG = UObj_Tag_ComboBox then
+          MAXTW = UW.WIDTH2 - TX - 26;
+        call UPainter_Draw_Text(P, FIT_DRAW_TEXT(UW.TEXT, MAXTW), TX, TY);
       end;
     end;
 
@@ -5027,7 +5241,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       if UC.VISIBLE2 ^= 0 & X >= UC.X2 &
          X < UC.X2 + UC.WIDTH2 & Y >= UC.Y2 &
          Y < UC.Y2 + UC.HEIGHT2 then do;
-        SUB = WIDGET_HIT_TEST(CH, X, Y);
+        SUB = WIDGET_HIT_TEST(CH, X - UC.X2, Y - UC.Y2);
         if SUB = null() then BEST = CH;
         else BEST = SUB;
       end;
@@ -5051,7 +5265,11 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl NEWTXT char(256) varying;
     dcl CH char(1);
     dcl ASCII_CHARS char(95) initial(' !"#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~');
-    dcl NEXTIDX fixed bin(31);
+    dcl POPX fixed bin(31);
+    dcl POPY fixed bin(31);
+    dcl POPW fixed bin(31);
+    dcl POPH fixed bin(31);
+    dcl POPIDX fixed bin(31);
     dcl NEWVAL fixed bin(31);
     dcl LOCALX fixed bin(31);
     dcl RANGE fixed bin(31);
@@ -5092,9 +5310,26 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     W = WIDGET_FIND_BY_PALWIN(PALWIN);
     if W = null() then return(0);
 
-    /* UEVENT_MOUSE = 5: left button press (button = 1, key = 1). */
+    /* UEVENT_MOUSE = 5: button/key=1 press (or held drag), key=0 release. */
     if EV_TYPE = 5 then do;
       if BUTTON ^= 1 | KEY = 0 then return(0);
+
+      /* An open combo drop-down consumes the next left press. */
+      if OPEN_COMBO ^= null() then do;
+        call COMBO_POPUP_RECT(OPEN_COMBO, POPX, POPY, POPW, POPH);
+        if X >= POPX & X < POPX + POPW &
+           Y >= POPY + 1 & Y < POPY + POPH - 1 then do;
+          POPIDX = (Y - POPY - 1) / 24;
+          if POPIDX >= 0 & POPIDX < COMBO_COUNT(OPEN_COMBO) then
+            call UComboBox_Set_Current_Index(OPEN_COMBO, POPIDX);
+          OPEN_COMBO = null();
+          return(1);
+        end;
+        /* Click on combo header or anywhere outside closes the list. */
+        OPEN_COMBO = null();
+        return(1);
+      end;
+
       T = WIDGET_HIT_TEST(W, X, Y);
       if T = null() then do;
         FOCUSED_EDIT = null();
@@ -5129,14 +5364,18 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         return(1);
       end;
       if UT.TAGT = UObj_Tag_ComboBox then do;
-        if UT.EXTRA2 > 0 then do;
-          NEXTIDX = UT.EXTRA1 + 1;
-          if NEXTIDX >= UT.EXTRA2 then NEXTIDX = 0;
-          call UComboBox_Set_Current_Index(T, NEXTIDX);
-        end;
+        FOCUSED_EDIT = null();
+        if UT.EXTRA2 > 0 then OPEN_COMBO = T;
+        else OPEN_COMBO = null();
         return(1);
       end;
       return(0);
+    end;
+
+    /* Escape dismisses an open combo drop-down regardless of key source. */
+    if EV_TYPE = 4 & KEY = 27 & OPEN_COMBO ^= null() then do;
+      OPEN_COMBO = null();
+      return(1);
     end;
 
     /* UEVENT_KEY = 4: x = 2 carries a translated character code in key. */
@@ -5190,6 +5429,13 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl SMSG char(256) varying;
     dcl LI fixed bin(31);
     dcl LSB pointer;
+    dcl PPX fixed bin(31);
+    dcl PPY fixed bin(31);
+    dcl PPW fixed bin(31);
+    dcl PPH fixed bin(31);
+    dcl PPI fixed bin(31);
+    dcl PVR fixed bin(31);
+    dcl PRY fixed bin(31);
     dcl 1 MWREG based(R),
         2 WIDGET2 pointer,
         2 MENUBAR pointer,
@@ -5296,6 +5542,40 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         end;
         R = MWREG.NEXT;
       end;
+    end;
+
+    /* Combo drop-down list overlay (drawn last so it floats over widgets) */
+    if OPEN_COMBO ^= null() & WIDGET_ROOT_OF(OPEN_COMBO) = W then do;
+      call COMBO_POPUP_RECT(OPEN_COMBO, PPX, PPY, PPW, PPH);
+      LSB = UBrush_New(0);
+      call UBrush_Set_Color(LSB, UColor_Rgb(255, 255, 255));
+      call UPainter_Set_Brush(P, LSB);
+      call UPainter_Fill_Rect(P, PPX, PPY, PPW, PPH);
+      call UBrush_Delete(LSB);
+
+      PVR = COMBO_COUNT(OPEN_COMBO);
+      if PVR > 10 then PVR = 10;
+      do PPI = 0 to PVR - 1;
+        PRY = PPY + 1 + PPI * 24;
+        if PPI = UComboBox_Current_Index(OPEN_COMBO) then do;
+          LSB = UBrush_New(0);
+          call UBrush_Set_Color(LSB, UColor_Rgb(204, 228, 255));
+          call UPainter_Set_Brush(P, LSB);
+          call UPainter_Fill_Rect(P, PPX + 1, PRY, PPW - 2, 24);
+          call UBrush_Delete(LSB);
+        end;
+        call UPainter_Draw_Text(P, FIT_DRAW_TEXT(
+            CITEM_TEXT(OPEN_COMBO, PPI), PPW - 14), PPX + 8, PRY + 1);
+      end;
+
+      LSB = UBrush_New(0);
+      call UBrush_Set_Color(LSB, UColor_Rgb(115, 115, 115));
+      call UPainter_Set_Brush(P, LSB);
+      call UPainter_Fill_Rect(P, PPX, PPY, PPW, 1);
+      call UPainter_Fill_Rect(P, PPX, PPY + PPH - 1, PPW, 1);
+      call UPainter_Fill_Rect(P, PPX, PPY, 1, PPH);
+      call UPainter_Fill_Rect(P, PPX + PPW - 1, PPY, 1, PPH);
+      call UBrush_Delete(LSB);
     end;
 
     call UPainter_End(P);

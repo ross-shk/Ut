@@ -15,8 +15,6 @@ UT_DEMO_STATE: package exports(UT_DEMO_INIT, UT_DEMO_GREET,
   dcl USlider_Set_Value entry(pointer, fixed bin(31)) external;
   dcl UComboBox_Current_Index entry(pointer) returns(fixed bin(31))
       external;
-  dcl UComboBox_Set_Text entry(pointer, char(*) varying)
-      returns(fixed bin(31)) external;
   dcl UComboBox_Set_Current_Index entry(pointer, fixed bin(31))
       external;
   dcl UStatusBar_Show_Message entry(pointer, char(*) varying)
@@ -88,13 +86,6 @@ UT_DEMO_STATE: package exports(UT_DEMO_INIT, UT_DEMO_GREET,
       end;
     end;
 
-    if STYLE = 1 then
-      call UComboBox_Set_Text(STYLE_COMBO, 'Hi');
-    else if STYLE = 2 then
-      call UComboBox_Set_Text(STYLE_COMBO, 'Howdy');
-    else
-      call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
-
     call ULabel_Set_Text(OUTPUT_LABEL, MSG);
     call UStatusBar_Show_Message(STATUS_BAR, 'Greeting updated');
   end UT_DEMO_REFRESH;
@@ -136,7 +127,6 @@ UT_DEMO_STATE: package exports(UT_DEMO_INIT, UT_DEMO_GREET,
     call UCheckbox_Set_Checked(SHOUT_BOX, 0);
     call USlider_Set_Value(LEVEL_SLIDER, 2);
     call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
-    call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
     call UT_DEMO_REFRESH();
   end UT_DEMO_CLEAR;
 
@@ -279,7 +269,6 @@ UT_DEMO: procedure options(MAIN);
   call UComboBox_Add_Item(STYLE_COMBO, 'Hi');
   call UComboBox_Add_Item(STYLE_COMBO, 'Howdy');
   call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
-  call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
   call UGridlayout_Add_Widget(LAYOUT, STYLE_COMBO, 5, 1, 1, 1);
 
   LEVEL_LABEL = ULabel_New(W);
