@@ -195,7 +195,7 @@ UT_DEMO: procedure options(MAIN);
     stop;
   end;
   call UMainWindow_Set_Window_Title(W, 'Ut GUI Demo');
-  call UWidget_Set_Geometry(W, 100, 80, 520, 440);
+  call UWidget_Set_Geometry(W, 100, 40, 520, 390);
 
   STATUS_BAR = UMainWindow_Status_Bar(W);
   if STATUS_BAR = null() then do;
@@ -209,8 +209,8 @@ UT_DEMO: procedure options(MAIN);
     put skip list('FAIL layout');
     stop;
   end;
-  call ULayout_Set_Contents_Margins(LAYOUT, 12, 12, 12, 12);
-  call ULayout_Set_Spacing(LAYOUT, 6);
+  call ULayout_Set_Contents_Margins(LAYOUT, 18, 14, 18, 14);
+  call ULayout_Set_Spacing(LAYOUT, 8);
 
   HEADER = ULabel_New(W);
   if HEADER = null() then do;
@@ -218,7 +218,7 @@ UT_DEMO: procedure options(MAIN);
     stop;
   end;
   call ULabel_Set_Text(HEADER, 'Welcome to the Ut GUI demo');
-  call UGridlayout_Add_Widget(LAYOUT, HEADER, 0, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, HEADER, 0, 0, 1, 2);
 
   NAME_LABEL = ULabel_New(W);
   if NAME_LABEL = null() then do;
@@ -234,7 +234,7 @@ UT_DEMO: procedure options(MAIN);
     stop;
   end;
   call ULineEdit_Set_Text(NAME_EDIT, 'Ada Lovelace');
-  call UGridlayout_Add_Widget(LAYOUT, NAME_EDIT, 2, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, NAME_EDIT, 1, 1, 1, 1);
 
   GREET_BUTTON = UPushButton_New(W);
   if GREET_BUTTON = null() then do;
@@ -242,7 +242,7 @@ UT_DEMO: procedure options(MAIN);
     stop;
   end;
   call UPushButton_Set_Text(GREET_BUTTON, 'Say hello');
-  call UGridlayout_Add_Widget(LAYOUT, GREET_BUTTON, 3, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, GREET_BUTTON, 2, 1, 1, 1);
 
   EXCITED_BOX = UCheckbox_New(W);
   if EXCITED_BOX = null() then do;
@@ -251,7 +251,7 @@ UT_DEMO: procedure options(MAIN);
   end;
   call UCheckbox_Set_Text(EXCITED_BOX, 'Excited');
   call UCheckbox_Set_Checked(EXCITED_BOX, 1);
-  call UGridlayout_Add_Widget(LAYOUT, EXCITED_BOX, 4, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, EXCITED_BOX, 3, 1, 1, 1);
 
   SHOUT_BOX = UCheckbox_New(W);
   if SHOUT_BOX = null() then do;
@@ -260,15 +260,15 @@ UT_DEMO: procedure options(MAIN);
   end;
   call UCheckbox_Set_Text(SHOUT_BOX, 'Shout (uppercase)');
   call UCheckbox_Set_Checked(SHOUT_BOX, 0);
-  call UGridlayout_Add_Widget(LAYOUT, SHOUT_BOX, 5, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, SHOUT_BOX, 4, 1, 1, 1);
 
   STYLE_LABEL = ULabel_New(W);
   if STYLE_LABEL = null() then do;
     put skip list('FAIL style label');
     stop;
   end;
-  call ULabel_Set_Text(STYLE_LABEL, 'Greeting style');
-  call UGridlayout_Add_Widget(LAYOUT, STYLE_LABEL, 6, 0, 1, 1);
+  call ULabel_Set_Text(STYLE_LABEL, 'Greeting style:');
+  call UGridlayout_Add_Widget(LAYOUT, STYLE_LABEL, 5, 0, 1, 1);
 
   STYLE_COMBO = UComboBox_New(W);
   if STYLE_COMBO = null() then do;
@@ -280,15 +280,15 @@ UT_DEMO: procedure options(MAIN);
   call UComboBox_Add_Item(STYLE_COMBO, 'Howdy');
   call UComboBox_Set_Current_Index(STYLE_COMBO, 0);
   call UComboBox_Set_Text(STYLE_COMBO, 'Hello');
-  call UGridlayout_Add_Widget(LAYOUT, STYLE_COMBO, 7, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, STYLE_COMBO, 5, 1, 1, 1);
 
   LEVEL_LABEL = ULabel_New(W);
   if LEVEL_LABEL = null() then do;
     put skip list('FAIL level label');
     stop;
   end;
-  call ULabel_Set_Text(LEVEL_LABEL, 'Excitement level');
-  call UGridlayout_Add_Widget(LAYOUT, LEVEL_LABEL, 8, 0, 1, 1);
+  call ULabel_Set_Text(LEVEL_LABEL, 'Excitement level:');
+  call UGridlayout_Add_Widget(LAYOUT, LEVEL_LABEL, 6, 0, 1, 1);
 
   LEVEL_SLIDER = USlider_New(W);
   if LEVEL_SLIDER = null() then do;
@@ -297,15 +297,7 @@ UT_DEMO: procedure options(MAIN);
   end;
   call USlider_Set_Range(LEVEL_SLIDER, 0, 5);
   call USlider_Set_Value(LEVEL_SLIDER, 2);
-  call UGridlayout_Add_Widget(LAYOUT, LEVEL_SLIDER, 9, 0, 1, 1);
-
-  OUTPUT_LABEL = ULabel_New(W);
-  if OUTPUT_LABEL = null() then do;
-    put skip list('FAIL output label');
-    stop;
-  end;
-  call ULabel_Set_Text(OUTPUT_LABEL, 'Hello, Ada Lovelace!!!');
-  call UGridlayout_Add_Widget(LAYOUT, OUTPUT_LABEL, 11, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, LEVEL_SLIDER, 6, 1, 1, 1);
 
   CLEAR_BUTTON = UPushButton_New(W);
   if CLEAR_BUTTON = null() then do;
@@ -313,7 +305,15 @@ UT_DEMO: procedure options(MAIN);
     stop;
   end;
   call UPushButton_Set_Text(CLEAR_BUTTON, 'Reset demo');
-  call UGridlayout_Add_Widget(LAYOUT, CLEAR_BUTTON, 10, 0, 1, 1);
+  call UGridlayout_Add_Widget(LAYOUT, CLEAR_BUTTON, 7, 1, 1, 1);
+
+  OUTPUT_LABEL = ULabel_New(W);
+  if OUTPUT_LABEL = null() then do;
+    put skip list('FAIL output label');
+    stop;
+  end;
+  call ULabel_Set_Text(OUTPUT_LABEL, 'Hello, Ada Lovelace!!!');
+  call UGridlayout_Add_Widget(LAYOUT, OUTPUT_LABEL, 8, 0, 1, 2);
 
   call ULayout_Activate(LAYOUT);
 

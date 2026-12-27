@@ -91,6 +91,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl UPainter_Translate entry(pointer, fixed bin(31), fixed bin(31)) external;
   dcl UPainter_Fill_Rect entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31)) external;
   dcl UPainter_Draw_Text entry(pointer, char(*) varying, fixed bin(31), fixed bin(31)) external;
+  dcl UText_Width entry(char(*) varying, fixed bin(31)) returns(fixed bin(31)) external;
   dcl UColor_Rgb entry(fixed bin(31), fixed bin(31), fixed bin(31)) returns(fixed bin(31)) external;
   dcl UBrush_New entry(fixed bin(31)) returns(pointer) external;
   dcl UBrush_Delete entry(pointer) external;
@@ -98,6 +99,27 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl UPainter_Set_Brush entry(pointer, pointer) external;
   dcl PAINT_REG_HEAD pointer static;
   dcl FOCUSED_EDIT pointer static;
+  dcl LREG_W(32) pointer;
+  dcl LREG_L(32) pointer;
+  dcl LREG_N fixed bin(31) static initial(0);
+
+  REGISTER_ROOT_LAYOUT: procedure(W, L);
+    dcl W pointer;
+    dcl L pointer;
+    dcl I fixed bin(31);
+    if W = null() | L = null() then return;
+    do I = 1 to LREG_N;
+      if LREG_W(I) = W then do;
+        LREG_L(I) = L;
+        return;
+      end;
+    end;
+    if LREG_N < 32 then do;
+      LREG_N = LREG_N + 1;
+      LREG_W(LREG_N) = W;
+      LREG_L(LREG_N) = L;
+    end;
+  end REGISTER_ROOT_LAYOUT;
 
   WIDGET_ALLOC: procedure(PARENT, TAGV) returns(pointer);
     dcl PARENT pointer;
@@ -732,14 +754,34 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
 
     if W = null() then do; WID = 0; HEI = 0; return; end;
     T = UObject_Tag(W);
-    if T = UObj_Tag_PushButton | T = UObj_Tag_Label | T = UObj_Tag_Checkbox then do;
-      WID = length(UW.TEXT2) * 8 + 16;
+    if T = UObj_Tag_PushButton then do;
+      WID = UText_Width(UW.TEXT2, 16) + 32;
+      if WID < 84 then WID = 84;
+      HEI = 28;
+    end;
+    else if T = UObj_Tag_Label then do;
+      WID = UText_Width(UW.TEXT2, 16) + 8;
       if WID < 40 then WID = 40;
+      HEI = 22;
+    end;
+    else if T = UObj_Tag_Checkbox | T = UObj_Tag_RadioButton then do;
+      WID = UText_Width(UW.TEXT2, 16) + 32;
+      if WID < 64 then WID = 64;
       HEI = 24;
     end;
     else do;
-      if UW.WIDTH2 > 0 then WID = UW.WIDTH2; else WID = 100;
-      if UW.HEIGHT2 > 0 then HEI = UW.HEIGHT2; else HEI = 30;
+      if UW.WIDTH2 > 0 then WID = UW.WIDTH2; else WID = 160;
+      if T = UObj_Tag_LineEdit | T = UObj_Tag_ComboBox | T = UObj_Tag_SpinBox then do;
+        HEI = 26;
+        if UW.HEIGHT2 > 0 & UW.WIDTH2 <= 0 then HEI = UW.HEIGHT2;
+      end;
+      else if T = UObj_Tag_Slider then do;
+        HEI = 24;
+        if UW.HEIGHT2 > 0 & UW.WIDTH2 <= 0 then HEI = UW.HEIGHT2;
+      end;
+      else do;
+        if UW.HEIGHT2 > 0 then HEI = UW.HEIGHT2; else HEI = 30;
+      end;
     end;
   end WIDGET_SIZE_HINT;
 
@@ -1357,6 +1399,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       OFFY = 0;
       AVAILW = UWidget_Width(P) - UL.ML - UL.MR;
       AVAILH = UWidget_Height(P) - UL.MT - UL.MB;
+      /* Reserve space for the bottom status bar on main windows. */
+      if UObject_Tag(P) = UObj_Tag_MainWindow then AVAILH = AVAILH - 28;
+      call REGISTER_ROOT_LAYOUT(P, L);
     end;
     if AVAILW < 0 then AVAILW = 0;
     if AVAILH < 0 then AVAILH = 0;
@@ -1465,21 +1510,16 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     if MAXCOL < 1 then MAXCOL = 1;
     if MAXROW < 1 then MAXROW = 1;
 
-    /* distribute extra space to the last column/row */
+    /* Give extra width to the last column; keep row heights natural so
+       surplus vertical space stays below the last row instead of blowing
+       up one row (and colliding with the status bar). */
     TOTBASEW = 0;
     do I = 1 to MAXCOL;
       TOTBASEW = TOTBASEW + CW(I);
     end;
     if MAXCOL > 1 then TOTBASEW = TOTBASEW + UL.SPACING * (MAXCOL - 1);
-    TOTBASEH = 0;
-    do I = 1 to MAXROW;
-      TOTBASEH = TOTBASEH + RH(I);
-    end;
-    if MAXROW > 1 then TOTBASEH = TOTBASEH + UL.SPACING * (MAXROW - 1);
     if AVAILW > TOTBASEW & MAXCOL > 0 then
       CW(MAXCOL) = CW(MAXCOL) + (AVAILW - TOTBASEW);
-    if AVAILH > TOTBASEH & MAXROW > 0 then
-      RH(MAXROW) = RH(MAXROW) + (AVAILH - TOTBASEH);
 
     CX(1) = OFFX + UL.ML;
     do I = 2 to MAXCOL + 1;
@@ -1509,7 +1549,13 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         end;
         if UI.ROWSPAN > 1 then
           ITEMH = ITEMH + UL.SPACING * (UI.ROWSPAN - 1);
-        call UWidget_Set_Geometry(UI.WIDGET, CX(UI.COL + 1), CY(UI.ROW + 1), ITEMW, ITEMH);
+        /* Buttons take their natural width; other controls fill the cell. */
+        X = ITEMW;
+        call ITEM_SIZE_HINT(ITEM, IW, IH);
+        if UObject_Tag(UI.WIDGET) = UObj_Tag_PushButton then
+          if IW < X then X = IW;
+        call UWidget_Set_Geometry(UI.WIDGET, CX(UI.COL + 1),
+            CY(UI.ROW + 1), X, ITEMH);
       end;
       ITEM = UI.NEXT;
     end;
@@ -4790,9 +4836,17 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     call UPainter_Translate(P, OFFX + UW.X, OFFY + UW.Y);
 
     if UW.WIDTH2 > 0 & UW.HEIGHT2 > 0 then do;
-      /* Background */
+      /* Window-blending background for borderless controls; button face otherwise. */
       BRUSH = UBrush_New(0);
-      call UBrush_Set_Color(BRUSH, UColor_Rgb(240, 240, 240));
+      if UW.TAG = UObj_Tag_PushButton then
+        call UBrush_Set_Color(BRUSH, UColor_Rgb(238, 238, 238));
+      else if UW.TAG = UObj_Tag_LineEdit | UW.TAG = UObj_Tag_ComboBox |
+              UW.TAG = UObj_Tag_SpinBox | UW.TAG = UObj_Tag_ProgressBar |
+              UW.TAG = UObj_Tag_TabWidget | UW.TAG = UObj_Tag_GroupBox |
+              UW.TAG = UObj_Tag_Frame then
+        call UBrush_Set_Color(BRUSH, UColor_Rgb(240, 240, 240));
+      else
+        call UBrush_Set_Color(BRUSH, UColor_Rgb(245, 245, 245));
       call UPainter_Set_Brush(P, BRUSH);
       call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
       call UBrush_Delete(BRUSH);
@@ -4808,15 +4862,16 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         call UBrush_Delete(BRUSH2);
       end;
 
-      /* Border */
+      /* Border only on framed controls (labels, checks and sliders blend in) */
       if UW.TAG = UObj_Tag_PushButton | UW.TAG = UObj_Tag_LineEdit |
          UW.TAG = UObj_Tag_ComboBox | UW.TAG = UObj_Tag_SpinBox |
-         UW.TAG = UObj_Tag_Slider | UW.TAG = UObj_Tag_ProgressBar |
-         UW.TAG = UObj_Tag_Checkbox | UW.TAG = UObj_Tag_RadioButton |
-         UW.TAG = UObj_Tag_TabWidget | UW.TAG = UObj_Tag_GroupBox |
-         UW.TAG = UObj_Tag_Frame then do;
+         UW.TAG = UObj_Tag_ProgressBar | UW.TAG = UObj_Tag_TabWidget |
+         UW.TAG = UObj_Tag_GroupBox | UW.TAG = UObj_Tag_Frame then do;
         BRUSH2 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH2, UColor_Rgb(150, 150, 150));
+        if UW.TAG = UObj_Tag_PushButton then
+          call UBrush_Set_Color(BRUSH2, UColor_Rgb(160, 160, 160));
+        else
+          call UBrush_Set_Color(BRUSH2, UColor_Rgb(150, 150, 150));
         call UPainter_Set_Brush(P, BRUSH2);
         call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, 1);
         call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 1, UW.WIDTH2, 1);
@@ -4871,9 +4926,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         HANDLEW = 12;
         HANDLEX = 8 + (UW.WIDTH2 - 16 - HANDLEW) *
             (VAL - MINV) / RANGE;
-        if HANDLEX < 2 then HANDLEX = 2;
-        if HANDLEX > UW.WIDTH2 - HANDLEW - 2 then
-          HANDLEX = UW.WIDTH2 - HANDLEW - 2;
+        if HANDLEX < 8 then HANDLEX = 8;
+        if HANDLEX > UW.WIDTH2 - HANDLEW - 8 then
+          HANDLEX = UW.WIDTH2 - HANDLEW - 8;
         BRUSH3 = UBrush_New(0);
         call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
         call UPainter_Set_Brush(P, BRUSH3);
@@ -4908,19 +4963,23 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       end;
 
       /* Text */
-      if UW.TEXT ^= '' then do;
+      if UW.TEXT ^= '' & UW.TAG ^= UObj_Tag_Slider &
+         UW.TAG ^= UObj_Tag_ProgressBar then do;
         if UW.TAG = UObj_Tag_Checkbox |
            UW.TAG = UObj_Tag_RadioButton then
           TX = 24;
-        else if UW.TAG = UObj_Tag_PushButton |
-                UW.TAG = UObj_Tag_LineEdit |
+        else if UW.TAG = UObj_Tag_PushButton then do;
+          TX = (UW.WIDTH2 - UText_Width(UW.TEXT, 16)) / 2;
+          if TX < 8 then TX = 8;
+        end;
+        else if UW.TAG = UObj_Tag_LineEdit |
                 UW.TAG = UObj_Tag_ComboBox |
                 UW.TAG = UObj_Tag_SpinBox then
           TX = 8;
         else
           TX = 4;
-        TY = (UW.HEIGHT2 - 16) / 2;
-        if TY < 2 then TY = 2;
+        TY = (UW.HEIGHT2 - 22) / 2;
+        if TY < 1 then TY = 1;
         call UPainter_Draw_Text(P, UW.TEXT, TX, TY);
       end;
     end;
@@ -5127,6 +5186,19 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl W pointer;
     dcl IM pointer;
     dcl P pointer;
+    dcl R pointer;
+    dcl SMSG char(256) varying;
+    dcl LI fixed bin(31);
+    dcl LSB pointer;
+    dcl 1 MWREG based(R),
+        2 WIDGET2 pointer,
+        2 MENUBAR pointer,
+        2 STATUSBAR pointer,
+        2 FIRST_TOOLBAR pointer,
+        2 LAST_TOOLBAR pointer,
+        2 CENTRAL pointer,
+        2 TITLE2 char(256) varying,
+        2 NEXT pointer;
     dcl 1 UW based(W),
         2 TAG fixed bin(31),
         2 PARENT2 pointer,
@@ -5187,11 +5259,43 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 PALWIN2 pointer,
         2 DIRTY2 fixed bin(31);
 
+    /* Re-apply root layouts so geometry follows current client size and text. */
+    do LI = 1 to LREG_N;
+      if LREG_W(LI) = W then
+        call ULayout_Activate(LREG_L(LI));
+    end;
+
     CH = UW.FIRST_CHILD;
     do while (CH ^= null());
       if UObject_Tag(CH) >= UObj_Tag_Widget then
         call WIDGET_PAINT_RECURSIVE(CH, P, 0, 0);
       CH = UC.CHILD_NEXT2;
+    end;
+
+    /* Status bar strip at the bottom of a main window */
+    if UW.TAG = UObj_Tag_MainWindow & UW.HEIGHT2 > 60 then do;
+      LSB = UBrush_New(0);
+      call UBrush_Set_Color(LSB, UColor_Rgb(235, 235, 235));
+      call UPainter_Set_Brush(P, LSB);
+      call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 26, UW.WIDTH2, 26);
+      call UBrush_Delete(LSB);
+      LSB = UBrush_New(0);
+      call UBrush_Set_Color(LSB, UColor_Rgb(205, 205, 205));
+      call UPainter_Set_Brush(P, LSB);
+      call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 26, UW.WIDTH2, 1);
+      call UBrush_Delete(LSB);
+      R = MW_REG_HEAD;
+      do while (R ^= null());
+        if MWREG.WIDGET2 = W then do;
+          if MWREG.STATUSBAR ^= null() then do;
+            SMSG = UStatusBar_Current_Message(MWREG.STATUSBAR);
+            if SMSG ^= '' then
+              call UPainter_Draw_Text(P, SMSG, 10, UW.HEIGHT2 - 23);
+          end;
+          leave;
+        end;
+        R = MWREG.NEXT;
+      end;
     end;
 
     call UPainter_End(P);
