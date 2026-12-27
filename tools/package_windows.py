@@ -18,6 +18,12 @@ import build
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKENDS = ("headless", "win")
+WINDOWS_LIBRARY_DIRS = (
+    build.MSYS2_UCRT64 / "lib",
+    Path("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/x86_64-w64-mingw32/lib"),
+    Path("C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/opt/lib"),
+)
+LINK_LIBRARIES = ("libuser32.a", "libgdi32.a", "libws2_32.a", "libsqlite3.a")
 VERSION = re.compile(r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 
 
@@ -99,6 +105,20 @@ def stage_headers(staging: Path) -> None:
     print(f"headers: staged {len(headers)} files")
 
 
+def stage_link_dependencies(staging: Path) -> None:
+    destination = staging / "lib" / "deps"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in LINK_LIBRARIES:
+        source = next(
+            (directory / name for directory in WINDOWS_LIBRARY_DIRS if (directory / name).is_file()),
+            None,
+        )
+        if source is None:
+            raise RuntimeError(f"missing Windows link dependency: {name}")
+        shutil.copy2(source, destination / name)
+    print(f"link dependencies: staged {len(LINK_LIBRARIES)} libraries")
+
+
 def write_zip(staging: Path, archive: Path) -> None:
     archive.parent.mkdir(parents=True, exist_ok=True)
     archive.unlink(missing_ok=True)
@@ -138,6 +158,7 @@ def create_package(version: str, output: Path, checksums: Path) -> tuple[Path, P
     with tempfile.TemporaryDirectory(prefix=".staging-", dir=output) as temporary:
         staging = Path(temporary)
         stage_headers(staging)
+        stage_link_dependencies(staging)
         for backend in BACKENDS:
             build_backend(backend, staging, archiver)
         write_zip(staging, archive)

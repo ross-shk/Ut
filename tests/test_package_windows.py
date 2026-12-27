@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 
@@ -42,6 +43,21 @@ class WindowsArchiveTests(unittest.TestCase):
                 self.assertEqual(set(bundle.namelist()), set(files))
                 for relative, content in files.items():
                     self.assertEqual(bundle.read(relative), content)
+
+    def test_stages_native_link_dependencies(self) -> None:
+        self.assertTrue(hasattr(package_windows, "stage_link_dependencies"))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            libraries = root / "libraries"
+            libraries.mkdir()
+            names = ("libuser32.a", "libgdi32.a", "libws2_32.a", "libsqlite3.a")
+            for name in names:
+                (libraries / name).write_bytes(name.encode())
+            staging = root / "staging"
+            with mock.patch.object(package_windows, "WINDOWS_LIBRARY_DIRS", (libraries,)):
+                package_windows.stage_link_dependencies(staging)
+            for name in names:
+                self.assertEqual((staging / "lib" / "deps" / name).read_bytes(), name.encode())
 
     def test_checksum_update_preserves_other_platforms(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
