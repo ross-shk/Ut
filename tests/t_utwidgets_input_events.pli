@@ -1,0 +1,180 @@
+/* t_utwidgets_input_events.pli — mouse/keyboard routing to widgets.
+   Prints PASS t_utwidgets_input_events on success. */
+T_WINPUT_STATE: package exports(INP_RESET, INP_CLICKS, INP_TOGGLES,
+    INP_RETURNS, INP_CLICK, INP_TOGGLE, INP_RETURNED);
+
+  dcl CLICKS fixed bin(31) static initial(0);
+  dcl TOGGLES fixed bin(31) static initial(0);
+  dcl RETURNS fixed bin(31) static initial(0);
+
+  INP_RESET: procedure();
+    CLICKS = 0;
+    TOGGLES = 0;
+    RETURNS = 0;
+  end INP_RESET;
+
+  INP_CLICKS: procedure() returns(fixed bin(31));
+    return(CLICKS);
+  end INP_CLICKS;
+
+  INP_TOGGLES: procedure() returns(fixed bin(31));
+    return(TOGGLES);
+  end INP_TOGGLES;
+
+  INP_RETURNS: procedure() returns(fixed bin(31));
+    return(RETURNS);
+  end INP_RETURNS;
+
+  INP_CLICK: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    CLICKS = CLICKS + 1;
+  end INP_CLICK;
+
+  INP_TOGGLE: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    TOGGLES = TOGGLES + 1;
+  end INP_TOGGLE;
+
+  INP_RETURNED: procedure(R, S, A);
+    dcl R pointer; dcl S pointer; dcl A pointer;
+    RETURNS = RETURNS + 1;
+  end INP_RETURNED;
+
+end T_WINPUT_STATE;
+
+T_UTWIDGETS_INPUT_EVENTS: procedure options(MAIN);
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31)) external;
+  dcl INP_CLICK entry(pointer, pointer, pointer) external;
+  dcl INP_TOGGLE entry(pointer, pointer, pointer) external;
+  dcl INP_RETURNED entry(pointer, pointer, pointer) external;
+  dcl INP_CLICKS entry() returns(fixed bin(31)) external;
+  dcl INP_TOGGLES entry() returns(fixed bin(31)) external;
+  dcl INP_RETURNS entry() returns(fixed bin(31)) external;
+  dcl INP_RESET entry() external;
+  dcl APP pointer;
+  dcl W pointer;
+  dcl B pointer;
+  dcl C pointer;
+  dcl S pointer;
+  dcl E pointer;
+  dcl PW pointer;
+  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl C1 entry(pointer, pointer, pointer) variable;
+  dcl C2 entry(pointer, pointer, pointer) variable;
+  dcl C3 entry(pointer, pointer, pointer) variable;
+  dcl N fixed bin(31);
+  dcl 1 UW based(W),
+      2 TAG fixed bin(31),
+      2 PARENT2 pointer,
+      2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer,
+      2 FIRST_CONN pointer,
+      2 NAME char(64) varying,
+      2 VISIBLE fixed bin(31),
+      2 X2 fixed bin(31),
+      2 Y2 fixed bin(31),
+      2 WIDTH2 fixed bin(31),
+      2 HEIGHT2 fixed bin(31),
+      2 TEXT char(256) varying,
+      2 PALWIN pointer,
+      2 DIRTY fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_input_events: condition');
+    stop;
+  end;
+
+  call INP_RESET();
+  APP = UApplication_New();
+  W = UMainWindow_New();
+  if APP = null() | W = null() then do; put skip list('FAIL new'); stop; end;
+  call UWidget_Set_Geometry(W, 0, 0, 400, 300);
+
+  B = UPushButton_New(W);
+  C = UCheckbox_New(W);
+  S = USlider_New(W);
+  E = ULineEdit_New(W);
+  if B = null() | C = null() | S = null() | E = null() then do;
+    put skip list('FAIL child new'); stop;
+  end;
+  call UPushButton_Set_Text(B, 'Go');
+  call UWidget_Set_Geometry(B, 10, 10, 100, 30);
+  call UWidget_Set_Geometry(C, 10, 50, 120, 24);
+  call USlider_Set_Range(S, 0, 10);
+  call USlider_Set_Value(S, 0);
+  call UWidget_Set_Geometry(S, 10, 90, 116, 30);
+  call ULineEdit_Set_Text(E, 'ab');
+  call UWidget_Set_Geometry(E, 10, 130, 150, 28);
+
+  C1 = INP_CLICK;
+  C2 = INP_TOGGLE;
+  C3 = INP_RETURNED;
+  if UObject_Connect(B, UPushButton_Sig_Clicked, W, C1) ^= 0 then do;
+    put skip list('FAIL connect click'); stop;
+  end;
+  if UObject_Connect(C, UCheckbox_Sig_Toggled, W, C2) ^= 0 then do;
+    put skip list('FAIL connect toggle'); stop;
+  end;
+  if UObject_Connect(E, ULineEdit_Sig_Return_Pressed, W, C3) ^= 0 then do;
+    put skip list('FAIL connect return'); stop;
+  end;
+
+  call UMainWindow_Show(W);
+  PW = UW.PALWIN;
+  if PW = null() then do; put skip list('FAIL pal window'); stop; end;
+
+  /* Initial paint renders cleanly through the event loop. */
+  call PAL_INJECT_EVENT(1, PW, 0, 0, 0, 0);
+  N = UApplication_Process_Events(APP, 0);
+  if N < 1 then do; put skip list('FAIL paint processed'); stop; end;
+
+  /* Button click (left button down at 20, 20). */
+  call PAL_INJECT_EVENT(5, PW, 20, 20, 1, 1);
+  call PAL_INJECT_EVENT(5, PW, 20, 20, 0, 1);
+  N = UApplication_Process_Events(APP, 0);
+  if INP_CLICKS() ^= 1 then do; put skip list('FAIL button click'); stop; end;
+
+  /* Checkbox toggle. */
+  call PAL_INJECT_EVENT(5, PW, 20, 60, 1, 1);
+  N = UApplication_Process_Events(APP, 0);
+  if UCheckbox_Is_Checked(C) ^= 1 then do; put skip list('FAIL check'); stop; end;
+  if INP_TOGGLES() ^= 1 then do; put skip list('FAIL toggle sig'); stop; end;
+
+  /* Slider jump near right end. */
+  call PAL_INJECT_EVENT(5, PW, 110, 100, 1, 1);
+  N = UApplication_Process_Events(APP, 0);
+  if USlider_Value(S) < 8 then do; put skip list('FAIL slider'); stop; end;
+
+  /* Focus line edit, type 'c', backspace, return. */
+  call PAL_INJECT_EVENT(5, PW, 40, 140, 1, 1);
+  call PAL_INJECT_EVENT(4, PW, 2, 0, 99, 0);
+  N = UApplication_Process_Events(APP, 0);
+  if ULineEdit_Text(E) ^= 'abc' then do;
+    put skip list('FAIL type char'); stop;
+  end;
+  call PAL_INJECT_EVENT(4, PW, 2, 0, 8, 0);
+  call PAL_INJECT_EVENT(4, PW, 2, 0, 13, 0);
+  N = UApplication_Process_Events(APP, 0);
+  if ULineEdit_Text(E) ^= 'ab' then do;
+    put skip list('FAIL backspace'); stop;
+  end;
+  if INP_RETURNS() ^= 1 then do;
+    put skip list('FAIL return pressed'); stop;
+  end;
+
+  call UWidget_Update(B);
+
+  /* Close event exits the application event loop. */
+  call PAL_INJECT_EVENT(7, PW, 0, 0, 0, 0);
+  N = UApplication_Exec(APP);
+  if N ^= 0 then do; put skip list('FAIL exec close'); stop; end;
+
+  call UMainWindow_Delete(W);
+  call UApplication_Delete(APP);
+  put skip list('PASS t_utwidgets_input_events');
+end T_UTWIDGETS_INPUT_EVENTS;

@@ -67,6 +67,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl UObject_Register entry(pointer) external;
   dcl UObject_Unregister entry(pointer) external;
   dcl UAPPLICATION_SET_PAINT_HANDLER entry(entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
+  dcl UAPPLICATION_SET_EVENT_HANDLER entry(entry(pointer, fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31))
+      returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
   dcl USLOT_SET entry(fixed bin(31),
@@ -94,6 +97,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl UBrush_Set_Color entry(pointer, fixed bin(31)) external;
   dcl UPainter_Set_Brush entry(pointer, pointer) external;
   dcl PAINT_REG_HEAD pointer static;
+  dcl FOCUSED_EDIT pointer static;
 
   WIDGET_ALLOC: procedure(PARENT, TAGV) returns(pointer);
     dcl PARENT pointer;
@@ -245,8 +249,10 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       return;
     end;
     call UObject_Unregister(H);
-    if UW.PALWIN ^= null() then
+    if UW.PALWIN ^= null() then do;
+      call PAINT_UNREGISTER(UW.PALWIN);
       call PAL_DESTROY_WINDOW(UW.PALWIN);
+    end;
     free UW;
   end WIDGET_FREE;
 
@@ -379,6 +385,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     free UA;
 
     call UObject_Disconnect_All(W);
+    if FOCUSED_EDIT = W then FOCUSED_EDIT = null();
 
     if UObject_Tag(W) = UObj_Tag_MainWindow then do;
       PREV = null();
@@ -561,7 +568,29 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
 
   UWidget_Update: procedure(W);
     dcl W pointer;
+    dcl CUR pointer;
+    dcl 1 UW based(CUR),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31);
     if W = null() then return;
+    CUR = W;
+    do while (UW.PARENT2 ^= null());
+      CUR = UW.PARENT2;
+    end;
+    if UW.PALWIN ^= null() then
+      call WIDGET_PAINT_HANDLER(UW.PALWIN, 1);
   end UWidget_Update;
 
   UPushButton_New: procedure(PARENT) returns(pointer);
@@ -4659,24 +4688,30 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl PALWIN pointer;
     dcl PREV pointer;
     dcl CUR pointer;
+    dcl NXT pointer;
     dcl 1 PR based(CUR),
         2 WIDGET2 pointer,
         2 PALWIN2 pointer,
         2 NEXT pointer;
+    dcl 1 PPR based(PREV),
+        2 PWIDGET pointer,
+        2 PPALWIN pointer,
+        2 PPREV_NEXT pointer;
     if PALWIN = null() then return;
     PREV = null();
     CUR = PAINT_REG_HEAD;
     do while (CUR ^= null());
+      NXT = PR.NEXT;
       if PR.PALWIN2 = PALWIN then do;
         if PREV = null() then
-          PAINT_REG_HEAD = PR.NEXT;
+          PAINT_REG_HEAD = NXT;
         else
-          PR.NEXT = PR.NEXT;
+          PPR.PPREV_NEXT = NXT;
         free PR;
         return;
       end;
       PREV = CUR;
-      CUR = PR.NEXT;
+      CUR = NXT;
     end;
   end PAINT_UNREGISTER;
 
@@ -4901,6 +4936,191 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     call UPainter_Translate(P, -(OFFX + UW.X), -(OFFY + UW.Y));
   end WIDGET_PAINT_RECURSIVE;
 
+  /* Hit test window-relative coordinates; returns deepest visible child. */
+  WIDGET_HIT_TEST: procedure(W, X, Y) returns(pointer) recursive;
+    dcl W pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl CH pointer;
+    dcl SUB pointer;
+    dcl BEST pointer;
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer;
+    dcl 1 UC based(CH),
+        2 TAG2 fixed bin(31),
+        2 PARENT3 pointer,
+        2 FIRST_CHILD2 pointer,
+        2 CHILD_NEXT2 pointer,
+        2 FIRST_CONN2 pointer,
+        2 NAME2 char(64) varying,
+        2 VISIBLE2 fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31);
+    BEST = null();
+    if W = null() then return(null());
+    CH = UW.FIRST_CHILD;
+    do while (CH ^= null());
+      if UC.VISIBLE2 ^= 0 & X >= UC.X2 &
+         X < UC.X2 + UC.WIDTH2 & Y >= UC.Y2 &
+         Y < UC.Y2 + UC.HEIGHT2 then do;
+        SUB = WIDGET_HIT_TEST(CH, X, Y);
+        if SUB = null() then BEST = CH;
+        else BEST = SUB;
+      end;
+      CH = UC.CHILD_NEXT2;
+    end;
+    return(BEST);
+  end WIDGET_HIT_TEST;
+
+  /* Input handler: (pal_window, ev_type, x, y, key, button) -> repaint */
+  WIDGET_INPUT_HANDLER: procedure(PALWIN, EV_TYPE, X, Y, KEY, BUTTON)
+      returns(fixed bin(31));
+    dcl PALWIN pointer;
+    dcl EV_TYPE fixed bin(31);
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl KEY fixed bin(31);
+    dcl BUTTON fixed bin(31);
+    dcl W pointer;
+    dcl T pointer;
+    dcl CURTXT char(256) varying;
+    dcl NEWTXT char(256) varying;
+    dcl CH char(1);
+    dcl ASCII_CHARS char(95) initial(' !"#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~');
+    dcl NEXTIDX fixed bin(31);
+    dcl NEWVAL fixed bin(31);
+    dcl LOCALX fixed bin(31);
+    dcl RANGE fixed bin(31);
+    dcl 1 UW based(W),
+        2 TAG fixed bin(31),
+        2 PARENT2 pointer,
+        2 FIRST_CHILD pointer,
+        2 CHILD_NEXT pointer,
+        2 FIRST_CONN pointer,
+        2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X2 fixed bin(31),
+        2 Y2 fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN2 pointer,
+        2 DIRTY fixed bin(31);
+    dcl 1 UT based(T),
+        2 TAGT fixed bin(31),
+        2 PARENTT pointer,
+        2 FIRST_CHILD_T pointer,
+        2 CHILD_NEXT_T pointer,
+        2 FIRST_CONN_T pointer,
+        2 NAMET char(64) varying,
+        2 VISIBLET fixed bin(31),
+        2 XT fixed bin(31),
+        2 YT fixed bin(31),
+        2 WIDTH_T fixed bin(31),
+        2 HEIGHT_T fixed bin(31),
+        2 TEXT_T char(256) varying,
+        2 PALWIN_T pointer,
+        2 DIRTY_T fixed bin(31),
+        2 EXTRA1 fixed bin(31),
+        2 EXTRA2 fixed bin(31),
+        2 EXTRA3 fixed bin(31);
+
+    W = WIDGET_FIND_BY_PALWIN(PALWIN);
+    if W = null() then return(0);
+
+    /* UEVENT_MOUSE = 5: left button press (button = 1, key = 1). */
+    if EV_TYPE = 5 then do;
+      if BUTTON ^= 1 | KEY = 0 then return(0);
+      T = WIDGET_HIT_TEST(W, X, Y);
+      if T = null() then do;
+        FOCUSED_EDIT = null();
+        return(0);
+      end;
+      if UT.TAGT = UObj_Tag_LineEdit then do;
+        FOCUSED_EDIT = T;
+        return(1);
+      end;
+      FOCUSED_EDIT = null();
+      if UT.TAGT = UObj_Tag_PushButton then do;
+        call UPushButton_Click(T);
+        return(1);
+      end;
+      if UT.TAGT = UObj_Tag_Checkbox then do;
+        call UCheckbox_Set_Checked(T, 1 - UCheckbox_Is_Checked(T));
+        return(1);
+      end;
+      if UT.TAGT = UObj_Tag_RadioButton then do;
+        call URadioButton_Set_Checked(T, 1);
+        return(1);
+      end;
+      if UT.TAGT = UObj_Tag_Slider then do;
+        RANGE = UT.EXTRA3 - UT.EXTRA2;
+        if RANGE > 0 & UT.WIDTH_T > 16 then do;
+          LOCALX = X - UT.XT - 8;
+          NEWVAL = UT.EXTRA2 + LOCALX * RANGE / (UT.WIDTH_T - 16);
+          if NEWVAL < UT.EXTRA2 then NEWVAL = UT.EXTRA2;
+          if NEWVAL > UT.EXTRA3 then NEWVAL = UT.EXTRA3;
+          call USlider_Set_Value(T, NEWVAL);
+        end;
+        return(1);
+      end;
+      if UT.TAGT = UObj_Tag_ComboBox then do;
+        if UT.EXTRA2 > 0 then do;
+          NEXTIDX = UT.EXTRA1 + 1;
+          if NEXTIDX >= UT.EXTRA2 then NEXTIDX = 0;
+          call UComboBox_Set_Current_Index(T, NEXTIDX);
+        end;
+        return(1);
+      end;
+      return(0);
+    end;
+
+    /* UEVENT_KEY = 4: x = 2 carries a translated character code in key. */
+    if EV_TYPE = 4 then do;
+      if X ^= 2 | FOCUSED_EDIT = null() then return(0);
+      if UObject_Tag(FOCUSED_EDIT) ^= UObj_Tag_LineEdit then
+        return(0);
+      if KEY = 13 then do;
+        call UObject_Emit(FOCUSED_EDIT, ULineEdit_Sig_Return_Pressed,
+            null());
+        return(1);
+      end;
+      if ULineEdit_Is_Read_Only(FOCUSED_EDIT) = 1 then return(0);
+      CURTXT = ULineEdit_Text(FOCUSED_EDIT);
+      if KEY = 8 then do;
+        if length(CURTXT) > 0 then do;
+          NEWTXT = substr(CURTXT, 1, length(CURTXT) - 1);
+          call ULineEdit_Set_Text(FOCUSED_EDIT, NEWTXT);
+          return(1);
+        end;
+        return(0);
+      end;
+      if KEY >= 32 & KEY <= 126 & length(CURTXT) < 250 then do;
+        CH = substr(ASCII_CHARS, KEY - 31, 1);
+        NEWTXT = CURTXT || CH;
+        call ULineEdit_Set_Text(FOCUSED_EDIT, NEWTXT);
+        return(1);
+      end;
+      return(0);
+    end;
+
+    /* UEVENT_RESIZE = 3: track client size for the raster buffer. */
+    if EV_TYPE = 3 then do;
+      if X > 0 & Y > 0 then do;
+        UW.WIDTH2 = X;
+        UW.HEIGHT2 = Y;
+        return(1);
+      end;
+      return(0);
+    end;
+    return(0);
+  end WIDGET_INPUT_HANDLER;
+
   WIDGET_PAINT_HANDLER: procedure(PALWIN, EVENT_TYPE) returns(fixed bin(31));
     dcl PALWIN pointer;
     dcl EVENT_TYPE fixed bin(31);
@@ -4983,9 +5203,13 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   /* Register paint handler on first main window show */
   MAYBE_REGISTER_PAINT_HANDLER: procedure();
     dcl UAPPLICATION_SET_PAINT_HANDLER entry(entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
+  dcl UAPPLICATION_SET_EVENT_HANDLER entry(entry(pointer, fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31))
+      returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
     dcl PAINT_HANDLER_REGISTERED fixed bin(31) static initial(0);
     if PAINT_HANDLER_REGISTERED = 0 then do;
       call UAPPLICATION_SET_PAINT_HANDLER(WIDGET_PAINT_HANDLER);
+      call UAPPLICATION_SET_EVENT_HANDLER(WIDGET_INPUT_HANDLER);
       PAINT_HANDLER_REGISTERED = 1;
     end;
   end MAYBE_REGISTER_PAINT_HANDLER;
