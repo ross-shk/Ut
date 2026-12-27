@@ -3696,6 +3696,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3706,10 +3714,19 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     US.CHILD_NEXT = null();
     US.FIRST_CONN = null();
     US.NAME = '';
+    US.VISIBLE = 1;
+    US.X = 0;
+    US.Y = 0;
+    US.WIDTH2 = 0;
+    US.HEIGHT2 = 0;
+    US.TEXT = '';
+    US.PALWIN = null();
+    US.DIRTY = 0;
     US.VALUE = 0;
     US.MINV = 0;
     US.MAXV = 99;
     call UObject_Register(H);
+    call WIDGET_LINK(H, PARENT);
     return(H);
   end USpinBox_New;
 
@@ -3726,6 +3743,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3748,6 +3773,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3766,6 +3799,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3929,6 +3970,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3939,10 +3988,19 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     UP.CHILD_NEXT = null();
     UP.FIRST_CONN = null();
     UP.NAME = '';
+    UP.VISIBLE = 1;
+    UP.X = 0;
+    UP.Y = 0;
+    UP.WIDTH2 = 0;
+    UP.HEIGHT2 = 0;
+    UP.TEXT = '';
+    UP.PALWIN = null();
+    UP.DIRTY = 0;
     UP.VALUE = 0;
     UP.MINV = 0;
     UP.MAXV = 100;
     call UObject_Register(H);
+    call WIDGET_LINK(H, PARENT);
     return(H);
   end UProgressBar_New;
 
@@ -3956,6 +4014,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3974,6 +4040,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);
@@ -3992,6 +4066,14 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CHILD_NEXT pointer,
         2 FIRST_CONN pointer,
         2 NAME char(64) varying,
+        2 VISIBLE fixed bin(31),
+        2 X fixed bin(31),
+        2 Y fixed bin(31),
+        2 WIDTH2 fixed bin(31),
+        2 HEIGHT2 fixed bin(31),
+        2 TEXT char(256) varying,
+        2 PALWIN pointer,
+        2 DIRTY fixed bin(31),
         2 VALUE fixed bin(31),
         2 MINV fixed bin(31),
         2 MAXV fixed bin(31);

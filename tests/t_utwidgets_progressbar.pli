@@ -28,6 +28,8 @@ T_UTWIDGETS_PROGRESSBAR: procedure options(MAIN);
   if UProgressBar_Value(P) ^= 75 then do; put skip list('FAIL set value 75'); stop; end;
   call UProgressBar_Set_Value(P, 150);
   if UProgressBar_Value(P) ^= 100 then do; put skip list('FAIL clamp max'); stop; end;
+  if UWidget_Is_Visible(P) = 0 then do; put skip list('FAIL base visible'); stop; end;
+  if UWidget_Parent(P) ^= W then do; put skip list('FAIL parent link'); stop; end;
 
   call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_progressbar');

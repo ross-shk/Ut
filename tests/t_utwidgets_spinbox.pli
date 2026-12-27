@@ -35,6 +35,8 @@ T_UTWIDGETS_SPINBOX: procedure options(MAIN);
   if USpinBox_Value(S) ^= 10 then do; put skip list('FAIL clamp min'); stop; end;
   call USpinBox_Set_Value(S, 25);
   if USpinBox_Value(S) ^= 20 then do; put skip list('FAIL clamp max'); stop; end;
+  if UWidget_Is_Visible(S) = 0 then do; put skip list('FAIL base visible'); stop; end;
+  if UWidget_Parent(S) ^= W then do; put skip list('FAIL parent link'); stop; end;
 
   call UWidget_Delete(W);
   put skip list('PASS t_utwidgets_spinbox');
