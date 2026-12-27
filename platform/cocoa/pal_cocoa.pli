@@ -3,7 +3,7 @@
 PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
-    PAL_TEXT_MEASURE, PAL_TEXT_DRAW);
+    PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT);
 
   dcl palc_init entry() returns(fixed bin(31))
       options(linkage(system)) external('palc_init');
@@ -32,6 +32,9 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
   dcl palc_text_draw entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
       char(*) varying, fixed bin(31), fixed bin(31))
       options(linkage(system)) external('palc_text_draw');
+  dcl palc_inject_event entry(fixed bin(31), pointer, fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31))
+      options(linkage(system)) external('palc_inject_event');
 
   PAL_INIT: procedure() returns(fixed bin(31));
     return(palc_init());
@@ -110,5 +113,15 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl Y fixed bin(31);
     call palc_text_draw(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
   end PAL_TEXT_DRAW;
+
+  PAL_INJECT_EVENT: procedure(TYPE, WINDOW, X, Y, KEY, BUTTON);
+    dcl TYPE fixed bin(31);
+    dcl WINDOW pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl KEY fixed bin(31);
+    dcl BUTTON fixed bin(31);
+    call palc_inject_event(TYPE, WINDOW, X, Y, KEY, BUTTON);
+  end PAL_INJECT_EVENT;
 
 end PAL;

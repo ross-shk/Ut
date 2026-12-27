@@ -28,14 +28,19 @@ static pal_state_t g_pal = {0};
 static NSApplication *g_app = nil;
 static int g_initialized = 0;
 
-typedef struct {
+typedef struct cwin_t cwin_t;
+@class PalContentView;
+@class PalWindowDelegate;
+
+struct cwin_t {
     NSWindow *window;
-    NSImageView *imageView;
+    PalContentView *view;
+    PalWindowDelegate *delegate;
     int width;
     int height;
     char *title;
     int needs_paint;
-} cwin_t;
+};
 
 /* Event type constants (matching UEVENT_*) */
 #define PAL_EVENT_PAINT 1
@@ -92,13 +97,15 @@ static void pal_enqueue_event(int type, void *window, int x, int y, int key, int
 }
 
 static int pal_dequeue_event(void *event_ptr) {
-    if (g_pal.head == NULL) return 0;
+    pal_event_t *ev;
+    int *out;
+    if (event_ptr == NULL || g_pal.head == NULL) return 0;
 
-    pal_event_t *ev = g_pal.head;
+    ev = g_pal.head;
     g_pal.head = ev->next;
     if (g_pal.head == NULL) g_pal.tail = NULL;
 
-    int *out = (int *)event_ptr;
+    out = (int *)event_ptr;
     out[0] = ev->type;
     out[1] = ev->pad;
     *(void **)(out + 2) = ev->window;
@@ -109,6 +116,23 @@ static int pal_dequeue_event(void *event_ptr) {
 
     free(ev);
     return 1;
+}
+
+static void pal_purge_window(void *window) {
+    pal_event_t *ev = g_pal.head;
+    pal_event_t *prev = NULL;
+    while (ev != NULL) {
+        pal_event_t *next = ev->next;
+        if (ev->window == window) {
+            free(ev);
+            if (prev == NULL) g_pal.head = next;
+            else prev->next = next;
+            if (g_pal.tail == ev) g_pal.tail = prev;
+        } else {
+            prev = ev;
+        }
+        ev = next;
+    }
 }
 
 static int palc_pump_event(NSDate *until) {
@@ -124,6 +148,113 @@ static int palc_pump_event(NSDate *until) {
     [NSApp updateWindows];
     return 1;
 }
+
+long long palc_now_ms(void);
+
+@interface PalContentView : NSImageView
+@property (nonatomic, assign) void *owner;
+@end
+
+static void pal_send_mouse(PalContentView *view, NSEvent *ev,
+        int key, int button) {
+    cwin_t *w = (cwin_t *)view.owner;
+    NSPoint pt;
+    if (w == NULL) return;
+    pt = [view convertPoint:[ev locationInWindow] fromView:nil];
+    pal_enqueue_event(PAL_EVENT_MOUSE, w, (int)pt.x, (int)pt.y, key, button);
+}
+
+static void pal_send_keys(PalContentView *view, NSEvent *ev) {
+    cwin_t *w = (cwin_t *)view.owner;
+    NSString *chars = [ev characters];
+    NSUInteger i;
+    NSUInteger n;
+    if (w == NULL || chars == nil) return;
+    n = [chars length];
+    for (i = 0; i < n; ++i) {
+        int ch = (int)[chars characterAtIndex:i];
+        if (ch == 127) ch = 8;
+        if ((ch >= 32 && ch < 127) || ch == 8 || ch == 13 || ch == 27)
+            pal_enqueue_event(PAL_EVENT_KEY, w, 2, 0, ch, 0);
+    }
+}
+
+@implementation PalContentView
+- (BOOL)isFlipped {
+    return YES;
+}
+
+- (BOOL)acceptsFirstResponder {
+    return YES;
+}
+
+- (BOOL)acceptsFirstMouse:(NSEvent *)event {
+    (void)event;
+    return YES;
+}
+
+- (void)drawRect:(NSRect)rect {
+    if ([self image] == nil) {
+        [[NSColor colorWithCalibratedRed:0.96 green:0.96 blue:0.96 alpha:1.0] setFill];
+        NSRectFill(rect);
+    } else {
+        [super drawRect:rect];
+    }
+}
+
+- (void)mouseDown:(NSEvent *)event {
+    pal_send_mouse(self, event, 1, 1);
+}
+
+- (void)mouseUp:(NSEvent *)event {
+    pal_send_mouse(self, event, 0, 1);
+}
+
+- (void)mouseDragged:(NSEvent *)event {
+    pal_send_mouse(self, event, 1, 1);
+}
+
+- (void)rightMouseDown:(NSEvent *)event {
+    pal_send_mouse(self, event, 1, 2);
+}
+
+- (void)rightMouseUp:(NSEvent *)event {
+    pal_send_mouse(self, event, 0, 2);
+}
+
+- (void)rightMouseDragged:(NSEvent *)event {
+    pal_send_mouse(self, event, 1, 2);
+}
+
+- (void)keyDown:(NSEvent *)event {
+    pal_send_keys(self, event);
+}
+@end
+
+@interface PalWindowDelegate : NSObject <NSWindowDelegate>
+@property (nonatomic, assign) void *owner;
+@end
+
+@implementation PalWindowDelegate
+- (BOOL)windowShouldClose:(NSWindow *)sender {
+    cwin_t *w = (cwin_t *)self.owner;
+    (void)sender;
+    if (w != NULL)
+        pal_enqueue_event(PAL_EVENT_CLOSE, w, 0, 0, 0, 0);
+    return NO;
+}
+
+- (void)windowDidResize:(NSNotification *)notification {
+    NSWindow *win = (NSWindow *)[notification object];
+    cwin_t *w = (cwin_t *)self.owner;
+    NSSize sz;
+    if (w == NULL || win == nil) return;
+    sz = [[win contentView] bounds].size;
+    w->width = (int)sz.width;
+    w->height = (int)sz.height;
+    pal_enqueue_event(PAL_EVENT_RESIZE, w, w->width, w->height, 0, 0);
+}
+@end
 
 int palc_init(void) {
     @autoreleasepool {
@@ -150,11 +281,23 @@ void *palc_create_window(const void *title_desc, int width, int height, int flag
             NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
         NSWindow *window = [[NSWindow alloc] initWithContentRect:frame
             styleMask:style backing:NSBackingStoreBuffered defer:NO];
+        PalContentView *view = [[PalContentView alloc] initWithFrame:frame];
+        PalWindowDelegate *delegate = [[PalWindowDelegate alloc] init];
         [window setReleasedWhenClosed:NO];
         [window center];
         if (w->title != NULL) [window setTitle:desc_to_nsstring(title_desc)];
+
+        [view setImageScaling:NSImageScaleAxesIndependently];
+        [view setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
+        view.owner = w;
+        [window setContentView:view];
+
+        delegate.owner = w;
+        [window setDelegate:delegate];
+
         w->window = window;
-        w->imageView = nil;
+        w->view = view;
+        w->delegate = delegate;
         w->needs_paint = 1;
         return w;
     }
@@ -166,6 +309,7 @@ void palc_show_window(void *p) {
     @autoreleasepool {
         palc_init();
         [w->window makeKeyAndOrderFront:nil];
+        if (w->view != nil) [w->window makeFirstResponder:w->view];
         [NSApp activateIgnoringOtherApps:YES];
         [w->window displayIfNeeded];
         w->needs_paint = 1;
@@ -198,14 +342,6 @@ void palc_present(void *pixels, int width, int height, int stride, void *p) {
     if (w == NULL || w->window == nil || pixels == NULL ||
         width <= 0 || height <= 0 || stride < width * 4) return;
     @autoreleasepool {
-        if (w->imageView == nil) {
-            NSImageView *imageView = [[NSImageView alloc]
-                initWithFrame:NSMakeRect(0, 0, (CGFloat)width, (CGFloat)height)];
-            [imageView setImageScaling:NSImageScaleAxesIndependently];
-            [imageView setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
-            [w->window setContentView:imageView];
-            w->imageView = imageView;
-        }
         NSBitmapImageRep *rep = [[NSBitmapImageRep alloc]
             initWithBitmapDataPlanes:NULL
             pixelsWide:width pixelsHigh:height
@@ -228,40 +364,44 @@ void palc_present(void *pixels, int width, int height, int stride, void *p) {
         }
         NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(width, height)];
         [image addRepresentation:rep];
-        [w->imageView setImage:image];
-        [w->imageView setNeedsDisplay:YES];
-        [w->window displayIfNeeded];
+        if (w->view != nil) {
+            [w->view setImage:image];
+            [w->view setNeedsDisplay:YES];
+            [w->window displayIfNeeded];
+        }
         w->needs_paint = 0;
     }
 }
 
 int palc_poll_event(void *event_ptr) {
-    (void)event_ptr;
     @autoreleasepool {
+        int pumped = 0;
         palc_init();
         if (pal_dequeue_event(event_ptr)) return 1;
-
-        int rc = palc_pump_event([NSDate distantPast]);
-        if (rc == 0) return 0;
-
+        while (pumped < 64 && palc_pump_event([NSDate distantPast])) {
+            pumped++;
+            if (pal_dequeue_event(event_ptr)) return 1;
+        }
         return pal_dequeue_event(event_ptr);
     }
 }
 
 int palc_wait_event(void *event_ptr, int timeout) {
-    (void)event_ptr;
     @autoreleasepool {
+        long long deadline;
         palc_init();
         if (pal_dequeue_event(event_ptr)) return 1;
-
-        if (timeout <= 0) {
-            int rc = palc_pump_event([NSDate distantPast]);
-            if (rc == 0) usleep(1000);
-            return pal_dequeue_event(event_ptr);
+        if (timeout <= 0 || g_pal.quit_flag) return 0;
+        deadline = palc_now_ms() + (long long)timeout;
+        while (palc_now_ms() < deadline) {
+            long long remain = deadline - palc_now_ms();
+            NSDate *until;
+            if (remain > 25) remain = 25;
+            until = [NSDate dateWithTimeIntervalSinceNow:
+                (NSTimeInterval)remain / 1000.0];
+            palc_pump_event(until);
+            if (pal_dequeue_event(event_ptr)) return 1;
         }
-        NSDate *until = [NSDate dateWithTimeIntervalSinceNow:
-            (NSTimeInterval)timeout / 1000.0];
-        palc_pump_event(until);
         return pal_dequeue_event(event_ptr);
     }
 }
@@ -271,22 +411,50 @@ long long palc_now_ms(void) {
 }
 
 void palc_quit(void) {
-    g_pal.quit_flag = 1;
-    pal_enqueue_event(PAL_EVENT_QUIT, NULL, 0, 0, 0, 0);
+    if (!g_pal.quit_flag) {
+        g_pal.quit_flag = 1;
+        pal_enqueue_event(PAL_EVENT_QUIT, NULL, 0, 0, 0, 0);
+    }
+}
+
+void palc_inject_event(int type, void *window, int x, int y, int key, int button) {
+    pal_enqueue_event(type, window, x, y, key, button);
 }
 
 void palc_destroy_window(void *p) {
     cwin_t *w = (cwin_t *)p;
     if (w == NULL) return;
-    w->imageView = nil;
-    w->window = nil;
-    free(w->title);
-    free(w);
+    @autoreleasepool {
+        pal_purge_window(w);
+        if (w->view != nil) w->view.owner = nil;
+        if (w->delegate != nil) w->delegate.owner = nil;
+        if (w->window != nil) {
+            [w->window setDelegate:nil];
+            [w->window close];
+        }
+        w->view = nil;
+        w->delegate = nil;
+        w->window = nil;
+        free(w->title);
+        free(w);
+    }
 }
 
 int palc_text_measure(const void *text_desc, int size) {
-    (void)size;
-    return desc_len(text_desc) * 8;
+    int result = 0;
+    int len = desc_len(text_desc);
+    if (size <= 0) size = 16;
+    @autoreleasepool {
+        NSString *text = desc_to_nsstring(text_desc);
+        if (text != nil) {
+            NSDictionary *attrs = @{
+                NSFontAttributeName: [NSFont systemFontOfSize:(CGFloat)size]
+            };
+            NSSize sz = [text sizeWithAttributes:attrs];
+            result = (int)(sz.width + 0.99);
+        }
+    }
+    return result > 0 ? result : len * (size > 8 ? size / 2 : 8);
 }
 
 void palc_text_draw(void *pixels, int width, int height, int stride,
@@ -313,7 +481,7 @@ void palc_text_draw(void *pixels, int width, int height, int stride,
         [NSGraphicsContext saveGraphicsState];
         [NSGraphicsContext setCurrentContext:gc];
         NSDictionary *attrs = @{
-            NSFontAttributeName: [NSFont systemFontOfSize:14],
+            NSFontAttributeName: [NSFont systemFontOfSize:16],
             NSForegroundColorAttributeName: [NSColor blackColor]
         };
         [text drawAtPoint:NSMakePoint((CGFloat)x,
