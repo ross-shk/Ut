@@ -230,6 +230,12 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message,
             enqueue_event(PAL_EVENT_KEY, window, 2, 0, (int)wparam, 0);
         return 0;
     case WM_MOUSEMOVE:
+        /* Deliver only left-button drag motion so hover does not flood. */
+        if (window != NULL && (wparam & MK_LBUTTON)) {
+            enqueue_event(PAL_EVENT_MOUSE, window,
+                GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam), 1, 1);
+        }
+        return 0;
     case WM_LBUTTONDOWN:
     case WM_LBUTTONUP:
     case WM_RBUTTONDOWN:
@@ -241,6 +247,9 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message,
             if (message == WM_LBUTTONDOWN || message == WM_LBUTTONUP) button = 1;
             if (message == WM_RBUTTONDOWN || message == WM_RBUTTONUP) button = 2;
             if (message == WM_MBUTTONDOWN || message == WM_MBUTTONUP) button = 3;
+            if (message == WM_LBUTTONDOWN) SetCapture(hwnd);
+            if (message == WM_LBUTTONUP && GetCapture() == hwnd)
+                ReleaseCapture();
             enqueue_event(PAL_EVENT_MOUSE, window,
                 GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam),
                 message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN ||
@@ -427,6 +436,11 @@ int palw_wait_event(void *event_ptr, int timeout) {
 
 long long palw_now_ms(void) {
     return (long long)GetTickCount64();
+}
+
+void palw_inject_event(int type, void *window, int x, int y,
+        int key, int button) {
+    enqueue_event(type, (palw_window *)window, x, y, key, button);
 }
 
 void palw_quit(void) {

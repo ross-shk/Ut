@@ -324,6 +324,93 @@ def verify_ut_demo(binary: Path) -> None:
         if after_hello == after_toggle:
             raise RuntimeError("greet button click did not update output")
 
+        pixels = client_pixels(hwnd)
+        user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.c_void_p]
+        rect = wintypes.RECT()
+        user32.GetClientRect(hwnd, ctypes.byref(rect))
+        cw, ch = rect.right - rect.left, rect.bottom - rect.top
+
+        def row_runs(pred, min_len: int) -> list[tuple[int, int, int]]:
+            runs: list[tuple[int, int, int]] = []
+            for y in range(ch):
+                row = y * cw * 4
+                x = 0
+                while x < cw:
+                    off = row + x * 4
+                    if pred(pixels[off], pixels[off + 1], pixels[off + 2]):
+                        x0 = x
+                        while x < cw:
+                            o = off + (x - x0) * 4
+                            if not pred(pixels[o], pixels[o + 1], pixels[o + 2]):
+                                break
+                            x += 1
+                        if x - x0 >= min_len:
+                            runs.append((y, x0, x))
+                    else:
+                        x += 1
+            return runs
+
+        # Merge white interior bands by overlapping x and adjacent y rows.
+        bands: list[list[int]] = []
+        for y, x0, x1 in row_runs(
+                lambda b, g, r: b == 255 and g == 255 and r == 255, 100):
+            if bands and bands[-1][3] + 4 >= y and x0 <= bands[-1][1] and x1 >= bands[-1][0]:
+                bands[-1][0] = min(bands[-1][0], x0)
+                bands[-1][1] = max(bands[-1][1], x1)
+                bands[-1][3] = y
+            else:
+                bands.append([x0, x1, y, y])
+        if len(bands) < 2:
+            raise RuntimeError(f"expected line edit and combo bands, got {bands}")
+        bx0, bx1, by0, by1 = bands[-1]
+        cx, cy = (bx0 + bx1) // 2, (by0 + by1) // 2
+
+        # Open combo drop-down and select row 2 ('Howdy').
+        before_open = hashlib.sha256(pixels).hexdigest()
+        click(cx, cy)
+        open_raw = client_pixels(hwnd)
+        if hashlib.sha256(open_raw).hexdigest() == before_open:
+            raise RuntimeError("combo click did not open drop-down list")
+        popy = by1 + 2
+        click(cx, popy + 1 + 2 * 24 + 12)
+        after_select = hashlib.sha256(client_pixels(hwnd)).hexdigest()
+        if after_select in (before_open, hashlib.sha256(open_raw).hexdigest()):
+            raise RuntimeError("combo row selection did not close/update")
+
+        # Merge slider groove segments split by the handle on the same rows.
+        groove_rows: dict[int, list[tuple[int, int]]] = {}
+        for y, x0, x1 in row_runs(
+                lambda b, g, r: b == 200 and g == 200 and r == 200, 20):
+            groove_rows.setdefault(y, []).append((x0, x1))
+        if not groove_rows:
+            raise RuntimeError("slider groove not found")
+        gy = sorted(groove_rows)[len(groove_rows) // 2]
+        segs = sorted(groove_rows[gy])
+        gx0 = segs[0][0]
+        gx1 = segs[0][1]
+        for sx0, sx1 in segs[1:]:
+            if sx0 - gx1 <= 20:
+                gx1 = max(gx1, sx1)
+            else:
+                break
+
+        def move_mouse(x: int, y: int, wparam: int, msg: int) -> None:
+            user32.PostMessageW(hwnd, msg, wparam, (y << 16) | (x & 0xFFFF))
+            time.sleep(0.06)
+
+        start_x = gx0 + 6 + 30
+        end_x = gx1 - 6 - 10
+        move_mouse(start_x, gy, 1, 0x0201)  # WM_LBUTTONDOWN
+        after_press = hashlib.sha256(client_pixels(hwnd)).hexdigest()
+        for frac in (0.35, 0.6, 0.85):
+            mx = int(start_x + (end_x - start_x) * frac)
+            move_mouse(mx, gy, 1, 0x0200)  # WM_MOUSEMOVE with MK_LBUTTON
+        move_mouse(end_x, gy, 0, 0x0202)  # WM_LBUTTONUP
+        time.sleep(0.2)
+        after_drag = hashlib.sha256(client_pixels(hwnd)).hexdigest()
+        if after_drag == after_press:
+            raise RuntimeError("slider drag motion did not move handle")
+
         user32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
         stdout, stderr = process.communicate(timeout=8)
         if process.returncode != 0 or "PASS ut_demo" not in stdout:
@@ -333,7 +420,8 @@ def verify_ut_demo(binary: Path) -> None:
         if user32.IsWindow(hwnd):
             raise RuntimeError("native window still exists after close")
         print(f"PASS win ut_demo: idle CPU={cpu_delta:.3f}s/1.0s, "
-              f"clicks and typing repainted, WM_CLOSE exited cleanly")
+              f"clicks, typing, dropdown select and slider drag worked, "
+              f"WM_CLOSE exited cleanly")
     except Exception as exc:
         if process.poll() is None:
             process.kill()
