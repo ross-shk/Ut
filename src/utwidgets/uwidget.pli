@@ -100,6 +100,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl PAINT_REG_HEAD pointer static;
   dcl FOCUSED_EDIT pointer static;
   dcl OPEN_COMBO pointer static;
+  dcl SLIDER_DRAG pointer static;
   dcl CITEM_HEAD pointer static;
   dcl LREG_W(32) pointer;
   dcl LREG_L(32) pointer;
@@ -468,6 +469,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
 
     if H = null() then return;
     if OPEN_COMBO = H then OPEN_COMBO = null();
+    if SLIDER_DRAG = H then SLIDER_DRAG = null();
     if FOCUSED_EDIT = H then FOCUSED_EDIT = null();
     if UObject_Tag(H) = UObj_Tag_ComboBox then call CITEM_FREE(H);
     if UObject_Tag(H) = UObj_Tag_Dialog then do;
@@ -5250,6 +5252,45 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     return(BEST);
   end WIDGET_HIT_TEST;
 
+  /* Set a slider's value from a window-relative mouse X coordinate. */
+  SLIDER_SET_FROM_X: procedure(T, WINX);
+    dcl T pointer;
+    dcl WINX fixed bin(31);
+    dcl OX fixed bin(31);
+    dcl OY fixed bin(31);
+    dcl LOCALX fixed bin(31);
+    dcl RANGE fixed bin(31);
+    dcl NEWVAL fixed bin(31);
+    dcl 1 UT based(T),
+        2 TAGT fixed bin(31),
+        2 PARENTT pointer,
+        2 FIRST_CHILD_T pointer,
+        2 CHILD_NEXT_T pointer,
+        2 FIRST_CONN_T pointer,
+        2 NAMET char(64) varying,
+        2 VISIBLET fixed bin(31),
+        2 XT fixed bin(31),
+        2 YT fixed bin(31),
+        2 WIDTH_T fixed bin(31),
+        2 HEIGHT_T fixed bin(31),
+        2 TEXT_T char(256) varying,
+        2 PALWIN_T pointer,
+        2 DIRTY_T fixed bin(31),
+        2 EXTRA1 fixed bin(31),
+        2 EXTRA2 fixed bin(31),
+        2 EXTRA3 fixed bin(31);
+    if T = null() | UT.TAGT ^= UObj_Tag_Slider then return;
+    if UT.WIDTH_T <= 28 then return;
+    RANGE = UT.EXTRA3 - UT.EXTRA2;
+    if RANGE <= 0 then return;
+    call WIDGET_ROOT_POS(T, OX, OY);
+    LOCALX = WINX - OX - 8 - 6;
+    NEWVAL = UT.EXTRA2 + LOCALX * RANGE / (UT.WIDTH_T - 28);
+    if NEWVAL < UT.EXTRA2 then NEWVAL = UT.EXTRA2;
+    if NEWVAL > UT.EXTRA3 then NEWVAL = UT.EXTRA3;
+    if NEWVAL ^= UT.EXTRA1 then call USlider_Set_Value(T, NEWVAL);
+  end SLIDER_SET_FROM_X;
+
   /* Input handler: (pal_window, ev_type, x, y, key, button) -> repaint */
   WIDGET_INPUT_HANDLER: procedure(PALWIN, EV_TYPE, X, Y, KEY, BUTTON)
       returns(fixed bin(31));
@@ -5270,9 +5311,6 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl POPW fixed bin(31);
     dcl POPH fixed bin(31);
     dcl POPIDX fixed bin(31);
-    dcl NEWVAL fixed bin(31);
-    dcl LOCALX fixed bin(31);
-    dcl RANGE fixed bin(31);
     dcl 1 UW based(W),
         2 TAG fixed bin(31),
         2 PARENT2 pointer,
@@ -5312,7 +5350,15 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
 
     /* UEVENT_MOUSE = 5: button/key=1 press (or held drag), key=0 release. */
     if EV_TYPE = 5 then do;
-      if BUTTON ^= 1 | KEY = 0 then return(0);
+      if BUTTON ^= 1 then return(0);
+
+      /* Active slider drag: follow motion while held, end on release. */
+      if SLIDER_DRAG ^= null() then do;
+        call SLIDER_SET_FROM_X(SLIDER_DRAG, X);
+        if KEY = 0 then SLIDER_DRAG = null();
+        return(1);
+      end;
+      if KEY = 0 then return(0);
 
       /* An open combo drop-down consumes the next left press. */
       if OPEN_COMBO ^= null() then do;
@@ -5353,14 +5399,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         return(1);
       end;
       if UT.TAGT = UObj_Tag_Slider then do;
-        RANGE = UT.EXTRA3 - UT.EXTRA2;
-        if RANGE > 0 & UT.WIDTH_T > 16 then do;
-          LOCALX = X - UT.XT - 8;
-          NEWVAL = UT.EXTRA2 + LOCALX * RANGE / (UT.WIDTH_T - 16);
-          if NEWVAL < UT.EXTRA2 then NEWVAL = UT.EXTRA2;
-          if NEWVAL > UT.EXTRA3 then NEWVAL = UT.EXTRA3;
-          call USlider_Set_Value(T, NEWVAL);
-        end;
+        FOCUSED_EDIT = null();
+        SLIDER_DRAG = T;
+        call SLIDER_SET_FROM_X(T, X);
         return(1);
       end;
       if UT.TAGT = UObj_Tag_ComboBox then do;

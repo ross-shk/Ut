@@ -145,8 +145,9 @@ T_UTWIDGETS_INPUT_EVENTS: procedure options(MAIN);
   if UCheckbox_Is_Checked(C) ^= 1 then do; put skip list('FAIL check'); stop; end;
   if INP_TOGGLES() ^= 1 then do; put skip list('FAIL toggle sig'); stop; end;
 
-  /* Slider jump near right end. */
+  /* Slider jump near right end (press and release). */
   call PAL_INJECT_EVENT(5, PW, 110, 100, 1, 1);
+  call PAL_INJECT_EVENT(5, PW, 110, 100, 0, 1);
   N = UApplication_Process_Events(APP, 0);
   if USlider_Value(S) < 8 then do; put skip list('FAIL slider'); stop; end;
 
