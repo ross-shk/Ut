@@ -10,7 +10,7 @@ implementation is complete.
 |---|---|---|---|---|---|
 | utcore | implemented | 20/20 passed, including receiver-lifetime regression | PL/I syntax checked | not exercised | stable |
 | utgui | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
-| utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, and slider drag | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close) | stable |
+| utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 30/30 passed in headless suite | PL/I syntax checked | not exercised | stable |
 | utnetwork | experimental HTTP/TLS behavior | lifetime smoke only; no HTTP response or TLS proof | PL/I syntax checked; C shim linked in tests | not exercised | GET experimental; socket/error contracts still need review |
 | utsq | experimental | covered by headless suite | PL/I syntax checked; C shim linked in tests | not exercised | experimental |
@@ -19,10 +19,10 @@ implementation is complete.
 | utprint | experimental | partial scaffold tests; no document-output proof | PL/I syntax checked | not exercised | experimental |
 | ut-all | meta-package | covered by headless suite (95/95) | no independent native build | Windows static-link `ut_demo` check | mixed; see modules |
 | backend: headless | implemented | runtime gate: 95/95 passed | PL/I syntax checked (29/29); test executables linked | n/a | stable |
-| backend: wayland | native shim (palwl_*): wl_seat pointer/keyboard/motion/button input, resize client dimensions, shm present stride fix, close/quit events, PAL_INJECT_EVENT; `palwl_text_draw` still a stub | n/a | PL/I syntax checked (29/29); C shim not compiled on Windows host (needs Linux Wayland headers) | not exercised (no native Linux/Wayland testing run) | experimental |
-| backend: cocoa | native shim (palc_*): PalContentView mouse/key/drag input, window delegate close/resize, poll/wait loop, NSFont text measure/draw, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); Objective-C shim not compiled on Windows host | not exercised (no native macOS testing run) | experimental |
-| backend: windows | native shim (palw_*): event loop/quit/close, char keys, resize dimensions, left-drag motion with mouse capture, PAL_INJECT_EVENT, GDI text/raster | n/a | 29/29 PL/I syntax checks, MinGW object builds, and native shim tests passed | `simple_gui` and interactive `ut_demo` (dropdown select, slider drag, typing, close) verified | experimental |
-| backend: x11 | native shim (palx_*): event queue/pump and poll/wait, WM_DELETE_WINDOW close, button/drag/key input, cached present, Xlib core-font text measure/draw, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); C shim not compiled on Windows host (needs X11 headers) | not exercised (no native Linux/X11 testing run) | experimental |
+| backend: wayland | native shim (palwl_*): wl_seat pointer/keyboard/motion/button input, resize client dimensions, shm present stride fix, close/quit events, PAL_INJECT_EVENT, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif `palwl_text_draw`/`palwl_text_measure` (fallback `len*8` measure / no-op draw without libcairo) | n/a | PL/I syntax checked (29/29); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock Wayland headers on Windows host (not compiled against real Wayland headers or linked) | not exercised (no native Linux/Wayland testing run) | experimental |
+| backend: cocoa | native shim (palc_*): PalContentView mouse/key/drag input, window delegate close/resize, poll/wait loop, `systemFontOfSize` NSFont text measure/draw in theme text color, `PAL_THEME_*` from NSColor/controlAccentColor/effectiveAppearance, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); Objective-C shim not compiled on Windows host | not exercised (no native macOS testing run) | experimental |
+| backend: windows | native shim (palw_*): event loop/quit/close, char keys, resize dimensions, left-drag motion with mouse capture, PAL_INJECT_EVENT, `PAL_THEME_*` from GetSysColor, GDI text/raster in Segoe UI with theme text color | n/a | 29/29 PL/I syntax checks, MinGW object builds, and native shim tests passed | `simple_gui` and interactive `ut_demo` (dropdown select, slider drag, typing, close) verified | experimental |
+| backend: x11 | native shim (palx_*): event queue/pump and poll/wait, WM_DELETE_WINDOW close, button/drag/key input, cached present, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif text measure/draw with Xlib core-font fallback, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock X11/dlfcn headers on Windows host (not compiled against real X11 headers or linked) | not exercised (no native Linux/X11 testing run) | experimental |
 
 On 2026-12-08, the Windows shim compiled with MinGW GCC 12.2.0 under
 `-Wall -Wextra -Werror`. `tools/check_win_gui.py` passed native assertions for
@@ -63,12 +63,49 @@ with cross-platform PAL input/event updates:
   backends pass `build.py --check` (29/29 PL/I syntax files each), generated
   file and docs drift checks, spec lint, and checksum verification.
 - Native macOS, Linux/X11, and Linux/Wayland execution was **not run** (per
-  request and host limits): the Cocoa Objective-C and X11/Wayland C shims were
-  not compiled on this Windows host, and Wayland `palwl_text_draw` remains an
-  unimplemented stub (`palwl_text_measure` falls back to `len * 8`). Wayland
-  keyboard translation is a built-in US evdev map rather than xkb keymap
-  decoding. Native runs on macOS and Linux hosts are still required before
-  treating those backends as runtime-verified.
+  request and host limits). Wayland keyboard translation is a built-in US evdev
+  map rather than xkb keymap decoding. Native runs on macOS and Linux hosts are
+  still required before treating those backends as runtime-verified.
+
+Later on 2026-12-27, native look-and-feel support was added for all backends
+while keeping Ut's software-rendered widget architecture (controls are drawn
+into the PAL window raster via `UPainter`, not native child HWNDs/NSViews/
+GtkWidgets):
+
+- Spec `specs/pal.json` adds experimental `PAL_THEME_COLOR(role)` (packed
+  `0x00RRGGBB`) and `PAL_THEME_METRIC(metric)` (`UPAL_THEME_METRIC_FAMILY`,
+  `_RADIUS`, `_DARK`) plus `UPAL_THEME_*` color roles and family IDs. All five
+  PL/I backends (headless plus Win32, Cocoa, X11, Wayland) export them and all
+  four native C/ObjC shims implement them: Win32 queries `GetSysColor` (and
+  derives dark mode from window-background luminance); Cocoa queries
+  `windowBackgroundColor`, `controlBackgroundColor`, `labelColor`,
+  `controlAccentColor` (10.14+ with fallback), `separatorColor`, and
+  `effectiveAppearance` (10.14+), converting to sRGB and alpha-compositing
+  translucent colors over the window backdrop; X11 and Wayland use an Adwaita
+  light/dark palette selected by case-insensitive `"dark"` in `GTK_THEME`.
+- Linux text on both X11 and Wayland now loads `libcairo.so.2` at runtime via
+  `dlopen`/`dlsym` and renders `"sans-serif"` 16px text in `PAL_THEME_COLOR`
+  text color into the window raster (Cairo `x_advance` for measure on Wayland).
+  Wayland `palwl_text_draw` is therefore implemented when libcairo is present,
+  no longer an unconditional stub; when libcairo is absent it is a no-op draw
+  and `palwl_text_measure` falls back to `len * (size > 8 ? size / 2 : 8)`. X11
+  keeps its Xlib core-font path as fallback. `tools/build.py` adds `-ldl` to the
+  X11 and Wayland link arguments.
+- `uwidget.pli` paints buttons, line edits, combos, checkboxes, radio buttons,
+  sliders, and progress bars with rounded theme shapes, system text colors via
+  the PAL text hooks, an accent focus/popup border on line edits and combos, and
+  a theme-highlighted combo popup selection row. SpinBox and ProgressBar
+  constructors were fixed to use the full base-widget struct prefix and link
+  into their parent widget so they lay out, paint, and free correctly.
+- Verification on this Windows host: `run_tests.py --backend headless` 95/95,
+  `tools/check_win_gui.py` all three checks (including `ut_demo` with updated
+  accent/groove slider locator) pass, and `build.py --check` passes on all five
+  backends. X11 and Wayland C shims pass `gcc -std=gnu11 -Wall -Wextra -Werror
+  -fsyntax-only` against mock headers in `build/csyntax*` (this does not prove
+  compilation against real Linux headers, linking with `-ldl` and `-lX11`/
+  Wayland libs, or runtime `dlopen` of libcairo). The Cocoa Objective-C shim
+  changes are **not compiled** here (no macOS SDK/clang toolchain on Windows).
+  No native GUI execution on macOS or Linux was performed.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are
