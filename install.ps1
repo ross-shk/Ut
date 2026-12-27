@@ -26,9 +26,8 @@ $Platform = [Environment]::OSVersion.Platform
 if ($Platform -ne [PlatformID]::Win32NT) {
     throw "error: this installer is for Windows only (detected $Platform)"
 }
-$Architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
-if ($Architecture -ne "X64") {
-    throw "error: unsupported architecture '$Architecture'; only Windows x64 is supported"
+if (-not [Environment]::Is64BitOperatingSystem) {
+    throw "error: unsupported architecture; only Windows x64 is supported"
 }
 if (-not (Get-Command pli -ErrorAction SilentlyContinue)) {
     throw "error: 'pli' is required but not on PATH"

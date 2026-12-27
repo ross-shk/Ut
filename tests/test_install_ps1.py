@@ -55,6 +55,11 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipIf(POWERSHELL is None, "PowerShell is not available")
 class PowerShellSyntaxTests(unittest.TestCase):
+    def test_architecture_check_uses_windows_powershell_5_1_api(self) -> None:
+        installer = INSTALLER.read_text(encoding="utf-8")
+        self.assertIn("[Environment]::Is64BitOperatingSystem", installer)
+        self.assertNotIn("RuntimeInformation]::OSArchitecture", installer)
+
     def test_install_ps1_parses(self) -> None:
         path = str(INSTALLER).replace("'", "''")
         script = (
