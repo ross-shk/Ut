@@ -57,7 +57,8 @@ class WindowsArchiveTests(unittest.TestCase):
             with mock.patch.object(package_windows, "WINDOWS_LIBRARY_DIRS", (libraries,)):
                 package_windows.stage_link_dependencies(staging)
             for name in names:
-                self.assertEqual((staging / "lib" / "deps" / name).read_bytes(), name.encode())
+                self.assertEqual((staging / "lib" / "win" / name).read_bytes(), name.encode())
+            self.assertFalse((staging / "lib" / "deps").exists())
 
     def test_checksum_update_preserves_other_platforms(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

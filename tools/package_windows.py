@@ -106,7 +106,7 @@ def stage_headers(staging: Path) -> None:
 
 
 def stage_link_dependencies(staging: Path) -> None:
-    destination = staging / "lib" / "deps"
+    destination = staging / "lib" / "win"
     destination.mkdir(parents=True, exist_ok=True)
     for name in LINK_LIBRARIES:
         source = next(

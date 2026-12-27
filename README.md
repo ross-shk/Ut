@@ -95,7 +95,7 @@ Windows:
 
 ```powershell
 pli examples/ut_demo.pli -o ut_demo.exe `
-  .\lib\win\libutall_win.a -L .\lib\deps -luser32 -lgdi32 -lsqlite3 -lws2_32
+  .\lib\win\libutall_win.a -L .\lib\win -luser32 -lgdi32 -lsqlite3 -lws2_32
 ```
 
 Then just run the produced `ut_demo` executable.

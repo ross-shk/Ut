@@ -115,7 +115,7 @@ try {
     Write-Host "      pli examples/uobject_basic.pli -o uobject_basic.exe -L ./lib/headless -lutall_headless"
     Write-Host "      .\uobject_basic.exe"
     Write-Host "    Build a native WinAPI GUI with static Ut libraries:"
-    Write-Host "      pli examples/ut_demo.pli -o ut_demo.exe .\lib\win\libutall_win.a -L .\lib\deps -luser32 -lgdi32 -lsqlite3 -lws2_32"
+    Write-Host "      pli examples/ut_demo.pli -o ut_demo.exe .\lib\win\libutall_win.a -L .\lib\win -luser32 -lgdi32 -lsqlite3 -lws2_32"
     Write-Host "      .\ut_demo.exe"
     Write-Host "    The resulting binary needs Windows system libraries, but no separate Ut DLL."
 } finally {
