@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
+#include <dlfcn.h>
 #include <sys/time.h>
 #include <sys/select.h>
 #include <X11/Xlib.h>
@@ -507,11 +508,124 @@ int palx_theme_metric(int metric) {
     }
 }
 
+/* Runtime-loaded Cairo toy text API for native anti-aliased sans-serif text;
+   falls back to the Xlib fixed font when libcairo.so.2 is unavailable. */
+typedef struct x11_cairo_text_extents {
+    double x_bearing;
+    double y_bearing;
+    double width;
+    double height;
+    double x_advance;
+    double y_advance;
+} x11_cairo_text_extents;
+
+typedef struct x11_cairo_api {
+    void *lib;
+    void *(*create_for_data)(unsigned char *, int, int, int, int);
+    void *(*create)(void *);
+    void (*select_font_face)(void *, const char *, int, int);
+    void (*set_font_size)(void *, double);
+    void (*text_extents)(void *, const char *, x11_cairo_text_extents *);
+    void (*set_source_rgba)(void *, double, double, double, double);
+    void (*move_to)(void *, double, double);
+    void (*show_text)(void *, const char *);
+    void (*surface_flush)(void *);
+    void (*destroy)(void *);
+    void (*surface_destroy)(void *);
+} x11_cairo_api;
+
+static x11_cairo_api g_x11_cairo;
+
+static int x11_load_cairo(void) {
+    static int state = 0; /* 0 unknown, 1 loaded, -1 unavailable */
+    void *sym;
+    if (state != 0) return state == 1;
+    state = -1;
+    g_x11_cairo.lib = dlopen("libcairo.so.2", RTLD_NOW | RTLD_LOCAL);
+    if (g_x11_cairo.lib == NULL) return 0;
+#define X11_CAIRO_LOAD(member, name) do { \
+        sym = dlsym(g_x11_cairo.lib, name); \
+        if (sym == NULL) goto fail; \
+        _Static_assert(sizeof(g_x11_cairo.member) == sizeof(sym), \
+            "function pointer size matches void*"); \
+        memcpy(&g_x11_cairo.member, &sym, sizeof(sym)); \
+    } while (0)
+    X11_CAIRO_LOAD(create_for_data, "cairo_image_surface_create_for_data");
+    X11_CAIRO_LOAD(create, "cairo_create");
+    X11_CAIRO_LOAD(select_font_face, "cairo_select_font_face");
+    X11_CAIRO_LOAD(set_font_size, "cairo_set_font_size");
+    X11_CAIRO_LOAD(text_extents, "cairo_text_extents");
+    X11_CAIRO_LOAD(set_source_rgba, "cairo_set_source_rgba");
+    X11_CAIRO_LOAD(move_to, "cairo_move_to");
+    X11_CAIRO_LOAD(show_text, "cairo_show_text");
+    X11_CAIRO_LOAD(surface_flush, "cairo_surface_flush");
+    X11_CAIRO_LOAD(destroy, "cairo_destroy");
+    X11_CAIRO_LOAD(surface_destroy, "cairo_surface_destroy");
+#undef X11_CAIRO_LOAD
+    state = 1;
+    return 1;
+fail:
+    dlclose(g_x11_cairo.lib);
+    g_x11_cairo.lib = NULL;
+    return 0;
+}
+
+static void x11_cairo_draw_text(void *pixels, int width, int height,
+        int stride, const char *text, int x, int y) {
+    uint32_t tc;
+    void *surface, *cr;
+    for (int row = 0; row < height; ++row) {
+        uint32_t *px = (uint32_t *)((unsigned char *)pixels +
+            (size_t)row * (size_t)stride);
+        for (int col = 0; col < width; ++col) px[col] |= 0xff000000u;
+    }
+    surface = g_x11_cairo.create_for_data((unsigned char *)pixels, 0,
+        width, height, stride); /* CAIRO_FORMAT_ARGB32 = 0 */
+    if (surface == NULL) goto restore_alpha;
+    cr = g_x11_cairo.create(surface);
+    if (cr == NULL) {
+        g_x11_cairo.surface_destroy(surface);
+        goto restore_alpha;
+    }
+    g_x11_cairo.select_font_face(cr, "sans-serif", 0, 0);
+    g_x11_cairo.set_font_size(cr, 16.0);
+    tc = (uint32_t)palx_theme_color(4);
+    g_x11_cairo.set_source_rgba(cr,
+        (double)((tc >> 16) & 0xFFu) / 255.0,
+        (double)((tc >> 8) & 0xFFu) / 255.0,
+        (double)(tc & 0xFFu) / 255.0, 1.0);
+    g_x11_cairo.move_to(cr, (double)x, (double)(y + 13));
+    g_x11_cairo.show_text(cr, text);
+    g_x11_cairo.surface_flush(surface);
+    g_x11_cairo.destroy(cr);
+    g_x11_cairo.surface_destroy(surface);
+restore_alpha:
+    for (int row = 0; row < height; ++row) {
+        uint32_t *px = (uint32_t *)((unsigned char *)pixels +
+            (size_t)row * (size_t)stride);
+        for (int col = 0; col < width; ++col) px[col] &= 0x00ffffffu;
+    }
+}
+
 int palx_text_measure(const void *text_desc, int size) {
     char *text = desc_to_c(text_desc);
     int result = 0;
     int len = desc_len(text_desc);
     if (size <= 0) size = 16;
+    if (text != NULL && x11_load_cairo()) {
+        void *cr = g_x11_cairo.create(NULL);
+        if (cr != NULL) {
+            x11_cairo_text_extents ext;
+            memset(&ext, 0, sizeof(ext));
+            g_x11_cairo.select_font_face(cr, "sans-serif", 0, 0);
+            g_x11_cairo.set_font_size(cr, (double)size);
+            g_x11_cairo.text_extents(cr, text, &ext);
+            g_x11_cairo.destroy(cr);
+            result = (int)(ext.x_advance + 0.5);
+            free(text);
+            return result > 0 ? result : len * (size > 8 ? size / 2 : 8);
+        }
+    }
     ensure_font();
     if (text != NULL && g_font != NULL && xdisplay != NULL) {
         result = XTextWidth(g_font, text, len);
@@ -553,7 +667,15 @@ void palx_text_draw(void *pixels, int width, int height, int stride,
     unsigned int fg;
 
     if (pixels == NULL || width <= 0 || height <= 0 || stride < width * 4 ||
-            text_desc == NULL || len <= 0 || xdisplay == NULL) return;
+            text_desc == NULL || len <= 0) return;
+    if (x11_load_cairo()) {
+        text = desc_to_c(text_desc);
+        if (text == NULL) return;
+        x11_cairo_draw_text(pixels, width, height, stride, text, x, y);
+        free(text);
+        return;
+    }
+    if (xdisplay == NULL) return;
     text = desc_to_c(text_desc);
     if (text == NULL) return;
     screen = DefaultScreen(xdisplay);

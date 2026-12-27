@@ -127,7 +127,7 @@ def backend_link_args(backend: str) -> list[str]:
                 split_libs += ["-L", token[2:]]
             else:
                 split_libs.append(token)
-        args += split_libs
+        args += split_libs + ["-ldl"]
     if backend == "wayland":
         libs = []
         if shutil.which("pkg-config") is not None:
@@ -144,7 +144,7 @@ def backend_link_args(backend: str) -> list[str]:
                 split_libs += ["-L", token[2:]]
             else:
                 split_libs.append(token)
-        args += split_libs
+        args += split_libs + ["-ldl"]
     if backend == "cocoa":
         args += cocoa_link_args()
     args += sqlite_link_args()

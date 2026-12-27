@@ -11,6 +11,7 @@
 #include <sys/time.h>
 #include <time.h>
 #include <fcntl.h>
+#include <dlfcn.h>
 #include <sys/mman.h>
 
 #include <wayland-client.h>
@@ -841,15 +842,140 @@ int palwl_theme_metric(int metric) {
     }
 }
 
+/* Runtime-loaded Cairo toy text API so Wayland renders native sans-serif
+   glyphs without linking fontconfig/pango or requiring Cairo at link time. */
+typedef struct wl_cairo_text_extents {
+    double x_bearing;
+    double y_bearing;
+    double width;
+    double height;
+    double x_advance;
+    double y_advance;
+} wl_cairo_text_extents;
+
+typedef struct wl_cairo_api {
+    void *lib;
+    void *(*create_for_data)(unsigned char *, int, int, int, int);
+    void *(*create)(void *);
+    void (*select_font_face)(void *, const char *, int, int);
+    void (*set_font_size)(void *, double);
+    void (*text_extents)(void *, const char *, wl_cairo_text_extents *);
+    void (*set_source_rgba)(void *, double, double, double, double);
+    void (*move_to)(void *, double, double);
+    void (*show_text)(void *, const char *);
+    void (*surface_flush)(void *);
+    void (*destroy)(void *);
+    void (*surface_destroy)(void *);
+} wl_cairo_api;
+
+static wl_cairo_api g_cairo;
+
+static int wl_load_cairo(void) {
+    static int state = 0; /* 0 unknown, 1 loaded, -1 unavailable */
+    void *sym;
+    if (state != 0) return state == 1;
+    state = -1;
+    g_cairo.lib = dlopen("libcairo.so.2", RTLD_NOW | RTLD_LOCAL);
+    if (g_cairo.lib == NULL) return 0;
+#define WL_CAIRO_LOAD(member, name) do { \
+        sym = dlsym(g_cairo.lib, name); \
+        if (sym == NULL) goto fail; \
+        _Static_assert(sizeof(g_cairo.member) == sizeof(sym), \
+            "function pointer size matches void*"); \
+        memcpy(&g_cairo.member, &sym, sizeof(sym)); \
+    } while (0)
+    WL_CAIRO_LOAD(create_for_data, "cairo_image_surface_create_for_data");
+    WL_CAIRO_LOAD(create, "cairo_create");
+    WL_CAIRO_LOAD(select_font_face, "cairo_select_font_face");
+    WL_CAIRO_LOAD(set_font_size, "cairo_set_font_size");
+    WL_CAIRO_LOAD(text_extents, "cairo_text_extents");
+    WL_CAIRO_LOAD(set_source_rgba, "cairo_set_source_rgba");
+    WL_CAIRO_LOAD(move_to, "cairo_move_to");
+    WL_CAIRO_LOAD(show_text, "cairo_show_text");
+    WL_CAIRO_LOAD(surface_flush, "cairo_surface_flush");
+    WL_CAIRO_LOAD(destroy, "cairo_destroy");
+    WL_CAIRO_LOAD(surface_destroy, "cairo_surface_destroy");
+#undef WL_CAIRO_LOAD
+    state = 1;
+    return 1;
+fail:
+    dlclose(g_cairo.lib);
+    g_cairo.lib = NULL;
+    return 0;
+}
+
 int palwl_text_measure(const void *text_desc, int size) {
-    (void)size;
-    return desc_len(text_desc) * 8;
+    int len = desc_len(text_desc);
+    char *text;
+    wl_cairo_text_extents ext;
+    if (len <= 0) return 0;
+    if (!wl_load_cairo()) return len * (size > 8 ? size / 2 : 8);
+    text = desc_to_c(text_desc);
+    if (text == NULL) return len * 8;
+    memset(&ext, 0, sizeof(ext));
+    void *cr = g_cairo.create(NULL);
+    if (cr == NULL) {
+        free(text);
+        return len * 8;
+    }
+    g_cairo.select_font_face(cr, "sans-serif", 0, 0);
+    g_cairo.set_font_size(cr, (size > 0) ? (double)size : 16.0);
+    g_cairo.text_extents(cr, text, &ext);
+    g_cairo.destroy(cr);
+    free(text);
+    int w = (int)(ext.x_advance + 0.5);
+    return w > 0 ? w : len * 8;
 }
 
 void palwl_text_draw(void *pixels, int width, int height, int stride,
     const void *text_desc, int x, int y) {
-    (void)pixels; (void)width; (void)height; (void)stride;
-    (void)text_desc; (void)x; (void)y;
+    char *text;
+    uint32_t tc;
+    if (pixels == NULL || width <= 0 || height <= 0 ||
+            stride < width * 4 || desc_len(text_desc) <= 0) return;
+    if (!wl_load_cairo()) return;
+    text = desc_to_c(text_desc);
+    if (text == NULL) return;
+
+    /* Mark destination pixels opaque for Cairo OVER compositing. */
+    for (int row = 0; row < height; ++row) {
+        uint32_t *px = (uint32_t *)((unsigned char *)pixels +
+            (size_t)row * (size_t)stride);
+        for (int col = 0; col < width; ++col) px[col] |= 0xff000000u;
+    }
+
+    void *surface = g_cairo.create_for_data((unsigned char *)pixels, 0,
+        width, height, stride); /* CAIRO_FORMAT_ARGB32 = 0 */
+    if (surface == NULL) {
+        free(text);
+        goto restore_alpha;
+    }
+    void *cr = g_cairo.create(surface);
+    if (cr == NULL) {
+        g_cairo.surface_destroy(surface);
+        free(text);
+        goto restore_alpha;
+    }
+    g_cairo.select_font_face(cr, "sans-serif", 0, 0);
+    g_cairo.set_font_size(cr, 16.0);
+    tc = (uint32_t)palwl_theme_color(4);
+    g_cairo.set_source_rgba(cr,
+        (double)((tc >> 16) & 0xFFu) / 255.0,
+        (double)((tc >> 8) & 0xFFu) / 255.0,
+        (double)(tc & 0xFFu) / 255.0, 1.0);
+    g_cairo.move_to(cr, (double)x, (double)(y + 13));
+    g_cairo.show_text(cr, text);
+    g_cairo.surface_flush(surface);
+    g_cairo.destroy(cr);
+    g_cairo.surface_destroy(surface);
+    free(text);
+
+restore_alpha:
+    for (int row = 0; row < height; ++row) {
+        uint32_t *px = (uint32_t *)((unsigned char *)pixels +
+            (size_t)row * (size_t)stride);
+        for (int col = 0; col < width; ++col) px[col] &= 0x00ffffffu;
+    }
 }
 
 /* layout assertions */
