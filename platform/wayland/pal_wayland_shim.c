@@ -3,6 +3,7 @@
    and queues PalEvent records; never calls PL/I. */
 #define _GNU_SOURCE
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
@@ -763,6 +764,81 @@ void palwl_destroy_window(void *p) {
 
 void palwl_inject_event(int type, void *window, int x, int y, int key, int button) {
     enqueue_event(type, (palwl_window *)window, x, y, key, button);
+}
+
+static unsigned int wl_ascii_lower(unsigned int c) {
+    return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
+}
+
+static int wl_is_dark(void) {
+    const char *t = getenv("GTK_THEME");
+    if (t == NULL) return 0;
+    for (const char *p = t; *p != '\0'; ++p) {
+        if (strlen(p) >= 4 && wl_ascii_lower((unsigned char)p[0]) == 'd' &&
+                wl_ascii_lower((unsigned char)p[1]) == 'a' &&
+                wl_ascii_lower((unsigned char)p[2]) == 'r' &&
+                wl_ascii_lower((unsigned char)p[3]) == 'k') return 1;
+    }
+    return 0;
+}
+
+static uint32_t wl_mix_rgb(uint32_t fg, uint32_t bg,
+        unsigned int num, unsigned int den) {
+    unsigned int ar = (fg >> 16) & 0xFFu, ag = (fg >> 8) & 0xFFu, ab = fg & 0xFFu;
+    unsigned int br = (bg >> 16) & 0xFFu, bg_g = (bg >> 8) & 0xFFu, bb = bg & 0xFFu;
+    unsigned int r = (ar * num + br * (den - num)) / den;
+    unsigned int g = (ag * num + bg_g * (den - num)) / den;
+    unsigned int b = (ab * num + bb * (den - num)) / den;
+    return (r << 16) | (g << 8) | b;
+}
+
+int palwl_theme_color(int role) {
+    int dark = wl_is_dark();
+    uint32_t accent, input_bg;
+    switch (role) {
+        case 0:
+            return dark ? (int)(36u * 65536u + 36u * 256u + 36u)
+                        : (int)(250u * 65536u + 250u * 256u + 250u);
+        case 1:
+            return dark ? (int)(54u * 65536u + 54u * 256u + 54u)
+                        : (int)(237u * 65536u + 237u * 256u + 237u);
+        case 2:
+            return dark ? (int)(100u * 65536u + 100u * 256u + 100u)
+                        : (int)(180u * 65536u + 180u * 256u + 180u);
+        case 3:
+            return dark ? (int)(45u * 65536u + 45u * 256u + 45u)
+                        : (int)(255u * 65536u + 255u * 256u + 255u);
+        case 4:
+            return dark ? (int)(238u * 65536u + 238u * 256u + 238u)
+                        : (int)(35u * 65536u + 35u * 256u + 35u);
+        case 5:
+            return (int)(53u * 65536u + 132u * 256u + 228u);
+        case 6:
+            accent = (uint32_t)palwl_theme_color(5);
+            input_bg = (uint32_t)palwl_theme_color(3);
+            return (int)wl_mix_rgb(accent, input_bg, dark ? 2u : 1u, 5u);
+        case 7:
+            return dark ? (int)(90u * 65536u + 90u * 256u + 90u)
+                        : (int)(200u * 65536u + 200u * 256u + 200u);
+        case 8:
+            return dark ? (int)(170u * 65536u + 170u * 256u + 170u)
+                        : (int)(110u * 65536u + 110u * 256u + 110u);
+        default:
+            return 0;
+    }
+}
+
+int palwl_theme_metric(int metric) {
+    switch (metric) {
+        case 1:
+            return 3; /* GTK/Linux style family */
+        case 2:
+            return 4; /* corner radius in pixels */
+        case 3:
+            return wl_is_dark();
+        default:
+            return 0;
+    }
 }
 
 int palwl_text_measure(const void *text_desc, int size) {

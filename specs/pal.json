@@ -218,6 +218,34 @@
       "stability": "stable",
       "semantics": "Appends a PAL event record to the queue. Headless deliveries are deterministic; the event is available to the next PAL_POLL_EVENT or PAL_WAIT_EVENT call.",
       "tests": ["t_pal_inject"]
+    },
+    {
+      "name": "PAL_THEME_COLOR",
+      "summary": "Query a native system theme color.",
+      "params": [
+        { "name": "role", "type": "int32", "description": "Color role constant (UPAL_THEME_WINDOW_BG through UPAL_THEME_MUTED_TEXT)." }
+      ],
+      "returns": { "type": "int32", "description": "Packed 0x00RRGGBB color (same encoding as UColor_Rgb), or 0 for an unknown role." },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "1.2.0",
+      "stability": "experimental",
+      "semantics": "Returns the host OS system palette color for the given role encoded as 0x00RRGGBB. Native backends read OS palette/accent/label APIs so software-rendered controls match the desktop theme (including dark mode where the OS reports it). The headless backend returns a deterministic light palette.",
+      "tests": ["t_pal_basic"]
+    },
+    {
+      "name": "PAL_THEME_METRIC",
+      "summary": "Query a native theme metric or style flag.",
+      "params": [
+        { "name": "metric", "type": "int32", "description": "UPAL_THEME_METRIC_FAMILY, UPAL_THEME_METRIC_RADIUS, or UPAL_THEME_METRIC_DARK." }
+      ],
+      "returns": { "type": "int32", "description": "Metric value, or 0 for an unknown metric." },
+      "thread": "gui",
+      "platforms": ["linux", "macos", "windows", "headless"],
+      "since": "1.2.0",
+      "stability": "experimental",
+      "semantics": "FAMILY returns UPAL_THEME_FAMILY_GENERIC (0), WINDOWS (1), MACOS (2), or GTK (3). RADIUS returns the native corner radius in pixels for buttons and input boxes. DARK returns 1 when the effective widget palette is dark and 0 otherwise.",
+      "tests": ["t_pal_basic"]
     }
   ],
   "signals": [],
@@ -226,7 +254,23 @@
     { "name": "UPAL_WINDOW_HIDDEN", "type": "int32", "value": 0, "description": "Create the window hidden." },
     { "name": "UPAL_WINDOW_SHOWN", "type": "int32", "value": 1, "description": "Create the window visible." },
     { "name": "UPAL_PRESENT_FLUSH", "type": "int32", "value": 1, "description": "Flush after presenting." },
-    { "name": "UPAL_PRESENT_COPY", "type": "int32", "value": 2, "description": "Copy the raster before presenting." }
+    { "name": "UPAL_PRESENT_COPY", "type": "int32", "value": 2, "description": "Copy the raster before presenting." },
+    { "name": "UPAL_THEME_WINDOW_BG", "type": "int32", "value": 0, "description": "Theme color role: window/dialog background." },
+    { "name": "UPAL_THEME_BUTTON_FACE", "type": "int32", "value": 1, "description": "Theme color role: push button face." },
+    { "name": "UPAL_THEME_BORDER", "type": "int32", "value": 2, "description": "Theme color role: control border and hairline." },
+    { "name": "UPAL_THEME_INPUT_BG", "type": "int32", "value": 3, "description": "Theme color role: text input and drop-down background." },
+    { "name": "UPAL_THEME_TEXT", "type": "int32", "value": 4, "description": "Theme color role: primary text color used by PAL_TEXT_DRAW." },
+    { "name": "UPAL_THEME_ACCENT", "type": "int32", "value": 5, "description": "Theme color role: native accent color." },
+    { "name": "UPAL_THEME_HIGHLIGHT_BG", "type": "int32", "value": 6, "description": "Theme color role: selection background tint." },
+    { "name": "UPAL_THEME_GROOVE", "type": "int32", "value": 7, "description": "Theme color role: slider track and separator color." },
+    { "name": "UPAL_THEME_MUTED_TEXT", "type": "int32", "value": 8, "description": "Theme color role: secondary text and chevron color." },
+    { "name": "UPAL_THEME_METRIC_FAMILY", "type": "int32", "value": 1, "description": "Theme metric: control style family." },
+    { "name": "UPAL_THEME_METRIC_RADIUS", "type": "int32", "value": 2, "description": "Theme metric: corner radius in pixels." },
+    { "name": "UPAL_THEME_METRIC_DARK", "type": "int32", "value": 3, "description": "Theme metric: 1 when dark palette, 0 otherwise." },
+    { "name": "UPAL_THEME_FAMILY_GENERIC", "type": "int32", "value": 0, "description": "Style family: generic or headless." },
+    { "name": "UPAL_THEME_FAMILY_WINDOWS", "type": "int32", "value": 1, "description": "Style family: Windows." },
+    { "name": "UPAL_THEME_FAMILY_MACOS", "type": "int32", "value": 2, "description": "Style family: macOS (Cocoa)." },
+    { "name": "UPAL_THEME_FAMILY_GTK", "type": "int32", "value": 3, "description": "Style family: GTK-style Linux (X11 or Wayland)." }
   ],
   "events": [
     { "name": "UEVENT_PAINT", "id": 1, "description": "The window needs repainting." },

@@ -464,6 +464,71 @@ void palw_destroy_window(void *ptr) {
     free(window);
 }
 
+static uint32_t win_rgb_from_colorref(COLORREF c) {
+    return ((uint32_t)(c & 0xFFu) << 16) | (uint32_t)(c & 0xFF00u) |
+        ((uint32_t)((c >> 16) & 0xFFu));
+}
+
+static uint32_t win_mix_rgb(uint32_t fg, uint32_t bg,
+        unsigned int num, unsigned int den) {
+    unsigned int ar = (fg >> 16) & 0xFFu, ag = (fg >> 8) & 0xFFu, ab = fg & 0xFFu;
+    unsigned int br = (bg >> 16) & 0xFFu, bg_g = (bg >> 8) & 0xFFu, bb = bg & 0xFFu;
+    unsigned int r = (ar * num + br * (den - num)) / den;
+    unsigned int g = (ag * num + bg_g * (den - num)) / den;
+    unsigned int b = (ab * num + bb * (den - num)) / den;
+    return (r << 16) | (g << 8) | b;
+}
+
+int palw_theme_color(int role) {
+    uint32_t shadow, btnface, accent, input_bg;
+    switch (role) {
+        case 0:
+            return (int)win_rgb_from_colorref(GetSysColor(COLOR_3DFACE));
+        case 1:
+            return (int)win_rgb_from_colorref(GetSysColor(COLOR_BTNFACE));
+        case 2:
+            shadow = win_rgb_from_colorref(GetSysColor(COLOR_BTNSHADOW));
+            btnface = win_rgb_from_colorref(GetSysColor(COLOR_BTNFACE));
+            return (int)win_mix_rgb(shadow, btnface, 2u, 3u);
+        case 3:
+            return (int)win_rgb_from_colorref(GetSysColor(COLOR_WINDOW));
+        case 4:
+            return (int)win_rgb_from_colorref(GetSysColor(COLOR_WINDOWTEXT));
+        case 5:
+            return (int)win_rgb_from_colorref(GetSysColor(COLOR_HIGHLIGHT));
+        case 6:
+            accent = win_rgb_from_colorref(GetSysColor(COLOR_HIGHLIGHT));
+            input_bg = win_rgb_from_colorref(GetSysColor(COLOR_WINDOW));
+            return (int)win_mix_rgb(accent, input_bg, 1u, 5u);
+        case 7:
+            shadow = win_rgb_from_colorref(GetSysColor(COLOR_BTNSHADOW));
+            input_bg = win_rgb_from_colorref(GetSysColor(COLOR_WINDOW));
+            return (int)win_mix_rgb(shadow, input_bg, 1u, 2u);
+        case 8:
+            return (int)win_rgb_from_colorref(GetSysColor(COLOR_GRAYTEXT));
+        default:
+            return 0;
+    }
+}
+
+int palw_theme_metric(int metric) {
+    uint32_t win_bg;
+    unsigned int lum;
+    switch (metric) {
+        case 1:
+            return 1; /* Windows style family */
+        case 2:
+            return 4; /* corner radius in pixels */
+        case 3:
+            win_bg = (uint32_t)palw_theme_color(0);
+            lum = ((win_bg >> 16) & 0xFFu) * 299u +
+                ((win_bg >> 8) & 0xFFu) * 587u + (win_bg & 0xFFu) * 114u;
+            return (lum < 128000u) ? 1 : 0;
+        default:
+            return 0;
+    }
+}
+
 int palw_text_measure(const void *text_desc, int size) {
     wchar_t *text = desc_to_wide(text_desc);
     HDC hdc;
@@ -507,6 +572,7 @@ void palw_text_draw(void *pixels, int width, int height, int stride,
     HGDIOBJ old_font;
     void *bits = NULL;
     int row;
+    uint32_t tc;
     if (pixels == NULL || width <= 0 || height <= 0 ||
             stride < width * 4 || desc_len(text_desc) <= 0) return;
     text = desc_to_wide(text_desc);
@@ -535,7 +601,9 @@ void palw_text_draw(void *pixels, int width, int height, int stride,
     if (font != NULL) {
         old_font = SelectObject(hdc, font);
         SetBkMode(hdc, TRANSPARENT);
-        SetTextColor(hdc, RGB(0, 0, 0));
+        tc = (uint32_t)palw_theme_color(4);
+        SetTextColor(hdc, RGB((int)((tc >> 16) & 0xFFu),
+            (int)((tc >> 8) & 0xFFu), (int)(tc & 0xFFu)));
         TextOutW(hdc, x, y, text, (int)wcslen(text));
         SelectObject(hdc, old_font);
         DeleteObject(font);

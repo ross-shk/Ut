@@ -3,7 +3,8 @@
 PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
-    PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT);
+    PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT,
+    PAL_THEME_COLOR, PAL_THEME_METRIC);
 
   /* Event queue: head and tail pointers (package scope, headless singleton). */
   dcl EV_HEAD pointer static;
@@ -221,5 +222,31 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     end;
     EV_TAIL = NP;
   end PAL_INJECT_EVENT;
+
+  PAL_THEME_COLOR: procedure(ROLE) returns(fixed bin(31));
+    dcl ROLE fixed bin(31);
+    select (ROLE);
+      when (0) return(242 * 65536 + 242 * 256 + 242);
+      when (1) return(235 * 65536 + 235 * 256 + 235);
+      when (2) return(160 * 65536 + 160 * 256 + 160);
+      when (3) return(255 * 65536 + 255 * 256 + 255);
+      when (4) return(20 * 65536 + 20 * 256 + 20);
+      when (5) return(0 * 65536 + 120 * 256 + 215);
+      when (6) return(204 * 65536 + 228 * 256 + 255);
+      when (7) return(200 * 65536 + 200 * 256 + 200);
+      when (8) return(110 * 65536 + 110 * 256 + 110);
+      otherwise return(0);
+    end;
+  end PAL_THEME_COLOR;
+
+  PAL_THEME_METRIC: procedure(METRIC) returns(fixed bin(31));
+    dcl METRIC fixed bin(31);
+    select (METRIC);
+      when (1) return(0);
+      when (2) return(3);
+      when (3) return(0);
+      otherwise return(0);
+    end;
+  end PAL_THEME_METRIC;
 
 end PAL;

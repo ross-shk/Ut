@@ -440,6 +440,122 @@ void palc_destroy_window(void *p) {
     }
 }
 
+static uint32_t palc_mix_rgb(uint32_t fg, uint32_t bg,
+        unsigned int num, unsigned int den) {
+    unsigned int ar = (fg >> 16) & 0xFFu, ag = (fg >> 8) & 0xFFu, ab = fg & 0xFFu;
+    unsigned int br = (bg >> 16) & 0xFFu, bg_g = (bg >> 8) & 0xFFu, bb = bg & 0xFFu;
+    unsigned int r = (ar * num + br * (den - num)) / den;
+    unsigned int g = (ag * num + bg_g * (den - num)) / den;
+    unsigned int b = (ab * num + bb * (den - num)) / den;
+    return (r << 16) | (g << 8) | b;
+}
+
+static uint32_t palc_ns_color_over(NSColor *color, uint32_t backdrop) {
+    NSColor *srgb;
+    CGFloat r = 0.0, g = 0.0, b = 0.0, a = 1.0;
+    unsigned int br, bg, bb, rr, gg, bb2;
+    if (color == nil) return backdrop;
+    srgb = [color colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+    if (srgb == nil) return backdrop;
+    if (![srgb getRed:&r green:&g blue:&b alpha:&a]) return backdrop;
+    if (a < 0.0) a = 0.0;
+    if (a > 1.0) a = 1.0;
+    br = (backdrop >> 16) & 0xFFu;
+    bg = (backdrop >> 8) & 0xFFu;
+    bb = backdrop & 0xFFu;
+    rr = (unsigned int)(r * 255.0 * a + (double)br * (1.0 - a) + 0.5);
+    gg = (unsigned int)(g * 255.0 * a + (double)bg * (1.0 - a) + 0.5);
+    bb2 = (unsigned int)(b * 255.0 * a + (double)bb * (1.0 - a) + 0.5);
+    return (rr << 16) | (gg << 8) | bb2;
+}
+
+static int palc_is_dark(void) {
+    int dark = 0;
+    @autoreleasepool {
+        if (@available(macOS 10.14, *)) {
+            if (NSApp != nil && [NSApp effectiveAppearance] != nil) {
+                NSAppearanceName best = [[NSApp effectiveAppearance]
+                    bestMatchFromAppearancesWithNames:@[
+                        NSAppearanceNameAqua, NSAppearanceNameDarkAqua
+                    ]];
+                if ([best isEqualToString:NSAppearanceNameDarkAqua]) dark = 1;
+            }
+        }
+    }
+    return dark;
+}
+
+int palc_theme_color(int role) {
+    uint32_t win_bg, input_bg, accent, text_c;
+    @autoreleasepool {
+        switch (role) {
+            case 0:
+                return (int)palc_ns_color_over([NSColor windowBackgroundColor],
+                    0xEFEFEFu);
+            case 1:
+                win_bg = palc_ns_color_over([NSColor windowBackgroundColor],
+                    0xEFEFEFu);
+                return (int)palc_ns_color_over([NSColor controlBackgroundColor],
+                    win_bg);
+            case 2:
+                win_bg = palc_ns_color_over([NSColor windowBackgroundColor],
+                    0xEFEFEFu);
+                if (@available(macOS 10.14, *)) {
+                    return (int)palc_ns_color_over([NSColor separatorColor],
+                        win_bg);
+                }
+                return (int)palc_ns_color_over([NSColor gridColor], win_bg);
+            case 3:
+                return (int)palc_ns_color_over([NSColor textBackgroundColor],
+                    0xFFFFFFu);
+            case 4:
+                if (@available(macOS 10.14, *)) {
+                    return (int)palc_ns_color_over([NSColor labelColor],
+                        0x1E1E1Eu);
+                }
+                return (int)palc_ns_color_over([NSColor textColor], 0x1E1E1Eu);
+            case 5:
+                if (@available(macOS 10.14, *)) {
+                    return (int)palc_ns_color_over([NSColor controlAccentColor],
+                        0x007AFFu);
+                }
+                return 0x007AFFu;
+            case 6:
+                accent = (uint32_t)palc_theme_color(5);
+                input_bg = (uint32_t)palc_theme_color(3);
+                return (int)palc_mix_rgb(accent, input_bg,
+                    palc_is_dark() ? 2u : 1u, 5u);
+            case 7:
+                text_c = (uint32_t)palc_theme_color(4);
+                input_bg = (uint32_t)palc_theme_color(3);
+                return (int)palc_mix_rgb(text_c, input_bg, 1u, 5u);
+            case 8:
+                win_bg = (uint32_t)palc_theme_color(0);
+                if (@available(macOS 10.14, *)) {
+                    return (int)palc_ns_color_over(
+                        [NSColor secondaryLabelColor], win_bg);
+                }
+                return (int)palc_ns_color_over([NSColor secondaryTextColor],
+                    win_bg);
+            default:
+                return 0;
+        }
+    }
+}
+
+int palc_theme_metric(int metric) {
+    switch (metric) {
+        case 1:
+            return 2; /* macOS style family */
+        case 2:
+            return 6; /* corner radius in pixels */
+        case 3:
+            return palc_is_dark();
+        default:
+            return 0;
+    }
+}
+
 int palc_text_measure(const void *text_desc, int size) {
     int result = 0;
     int len = desc_len(text_desc);
@@ -476,13 +592,17 @@ void palc_text_draw(void *pixels, int width, int height, int stride,
             free(buf);
             return;
         }
+        uint32_t tc = (uint32_t)palc_theme_color(4);
         NSGraphicsContext *gc = [NSGraphicsContext
             graphicsContextWithCGContext:cg flipped:NO];
         [NSGraphicsContext saveGraphicsState];
         [NSGraphicsContext setCurrentContext:gc];
         NSDictionary *attrs = @{
             NSFontAttributeName: [NSFont systemFontOfSize:16],
-            NSForegroundColorAttributeName: [NSColor blackColor]
+            NSForegroundColorAttributeName: [NSColor
+                colorWithSRGBRed:(CGFloat)((tc >> 16) & 0xFFu) / 255.0
+                green:(CGFloat)((tc >> 8) & 0xFFu) / 255.0
+                blue:(CGFloat)(tc & 0xFFu) / 255.0 alpha:1.0]
         };
         [text drawAtPoint:NSMakePoint((CGFloat)x,
             (CGFloat)(height - y - 16)) withAttributes:attrs];

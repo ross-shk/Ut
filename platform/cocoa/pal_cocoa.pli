@@ -3,7 +3,8 @@
 PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
-    PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT);
+    PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT,
+    PAL_THEME_COLOR, PAL_THEME_METRIC);
 
   dcl palc_init entry() returns(fixed bin(31))
       options(linkage(system)) external('palc_init');
@@ -35,6 +36,10 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
   dcl palc_inject_event entry(fixed bin(31), pointer, fixed bin(31),
       fixed bin(31), fixed bin(31), fixed bin(31))
       options(linkage(system)) external('palc_inject_event');
+  dcl palc_theme_color entry(fixed bin(31)) returns(fixed bin(31))
+      options(linkage(system)) external('palc_theme_color');
+  dcl palc_theme_metric entry(fixed bin(31)) returns(fixed bin(31))
+      options(linkage(system)) external('palc_theme_metric');
 
   PAL_INIT: procedure() returns(fixed bin(31));
     return(palc_init());
@@ -123,5 +128,15 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     dcl BUTTON fixed bin(31);
     call palc_inject_event(TYPE, WINDOW, X, Y, KEY, BUTTON);
   end PAL_INJECT_EVENT;
+
+  PAL_THEME_COLOR: procedure(ROLE) returns(fixed bin(31));
+    dcl ROLE fixed bin(31);
+    return(palc_theme_color(ROLE));
+  end PAL_THEME_COLOR;
+
+  PAL_THEME_METRIC: procedure(METRIC) returns(fixed bin(31));
+    dcl METRIC fixed bin(31);
+    return(palc_theme_metric(METRIC));
+  end PAL_THEME_METRIC;
 
 end PAL;
