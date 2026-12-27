@@ -377,10 +377,21 @@ def verify_ut_demo(binary: Path) -> None:
         if after_select in (before_open, hashlib.sha256(open_raw).hexdigest()):
             raise RuntimeError("combo row selection did not close/update")
 
-        # Merge slider groove segments split by the handle on the same rows.
+        # Merge native slider track segments (accent fill + unfilled groove).
+        def sys_rgb(idx: int) -> tuple[int, int, int]:
+            c = user32.GetSysColor(idx)
+            return (c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF)  # r, g, b
+
+        sh = sys_rgb(16)  # COLOR_BTNSHADOW
+        wcol = sys_rgb(5)  # COLOR_WINDOW
+        gr = tuple((sh[i] + wcol[i]) // 2 for i in range(3))
+        acc = sys_rgb(13)  # COLOR_HIGHLIGHT (theme accent)
+        gr_bgr = (gr[2], gr[1], gr[0])
+        acc_bgr = (acc[2], acc[1], acc[0])
         groove_rows: dict[int, list[tuple[int, int]]] = {}
         for y, x0, x1 in row_runs(
-                lambda b, g, r: b == 200 and g == 200 and r == 200, 20):
+                lambda b, g, r: (b == gr_bgr[0] and g == gr_bgr[1] and r == gr_bgr[2])
+                or (b == acc_bgr[0] and g == acc_bgr[1] and r == acc_bgr[2]), 20):
             groove_rows.setdefault(y, []).append((x0, x1))
         if not groove_rows:
             raise RuntimeError("slider groove not found")

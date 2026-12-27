@@ -51,6 +51,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     UFileDialog_Exec, UFileDialog_Selected_Files);
 
   %xinclude gen_utwidgets_ids;
+  %xinclude gen_pal_ids;
 
   dcl MW_REG_HEAD pointer static;
 
@@ -82,6 +83,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl PAL_HIDE_WINDOW entry(pointer) external;
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
   dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), pointer) external;
+  dcl PAL_THEME_COLOR entry(fixed bin(31)) returns(fixed bin(31)) external;
+  dcl PAL_THEME_METRIC entry(fixed bin(31)) returns(fixed bin(31)) external;
   dcl UImage_New entry(fixed bin(31), fixed bin(31)) returns(pointer) external;
   dcl UImage_Delete entry(pointer) external;
   dcl UImage_Bits entry(pointer) returns(pointer) external;
@@ -984,6 +987,10 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       end;
       else if T = UObj_Tag_Slider then do;
         HEI = 24;
+        if UW.HEIGHT2 > 0 & UW.WIDTH2 <= 0 then HEI = UW.HEIGHT2;
+      end;
+      else if T = UObj_Tag_ProgressBar then do;
+        HEI = 16;
         if UW.HEIGHT2 > 0 & UW.WIDTH2 <= 0 then HEI = UW.HEIGHT2;
       end;
       else do;
@@ -5070,6 +5077,98 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     return(null());
   end WIDGET_FIND_BY_PALWIN;
 
+  FILL_RECT_COLOR: procedure(P, X, Y, W, H, COLOR);
+    dcl P pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl B pointer;
+    if W <= 0 | H <= 0 then return;
+    B = UBrush_New(0);
+    call UBrush_Set_Color(B, COLOR);
+    call UPainter_Set_Brush(P, B);
+    call UPainter_Fill_Rect(P, X, Y, W, H);
+    call UBrush_Delete(B);
+  end FILL_RECT_COLOR;
+
+  FILL_ROUND_RECT: procedure(P, X, Y, W, H, R, COLOR);
+    dcl P pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl R fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl I fixed bin(31);
+    dcl DX fixed bin(31);
+    if W <= 0 | H <= 0 then return;
+    if R < 0 then R = 0;
+    if R * 2 > W then R = W / 2;
+    if R * 2 > H then R = H / 2;
+    if R = 0 then do;
+      call FILL_RECT_COLOR(P, X, Y, W, H, COLOR);
+      return;
+    end;
+    call FILL_RECT_COLOR(P, X, Y + R, W, H - 2 * R, COLOR);
+    do I = 0 to R - 1;
+      DX = (R - I) * 3 / 4;
+      call FILL_RECT_COLOR(P, X + DX, Y + I, W - 2 * DX, 1, COLOR);
+      call FILL_RECT_COLOR(P, X + DX, Y + H - 1 - I,
+          W - 2 * DX, 1, COLOR);
+    end;
+  end FILL_ROUND_RECT;
+
+  DRAW_ROUND_BOX: procedure(P, X, Y, W, H, R, BCOLOR, FCOLOR);
+    dcl P pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl R fixed bin(31);
+    dcl BCOLOR fixed bin(31);
+    dcl FCOLOR fixed bin(31);
+    call FILL_ROUND_RECT(P, X, Y, W, H, R, BCOLOR);
+    if W > 2 & H > 2 then
+      call FILL_ROUND_RECT(P, X + 1, Y + 1, W - 2, H - 2, R - 1, FCOLOR);
+  end DRAW_ROUND_BOX;
+
+  FILL_CIRCLE: procedure(P, CX, CY, R, COLOR);
+    dcl P pointer;
+    dcl CX fixed bin(31);
+    dcl CY fixed bin(31);
+    dcl R fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl DY fixed bin(31);
+    dcl DX fixed bin(31);
+    if R <= 0 then return;
+    do DY = -R to R;
+      DX = 0;
+      do while (DX < R & (DX + 1) * (DX + 1) + DY * DY <= R * R);
+        DX = DX + 1;
+      end;
+      call FILL_RECT_COLOR(P, CX - DX, CY + DY, 2 * DX + 1, 1, COLOR);
+    end;
+  end FILL_CIRCLE;
+
+  DRAW_CHECK_TICK: procedure(P, BX, BY);
+    dcl P pointer;
+    dcl BX fixed bin(31);
+    dcl BY fixed bin(31);
+    dcl WC fixed bin(31);
+    WC = UColor_Rgb(255, 255, 255);
+    call FILL_RECT_COLOR(P, BX + 3, BY + 7, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 4, BY + 8, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 5, BY + 9, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 6, BY + 10, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 7, BY + 9, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 8, BY + 8, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 9, BY + 7, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 10, BY + 6, 3, 3, WC);
+    call FILL_RECT_COLOR(P, BX + 11, BY + 5, 3, 3, WC);
+  end DRAW_CHECK_TICK;
+
   WIDGET_PAINT_RECURSIVE: procedure(W, P, OFFX, OFFY) recursive;
     dcl W pointer;
     dcl P pointer;
@@ -5109,9 +5208,6 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 TEXT2 char(256) varying,
         2 PALWIN2 pointer,
         2 DIRTY2 fixed bin(31);
-    dcl BRUSH pointer;
-    dcl BRUSH2 pointer;
-    dcl BRUSH3 pointer;
     dcl VAL fixed bin(31);
     dcl MAXV fixed bin(31);
     dcl MINV fixed bin(31);
@@ -5120,141 +5216,139 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl BOXH fixed bin(31);
     dcl HANDLEW fixed bin(31);
     dcl HANDLEX fixed bin(31);
+    dcl THUMBCX fixed bin(31);
+    dcl BX fixed bin(31);
+    dcl BY fixed bin(31);
     dcl TX fixed bin(31);
     dcl TY fixed bin(31);
     dcl MAXTW fixed bin(31);
+    dcl RADIUS fixed bin(31);
+    dcl C_WINBG fixed bin(31);
+    dcl C_FACE fixed bin(31);
+    dcl C_BORDER fixed bin(31);
+    dcl C_INPUT fixed bin(31);
+    dcl C_ACCENT fixed bin(31);
+    dcl C_GROOVE fixed bin(31);
+    dcl C_MUTED fixed bin(31);
 
     if W = null() then return;
     if UW.VISIBLE = 0 then return;
+
+    C_WINBG = PAL_THEME_COLOR(UPAL_THEME_WINDOW_BG);
+    C_FACE = PAL_THEME_COLOR(UPAL_THEME_BUTTON_FACE);
+    C_BORDER = PAL_THEME_COLOR(UPAL_THEME_BORDER);
+    C_INPUT = PAL_THEME_COLOR(UPAL_THEME_INPUT_BG);
+    C_ACCENT = PAL_THEME_COLOR(UPAL_THEME_ACCENT);
+    C_GROOVE = PAL_THEME_COLOR(UPAL_THEME_GROOVE);
+    C_MUTED = PAL_THEME_COLOR(UPAL_THEME_MUTED_TEXT);
+    RADIUS = PAL_THEME_METRIC(UPAL_THEME_METRIC_RADIUS);
+    if RADIUS < 1 then RADIUS = 2;
 
     /* Paint this widget */
     call UPainter_Translate(P, OFFX + UW.X, OFFY + UW.Y);
 
     if UW.WIDTH2 > 0 & UW.HEIGHT2 > 0 then do;
-      /* Window-blending background for borderless controls; button face otherwise. */
-      BRUSH = UBrush_New(0);
-      if UW.TAG = UObj_Tag_PushButton then
-        call UBrush_Set_Color(BRUSH, UColor_Rgb(238, 238, 238));
+      if UW.TAG = UObj_Tag_PushButton then do;
+        call DRAW_ROUND_BOX(P, 0, 0, UW.WIDTH2, UW.HEIGHT2,
+            RADIUS, C_BORDER, C_FACE);
+      end;
       else if UW.TAG = UObj_Tag_LineEdit | UW.TAG = UObj_Tag_ComboBox |
-              UW.TAG = UObj_Tag_SpinBox | UW.TAG = UObj_Tag_ProgressBar |
-              UW.TAG = UObj_Tag_TabWidget | UW.TAG = UObj_Tag_GroupBox |
-              UW.TAG = UObj_Tag_Frame then
-        call UBrush_Set_Color(BRUSH, UColor_Rgb(240, 240, 240));
-      else
-        call UBrush_Set_Color(BRUSH, UColor_Rgb(245, 245, 245));
-      call UPainter_Set_Brush(P, BRUSH);
-      call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
-      call UBrush_Delete(BRUSH);
-
-      /* White interior for text controls */
-      if UW.TAG = UObj_Tag_LineEdit | UW.TAG = UObj_Tag_ComboBox |
-         UW.TAG = UObj_Tag_SpinBox then do;
-        BRUSH2 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH2, UColor_Rgb(255, 255, 255));
-        call UPainter_Set_Brush(P, BRUSH2);
-        call UPainter_Fill_Rect(P, 1, 1, UW.WIDTH2 - 2,
-            UW.HEIGHT2 - 2);
-        call UBrush_Delete(BRUSH2);
-      end;
-
-      /* Border only on framed controls (labels, checks and sliders blend in) */
-      if UW.TAG = UObj_Tag_PushButton | UW.TAG = UObj_Tag_LineEdit |
-         UW.TAG = UObj_Tag_ComboBox | UW.TAG = UObj_Tag_SpinBox |
-         UW.TAG = UObj_Tag_ProgressBar | UW.TAG = UObj_Tag_TabWidget |
-         UW.TAG = UObj_Tag_GroupBox | UW.TAG = UObj_Tag_Frame then do;
-        BRUSH2 = UBrush_New(0);
-        if UW.TAG = UObj_Tag_PushButton then
-          call UBrush_Set_Color(BRUSH2, UColor_Rgb(160, 160, 160));
+              UW.TAG = UObj_Tag_SpinBox then do;
+        if (UW.TAG = UObj_Tag_LineEdit & FOCUSED_EDIT = W) |
+           (UW.TAG = UObj_Tag_ComboBox & OPEN_COMBO = W) then
+          call DRAW_ROUND_BOX(P, 0, 0, UW.WIDTH2, UW.HEIGHT2,
+              RADIUS, C_ACCENT, C_INPUT);
         else
-          call UBrush_Set_Color(BRUSH2, UColor_Rgb(150, 150, 150));
-        call UPainter_Set_Brush(P, BRUSH2);
-        call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, 1);
-        call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 1, UW.WIDTH2, 1);
-        call UPainter_Fill_Rect(P, 0, 0, 1, UW.HEIGHT2);
-        call UPainter_Fill_Rect(P, UW.WIDTH2 - 1, 0, 1, UW.HEIGHT2);
-        call UBrush_Delete(BRUSH2);
+          call DRAW_ROUND_BOX(P, 0, 0, UW.WIDTH2, UW.HEIGHT2,
+              RADIUS, C_BORDER, C_INPUT);
+      end;
+      else if UW.TAG = UObj_Tag_ProgressBar then do;
+        call DRAW_ROUND_BOX(P, 0, 0, UW.WIDTH2, UW.HEIGHT2,
+            RADIUS, C_BORDER, C_GROOVE);
+        VAL = UW.SVAL;
+        MINV = UW.SMIN;
+        MAXV = UW.SMAX;
+        RANGE = MAXV - MINV;
+        if RANGE <= 0 then RANGE = 1;
+        HANDLEX = (UW.WIDTH2 - 2) * (VAL - MINV) / RANGE;
+        if HANDLEX < 0 then HANDLEX = 0;
+        if HANDLEX > UW.WIDTH2 - 2 then HANDLEX = UW.WIDTH2 - 2;
+        if HANDLEX >= 2 then
+          call FILL_ROUND_RECT(P, 1, 1, HANDLEX, UW.HEIGHT2 - 2,
+              RADIUS - 1, C_ACCENT);
+      end;
+      else if UW.TAG = UObj_Tag_TabWidget |
+              UW.TAG = UObj_Tag_GroupBox |
+              UW.TAG = UObj_Tag_Frame then do;
+        call DRAW_ROUND_BOX(P, 0, 0, UW.WIDTH2, UW.HEIGHT2,
+            RADIUS, C_BORDER, C_WINBG);
+      end;
+      else do;
+        call FILL_RECT_COLOR(P, 0, 0, UW.WIDTH2, UW.HEIGHT2, C_WINBG);
       end;
 
-      /* Checkbox and radio indicator */
-      if UW.TAG = UObj_Tag_Checkbox |
-         UW.TAG = UObj_Tag_RadioButton then do;
-        BOXW = 14;
-        BOXH = 14;
-        TX = 4;
-        TY = (UW.HEIGHT2 - BOXH) / 2;
-        if TY < 2 then TY = 2;
-        BRUSH3 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH3, UColor_Rgb(255, 255, 255));
-        call UPainter_Set_Brush(P, BRUSH3);
-        call UPainter_Fill_Rect(P, TX, TY, BOXW, BOXH);
-        call UBrush_Delete(BRUSH3);
-        BRUSH3 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH3, UColor_Rgb(120, 120, 120));
-        call UPainter_Set_Brush(P, BRUSH3);
-        call UPainter_Fill_Rect(P, TX, TY, BOXW, 1);
-        call UPainter_Fill_Rect(P, TX, TY + BOXH - 1, BOXW, 1);
-        call UPainter_Fill_Rect(P, TX, TY, 1, BOXH);
-        call UPainter_Fill_Rect(P, TX + BOXW - 1, TY, 1, BOXH);
-        call UBrush_Delete(BRUSH3);
+      /* Native checkbox box with tick */
+      if UW.TAG = UObj_Tag_Checkbox then do;
+        BOXW = 16;
+        BOXH = 16;
+        BX = 3;
+        BY = (UW.HEIGHT2 - BOXH) / 2;
+        if BY < 2 then BY = 2;
         if UCheckbox_Is_Checked(W) = 1 then do;
-          BRUSH3 = UBrush_New(0);
-          call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
-          call UPainter_Set_Brush(P, BRUSH3);
-          call UPainter_Fill_Rect(P, TX + 4, TY + 4, 6, 6);
-          call UBrush_Delete(BRUSH3);
+          call FILL_ROUND_RECT(P, BX, BY, BOXW, BOXH, 3, C_ACCENT);
+          call DRAW_CHECK_TICK(P, BX, BY);
+        end;
+        else do;
+          call DRAW_ROUND_BOX(P, BX, BY, BOXW, BOXH, 3, C_BORDER, C_INPUT);
         end;
       end;
 
-      /* Slider groove and handle */
+      /* Native radio ring and dot */
+      if UW.TAG = UObj_Tag_RadioButton then do;
+        BX = 11;
+        BY = UW.HEIGHT2 / 2;
+        if UCheckbox_Is_Checked(W) = 1 then
+          call FILL_CIRCLE(P, BX, BY, 8, C_ACCENT);
+        else
+          call FILL_CIRCLE(P, BX, BY, 8, C_MUTED);
+        call FILL_CIRCLE(P, BX, BY, 6, C_INPUT);
+        if UCheckbox_Is_Checked(W) = 1 then
+          call FILL_CIRCLE(P, BX, BY, 4, C_ACCENT);
+      end;
+
+      /* Slider groove, accent track and circular thumb (thumb center matches
+         SLIDER_SET_FROM_X travel: HANDLEX + 6 = 14 + (W - 28) * frac) */
       if UW.TAG = UObj_Tag_Slider then do;
-        BRUSH3 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH3, UColor_Rgb(200, 200, 200));
-        call UPainter_Set_Brush(P, BRUSH3);
-        call UPainter_Fill_Rect(P, 8, UW.HEIGHT2 / 2 - 2,
-            UW.WIDTH2 - 16, 4);
-        call UBrush_Delete(BRUSH3);
+        call FILL_ROUND_RECT(P, 8, UW.HEIGHT2 / 2 - 2,
+            UW.WIDTH2 - 16, 4, 2, C_GROOVE);
         VAL = UW.SVAL;
         MINV = UW.SMIN;
         MAXV = UW.SMAX;
         RANGE = MAXV - MINV;
         if RANGE <= 0 then RANGE = 1;
         HANDLEW = 12;
-        HANDLEX = 8 + (UW.WIDTH2 - 16 - HANDLEW) *
-            (VAL - MINV) / RANGE;
+        HANDLEX = 8 + (UW.WIDTH2 - 28) * (VAL - MINV) / RANGE;
         if HANDLEX < 8 then HANDLEX = 8;
         if HANDLEX > UW.WIDTH2 - HANDLEW - 8 then
           HANDLEX = UW.WIDTH2 - HANDLEW - 8;
-        BRUSH3 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
-        call UPainter_Set_Brush(P, BRUSH3);
-        call UPainter_Fill_Rect(P, HANDLEX, 4, HANDLEW,
-            UW.HEIGHT2 - 8);
-        call UBrush_Delete(BRUSH3);
+        THUMBCX = HANDLEX + 6;
+        if THUMBCX - 8 >= 2 then
+          call FILL_ROUND_RECT(P, 8, UW.HEIGHT2 / 2 - 2,
+              THUMBCX - 8, 4, 2, C_ACCENT);
+        call FILL_CIRCLE(P, THUMBCX, UW.HEIGHT2 / 2, 9, C_MUTED);
+        call FILL_CIRCLE(P, THUMBCX, UW.HEIGHT2 / 2, 7, C_INPUT);
       end;
 
-      /* Progress bar fill */
-      if UW.TAG = UObj_Tag_ProgressBar then do;
-        VAL = 50;
-        MAXV = 100;
-        BRUSH3 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH3, UColor_Rgb(0, 120, 215));
-        call UPainter_Set_Brush(P, BRUSH3);
-        call UPainter_Fill_Rect(P, 1, 1,
-            (UW.WIDTH2 - 2) * VAL / MAXV, UW.HEIGHT2 - 2);
-        call UBrush_Delete(BRUSH3);
-      end;
-
-      /* Combo box drop-down arrow */
+      /* Combo box chevron */
       if UW.TAG = UObj_Tag_ComboBox then do;
-        BRUSH3 = UBrush_New(0);
-        call UBrush_Set_Color(BRUSH3, UColor_Rgb(80, 80, 80));
-        call UPainter_Set_Brush(P, BRUSH3);
-        TX = UW.WIDTH2 - 18;
-        TY = UW.HEIGHT2 / 2 - 3;
-        call UPainter_Fill_Rect(P, TX, TY, 2, 2);
-        call UPainter_Fill_Rect(P, TX + 2, TY + 2, 2, 2);
-        call UPainter_Fill_Rect(P, TX + 4, TY, 2, 2);
-        call UBrush_Delete(BRUSH3);
+        TX = UW.WIDTH2 - 13;
+        TY = UW.HEIGHT2 / 2;
+        do VAL = 0 to 4;
+          call FILL_RECT_COLOR(P, TX - 5 + VAL, TY - 2 + VAL,
+              2, 2, C_MUTED);
+          call FILL_RECT_COLOR(P, TX + 4 - VAL, TY - 2 + VAL,
+              2, 2, C_MUTED);
+        end;
       end;
 
       /* Text */
@@ -5605,7 +5699,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     /* Clear background */
     dcl BRUSH_BG pointer;
     BRUSH_BG = UBrush_New(0);
-    call UBrush_Set_Color(BRUSH_BG, UColor_Rgb(245, 245, 245));
+    call UBrush_Set_Color(BRUSH_BG, PAL_THEME_COLOR(UPAL_THEME_WINDOW_BG));
     call UPainter_Set_Brush(P, BRUSH_BG);
     call UPainter_Fill_Rect(P, 0, 0, UW.WIDTH2, UW.HEIGHT2);
     call UBrush_Delete(BRUSH_BG);
@@ -5644,12 +5738,12 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     /* Status bar strip at the bottom of a main window */
     if UW.TAG = UObj_Tag_MainWindow & UW.HEIGHT2 > 60 then do;
       LSB = UBrush_New(0);
-      call UBrush_Set_Color(LSB, UColor_Rgb(235, 235, 235));
+      call UBrush_Set_Color(LSB, PAL_THEME_COLOR(UPAL_THEME_BUTTON_FACE));
       call UPainter_Set_Brush(P, LSB);
       call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 26, UW.WIDTH2, 26);
       call UBrush_Delete(LSB);
       LSB = UBrush_New(0);
-      call UBrush_Set_Color(LSB, UColor_Rgb(205, 205, 205));
+      call UBrush_Set_Color(LSB, PAL_THEME_COLOR(UPAL_THEME_GROOVE));
       call UPainter_Set_Brush(P, LSB);
       call UPainter_Fill_Rect(P, 0, UW.HEIGHT2 - 26, UW.WIDTH2, 1);
       call UBrush_Delete(LSB);
@@ -5671,7 +5765,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     if OPEN_COMBO ^= null() & WIDGET_ROOT_OF(OPEN_COMBO) = W then do;
       call COMBO_POPUP_RECT(OPEN_COMBO, PPX, PPY, PPW, PPH);
       LSB = UBrush_New(0);
-      call UBrush_Set_Color(LSB, UColor_Rgb(255, 255, 255));
+      call UBrush_Set_Color(LSB, PAL_THEME_COLOR(UPAL_THEME_INPUT_BG));
       call UPainter_Set_Brush(P, LSB);
       call UPainter_Fill_Rect(P, PPX, PPY, PPW, PPH);
       call UBrush_Delete(LSB);
@@ -5681,18 +5775,15 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       do PPI = 0 to PVR - 1;
         PRY = PPY + 1 + PPI * 24;
         if PPI = UComboBox_Current_Index(OPEN_COMBO) then do;
-          LSB = UBrush_New(0);
-          call UBrush_Set_Color(LSB, UColor_Rgb(204, 228, 255));
-          call UPainter_Set_Brush(P, LSB);
-          call UPainter_Fill_Rect(P, PPX + 1, PRY, PPW - 2, 24);
-          call UBrush_Delete(LSB);
+          call FILL_ROUND_RECT(P, PPX + 2, PRY + 2, PPW - 4, 20, 3,
+              PAL_THEME_COLOR(UPAL_THEME_HIGHLIGHT_BG));
         end;
         call UPainter_Draw_Text(P, FIT_DRAW_TEXT(
-            CITEM_TEXT(OPEN_COMBO, PPI), PPW - 14), PPX + 8, PRY + 1);
+            CITEM_TEXT(OPEN_COMBO, PPI), PPW - 16), PPX + 8, PRY + 1);
       end;
 
       LSB = UBrush_New(0);
-      call UBrush_Set_Color(LSB, UColor_Rgb(115, 115, 115));
+      call UBrush_Set_Color(LSB, PAL_THEME_COLOR(UPAL_THEME_BORDER));
       call UPainter_Set_Brush(P, LSB);
       call UPainter_Fill_Rect(P, PPX, PPY, PPW, 1);
       call UPainter_Fill_Rect(P, PPX, PPY + PPH - 1, PPW, 1);
