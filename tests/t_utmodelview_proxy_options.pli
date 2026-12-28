@@ -1,0 +1,213 @@
+/* t_utmodelview_proxy_options.pli — filter text/key column, sort role, map. */
+T_UTMODELVIEW_PROXY_OPTIONS: procedure options(main);
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_types;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl CB_RESET entry(pointer, pointer, pointer) variable;
+  dcl T8PSIG_RESET entry() external;
+  dcl T8PSIG_GET entry() returns(fixed bin(31)) external;
+
+  dcl SM pointer;
+  dcl P pointer;
+  dcl PI pointer;
+  dcl SI pointer;
+  dcl P2 pointer;
+  dcl IX pointer;
+  dcl 1 PIX based(PI) like UMODELINDEX;
+
+  on error begin;
+    put skip list('FAIL t_utmodelview_proxy_options: unexpected');
+    stop;
+  end;
+
+  CB_RESET = T8P_CB_RESET;
+  SM = UStandardItemModel_New(4, 2);
+  call UStandardItemModel_Set_Data(SM, 0, 0, 'banana');
+  call UStandardItemModel_Set_Data(SM, 1, 0, 'a20');
+  call UStandardItemModel_Set_Data(SM, 2, 0, 'cherry');
+  call UStandardItemModel_Set_Data(SM, 3, 0, 'a05');
+  call UStandardItemModel_Set_Data(SM, 0, 1, 'n0');
+  call UStandardItemModel_Set_Data(SM, 1, 1, 'n1');
+  call UStandardItemModel_Set_Data(SM, 2, 1, 'n2');
+  call UStandardItemModel_Set_Data(SM, 3, 1, 'n3');
+
+  P = USortFilterProxyModel_New();
+  if USortFilterProxyModel_Set_Source_Model(P, SM) ^= 1 then do;
+    put skip list('FAIL proxy: set source');
+    stop;
+  end;
+  if USortFilterProxyModel_Filter_Key_Column(P) ^= 0 |
+     USortFilterProxyModel_Sort_Role(P) ^= UItemRole_Display then do;
+    put skip list('FAIL proxy: defaults');
+    stop;
+  end;
+  call UObject_Connect(P, USortFilterProxyModel_Sig_Model_Reset, P, CB_RESET);
+  call T8PSIG_RESET();
+
+  /* Filter text on key column 0. */
+  if USortFilterProxyModel_Set_Filter_Text(P, 'a') ^= 1 |
+     USortFilterProxyModel_Row_Count(P) ^= 3 |
+     USortFilterProxyModel_Filter_Text(P) ^= 'a' then do;
+    put skip list('FAIL proxy: filter text');
+    stop;
+  end;
+  if T8PSIG_GET() ^= 1 then do;
+    put skip list('FAIL proxy: filter text reset');
+    stop;
+  end;
+
+  /* Key column 1 switches filter target. */
+  if USortFilterProxyModel_Set_Filter_Key_Column(P, 1) ^= 1 |
+     USortFilterProxyModel_Filter_Key_Column(P) ^= 1 |
+     USortFilterProxyModel_Row_Count(P) ^= 0 then do;
+    put skip list('FAIL proxy: key col 1 filter');
+    stop;
+  end;
+  if USortFilterProxyModel_Set_Filter_Text(P, 'n3') ^= 1 |
+     USortFilterProxyModel_Row_Count(P) ^= 1 |
+     USortFilterProxyModel_Data(P, 0, 0) ^= 'a05' then do;
+    put skip list('FAIL proxy: col1 filter match');
+    stop;
+  end;
+
+  /* Invalid key column rejected without signal. */
+  call T8PSIG_RESET();
+  if USortFilterProxyModel_Set_Filter_Key_Column(P, 2) ^= 0 |
+     USortFilterProxyModel_Set_Filter_Key_Column(P, -1) ^= 0 |
+     USortFilterProxyModel_Filter_Key_Column(P) ^= 1 |
+     T8PSIG_GET() ^= 0 then do;
+    put skip list('FAIL proxy: bad key col');
+    stop;
+  end;
+
+  /* Back to col 0 and sort ascending so row order is a05 then a20. */
+  if USortFilterProxyModel_Set_Filter_Key_Column(P, 0) ^= 1 then do;
+    put skip list('FAIL proxy: key col back');
+    stop;
+  end;
+  if USortFilterProxyModel_Set_Filter_Text(P, 'a') ^= 1 then do;
+    put skip list('FAIL proxy: reapply filter');
+    stop;
+  end;
+  if USortFilterProxyModel_Set_Sort(P, 0, USort_Ascending) ^= 1 then do;
+    put skip list('FAIL proxy: set sort');
+    stop;
+  end;
+  if USortFilterProxyModel_Data(P, 0, 0) ^= 'a05' |
+     USortFilterProxyModel_Data(P, 1, 0) ^= 'a20' then do;
+    put skip list('FAIL proxy: sorted order');
+    stop;
+  end;
+
+  /* Sort role accepts Display/Edit and rejects others. */
+  call T8PSIG_RESET();
+  if USortFilterProxyModel_Set_Sort_Role(P, UItemRole_Edit) ^= 1 |
+     USortFilterProxyModel_Sort_Role(P) ^= UItemRole_Edit |
+     T8PSIG_GET() ^= 1 then do;
+    put skip list('FAIL proxy: set sort role');
+    stop;
+  end;
+  call T8PSIG_RESET();
+  if USortFilterProxyModel_Set_Sort_Role(P, 99) ^= 0 |
+     USortFilterProxyModel_Sort_Role(P) ^= UItemRole_Edit |
+     T8PSIG_GET() ^= 0 then do;
+    put skip list('FAIL proxy: bad sort role');
+    stop;
+  end;
+
+  /* Existing case sensitivity setter still works (deduplicated). */
+  if USortFilterProxyModel_Set_Filter_Case_Sensitivity(P,
+      USort_Filter_Case_Insensitive) ^= 1 |
+     USortFilterProxyModel_Filter_Case_Sensitivity(P) ^=
+     USort_Filter_Case_Insensitive then do;
+    put skip list('FAIL proxy: case sensitivity');
+    stop;
+  end;
+  call USortFilterProxyModel_Set_Filter_Case_Sensitivity(P,
+      USort_Filter_Case_Sensitive);
+
+  /* Narrow to 'a0' (only 'a05', source row 3) for mapping checks. */
+  if USortFilterProxyModel_Set_Filter_Text(P, 'a0') ^= 1 |
+     USortFilterProxyModel_Row_Count(P) ^= 1 then do;
+    put skip list('FAIL proxy: narrow filter for map');
+    stop;
+  end;
+
+  /* Map proxy -> source and back (round trip for visible rows). */
+  allocate PIX set(PI);
+  PIX.ROW = 0;
+  PIX.COLUMN = 1;
+  PIX.INTERNAL = P;
+  SI = USortFilterProxyModel_Map_To_Source(P, PI);
+  if SI = null() | UModelIndex_Row(SI) ^= 3 | UModelIndex_Column(SI) ^= 1 then do;
+    put skip list('FAIL proxy: map to source');
+    stop;
+  end;
+  P2 = USortFilterProxyModel_Map_From_Source(P, SI);
+  if P2 = null() | UModelIndex_Row(P2) ^= 0 | UModelIndex_Column(P2) ^= 1 then do;
+    put skip list('FAIL proxy: map from source roundtrip');
+    stop;
+  end;
+  call UModelIndex_Delete(P2);
+  call UModelIndex_Delete(SI);
+  call UModelIndex_Delete(PI);
+
+  /* Filtered-out source row maps to NULL() from source. */
+  SI = UAbstractItemModel_Index(SM, 0, 0);
+  if USortFilterProxyModel_Map_From_Source(P, SI) ^= null() then do;
+    put skip list('FAIL proxy: filtered-out mapped');
+    stop;
+  end;
+  call UModelIndex_Delete(SI);
+
+  /* Wrong-model index and NULL() rejected by mappers. */
+  allocate PIX set(PI);
+  PIX.ROW = 0;
+  PIX.COLUMN = 0;
+  PIX.INTERNAL = P;
+  IX = UAbstractItemModel_Index(SM, 0, 0);
+  if USortFilterProxyModel_Map_To_Source(P, IX) ^= null() |
+     USortFilterProxyModel_Map_From_Source(P, PI) ^= null() |
+     USortFilterProxyModel_Map_To_Source(P, null()) ^= null() then do;
+    put skip list('FAIL proxy: mapper identity check');
+    stop;
+  end;
+  call UModelIndex_Delete(IX);
+  call UModelIndex_Delete(PI);
+
+  if USortFilterProxyModel_Filter_Key_Column(null()) ^= -1 |
+     USortFilterProxyModel_Sort_Role(null()) ^= -1 |
+     USortFilterProxyModel_Filter_Text(null()) ^= '' then do;
+    put skip list('FAIL proxy: null defaults');
+    stop;
+  end;
+
+  call USortFilterProxyModel_Delete(P);
+  call UStandardItemModel_Delete(SM);
+  put skip list('PASS t_utmodelview_proxy_options');
+end T_UTMODELVIEW_PROXY_OPTIONS;
+
+T8P_CB_RESET: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl T8PSIG_ADD entry(fixed bin(31)) external;
+  call T8PSIG_ADD(1);
+end T8P_CB_RESET;
+
+T8PSIG: package exports(T8PSIG_RESET, T8PSIG_GET, T8PSIG_ADD);
+  dcl N fixed bin(31) static initial(0);
+  T8PSIG_RESET: procedure();
+    N = 0;
+  end T8PSIG_RESET;
+  T8PSIG_GET: procedure() returns(fixed bin(31));
+    return(N);
+  end T8PSIG_GET;
+  T8PSIG_ADD: procedure(K);
+    dcl K fixed bin(31);
+    N = N + K;
+  end T8PSIG_ADD;
+end T8PSIG;

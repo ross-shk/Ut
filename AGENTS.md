@@ -69,6 +69,7 @@ consistency, even though they refer to Qt features Ut does not implement.
 - No `ADDR(procedure)` or `FETCH`; a scalar `CHAR` cannot use `ALLOCATE BUF(n)` — use a based `CHAR(1)` array.
 - `%DECLARE`/`%ACTIVATE` do not work for runtime constants; package-scope `VALUE` fails on STATIC; package-scope generated constants use `INITIAL`. `DECLARESIZE(:PAL_EVENT:)` is 64; `CURRENTSIZE` on a structure returns 4.
 - `ONCODE()` is a flag (1), not a code; `PUT LIST` cannot print `POINTER`; `STATIC INITIAL(NULL())` is rejected; `EXPORTS` lists procedures only.
+- `&` on integers is logical AND returning boolean 1 (even `4 & 2` yields 1); test integer bitmask bits with `mod(F, 2*M) >= M` (and `iand` does not exist). `TRANSLATE` on varying strings returns a 256-wide blank-padded value; wrap `SUBSTR(result, 1, LENGTH(orig))` before `INDEX` or equality. Never reference a based-structure member without `STRUCT.` qualification (unqualified names become implicitly declared uninitialized variables).
 - If reference-conformant PL/I fails, file a minimal repro, add a `BLOCKED` test, and gate the phase. Do not work around it in product code.
 
 ## Verification here

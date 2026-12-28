@@ -11,7 +11,7 @@ implementation is complete.
 | utcore | implemented | 35/35 utcore group tests passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
 | utgui | implemented | 11/11 utgui group tests passed (incl. painter save/restore, clip, opacity, primitives, and UImage pixel/copy/scale/mirror/metadata) | PL/I syntax checked | not exercised | stable |
 | utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
-| utmodelview | implemented | 30/30 passed in headless suite | PL/I syntax checked | not exercised | stable |
+| utmodelview | implemented | 37/37 passed in headless suite | PL/I syntax checked | not exercised | stable |
 | utnetwork | experimental HTTP/TLS behavior | lifetime smoke only; no HTTP response or TLS proof | PL/I syntax checked; C shim linked in tests | not exercised | GET experimental; socket/error contracts still need review |
 | utsq | experimental | covered by headless suite | PL/I syntax checked; C shim linked in tests | not exercised | experimental |
 | utxml | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
@@ -142,7 +142,29 @@ geometry/GUI work) was implemented and verified on this Windows host:
   copy/scale/mirror; `UColor_Delete` pairs with `UImage_Pixel_Color`).
   `UImage` pixels remain packed 24-bit RGB in 32-bit words without alpha
   (`UImage_Has_Alpha` returns 0). Measured on Windows: utcore 35/35, utgui 11/11,
-  and utwidgets 23/23 group tests passed (`--workers 2`). Tasks 8–11 remain.
+  and utwidgets 23/23 group tests passed (`--workers 2`).
+- Task 8 (`utmodelview`, implemented 2026-12-28) added `UItemRole_*`,
+  `UItemFlag_*`, and `UMatch_*` constants and 28 procedures: model
+  `Data_Role`/`Set_Data_Role` (Display/Edit via cell data, Check_State and
+  Tool_Tip via a per-cell metadata side table, Decoration/other `NULL()`),
+  `Flags`, owned `Index` + `UModelIndex_Delete`, flat-model `Parent` (always
+  `NULL()`) and `Has_Children`, `Match` (substring by default with Exact,
+  Case_Insensitive, and Wrap flags; cross-model `INTERNAL` rejected),
+  `UStringListModel` bulk `Set_Strings`/`Strings`/`Contains`/`Remove_All`,
+  `UStandardItemModel_Find_Items`, `Move_Row` on string-list and standard item
+  models (whole-row move emitting one `modelReset`), item-selection column
+  selection/inspection plus `Selected_Rows`/`Selected_Columns`, and
+  sort/filter proxy `Filter_Text`/`Filter_Key_Column`/`Sort_Role` (default
+  Display role; `Filter_Key_Column` now used by proxy rebuild) and
+  `Map_To_Source`/`Map_From_Source`. Pre-existing
+  `Set_Filter_Case_Sensitivity`/`Filter_Case_Sensitivity` were deduplicated
+  and covered as regression. Struct changes are tail-only appends on
+  selection and proxy private records. Measured on Windows headless:
+  utmodelview 37/37 (36/36 non-proxy tests in full group run plus
+  `t_utmodelview_proxy_options` 1/1 after fixing an implicit-variable read of
+  `AM.TAG2`), `build.py --check` 30/30. Flag bitmasks use integer
+  `mod(F, 2*M) >= M` tests because PL/I `&` is logical AND on integers. Tasks
+  9–11 remain.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are

@@ -1,0 +1,72 @@
+/* t_utmodelview_index_parent.pli — Index, Parent, Has_Children navigation. */
+T_UTMODELVIEW_INDEX_PARENT: procedure options(main);
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl SL pointer;
+  dcl SM pointer;
+  dcl E pointer;
+  dcl I pointer;
+
+  on error begin;
+    put skip list('FAIL t_utmodelview_index_parent: unexpected');
+    stop;
+  end;
+
+  SL = UStringListModel_New();
+  call UStringListModel_Append(SL, 'one');
+  call UStringListModel_Append(SL, 'two');
+
+  I = UAbstractItemModel_Index(SL, 1, 0);
+  if I = null() | UModelIndex_Row(I) ^= 1 | UModelIndex_Column(I) ^= 0 |
+     UModelIndex_Is_Valid(I) ^= 1 then do;
+    put skip list('FAIL index_parent: sl index');
+    stop;
+  end;
+  if UAbstractItemModel_Index(SL, -1, 0) ^= null() |
+     UAbstractItemModel_Index(SL, 2, 0) ^= null() |
+     UAbstractItemModel_Index(SL, 0, 1) ^= null() |
+     UAbstractItemModel_Index(SL, 0, -1) ^= null() |
+     UAbstractItemModel_Index(null(), 0, 0) ^= null() then do;
+    put skip list('FAIL index_parent: sl bad coords');
+    stop;
+  end;
+  if UAbstractItemModel_Parent(SL, I) ^= null() then do;
+    put skip list('FAIL index_parent: sl parent');
+    stop;
+  end;
+  if UAbstractItemModel_Has_Children(SL, null()) ^= 1 |
+     UAbstractItemModel_Has_Children(SL, I) ^= 0 |
+     UAbstractItemModel_Has_Children(null(), null()) ^= 0 then do;
+    put skip list('FAIL index_parent: sl has children');
+    stop;
+  end;
+  call UModelIndex_Delete(I);
+
+  SM = UStandardItemModel_New(2, 4);
+  I = UAbstractItemModel_Index(SM, 1, 3);
+  if I = null() | UModelIndex_Row(I) ^= 1 | UModelIndex_Column(I) ^= 3 then do;
+    put skip list('FAIL index_parent: sm index');
+    stop;
+  end;
+  if UAbstractItemModel_Index(SM, 1, 4) ^= null() |
+     UAbstractItemModel_Index(SM, 2, 0) ^= null() then do;
+    put skip list('FAIL index_parent: sm bounds');
+    stop;
+  end;
+  call UModelIndex_Delete(I);
+
+  E = UStandardItemModel_New(0, 3);
+  if UAbstractItemModel_Has_Children(E, null()) ^= 0 |
+     UStandardItemModel_Row_Count(E) ^= 0 then do;
+    put skip list('FAIL index_parent: empty model root');
+    stop;
+  end;
+  call UStandardItemModel_Delete(E);
+
+  call UStringListModel_Delete(SL);
+  call UStandardItemModel_Delete(SM);
+  put skip list('PASS t_utmodelview_index_parent');
+end T_UTMODELVIEW_INDEX_PARENT;

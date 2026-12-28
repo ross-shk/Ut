@@ -57,10 +57,59 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     USortFilterProxyModel_Set_Sort, USortFilterProxyModel_Sort_Column,
     USortFilterProxyModel_Sort_Order,
     USortFilterProxyModel_Set_Filter_Case_Sensitivity,
-    USortFilterProxyModel_Filter_Case_Sensitivity);
+    USortFilterProxyModel_Filter_Case_Sensitivity,
+    UModelIndex_Delete, UAbstractItemModel_Index, UAbstractItemModel_Parent,
+    UAbstractItemModel_Has_Children, UAbstractItemModel_Data_Role, UAbstractItemModel_Set_Data_Role,
+    UAbstractItemModel_Flags, UAbstractItemModel_Match, UStandardItemModel_Find_Items,
+    UStringListModel_Set_Strings, UStringListModel_Strings, UStringListModel_Contains,
+    UStringListModel_Remove_All, UStandardItemModel_Move_Row, UStringListModel_Move_Row,
+    UItemSelectionModel_Select_Columns, UItemSelectionModel_Deselect_Columns, UItemSelectionModel_Is_Column_Selected,
+    UItemSelectionModel_Selected_Rows, UItemSelectionModel_Selected_Columns, USortFilterProxyModel_Set_Filter_Text,
+    USortFilterProxyModel_Filter_Text, USortFilterProxyModel_Set_Filter_Key_Column, USortFilterProxyModel_Filter_Key_Column,
+    USortFilterProxyModel_Set_Sort_Role, USortFilterProxyModel_Sort_Role, USortFilterProxyModel_Map_To_Source,
+    USortFilterProxyModel_Map_From_Source);
 
   %xinclude gen_utmodelview_ids;
   %xinclude gen_utmodelview_types;
+
+  dcl 1 USL_MV static,
+      2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying,
+      2 COUNT fixed bin(31), 2 CAPACITY fixed bin(31), 2 ITEMS pointer,
+      2 HORIZ_HEADERS pointer, 2 VERT_HEADERS pointer,
+      2 HORIZ_COUNT fixed bin(31), 2 VERT_COUNT fixed bin(31);
+
+  dcl 1 USM_MV static,
+      2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying,
+      2 ROWS fixed bin(31), 2 COLS fixed bin(31), 2 ITEMS pointer,
+      2 HORIZ_HEADERS pointer, 2 VERT_HEADERS pointer,
+      2 HORIZ_COUNT fixed bin(31), 2 VERT_COUNT fixed bin(31);
+
+  dcl 1 UISEL_MV static,
+      2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying,
+      2 MODEL pointer, 2 ROW fixed bin(31), 2 COL fixed bin(31),
+      2 SELECTION_MODE fixed bin(31), 2 SELECTED_COUNT fixed bin(31),
+      2 SELECTED_CAP fixed bin(31), 2 SELECTED_ROWS pointer,
+      2 SELECTED_COLS pointer, 2 SELECTED_COL_COUNT fixed bin(31),
+      2 SELECTED_COL_CAP fixed bin(31);
+
+  dcl 1 UPROXY_MV static,
+      2 TAG fixed bin(31), 2 PARENT2 pointer, 2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer, 2 FIRST_CONN pointer, 2 NAME char(64) varying,
+      2 SOURCE pointer, 2 FILTER char(256) varying,
+      2 CASE_SENS fixed bin(31), 2 MAP pointer,
+      2 MAP_COUNT fixed bin(31), 2 MAP_CAP fixed bin(31),
+      2 SORT_COLUMN fixed bin(31), 2 SORT_ORDER fixed bin(31),
+      2 FILTER_KEY_COLUMN fixed bin(31), 2 SORT_ROLE fixed bin(31);
+
+  dcl 1 UMV_META static,
+      2 NEXT pointer, 2 MODEL pointer, 2 ROW fixed bin(31), 2 COL fixed bin(31),
+      2 CHECK_STATE fixed bin(31), 2 HAS_TIP fixed bin(31),
+      2 TIP char(256) varying, 2 CACHE_STR pointer;
+
+  dcl MV_META_HEAD pointer static;
 
   %xinclude gen_utcore_api;
   %xinclude gen_utgui_api;
@@ -169,6 +218,134 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     end;
   end SM_FREE_ITEMS;
 
+  SL_TAG_CHECK: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 AM based(MODEL), 2 TAG fixed bin(31);
+    if MODEL = null() then return(0);
+    if AM.TAG = UObj_Tag_StringListModel then return(1);
+    return(0);
+  end SL_TAG_CHECK;
+
+  /* ---------- Qt 5 role/index/meta helpers ---------- */
+
+  MV_CLEAR_META: procedure(MODEL);
+    dcl MODEL pointer;
+    dcl MP pointer;
+    dcl NP pointer;
+    dcl PP pointer;
+    dcl 1 M based(MP) like UMV_META;
+    dcl 1 PR based(PP) like UMV_META;
+    PP = null();
+    MP = MV_META_HEAD;
+    do while (MP ^= null());
+      NP = M.NEXT;
+      if M.MODEL = MODEL | MODEL = null() then do;
+        if M.CACHE_STR ^= null() then call UString_Delete(M.CACHE_STR);
+        if PP = null() then MV_META_HEAD = NP;
+        else PR.NEXT = NP;
+        free M;
+      end;
+      else do;
+        PP = MP;
+      end;
+      MP = NP;
+    end;
+  end MV_CLEAR_META;
+
+  MV_IS_TEXT_MODEL: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 AM based(MODEL), 2 TAG fixed bin(31);
+    if MODEL = null() then return(0);
+    if AM.TAG = UObj_Tag_StringListModel |
+       AM.TAG = UObj_Tag_StandardItemModel then return(1);
+    return(0);
+  end MV_IS_TEXT_MODEL;
+
+  MV_ROW_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 SL based(MODEL) like USL_MV;
+    dcl 1 SM based(MODEL) like USM_MV;
+    if MODEL = null() then return(0);
+    if SL.TAG = UObj_Tag_StringListModel then return(SL.COUNT);
+    if SM.TAG = UObj_Tag_StandardItemModel then return(SM.ROWS);
+    return(0);
+  end MV_ROW_COUNT;
+
+  MV_COL_COUNT: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 SL based(MODEL) like USL_MV;
+    dcl 1 SM based(MODEL) like USM_MV;
+    if MODEL = null() then return(0);
+    if SL.TAG = UObj_Tag_StringListModel then return(1);
+    if SM.TAG = UObj_Tag_StandardItemModel then return(SM.COLS);
+    return(0);
+  end MV_COL_COUNT;
+
+  MV_INDEX_OK: procedure(MODEL, IND) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl IND pointer;
+    dcl 1 IX based(IND) like UMODELINDEX;
+    if MV_IS_TEXT_MODEL(MODEL) = 0 | IND = null() then return(0);
+    if IX.ROW < 0 | IX.ROW >= MV_ROW_COUNT(MODEL) then return(0);
+    if IX.COLUMN < 0 | IX.COLUMN >= MV_COL_COUNT(MODEL) then return(0);
+    if IX.INTERNAL ^= null() & IX.INTERNAL ^= MODEL then return(0);
+    return(1);
+  end MV_INDEX_OK;
+
+  MV_TEXT_AT: procedure(MODEL, ROW, COL) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl COL fixed bin(31);
+    dcl DP pointer;
+    dcl IDX fixed bin(31);
+    dcl 1 A(*) char(256) varying based(DP);
+    dcl 1 SL based(MODEL) like USL_MV;
+    dcl 1 SM based(MODEL) like USM_MV;
+    if MODEL = null() then return('');
+    if SL.TAG = UObj_Tag_StringListModel then do;
+      if ROW < 0 | ROW >= SL.COUNT | SL.ITEMS = null() then return('');
+      DP = SL.ITEMS;
+      return(A(ROW + 1));
+    end;
+    if SM.TAG = UObj_Tag_StandardItemModel then do;
+      if ROW < 0 | ROW >= SM.ROWS | COL < 0 | COL >= SM.COLS |
+         SM.ITEMS = null() then return('');
+      DP = SM.ITEMS;
+      IDX = ROW * SM.COLS + COL + 1;
+      return(A(IDX));
+    end;
+    return('');
+  end MV_TEXT_AT;
+
+  MV_GET_META: procedure(MODEL, ROW, COL, CREATE_FLAG) returns(pointer);
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl COL fixed bin(31);
+    dcl CREATE_FLAG fixed bin(31);
+    dcl MP pointer;
+    dcl NEWP pointer;
+    dcl 1 M based(MP) like UMV_META;
+    dcl 1 MN based(NEWP) like UMV_META;
+    MP = MV_META_HEAD;
+    do while (MP ^= null());
+      if M.MODEL = MODEL & M.ROW = ROW & M.COL = COL then return(MP);
+      MP = M.NEXT;
+    end;
+    if CREATE_FLAG = 0 then return(null());
+    allocate MN set(NEWP);
+    MN.NEXT = MV_META_HEAD;
+    MN.MODEL = MODEL;
+    MN.ROW = ROW;
+    MN.COL = COL;
+    MN.CHECK_STATE = 0;
+    MN.HAS_TIP = 0;
+    MN.TIP = '';
+    MN.CACHE_STR = null();
+    MV_META_HEAD = NEWP;
+    return(NEWP);
+  end MV_GET_META;
+
+
   /* ---------- abstract model ---------- */
 
   UAbstractItemModel_Delete: procedure(MODEL);
@@ -247,6 +424,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
       SL.VERT_HEADERS = null();
       SL.VERT_COUNT = 0;
     end;
+    call MV_CLEAR_META(MODEL);
     free SL;
   end UStringListModel_Delete;
 
@@ -376,6 +554,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 ITEMS pointer;
     if MODEL = null() then return;
     call SL_FREE_ITEMS(MODEL);
+    call MV_CLEAR_META(MODEL);
     SL.COUNT = 0;
     call UObject_Emit(MODEL, UStringListModel_Sig_Model_Reset, null());
   end UStringListModel_Clear;
@@ -498,6 +677,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     SM.VERT_HEADERS = null();
     SM.VERT_COUNT = 0;
   end;
+  call MV_CLEAR_META(MODEL);
   free SM;
   end UStandardItemModel_Delete;
 
@@ -637,6 +817,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 ITEMS pointer;
     if MODEL = null() then return;
     call SM_FREE_ITEMS(MODEL);
+    call MV_CLEAR_META(MODEL);
     SM.ROWS = 0;
     SM.COLS = 0;
     call UObject_Emit(MODEL, UStandardItemModel_Sig_Model_Reset, null());
@@ -1174,7 +1355,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     allocate SEL set(S);
     SEL.TAG = UObj_Tag_ItemSelectionModel;
     SEL.PARENT2 = null();
@@ -1189,6 +1373,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     SEL.SELECTED_COUNT = 0;
     SEL.SELECTED_CAP = 0;
     SEL.SELECTED_ROWS = null();
+    SEL.SELECTED_COLS = null();
+    SEL.SELECTED_COL_COUNT = 0;
+    SEL.SELECTED_COL_CAP = 0;
     call UObject_Register(S);
     return(S);
   end UItemSelectionModel_New;
@@ -1208,13 +1395,18 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl 1 A(*) fixed bin(31) based(DP);
     if SELECTION ^= null() then do;
       call UObject_Disconnect_All(SELECTION);
       call UObject_Unregister(SELECTION);
       DP = SEL.SELECTED_ROWS;
+      if DP ^= null() then free DP -> A;
+      DP = SEL.SELECTED_COLS;
       if DP ^= null() then free DP -> A;
       free SEL;
     end;
@@ -1352,7 +1544,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl NEWDP pointer;
     dcl OLDDP pointer;
@@ -1424,7 +1619,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl I fixed bin(31);
     dcl J fixed bin(31);
@@ -1469,11 +1667,15 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl AP pointer;
     dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
     if SELECTION = null() then return;
     SEL.SELECTED_COUNT = 0;
+    SEL.SELECTED_COL_COUNT = 0;
     allocate ARGS set(AP);
     ARGS.FIRSTROW = -1;
     ARGS.LASTROW = -1;
@@ -1496,7 +1698,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     if SELECTION = null() then return(0);
     if SEL.SELECTED_COUNT > 0 then return(1);
     return(0);
@@ -1517,7 +1722,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     if SELECTION = null() then return(0);
     return(SEL.SELECTED_COUNT);
   end UItemSelectionModel_Selected_Count;
@@ -1538,7 +1746,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl NEWDP pointer;
     dcl OLDDP pointer;
@@ -1615,7 +1826,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl 1 A(*) fixed bin(31) based(DP);
     dcl RESULT pointer;
@@ -1655,7 +1869,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl I fixed bin(31);
     dcl 1 A(*) fixed bin(31) based(DP);
@@ -1685,7 +1902,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl NEWDP pointer;
     dcl OLDDP pointer;
@@ -1782,7 +2002,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl NEWDP pointer;
     dcl OLDDP pointer;
@@ -1847,7 +2070,10 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 SELECTION_MODE fixed bin(31),
         2 SELECTED_COUNT fixed bin(31),
         2 SELECTED_CAP fixed bin(31),
-        2 SELECTED_ROWS pointer;
+        2 SELECTED_ROWS pointer,
+        2 SELECTED_COLS pointer,
+        2 SELECTED_COL_COUNT fixed bin(31),
+        2 SELECTED_COL_CAP fixed bin(31);
     dcl DP pointer;
     dcl NEWDP pointer;
     dcl OLDDP pointer;
@@ -3813,7 +4039,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     dcl SRC pointer;
     dcl RCNT fixed bin(31);
     dcl I fixed bin(31);
@@ -3867,7 +4095,7 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
       if AM.STAG = UObj_Tag_StringListModel then
         TXT = UStringListModel_Data(SRC, I);
       else if AM.STAG = UObj_Tag_StandardItemModel then
-        TXT = UStandardItemModel_Data(SRC, I, 0);
+        TXT = UStandardItemModel_Data(SRC, I, P.FILTER_KEY_COLUMN);
       else
         TXT = '';
       if PM_MATCHES_FILTER(P.FILTER, P.CASE_SENS, TXT) = 1 then do;
@@ -3897,7 +4125,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     allocate P set(H);
     P.TAG = UObj_Tag_SortFilterProxyModel;
     P.PARENT2 = null();
@@ -3913,6 +4143,8 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     P.MAP_CAP = 0;
     P.SORT_COLUMN = -1;
     P.SORT_ORDER = USort_Ascending;
+    P.FILTER_KEY_COLUMN = 0;
+    P.SORT_ROLE = 0;
     call UObject_Register(H);
     return(H);
   end USortFilterProxyModel_New;
@@ -3933,7 +4165,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     if MODEL = null() then return;
     call UObject_Disconnect_All(MODEL);
     call UObject_Unregister(MODEL);
@@ -3958,7 +4192,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     dcl AP pointer;
     dcl 1 ARGS based(AP);
     if MODEL = null() then return(0);
@@ -4144,7 +4380,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     dcl SRC pointer;
     dcl 1 AM based(SRC), 2 STAG fixed bin(31);
     dcl DP pointer;
@@ -4209,7 +4447,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     dcl SRC pointer;
     dcl 1 AM based(SRC), 2 STAG fixed bin(31);
     dcl AP pointer;
@@ -4279,7 +4519,9 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
         2 MAP_COUNT fixed bin(31),
         2 MAP_CAP fixed bin(31),
         2 SORT_COLUMN fixed bin(31),
-        2 SORT_ORDER fixed bin(31);
+        2 SORT_ORDER fixed bin(31),
+        2 FILTER_KEY_COLUMN fixed bin(31),
+        2 SORT_ROLE fixed bin(31);
     if MODEL = null() then return(USort_Ascending);
     return(P.SORT_ORDER);
   end USortFilterProxyModel_Sort_Order;
@@ -4510,5 +4752,804 @@ UTMODELVIEW: package exports(UAbstractItemModel_Delete,
     call UObject_Emit(R, USortFilterProxyModel_Sig_Model_Reset, AP);
     free PARGS;
   end CB_PM_MODEL_RESET;
+
+
+  /* ---------- Qt 5 expansion: index, roles, match, move, bulk ---------- */
+
+  UModelIndex_Delete: procedure(INDEX);
+    dcl INDEX pointer;
+    dcl 1 IDX based(INDEX) like UMODELINDEX;
+    if INDEX ^= null() then free IDX;
+  end UModelIndex_Delete;
+
+  UAbstractItemModel_Index: procedure(MODEL, ROW, COL) returns(pointer);
+    dcl MODEL pointer;
+    dcl ROW fixed bin(31);
+    dcl COL fixed bin(31);
+    dcl IDXP pointer;
+    dcl 1 IDX based(IDXP) like UMODELINDEX;
+    if MV_IS_TEXT_MODEL(MODEL) = 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if ROW < 0 | ROW >= MV_ROW_COUNT(MODEL) | COL < 0 |
+       COL >= MV_COL_COUNT(MODEL) then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    allocate IDX set(IDXP);
+    IDX.ROW = ROW;
+    IDX.COLUMN = COL;
+    IDX.INTERNAL = MODEL;
+    return(IDXP);
+  end UAbstractItemModel_Index;
+
+  UAbstractItemModel_Parent: procedure(MODEL, INDEX) returns(pointer);
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    return(null());
+  end UAbstractItemModel_Parent;
+
+  UAbstractItemModel_Has_Children: procedure(MODEL, INDEX) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    if MV_IS_TEXT_MODEL(MODEL) = 0 then return(0);
+    if INDEX ^= null() & MV_INDEX_OK(MODEL, INDEX) = 1 then return(0);
+    if MV_ROW_COUNT(MODEL) > 0 then return(1);
+    return(0);
+  end UAbstractItemModel_Has_Children;
+
+  MV_VARIANT_FOR_TEXT: procedure(M, TXT) returns(pointer);
+    dcl M pointer;
+    dcl TXT char(256) varying;
+    dcl 1 MR based(M) like UMV_META;
+    if MR.CACHE_STR ^= null() then call UString_Delete(MR.CACHE_STR);
+    MR.CACHE_STR = UString_From_Utf8(TXT);
+    if MR.CACHE_STR = null() then return(null());
+    return(UVariant_New_String(MR.CACHE_STR));
+  end MV_VARIANT_FOR_TEXT;
+
+  UAbstractItemModel_Data_Role: procedure(MODEL, INDEX, ROLE) returns(pointer);
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    dcl ROLE fixed bin(31);
+    dcl MP pointer;
+    dcl CV fixed bin(31);
+    dcl TXT char(256) varying;
+    dcl 1 IX based(INDEX) like UMODELINDEX;
+    dcl 1 M based(MP) like UMV_META;
+    if MV_INDEX_OK(MODEL, INDEX) = 0 then return(null());
+    if ROLE = UItemRole_Display | ROLE = UItemRole_Edit then do;
+      MP = MV_GET_META(MODEL, IX.ROW, IX.COLUMN, 1);
+      if MP = null() then return(null());
+      TXT = MV_TEXT_AT(MODEL, IX.ROW, IX.COLUMN);
+      return(MV_VARIANT_FOR_TEXT(MP, TXT));
+    end;
+    if ROLE = UItemRole_Check_State then do;
+      MP = MV_GET_META(MODEL, IX.ROW, IX.COLUMN, 0);
+      CV = 0;
+      if MP ^= null() then CV = M.CHECK_STATE;
+      return(UVariant_New_Int(CV));
+    end;
+    if ROLE = UItemRole_Tool_Tip then do;
+      MP = MV_GET_META(MODEL, IX.ROW, IX.COLUMN, 0);
+      if MP = null() | M.HAS_TIP = 0 then return(null());
+      return(MV_VARIANT_FOR_TEXT(MP, M.TIP));
+    end;
+    return(null());
+  end UAbstractItemModel_Data_Role;
+
+  UAbstractItemModel_Set_Data_Role: procedure(MODEL, INDEX, ROLE, VALUE)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    dcl ROLE fixed bin(31);
+    dcl VALUE pointer;
+    dcl MP pointer;
+    dcl US pointer;
+    dcl CV fixed bin(31);
+    dcl OKV fixed bin(31);
+    dcl TXT char(256) varying;
+    dcl 1 IX based(INDEX) like UMODELINDEX;
+    dcl 1 M based(MP) like UMV_META;
+    if MV_INDEX_OK(MODEL, INDEX) = 0 | VALUE = null() then return(0);
+    if ROLE = UItemRole_Display | ROLE = UItemRole_Edit then do;
+      US = UVariant_To_String(VALUE);
+      if US = null() then return(0);
+      TXT = UString_To_Utf8(US);
+      call UString_Delete(US);
+      if SL_TAG_CHECK(MODEL) = 1 then
+        call UStringListModel_Set_Data(MODEL, IX.ROW, TXT);
+      else
+        call UStandardItemModel_Set_Data(MODEL, IX.ROW, IX.COLUMN, TXT);
+      return(1);
+    end;
+    if ROLE = UItemRole_Check_State then do;
+      CV = UVariant_To_Int(VALUE, addr(OKV));
+      if OKV = 0 then return(0);
+      MP = MV_GET_META(MODEL, IX.ROW, IX.COLUMN, 1);
+      if MP = null() then return(0);
+      M.CHECK_STATE = CV;
+      return(1);
+    end;
+    if ROLE = UItemRole_Tool_Tip then do;
+      US = UVariant_To_String(VALUE);
+      if US = null() then return(0);
+      MP = MV_GET_META(MODEL, IX.ROW, IX.COLUMN, 1);
+      if MP = null() then do;
+        call UString_Delete(US);
+        return(0);
+      end;
+      M.TIP = UString_To_Utf8(US);
+      M.HAS_TIP = 1;
+      call UString_Delete(US);
+      return(1);
+    end;
+    return(0);
+  end UAbstractItemModel_Set_Data_Role;
+
+  UAbstractItemModel_Flags: procedure(MODEL, INDEX) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    if MV_INDEX_OK(MODEL, INDEX) = 0 then return(0);
+    return(UItemFlag_Enabled | UItemFlag_Selectable | UItemFlag_Editable);
+  end UAbstractItemModel_Flags;
+
+  MV_MATCH_TEXT: procedure(TXT, PAT, FLAGS) returns(fixed bin(31));
+    dcl TXT char(256) varying;
+    dcl PAT char(256) varying;
+    dcl FLAGS fixed bin(31);
+    dcl T2 char(256) varying;
+    dcl P2 char(256) varying;
+    T2 = TXT;
+    P2 = PAT;
+    /* PL/I & is logical AND on integers; test bits with mod(F, 2*M) >= M. */
+    if mod(FLAGS, 4) >= 2 then do;
+      T2 = TRANSLATE(T2, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+          'abcdefghijklmnopqrstuvwxyz');
+      P2 = TRANSLATE(P2, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+          'abcdefghijklmnopqrstuvwxyz');
+    end;
+    T2 = SUBSTR(T2, 1, LENGTH(TXT));
+    P2 = SUBSTR(P2, 1, LENGTH(PAT));
+    if P2 = '' then return(1);
+    if mod(FLAGS, 2) ^= 0 then do;
+      if T2 = P2 then return(1);
+      return(0);
+    end;
+    if INDEX(T2, P2) > 0 then return(1);
+    return(0);
+  end MV_MATCH_TEXT;
+
+  MV_APPEND_INDEX: procedure(L, IX) returns(fixed bin(31));
+    dcl L pointer;
+    dcl IX pointer;
+    if IX = null() then return(0);
+    if UList_Append(L, IX) ^= 0 then do;
+      call UModelIndex_Delete(IX);
+      return(0);
+    end;
+    return(1);
+  end MV_APPEND_INDEX;
+
+  MV_FREE_IDX_LIST: procedure(L) returns(pointer);
+    dcl L pointer;
+    dcl IX pointer;
+    if L = null() then return(null());
+    do while (UList_Count(L) > 0);
+      IX = UList_At(L, 0);
+      call UModelIndex_Delete(IX);
+      call UList_Remove(L, 0);
+    end;
+    call UList_Delete(L);
+    return(null());
+  end MV_FREE_IDX_LIST;
+
+  UAbstractItemModel_Match: procedure(MODEL, START, ROLE, TEXT, FLAGS, LIMIT)
+      returns(pointer);
+    dcl MODEL pointer;
+    dcl START pointer;
+    dcl ROLE fixed bin(31);
+    dcl TEXT char(*) varying;
+    dcl FLAGS fixed bin(31);
+    dcl LIMIT fixed bin(31);
+    dcl SR fixed bin(31);
+    dcl SC fixed bin(31);
+    dcl RCNT fixed bin(31);
+    dcl NCAND fixed bin(31);
+    dcl R fixed bin(31);
+    dcl K fixed bin(31);
+    dcl CNT fixed bin(31);
+    dcl PAT char(256) varying;
+    dcl TXT char(256) varying;
+    dcl IX pointer;
+    dcl L pointer;
+    dcl 1 S based(START) like UMODELINDEX;
+    if MV_IS_TEXT_MODEL(MODEL) = 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    SR = 0;
+    SC = 0;
+    if START ^= null() then do;
+      if S.ROW < 0 | S.ROW >= MV_ROW_COUNT(MODEL) |
+         S.COLUMN < 0 | S.COLUMN >= MV_COL_COUNT(MODEL) |
+         (S.INTERNAL ^= null() & S.INTERNAL ^= MODEL) then do;
+        call UError_Set(-3);
+        return(null());
+      end;
+      SR = S.ROW;
+      SC = S.COLUMN;
+    end;
+    L = UList_New();
+    if L = null() then return(null());
+    RCNT = MV_ROW_COUNT(MODEL);
+    if RCNT <= 0 then return(L);
+    if ROLE ^= UItemRole_Display & ROLE ^= UItemRole_Edit then return(L);
+    if mod(FLAGS, 8) >= 4 then NCAND = RCNT;
+    else NCAND = RCNT - SR;
+    PAT = TEXT;
+    CNT = 0;
+    do K = 0 to NCAND - 1;
+      if LIMIT > 0 & CNT >= LIMIT then leave;
+      R = SR + K;
+      if R >= RCNT then R = R - RCNT;
+      TXT = MV_TEXT_AT(MODEL, R, SC);
+      if MV_MATCH_TEXT(TXT, PAT, FLAGS) = 1 then do;
+        IX = UAbstractItemModel_Index(MODEL, R, SC);
+        if MV_APPEND_INDEX(L, IX) = 0 then
+          return(MV_FREE_IDX_LIST(L));
+        CNT = CNT + 1;
+      end;
+    end;
+    return(L);
+  end UAbstractItemModel_Match;
+
+  UStandardItemModel_Find_Items: procedure(MODEL, TEXT, FLAGS)
+      returns(pointer);
+    dcl MODEL pointer;
+    dcl TEXT char(*) varying;
+    dcl FLAGS fixed bin(31);
+    dcl R fixed bin(31);
+    dcl C fixed bin(31);
+    dcl NR fixed bin(31);
+    dcl NC fixed bin(31);
+    dcl PAT char(256) varying;
+    dcl TXT char(256) varying;
+    dcl IX pointer;
+    dcl L pointer;
+    dcl 1 SM based(MODEL) like USM_MV;
+    if MODEL = null() | SM.TAG ^= UObj_Tag_StandardItemModel then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    L = UList_New();
+    if L = null() then return(null());
+    NR = SM.ROWS;
+    NC = SM.COLS;
+    PAT = TEXT;
+    do R = 0 to NR - 1;
+      do C = 0 to NC - 1;
+        TXT = MV_TEXT_AT(MODEL, R, C);
+        if MV_MATCH_TEXT(TXT, PAT, FLAGS) = 1 then do;
+          IX = UAbstractItemModel_Index(MODEL, R, C);
+          if MV_APPEND_INDEX(L, IX) = 0 then
+            return(MV_FREE_IDX_LIST(L));
+        end;
+      end;
+    end;
+    return(L);
+  end UStandardItemModel_Find_Items;
+
+  UStringListModel_Set_Strings: procedure(MODEL, LIST) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl LIST pointer;
+    dcl N fixed bin(31);
+    dcl NEWCAP fixed bin(31);
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl I fixed bin(31);
+    dcl US pointer;
+    dcl 1 NEWA(*) char(256) varying based(NEWDP);
+    dcl 1 OLDA(*) char(256) varying based(OLDDP);
+    dcl 1 SL based(MODEL) like USL_MV;
+    if SL_TAG_CHECK(MODEL) = 0 | LIST = null() then return(0);
+    N = UList_Count(LIST);
+    do I = 0 to N - 1;
+      US = UList_At(LIST, I);
+      if US = null() then return(0);
+    end;
+    NEWDP = null();
+    NEWCAP = 0;
+    if N > 0 then do;
+      NEWCAP = N;
+      if NEWCAP < 4 then NEWCAP = 4;
+      allocate NEWA(NEWCAP) set(NEWDP);
+      do I = 1 to N;
+        US = UList_At(LIST, I - 1);
+        NEWA(I) = UString_To_Utf8(US);
+      end;
+    end;
+    OLDDP = SL.ITEMS;
+    if OLDDP ^= null() then free OLDDP -> OLDA;
+    SL.ITEMS = NEWDP;
+    if N = 0 then SL.CAPACITY = 0;
+    else SL.CAPACITY = NEWCAP;
+    SL.COUNT = N;
+    call UObject_Emit(MODEL, UStringListModel_Sig_Model_Reset, null());
+    return(1);
+  end UStringListModel_Set_Strings;
+
+  UStringListModel_Strings: procedure(MODEL) returns(pointer);
+    dcl MODEL pointer;
+    dcl L pointer;
+    dcl US pointer;
+    dcl IX pointer;
+    dcl I fixed bin(31);
+    dcl DP pointer;
+    dcl N fixed bin(31);
+    dcl 1 A(*) char(256) varying based(DP);
+    dcl 1 SL based(MODEL) like USL_MV;
+    if SL_TAG_CHECK(MODEL) = 0 then return(null());
+    L = UList_New();
+    if L = null() then return(null());
+    N = SL.COUNT;
+    DP = SL.ITEMS;
+    do I = 1 to N;
+      US = UString_From_Utf8(A(I));
+      if US = null() | UList_Append(L, US) ^= 0 then do;
+        do while (UList_Count(L) > 0);
+          IX = UList_At(L, 0);
+          call UString_Delete(IX);
+          call UList_Remove(L, 0);
+        end;
+        call UList_Delete(L);
+        return(null());
+      end;
+    end;
+    return(L);
+  end UStringListModel_Strings;
+
+  UStringListModel_Contains: procedure(MODEL, TEXT) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl TEXT char(*) varying;
+    dcl I fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    dcl 1 SL based(MODEL) like USL_MV;
+    if SL_TAG_CHECK(MODEL) = 0 then return(0);
+    if SL.ITEMS = null() then return(0);
+    DP = SL.ITEMS;
+    do I = 1 to SL.COUNT;
+      if A(I) = TEXT then return(1);
+    end;
+    return(0);
+  end UStringListModel_Contains;
+
+  UStringListModel_Remove_All: procedure(MODEL, TEXT) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl TEXT char(*) varying;
+    dcl R fixed bin(31);
+    dcl W fixed bin(31);
+    dcl REMOVED fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    dcl 1 SL based(MODEL) like USL_MV;
+    if SL_TAG_CHECK(MODEL) = 0 | SL.ITEMS = null() then return(0);
+    DP = SL.ITEMS;
+    W = 0;
+    REMOVED = 0;
+    do R = 1 to SL.COUNT;
+      if A(R) = TEXT then do;
+        REMOVED = REMOVED + 1;
+      end;
+      else do;
+        W = W + 1;
+        if W ^= R then A(W) = A(R);
+      end;
+    end;
+    SL.COUNT = W;
+    if REMOVED > 0 then
+      call UObject_Emit(MODEL, UStringListModel_Sig_Model_Reset, null());
+    return(REMOVED);
+  end UStringListModel_Remove_All;
+
+  UStandardItemModel_Move_Row: procedure(MODEL, FROM_ROW, TO_ROW)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl FROM_ROW fixed bin(31);
+    dcl TO_ROW fixed bin(31);
+    dcl TMP_P pointer;
+    dcl DP pointer;
+    dcl C fixed bin(31);
+    dcl R fixed bin(31);
+    dcl NR fixed bin(31);
+    dcl NC fixed bin(31);
+    dcl 1 TMPA(*) char(256) varying based(TMP_P);
+    dcl 1 A(*) char(256) varying based(DP);
+    dcl 1 SM based(MODEL) like USM_MV;
+    if MODEL = null() | SM.TAG ^= UObj_Tag_StandardItemModel then return(0);
+    NR = SM.ROWS;
+    NC = SM.COLS;
+    if FROM_ROW < 0 | FROM_ROW >= NR | TO_ROW < 0 | TO_ROW >= NR |
+       FROM_ROW = TO_ROW then return(0);
+    if NC <= 0 | SM.ITEMS = null() then return(0);
+    allocate TMPA(NC) set(TMP_P);
+    DP = SM.ITEMS;
+    do C = 1 to NC;
+      TMPA(C) = A(FROM_ROW * NC + C);
+    end;
+    if FROM_ROW < TO_ROW then do;
+      do R = FROM_ROW to TO_ROW - 1;
+        do C = 1 to NC;
+          A(R * NC + C) = A((R + 1) * NC + C);
+        end;
+      end;
+    end;
+    else do;
+      R = FROM_ROW;
+      do while (R >= TO_ROW + 1);
+        do C = 1 to NC;
+          A(R * NC + C) = A((R - 1) * NC + C);
+        end;
+        R = R - 1;
+      end;
+    end;
+    do C = 1 to NC;
+      A(TO_ROW * NC + C) = TMPA(C);
+    end;
+    free TMP_P -> TMPA;
+    call UObject_Emit(MODEL, UStandardItemModel_Sig_Model_Reset, null());
+    return(1);
+  end UStandardItemModel_Move_Row;
+
+  UStringListModel_Move_Row: procedure(MODEL, FROM_ROW, TO_ROW)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl FROM_ROW fixed bin(31);
+    dcl TO_ROW fixed bin(31);
+    dcl R fixed bin(31);
+    dcl NCNT fixed bin(31);
+    dcl TMP char(256) varying;
+    dcl DP pointer;
+    dcl 1 A(*) char(256) varying based(DP);
+    dcl 1 SL based(MODEL) like USL_MV;
+    if SL_TAG_CHECK(MODEL) = 0 then return(0);
+    NCNT = SL.COUNT;
+    if FROM_ROW < 0 | FROM_ROW >= NCNT | TO_ROW < 0 | TO_ROW >= NCNT |
+       FROM_ROW = TO_ROW | SL.ITEMS = null() then return(0);
+    DP = SL.ITEMS;
+    TMP = A(FROM_ROW + 1);
+    if FROM_ROW < TO_ROW then do;
+      do R = FROM_ROW to TO_ROW - 1;
+        A(R + 1) = A(R + 2);
+      end;
+    end;
+    else do;
+      R = FROM_ROW;
+      do while (R >= TO_ROW + 1);
+        A(R + 1) = A(R);
+        R = R - 1;
+      end;
+    end;
+    A(TO_ROW + 1) = TMP;
+    call UObject_Emit(MODEL, UStringListModel_Sig_Model_Reset, null());
+    return(1);
+  end UStringListModel_Move_Row;
+
+  /* ---------- Qt 5 expansion: selection columns ---------- */
+
+  UItemSelectionModel_Select_Columns: procedure(SELECTION, FIRST, LAST)
+      returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl FIRST fixed bin(31);
+    dcl LAST fixed bin(31);
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl FOUND fixed bin(31);
+    dcl TMP fixed bin(31);
+    dcl DP pointer;
+    dcl NEWDP pointer;
+    dcl OLDDP pointer;
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl 1 NEWA(*) fixed bin(31) based(NEWDP);
+    dcl 1 OLDA(*) fixed bin(31) based(OLDDP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
+    dcl 1 SEL based(SELECTION) like UISEL_MV;
+    if SELECTION = null() then return(0);
+    if FIRST > LAST then do;
+      TMP = FIRST; FIRST = LAST; LAST = TMP;
+    end;
+    if FIRST < 0 then FIRST = 0;
+    if LAST < FIRST then LAST = FIRST;
+    if SEL.SELECTION_MODE = USelection_Single then do;
+      SEL.SELECTED_COL_COUNT = 0;
+      LAST = FIRST;
+    end;
+    do I = FIRST to LAST;
+      FOUND = 0;
+      DP = SEL.SELECTED_COLS;
+      do J = 1 to SEL.SELECTED_COL_COUNT;
+        if A(J) = I then do;
+          FOUND = 1;
+          leave;
+        end;
+      end;
+      if FOUND = 0 then do;
+        if SEL.SELECTED_COL_COUNT = SEL.SELECTED_COL_CAP then do;
+          if SEL.SELECTED_COL_CAP = 0 then
+            SEL.SELECTED_COL_CAP = 4;
+          else
+            SEL.SELECTED_COL_CAP = SEL.SELECTED_COL_CAP * 2;
+          allocate NEWA(SEL.SELECTED_COL_CAP) set(NEWDP);
+          OLDDP = SEL.SELECTED_COLS;
+          do J = 1 to SEL.SELECTED_COL_COUNT;
+            NEWA(J) = OLDA(J);
+          end;
+          if OLDDP ^= null() then free OLDDP -> OLDA;
+          SEL.SELECTED_COLS = NEWDP;
+          DP = NEWDP;
+        end;
+        A(SEL.SELECTED_COL_COUNT + 1) = I;
+        SEL.SELECTED_COL_COUNT = SEL.SELECTED_COL_COUNT + 1;
+      end;
+    end;
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = FIRST;
+    ARGS.LASTROW = LAST;
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
+    free ARGS;
+    return(1);
+  end UItemSelectionModel_Select_Columns;
+
+  UItemSelectionModel_Deselect_Columns: procedure(SELECTION, FIRST, LAST)
+      returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl FIRST fixed bin(31);
+    dcl LAST fixed bin(31);
+    dcl R fixed bin(31);
+    dcl W fixed bin(31);
+    dcl TMP fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl AP pointer;
+    dcl 1 ARGS based(AP) like UITEMSELECTIONMODEL_SELECTION_CHANGED_ARGS;
+    dcl 1 SEL based(SELECTION) like UISEL_MV;
+    if SELECTION = null() then return(0);
+    if FIRST > LAST then do;
+      TMP = FIRST; FIRST = LAST; LAST = TMP;
+    end;
+    if FIRST < 0 then FIRST = 0;
+    DP = SEL.SELECTED_COLS;
+    W = 0;
+    if DP ^= null() then do;
+      do R = 1 to SEL.SELECTED_COL_COUNT;
+        if A(R) < FIRST | A(R) > LAST then do;
+          W = W + 1;
+          if W ^= R then A(W) = A(R);
+        end;
+      end;
+    end;
+    SEL.SELECTED_COL_COUNT = W;
+    allocate ARGS set(AP);
+    ARGS.FIRSTROW = FIRST;
+    ARGS.LASTROW = LAST;
+    call UObject_Emit(SELECTION, UItemSelectionModel_Sig_Selection_Changed, AP);
+    free ARGS;
+    return(1);
+  end UItemSelectionModel_Deselect_Columns;
+
+  UItemSelectionModel_Is_Column_Selected: procedure(SELECTION, COLUMN)
+      returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl COLUMN fixed bin(31);
+    dcl I fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl 1 SEL based(SELECTION) like UISEL_MV;
+    if SELECTION = null() | SEL.SELECTED_COLS = null() then return(0);
+    DP = SEL.SELECTED_COLS;
+    do I = 1 to SEL.SELECTED_COL_COUNT;
+      if A(I) = COLUMN then return(1);
+    end;
+    return(0);
+  end UItemSelectionModel_Is_Column_Selected;
+
+  UItemSelectionModel_Selected_Rows: procedure(SELECTION, BUFFER, CAPACITY)
+      returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl BUFFER pointer;
+    dcl CAPACITY fixed bin(31);
+    dcl I fixed bin(31);
+    dcl N fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl OB(1) fixed bin(31) based(BUFFER);
+    dcl 1 SEL based(SELECTION) like UISEL_MV;
+    if SELECTION = null() then return(0);
+    N = SEL.SELECTED_COUNT;
+    if BUFFER = null() | CAPACITY <= 0 | N <= 0 then return(N);
+    DP = SEL.SELECTED_ROWS;
+    if DP = null() then return(0);
+    do I = 1 to N;
+      if I <= CAPACITY then OB(I) = A(I);
+    end;
+    return(N);
+  end UItemSelectionModel_Selected_Rows;
+
+  UItemSelectionModel_Selected_Columns: procedure(SELECTION, BUFFER, CAPACITY)
+      returns(fixed bin(31));
+    dcl SELECTION pointer;
+    dcl BUFFER pointer;
+    dcl CAPACITY fixed bin(31);
+    dcl I fixed bin(31);
+    dcl N fixed bin(31);
+    dcl DP pointer;
+    dcl 1 A(*) fixed bin(31) based(DP);
+    dcl OB(1) fixed bin(31) based(BUFFER);
+    dcl 1 SEL based(SELECTION) like UISEL_MV;
+    if SELECTION = null() then return(0);
+    N = SEL.SELECTED_COL_COUNT;
+    if BUFFER = null() | CAPACITY <= 0 | N <= 0 then return(N);
+    DP = SEL.SELECTED_COLS;
+    if DP = null() then return(0);
+    do I = 1 to N;
+      if I <= CAPACITY then OB(I) = A(I);
+    end;
+    return(N);
+  end UItemSelectionModel_Selected_Columns;
+
+  /* ---------- Qt 5 expansion: proxy filter options and mapping ---------- */
+
+  USortFilterProxyModel_Set_Filter_Text: procedure(MODEL, TEXT)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl TEXT char(*) varying;
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    if MODEL = null() then return(0);
+    P.FILTER = TEXT;
+    call PM_REBUILD(MODEL);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, null());
+    return(1);
+  end USortFilterProxyModel_Set_Filter_Text;
+
+  USortFilterProxyModel_Filter_Text: procedure(MODEL) returns(char(*) varying);
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    if MODEL = null() then return('');
+    return(P.FILTER);
+  end USortFilterProxyModel_Filter_Text;
+
+  USortFilterProxyModel_Set_Filter_Key_Column: procedure(MODEL, COLUMN)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl COLUMN fixed bin(31);
+    dcl SRC pointer;
+    dcl STAG fixed bin(31);
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    dcl 1 AM based(SRC), 2 TAG2 fixed bin(31);
+    if MODEL = null() | COLUMN < 0 then return(0);
+    SRC = P.SOURCE;
+    if SRC ^= null() then do;
+      STAG = AM.TAG2;
+      if STAG = UObj_Tag_StringListModel then do;
+        if COLUMN ^= 0 then return(0);
+      end;
+      else if STAG = UObj_Tag_StandardItemModel then do;
+        if COLUMN >= UStandardItemModel_Column_Count(SRC) then return(0);
+      end;
+      else return(0);
+    end;
+    P.FILTER_KEY_COLUMN = COLUMN;
+    call PM_REBUILD(MODEL);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, null());
+    return(1);
+  end USortFilterProxyModel_Set_Filter_Key_Column;
+
+  USortFilterProxyModel_Filter_Key_Column: procedure(MODEL)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    if MODEL = null() then return(-1);
+    return(P.FILTER_KEY_COLUMN);
+  end USortFilterProxyModel_Filter_Key_Column;
+
+  USortFilterProxyModel_Set_Sort_Role: procedure(MODEL, ROLE)
+      returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl ROLE fixed bin(31);
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    if MODEL = null() then return(0);
+    if ROLE ^= UItemRole_Display & ROLE ^= UItemRole_Edit then return(0);
+    P.SORT_ROLE = ROLE;
+    call PM_REBUILD(MODEL);
+    call UObject_Emit(MODEL, USortFilterProxyModel_Sig_Model_Reset, null());
+    return(1);
+  end USortFilterProxyModel_Set_Sort_Role;
+
+  USortFilterProxyModel_Sort_Role: procedure(MODEL) returns(fixed bin(31));
+    dcl MODEL pointer;
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    if MODEL = null() then return(-1);
+    return(P.SORT_ROLE);
+  end USortFilterProxyModel_Sort_Role;
+
+  MV_PROXY_SRC_ROWS: procedure(SRC) returns(fixed bin(31));
+    dcl SRC pointer;
+    dcl 1 AM based(SRC), 2 TAG fixed bin(31);
+    if SRC = null() then return(0);
+    if AM.TAG = UObj_Tag_StringListModel then
+      return(UStringListModel_Row_Count(SRC));
+    if AM.TAG = UObj_Tag_StandardItemModel then
+      return(UStandardItemModel_Row_Count(SRC));
+    return(0);
+  end MV_PROXY_SRC_ROWS;
+
+  USortFilterProxyModel_Map_To_Source: procedure(MODEL, INDEX) returns(pointer);
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    dcl OUTP pointer;
+    dcl DP pointer;
+    dcl R fixed bin(31);
+    dcl C fixed bin(31);
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    dcl 1 IX based(INDEX) like UMODELINDEX;
+    dcl 1 OUT based(OUTP) like UMODELINDEX;
+    dcl MAPA(1) fixed bin(31) based(DP);
+    if MODEL = null() | INDEX = null() then return(null());
+    if P.TAG ^= UObj_Tag_SortFilterProxyModel then return(null());
+    R = IX.ROW;
+    C = IX.COLUMN;
+    if R < 0 | R >= P.MAP_COUNT then return(null());
+    if C < 0 | C >= USortFilterProxyModel_Column_Count(MODEL) then return(null());
+    if IX.INTERNAL ^= null() & IX.INTERNAL ^= MODEL then return(null());
+    if P.MAP = null() | P.SOURCE = null() then return(null());
+    DP = P.MAP;
+    allocate OUT set(OUTP);
+    OUT.ROW = MAPA(R + 1);
+    OUT.COLUMN = C;
+    OUT.INTERNAL = P.SOURCE;
+    return(OUTP);
+  end USortFilterProxyModel_Map_To_Source;
+
+  USortFilterProxyModel_Map_From_Source: procedure(MODEL, INDEX) returns(pointer);
+    dcl MODEL pointer;
+    dcl INDEX pointer;
+    dcl OUTP pointer;
+    dcl DP pointer;
+    dcl R fixed bin(31);
+    dcl C fixed bin(31);
+    dcl J fixed bin(31);
+    dcl FOUND fixed bin(31);
+    dcl 1 P based(MODEL) like UPROXY_MV;
+    dcl 1 IX based(INDEX) like UMODELINDEX;
+    dcl 1 OUT based(OUTP) like UMODELINDEX;
+    dcl MAPA(1) fixed bin(31) based(DP);
+    if MODEL = null() | INDEX = null() then return(null());
+    if P.TAG ^= UObj_Tag_SortFilterProxyModel then return(null());
+    R = IX.ROW;
+    C = IX.COLUMN;
+    if R < 0 | R >= MV_PROXY_SRC_ROWS(P.SOURCE) then return(null());
+    if C < 0 | C >= USortFilterProxyModel_Column_Count(MODEL) then return(null());
+    if IX.INTERNAL ^= null() & IX.INTERNAL ^= P.SOURCE then return(null());
+    if P.MAP = null() then return(null());
+    DP = P.MAP;
+    FOUND = -1;
+    do J = 0 to P.MAP_COUNT - 1;
+      if MAPA(J + 1) = R then do;
+        FOUND = J;
+        leave;
+      end;
+    end;
+    if FOUND < 0 then return(null());
+    allocate OUT set(OUTP);
+    OUT.ROW = FOUND;
+    OUT.COLUMN = C;
+    OUT.INTERNAL = MODEL;
+    return(OUTP);
+  end USortFilterProxyModel_Map_From_Source;
+
+
 
 end UTMODELVIEW;

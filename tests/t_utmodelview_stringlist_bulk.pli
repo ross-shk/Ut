@@ -1,0 +1,178 @@
+/* t_utmodelview_stringlist_bulk.pli — Set_Strings, Strings, Contains, Remove_All. */
+T_UTMODELVIEW_STRINGLIST_BULK: procedure options(main);
+  %xinclude gen_utmodelview_ids;
+  %xinclude gen_utmodelview_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl CB_RESET entry(pointer, pointer, pointer) variable;
+  dcl T8BSIG_RESET entry() external;
+  dcl T8BSIG_GET entry() returns(fixed bin(31)) external;
+
+  dcl SL pointer;
+  dcl L pointer;
+  dcl L2 pointer;
+  dcl S1 pointer;
+  dcl S2 pointer;
+  dcl S3 pointer;
+  dcl T pointer;
+  dcl RC fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utmodelview_stringlist_bulk: unexpected');
+    stop;
+  end;
+
+  CB_RESET = T8B_CB_RESET;
+  SL = UStringListModel_New();
+  call UStringListModel_Append(SL, 'old1');
+  call UStringListModel_Append(SL, 'old2');
+  call UObject_Connect(SL, UStringListModel_Sig_Model_Reset, SL, CB_RESET);
+  call T8BSIG_RESET();
+
+  L = UList_New();
+  S1 = UString_From_Utf8('x');
+  S2 = UString_From_Utf8('y');
+  S3 = UString_From_Utf8('x');
+  call UList_Append(L, S1);
+  call UList_Append(L, S2);
+  call UList_Append(L, S3);
+
+  if UStringListModel_Set_Strings(SL, L) ^= 1 then do;
+    put skip list('FAIL bulk: set_strings rc');
+    stop;
+  end;
+  if UStringListModel_Row_Count(SL) ^= 3 |
+     UStringListModel_Data(SL, 0) ^= 'x' |
+     UStringListModel_Data(SL, 1) ^= 'y' |
+     UStringListModel_Data(SL, 2) ^= 'x' then do;
+    put skip list('FAIL bulk: set_strings rows');
+    stop;
+  end;
+  if T8BSIG_GET() ^= 1 then do;
+    put skip list('FAIL bulk: set_strings reset');
+    stop;
+  end;
+
+  /* Deep copy: source strings and list can be freed. */
+  call UString_Delete(S1);
+  call UString_Delete(S2);
+  call UString_Delete(S3);
+  call UList_Delete(L);
+  if UStringListModel_Data(SL, 1) ^= 'y' then do;
+    put skip list('FAIL bulk: not deep copied');
+    stop;
+  end;
+
+  /* Contains and Remove_All. */
+  if UStringListModel_Contains(SL, 'y') ^= 1 |
+     UStringListModel_Contains(SL, 'z') ^= 0 |
+     UStringListModel_Contains(null(), 'x') ^= 0 then do;
+    put skip list('FAIL bulk: contains');
+    stop;
+  end;
+  if UStringListModel_Remove_All(SL, 'x') ^= 2 then do;
+    put skip list('FAIL bulk: remove_all count');
+    stop;
+  end;
+  if UStringListModel_Row_Count(SL) ^= 1 |
+     UStringListModel_Data(SL, 0) ^= 'y' then do;
+    put skip list('FAIL bulk: remove_all rows');
+    stop;
+  end;
+  if T8BSIG_GET() ^= 2 then do;
+    put skip list('FAIL bulk: remove_all reset');
+    stop;
+  end;
+  if UStringListModel_Remove_All(SL, 'zzz') ^= 0 | T8BSIG_GET() ^= 2 then do;
+    put skip list('FAIL bulk: remove_all no-match');
+    stop;
+  end;
+
+  /* Strings() returns owned independent UString* items. */
+  L2 = UStringListModel_Strings(SL);
+  if L2 = null() | UList_Count(L2) ^= 1 then do;
+    put skip list('FAIL bulk: Strings() list');
+    stop;
+  end;
+  T = UList_At(L2, 0);
+  if UString_To_Utf8(T) ^= 'y' then do;
+    put skip list('FAIL bulk: Strings() item');
+    stop;
+  end;
+  call UString_Delete(T);
+  call UList_Delete(L2);
+  if UStringListModel_Data(SL, 0) ^= 'y' then do;
+    put skip list('FAIL bulk: Strings() affected model');
+    stop;
+  end;
+
+  /* Atomic rejection of NULL() item or NULL() list. */
+  L = UList_New();
+  S1 = UString_From_Utf8('good');
+  call UList_Append(L, S1);
+  RC = UList_Append(L, null());
+  if RC = 0 then do;
+    if UStringListModel_Set_Strings(SL, L) ^= 0 then do;
+      put skip list('FAIL bulk: null item accepted');
+      stop;
+    end;
+  end;
+  call UString_Delete(S1);
+  call UList_Delete(L);
+  if UStringListModel_Data(SL, 0) ^= 'y' | T8BSIG_GET() ^= 2 then do;
+    put skip list('FAIL bulk: failed set mutated model');
+    stop;
+  end;
+  if UStringListModel_Set_Strings(SL, null()) ^= 0 |
+     UStringListModel_Set_Strings(null(), L2) ^= 0 |
+     UStringListModel_Strings(null()) ^= null() then do;
+    put skip list('FAIL bulk: null args');
+    stop;
+  end;
+  if T8BSIG_GET() ^= 2 then do;
+    put skip list('FAIL bulk: null args reset');
+    stop;
+  end;
+
+  /* Empty list clears rows with one modelReset. */
+  L = UList_New();
+  if UStringListModel_Set_Strings(SL, L) ^= 1 |
+     UStringListModel_Row_Count(SL) ^= 0 |
+     T8BSIG_GET() ^= 3 then do;
+    put skip list('FAIL bulk: empty list set');
+    stop;
+  end;
+  L2 = UStringListModel_Strings(SL);
+  if L2 = null() | UList_Count(L2) ^= 0 then do;
+    put skip list('FAIL bulk: empty Strings()');
+    stop;
+  end;
+  call UList_Delete(L2);
+  call UList_Delete(L);
+
+  call UStringListModel_Delete(SL);
+  put skip list('PASS t_utmodelview_stringlist_bulk');
+end T_UTMODELVIEW_STRINGLIST_BULK;
+
+T8B_CB_RESET: procedure(R, S, A);
+  dcl R pointer;
+  dcl S pointer;
+  dcl A pointer;
+  dcl T8BSIG_ADD entry(fixed bin(31)) external;
+  call T8BSIG_ADD(1);
+end T8B_CB_RESET;
+
+T8BSIG: package exports(T8BSIG_RESET, T8BSIG_GET, T8BSIG_ADD);
+  dcl N fixed bin(31) static initial(0);
+  T8BSIG_RESET: procedure();
+    N = 0;
+  end T8BSIG_RESET;
+  T8BSIG_GET: procedure() returns(fixed bin(31));
+    return(N);
+  end T8BSIG_GET;
+  T8BSIG_ADD: procedure(K);
+    dcl K fixed bin(31);
+    N = N + K;
+  end T8BSIG_ADD;
+end T8BSIG;

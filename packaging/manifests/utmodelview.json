@@ -15,7 +15,14 @@
     "src/utmodelview/utmodelview.pli",
     "docs/api/utmodelview.md",
     "tests/t_utmodelview_basic.pli",
-    "tests/t_utmodelview_scale.pli"
+    "tests/t_utmodelview_index_parent.pli",
+    "tests/t_utmodelview_match.pli",
+    "tests/t_utmodelview_move.pli",
+    "tests/t_utmodelview_proxy_options.pli",
+    "tests/t_utmodelview_roles.pli",
+    "tests/t_utmodelview_scale.pli",
+    "tests/t_utmodelview_selection_columns.pli",
+    "tests/t_utmodelview_stringlist_bulk.pli"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"
