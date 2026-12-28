@@ -1,164 +1,184 @@
-/* t_utwidgets_combo_dropdown.pli — combo item storage and drop-down popup. */
-T_COMBO_DROP_STATE: package exports(CD_RESET, CD_CHANGES, CD_CLICKS,
-    CD_CHANGED, CD_CLICKED);
-  dcl CHANGES fixed bin(31) static initial(0);
-  dcl CLICKS fixed bin(31) static initial(0);
+ /* t_utwidgets_combo_dropdown.pli — combo item storage and drop-down
+    popup. */
 
-  CD_RESET: procedure();
-    CHANGES = 0;
-    CLICKS = 0;
-  end CD_RESET;
 
-  CD_CHANGES: procedure() returns(fixed bin(31));
-    return(CHANGES);
-  end CD_CHANGES;
+ t_combo_drop_state: package exports(cd_reset, cd_changes,
+   cd_clicks,
+    cd_changed, cd_clicked);
+  dcl changes fixed bin(31) static initial(0);
+  dcl clicks fixed bin(31) static initial(0);
 
-  CD_CLICKS: procedure() returns(fixed bin(31));
-    return(CLICKS);
-  end CD_CLICKS;
+  cd_reset: procedure();
+    changes = 0;
+    clicks = 0;
+  end cd_reset;
 
-  CD_CHANGED: procedure(R, S, A);
-    dcl R pointer; dcl S pointer; dcl A pointer;
-    CHANGES = CHANGES + 1;
-  end CD_CHANGED;
+  cd_changes: procedure() returns(fixed bin(31));
+    return(changes);
+  end cd_changes;
 
-  CD_CLICKED: procedure(R, S, A);
-    dcl R pointer; dcl S pointer; dcl A pointer;
-    CLICKS = CLICKS + 1;
-  end CD_CLICKED;
-end T_COMBO_DROP_STATE;
+  cd_clicks: procedure() returns(fixed bin(31));
+    return(clicks);
+  end cd_clicks;
 
-T_UTWIDGETS_COMBO_DROPDOWN: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+  cd_changed: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    changes = changes + 1;
+  end cd_changed;
+
+  cd_clicked: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    clicks = clicks + 1;
+  end cd_clicked;
+ end t_combo_drop_state;
+
+ t_utwidgets_combo_dropdown: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
+    31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl CD_RESET entry() external;
-  dcl CD_CHANGES entry() returns(fixed bin(31)) external;
-  dcl CD_CLICKS entry() returns(fixed bin(31)) external;
-  dcl CD_CHANGED entry(pointer, pointer, pointer) external;
-  dcl CD_CLICKED entry(pointer, pointer, pointer) external;
-  dcl APP pointer;
-  dcl W pointer;
-  dcl C pointer;
-  dcl C2 pointer;
-  dcl B pointer;
-  dcl PW pointer;
-  dcl TXT char(256) varying;
-  dcl N fixed bin(31);
-  dcl CB1 entry(pointer, pointer, pointer) variable;
-  dcl CB2 entry(pointer, pointer, pointer) variable;
-  dcl 1 UW based(W),
-      2 TAG fixed bin(31),
-      2 PARENT2 pointer,
-      2 FIRST_CHILD pointer,
-      2 CHILD_NEXT pointer,
-      2 FIRST_CONN pointer,
-      2 NAME char(64) varying,
-      2 VISIBLE fixed bin(31),
-      2 X2 fixed bin(31),
-      2 Y2 fixed bin(31),
-      2 WIDTH2 fixed bin(31),
-      2 HEIGHT2 fixed bin(31),
-      2 TEXT2 char(256) varying,
-      2 PALWIN pointer,
-      2 DIRTY fixed bin(31);
+  dcl cd_reset entry() external;
+  dcl cd_changes entry() returns(fixed bin(31)) external;
+  dcl cd_clicks entry() returns(fixed bin(31)) external;
+  dcl cd_changed entry(pointer, pointer, pointer) external;
+  dcl cd_clicked entry(pointer, pointer, pointer) external;
+  dcl app pointer;
+  dcl w pointer;
+  dcl c pointer;
+  dcl c2 pointer;
+  dcl b pointer;
+  dcl pw pointer;
+  dcl txt char(256) varying;
+  dcl n fixed bin(31);
+  dcl cb1 entry(pointer, pointer, pointer) variable;
+  dcl cb2 entry(pointer, pointer, pointer) variable;
+  dcl 1 uw based(w),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x2 fixed bin(31),
+      2 y2 fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text2 char(256) varying,
+      2 palwin pointer,
+      2 dirty fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_utwidgets_combo_dropdown: condition');
     stop;
   end;
 
-  call CD_RESET();
-  APP = UApplication_New();
-  W = UMainWindow_New();
-  if APP = null() | W = null() then do; put skip list('FAIL new'); stop; end;
-  call UWidget_Set_Geometry(W, 0, 0, 420, 320);
+  call cd_reset();
+  app = UApplication_New();
+  w = UMainWindow_New();
+  if app = null() | w = null() then do; put skip list('FAIL new');
+    stop; end;
+  call UWidget_Set_Geometry(w, 0, 0, 420, 320);
 
-  C = UComboBox_New(W);
-  B = UPushButton_New(W);
-  C2 = UComboBox_New(W);
-  if C = null() | B = null() | C2 = null() then do;
+  c = UComboBox_New(w);
+  b = UPushButton_New(w);
+  c2 = UComboBox_New(w);
+  if c = null() | b = null() | c2 = null() then do;
     put skip list('FAIL child new'); stop;
   end;
-  call UComboBox_Add_Item(C, 'One');
-  call UComboBox_Add_Item(C, 'Two');
-  call UComboBox_Add_Item(C, 'Three');
-  call UWidget_Set_Geometry(C, 40, 40, 160, 26);
-  /* Button sits underneath the open list rows 0..1. */
-  call UWidget_Set_Geometry(B, 40, 92, 140, 28);
-  call UComboBox_Add_Item(C2, 'unused');
-  call UWidget_Set_Geometry(C2, 220, 40, 100, 26);
+  call UComboBox_Add_Item(c, 'One');
+  call UComboBox_Add_Item(c, 'Two');
+  call UComboBox_Add_Item(c, 'Three');
+  call UWidget_Set_Geometry(c, 40, 40, 160, 26);
+ /* Button sits underneath the open list rows 0..1. */
+  call UWidget_Set_Geometry(b, 40, 92, 140, 28);
+  call UComboBox_Add_Item(c2, 'unused');
+  call UWidget_Set_Geometry(c2, 220, 40, 100, 26);
 
-  CB1 = CD_CHANGED;
-  CB2 = CD_CLICKED;
-  if UObject_Connect(C, UComboBox_Sig_Current_Index_Changed, W, CB1) ^= 0 then do;
+  cb1 = cd_changed;
+  cb2 = cd_clicked;
+  if UObject_Connect(c, UComboBox_Sig_Current_Index_Changed, w,
+    cb1) ^= 0 then do;
     put skip list('FAIL connect combo'); stop;
   end;
-  if UObject_Connect(B, UPushButton_Sig_Clicked, W, CB2) ^= 0 then do;
+  if UObject_Connect(b, UPushButton_Sig_Clicked, w, cb2) ^= 0
+    then do;
     put skip list('FAIL connect button'); stop;
   end;
 
-  if UComboBox_Current_Index(C) ^= 0 then do;
+  if UComboBox_Current_Index(c) ^= 0 then do;
     put skip list('FAIL initial index'); stop;
   end;
-  TXT = UComboBox_Text(C);
-  if TXT ^= 'One' then do; put skip list('FAIL initial text'); stop; end;
+  txt = UComboBox_Text(c);
+  if txt ^= 'One' then do; put skip list('FAIL initial text');
+    stop; end;
 
-  call UMainWindow_Show(W);
-  PW = UW.PALWIN;
-  if PW = null() then do; put skip list('FAIL pal window'); stop; end;
-  call PAL_INJECT_EVENT(1, PW, 0, 0, 0, 0);
-  N = UApplication_Process_Events(APP, 0);
+  call UMainWindow_Show(w);
+  pw = uw.palwin;
+  if pw = null() then do; put skip list('FAIL pal window'); stop;
+    end;
+  call PAL_INJECT_EVENT(1, pw, 0, 0, 0, 0);
+  n = UApplication_Process_Events(app, 0);
 
-  /* Open drop-down from header press; text/index unchanged yet. */
-  call PAL_INJECT_EVENT(5, PW, 60, 50, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if UComboBox_Current_Index(C) ^= 0 | CD_CHANGES() ^= 0 then do;
+ /* Open drop-down from header press; text/index unchanged yet. */
+  call PAL_INJECT_EVENT(5, pw, 60, 50, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if UComboBox_Current_Index(c) ^= 0 | cd_changes() ^= 0 then do;
     put skip list('FAIL open changed selection'); stop;
   end;
 
-  /* Click row 1 over the covered button: selects 'Two', not the button. */
-  call PAL_INJECT_EVENT(5, PW, 100, 105, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  TXT = UComboBox_Text(C);
-  if UComboBox_Current_Index(C) ^= 1 | TXT ^= 'Two' then do;
+ /* Click row 1 over the covered button: selects 'Two', not the button.
+  */
+
+
+  call PAL_INJECT_EVENT(5, pw, 100, 105, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  txt = UComboBox_Text(c);
+  if UComboBox_Current_Index(c) ^= 1 | txt ^= 'Two' then do;
     put skip list('FAIL popup row select'); stop;
   end;
-  if CD_CHANGES() ^= 1 then do; put skip list('FAIL change signal'); stop; end;
-  if CD_CLICKS() ^= 0 then do; put skip list('FAIL click through popup'); stop; end;
+  if cd_changes() ^= 1 then do; put skip list(
+    'FAIL change signal'); stop; end;
+  if cd_clicks() ^= 0 then do; put skip list(
+    'FAIL click through popup'); stop; end;
 
-  /* Reopen, dismiss with outside press; selection unchanged. */
-  call PAL_INJECT_EVENT(5, PW, 60, 50, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  call PAL_INJECT_EVENT(5, PW, 380, 280, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if UComboBox_Current_Index(C) ^= 1 | CD_CHANGES() ^= 1 then do;
+ /* Reopen, dismiss with outside press; selection unchanged. */
+  call PAL_INJECT_EVENT(5, pw, 60, 50, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  call PAL_INJECT_EVENT(5, pw, 380, 280, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if UComboBox_Current_Index(c) ^= 1 | cd_changes() ^= 1 then do;
     put skip list('FAIL outside dismiss'); stop;
   end;
 
-  /* Reopen and press Escape; following click reaches button underneath. */
-  call PAL_INJECT_EVENT(5, PW, 60, 50, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  call PAL_INJECT_EVENT(4, PW, 2, 0, 27, 0);
-  N = UApplication_Process_Events(APP, 0);
-  call PAL_INJECT_EVENT(5, PW, 100, 105, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if CD_CLICKS() ^= 1 then do; put skip list('FAIL escape close'); stop; end;
-  if UComboBox_Current_Index(C) ^= 1 then do;
+ /* Reopen and press Escape; following click reaches button underneath.
+  */
+
+
+  call PAL_INJECT_EVENT(5, pw, 60, 50, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  call PAL_INJECT_EVENT(4, pw, 2, 0, 27, 0);
+  n = UApplication_Process_Events(app, 0);
+  call PAL_INJECT_EVENT(5, pw, 100, 105, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if cd_clicks() ^= 1 then do; put skip list('FAIL escape close');
+    stop; end;
+  if UComboBox_Current_Index(c) ^= 1 then do;
     put skip list('FAIL escape changed index'); stop;
   end;
 
-  /* Programmatic index change syncs displayed text. */
-  call UComboBox_Set_Current_Index(C, 2);
-  TXT = UComboBox_Text(C);
-  if TXT ^= 'Three' then do; put skip list('FAIL text sync'); stop; end;
+ /* Programmatic index change syncs displayed text. */
+  call UComboBox_Set_Current_Index(c, 2);
+  txt = UComboBox_Text(c);
+  if txt ^= 'Three' then do; put skip list('FAIL text sync');
+    stop; end;
 
-  /* Explicit child deletion frees combo item storage cleanly. */
-  call UWidget_Delete(C2);
-  call UWidget_Delete(W);
-  call UApplication_Delete(APP);
+ /* Explicit child deletion frees combo item storage cleanly. */
+  call UWidget_Delete(c2);
+  call UWidget_Delete(w);
+  call UApplication_Delete(app);
   put skip list('PASS t_utwidgets_combo_dropdown');
-end T_UTWIDGETS_COMBO_DROPDOWN;
+ end t_utwidgets_combo_dropdown;

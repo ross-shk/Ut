@@ -1,82 +1,113 @@
-/* t_utmodelview_basic.pli — model/view smoke test. */
-T_UTMODELVIEW_BASIC: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_basic.pli — model/view smoke test. */
+ t_utmodelview_basic: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl SL pointer;
-  dcl SM pointer;
-  dcl LV pointer;
-  dcl TV pointer;
-  dcl SEL pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
-  dcl I fixed bin(31);
-  dcl T char(256) varying;
+  dcl sl pointer;
+  dcl sm pointer;
+  dcl lv pointer;
+  dcl tv pointer;
+  dcl sel pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl i fixed bin(31);
+  dcl t char(256) varying;
 
   on error begin; put skip list('FAIL modelview'); stop; end;
 
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call UStringListModel_Append(SL, 'red');
-  call UStringListModel_Append(SL, 'green');
-  if UStringListModel_Row_Count(SL) ^= 2 then do; put skip list('FAIL sl count'); stop; end;
-  if UStringListModel_Data(SL, 0) ^= 'red' then do; put skip list('FAIL sl data0'); stop; end;
-  if UStringListModel_Data(SL, 1) ^= 'green' then do; put skip list('FAIL sl data1'); stop; end;
-  if UStringListModel_Set_Data(SL, 1, 'blue') ^= 1 then do; put skip list('FAIL sl set'); stop; end;
-  if UStringListModel_Data(SL, 1) ^= 'blue' then do; put skip list('FAIL sl set data'); stop; end;
-  call UStringListModel_Clear(SL);
-  if UStringListModel_Row_Count(SL) ^= 0 then do; put skip list('FAIL sl clear'); stop; end;
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list('FAIL sl new'); stop;
+    end;
+  call UStringListModel_Append(sl, 'red');
+  call UStringListModel_Append(sl, 'green');
+  if UStringListModel_Row_Count(sl) ^= 2 then do; put skip list(
+    'FAIL sl count'); stop; end;
+  if UStringListModel_Data(sl, 0) ^= 'red' then do; put skip
+    list('FAIL sl data0'); stop; end;
+  if UStringListModel_Data(sl, 1) ^= 'green' then do; put skip
+    list('FAIL sl data1'); stop; end;
+  if UStringListModel_Set_Data(sl, 1, 'blue') ^= 1 then do; put
+    skip list('FAIL sl set'); stop; end;
+  if UStringListModel_Data(sl, 1) ^= 'blue' then do; put skip
+    list('FAIL sl set data'); stop; end;
+  call UStringListModel_Clear(sl);
+  if UStringListModel_Row_Count(sl) ^= 0 then do; put skip list(
+    'FAIL sl clear'); stop; end;
 
-  SM = UStandardItemModel_New(2, 2);
-  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
-  if UStandardItemModel_Row_Count(SM) ^= 2 then do; put skip list('FAIL sm rows'); stop; end;
-  if UStandardItemModel_Column_Count(SM) ^= 2 then do; put skip list('FAIL sm cols'); stop; end;
-  if UStandardItemModel_Set_Data(SM, 0, 0, 'a') ^= 1 then do; put skip list('FAIL sm set'); stop; end;
-  if UStandardItemModel_Set_Data(SM, 1, 1, 'd') ^= 1 then do; put skip list('FAIL sm set2'); stop; end;
-  if UStandardItemModel_Data(SM, 0, 0) ^= 'a' then do; put skip list('FAIL sm data'); stop; end;
-  if UStandardItemModel_Data(SM, 1, 1) ^= 'd' then do; put skip list('FAIL sm data2'); stop; end;
+  sm = UStandardItemModel_New(2, 2);
+  if sm = null() then do; put skip list('FAIL sm new'); stop;
+    end;
+  if UStandardItemModel_Row_Count(sm) ^= 2 then do; put skip
+    list('FAIL sm rows'); stop; end;
+  if UStandardItemModel_Column_Count(sm) ^= 2 then do; put skip
+    list('FAIL sm cols'); stop; end;
+  if UStandardItemModel_Set_Data(sm, 0, 0, 'a') ^= 1 then do;
+    put skip list('FAIL sm set'); stop; end;
+  if UStandardItemModel_Set_Data(sm, 1, 1, 'd') ^= 1 then do;
+    put skip list('FAIL sm set2'); stop; end;
+  if UStandardItemModel_Data(sm, 0, 0) ^= 'a' then do; put skip
+    list('FAIL sm data'); stop; end;
+  if UStandardItemModel_Data(sm, 1, 1) ^= 'd' then do; put skip
+    list('FAIL sm data2'); stop; end;
 
-  LV = UListView_New(null());
-  if LV = null() then do; put skip list('FAIL lv new'); stop; end;
-  if UObject_Tag(LV) ^= UObj_Tag_ListView then do; put skip list('FAIL lv tag'); stop; end;
-  call UListView_Set_Model(LV, SL);
-  if UListView_Model(LV) ^= SL then do; put skip list('FAIL lv model'); stop; end;
-  if UListView_Row_Count(LV) ^= 0 then do; put skip list('FAIL lv rows'); stop; end;
-  call UStringListModel_Append(SL, 'x');
-  call UStringListModel_Append(SL, 'y');
-  if UListView_Row_Count(LV) ^= 2 then do; put skip list('FAIL lv rows2'); stop; end;
-  if UListView_Data(LV, 1) ^= 'y' then do; put skip list('FAIL lv data'); stop; end;
-  CB = SEL_HANDLER;
-  call UObject_Connect(LV, UListView_Sig_Selection_Changed, LV, CB);
-  call UListView_Set_Current_Row(LV, 1);
-  if UListView_Current_Row(LV) ^= 1 then do; put skip list('FAIL lv current'); stop; end;
-  SEL = UListView_Selection_Model(LV);
-  if SEL = null() then do; put skip list('FAIL lv sel'); stop; end;
-  if UItemSelectionModel_Current_Row(SEL) ^= 1 then do; put skip list('FAIL lv sel row'); stop; end;
+  lv = UListView_New(null());
+  if lv = null() then do; put skip list('FAIL lv new'); stop;
+    end;
+  if UObject_Tag(lv) ^= UObj_Tag_ListView then do; put skip list
+    ('FAIL lv tag'); stop; end;
+  call UListView_Set_Model(lv, sl);
+  if UListView_Model(lv) ^= sl then do; put skip list(
+    'FAIL lv model'); stop; end;
+  if UListView_Row_Count(lv) ^= 0 then do; put skip list(
+    'FAIL lv rows'); stop; end;
+  call UStringListModel_Append(sl, 'x');
+  call UStringListModel_Append(sl, 'y');
+  if UListView_Row_Count(lv) ^= 2 then do; put skip list(
+    'FAIL lv rows2'); stop; end;
+  if UListView_Data(lv, 1) ^= 'y' then do; put skip list(
+    'FAIL lv data'); stop; end;
+  cb = sel_handler;
+  call UObject_Connect(lv, UListView_Sig_Selection_Changed, lv,
+    cb);
+  call UListView_Set_Current_Row(lv, 1);
+  if UListView_Current_Row(lv) ^= 1 then do; put skip list(
+    'FAIL lv current'); stop; end;
+  sel = UListView_Selection_Model(lv);
+  if sel = null() then do; put skip list('FAIL lv sel'); stop;
+    end;
+  if UItemSelectionModel_Current_Row(sel) ^= 1 then do; put skip
+    list('FAIL lv sel row'); stop; end;
 
-  TV = UTableView_New(null());
-  if TV = null() then do; put skip list('FAIL tv new'); stop; end;
-  call UTableView_Set_Model(TV, SM);
-  if UTableView_Row_Count(TV) ^= 2 then do; put skip list('FAIL tv rows'); stop; end;
-  if UTableView_Column_Count(TV) ^= 2 then do; put skip list('FAIL tv cols'); stop; end;
-  if UTableView_Data(TV, 0, 0) ^= 'a' then do; put skip list('FAIL tv data'); stop; end;
-  call UTableView_Set_Current_Cell(TV, 1, 1);
-  if UTableView_Current_Row(TV) ^= 1 then do; put skip list('FAIL tv cur row'); stop; end;
-  if UTableView_Current_Column(TV) ^= 1 then do; put skip list('FAIL tv cur col'); stop; end;
+  tv = UTableView_New(null());
+  if tv = null() then do; put skip list('FAIL tv new'); stop;
+    end;
+  call UTableView_Set_Model(tv, sm);
+  if UTableView_Row_Count(tv) ^= 2 then do; put skip list(
+    'FAIL tv rows'); stop; end;
+  if UTableView_Column_Count(tv) ^= 2 then do; put skip list(
+    'FAIL tv cols'); stop; end;
+  if UTableView_Data(tv, 0, 0) ^= 'a' then do; put skip list(
+    'FAIL tv data'); stop; end;
+  call UTableView_Set_Current_Cell(tv, 1, 1);
+  if UTableView_Current_Row(tv) ^= 1 then do; put skip list(
+    'FAIL tv cur row'); stop; end;
+  if UTableView_Current_Column(tv) ^= 1 then do; put skip list(
+    'FAIL tv cur col'); stop; end;
 
-  call UListView_Delete(LV);
-  call UTableView_Delete(TV);
-  call UStringListModel_Delete(SL);
-  call UStandardItemModel_Delete(SM);
+  call UListView_Delete(lv);
+  call UTableView_Delete(tv);
+  call UStringListModel_Delete(sl);
+  call UStandardItemModel_Delete(sm);
   put skip list('PASS t_utmodelview_basic');
   return;
-end T_UTMODELVIEW_BASIC;
+ end t_utmodelview_basic;
 
-SEL_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'selected');
-end SEL_HANDLER;
+ sel_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'selected');
+ end sel_handler;

@@ -1,147 +1,155 @@
-/* t_utnetwork_http_timeout.pli — deadline enforcement and reuse. */
-T_UTNETWORK_HTTP_TIMEOUT: procedure options(main);
-  %xinclude gen_utnetwork_ids;
-  %xinclude gen_utnetwork_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utnetwork_http_timeout.pli — deadline enforcement and reuse. */
+ t_utnetwork_http_timeout: procedure options(main);
+ %xinclude gen_utnetwork_ids;
+ %xinclude gen_utnetwork_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
   dcl utnet_test_http_server_start entry(pointer, fixed bin(31),
       fixed bin(31)) returns(pointer) options(linkage(system))
       external('utnet_test_http_server_start');
-  dcl utnet_test_server_join entry(pointer) options(linkage(system))
+  dcl utnet_test_server_join entry(pointer) options(linkage(
+    system))
       external('utnet_test_server_join');
   dcl utnet_test_server_port entry(pointer) returns(fixed bin(31))
       options(linkage(system)) external('utnet_test_server_port');
   dcl utnet_test_clock_ms entry() returns(fixed bin(31))
       options(linkage(system)) external('utnet_test_clock_ms');
 
-  dcl M pointer;
-  dcl SRV pointer;
-  dcl N fixed bin(31);
-  dcl T0 fixed bin(31);
-  dcl T1 fixed bin(31);
-  dcl EL fixed bin(31);
-  dcl RB char(1024);
-  dcl BUF(64) char(1);
-  dcl V char(1024) varying;
-  dcl PS char(32) varying;
-  dcl URL char(256) varying;
-  dcl I fixed bin(31);
-  dcl J fixed bin(31);
-  dcl K fixed bin(31);
+  dcl m pointer;
+  dcl srv pointer;
+  dcl n fixed bin(31);
+  dcl t0 fixed bin(31);
+  dcl t1 fixed bin(31);
+  dcl el fixed bin(31);
+  dcl rb char(1024);
+  dcl buf(64) char(1);
+  dcl v char(1024) varying;
+  dcl ps char(32) varying;
+  dcl url char(256) varying;
+  dcl i fixed bin(31);
+  dcl j fixed bin(31);
+  dcl k fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_utnetwork_http_timeout: condition');
     stop;
   end;
 
-  int_str: procedure(N) returns(char(*) varying);
-    dcl N fixed bin(31);
-    dcl S char(32) varying;
-    put string(S) list(N);
-    do I = 1 to length(S);
-      if substr(S, I, 1) ^= ' ' then leave;
+  int_str: procedure(n) returns(char(*) varying);
+    dcl n fixed bin(31);
+    dcl s char(32) varying;
+    put string(s) list(n);
+    do i = 1 to length(s);
+      if substr(s, i, 1) ^= ' ' then leave;
     end;
-    do K = length(S) to 1 by -1;
-      if substr(S, K, 1) ^= ' ' then leave;
+    do k = length(s) to 1 by -1;
+      if substr(s, k, 1) ^= ' ' then leave;
     end;
-    return(substr(S, I, K - I + 1));
+    return(substr(s, i, k - i + 1));
   end int_str;
 
-  M = UNetworkAccessManager_New();
-  if M = null() then do;
+  m = UNetworkAccessManager_New();
+  if m = null() then do;
     put skip list('FAIL manager new');
     stop;
   end;
 
-  /* Timeout configuration contract. */
-  if UNetworkAccessManager_Set_Timeout(M, 400) ^= 1 |
-     UNetworkAccessManager_Timeout(M) ^= 400 |
-     UNetworkAccessManager_Set_Timeout(M, -1) ^= 0 |
-     UNetworkAccessManager_Timeout(M) ^= 400 then do;
+ /* Timeout configuration contract. */
+  if UNetworkAccessManager_Set_Timeout(m, 400) ^= 1 |
+     UNetworkAccessManager_Timeout(m) ^= 400 |
+     UNetworkAccessManager_Set_Timeout(m, -1) ^= 0 |
+     UNetworkAccessManager_Timeout(m) ^= 400 then do;
     put skip list('FAIL set timeout semantics');
     stop;
   end;
 
-  /* Delayed response (1500 ms) must abort near the 400 ms deadline. */
-  V = 'HTTP/1.1 200 OK' || '0D'X || '0A'X || 'Content-Length: 5' ||
-      '0D'X || '0A'X || 'Connection: close' || '0D'X || '0A'X ||
-      '0D'X || '0A'X || 'hello';
-  do J = 1 to length(V);
-    substr(RB, J, 1) = substr(V, J, 1);
+ /* Delayed response (1500 ms) must abort near the 400 ms deadline. */
+  v = 'HTTP/1.1 200 OK' || '0D'x || '0A'x || 'Content-Length: 5'
+    ||
+      '0D'x || '0A'x || 'Connection: close' || '0D'x || '0A'x ||
+      '0D'x || '0A'x || 'hello';
+  do j = 1 to length(v);
+    substr(rb, j, 1) = substr(v, j, 1);
   end;
-  SRV = utnet_test_http_server_start(addr(RB), length(V), 1500);
-  if SRV = null() then do;
+  srv = utnet_test_http_server_start(addr(rb), length(v), 1500);
+  if srv = null() then do;
     put skip list('FAIL slow fixture start');
     stop;
   end;
-  PS = int_str(utnet_test_server_port(SRV));
-  URL = 'http://127.0.0.1:' || PS || '/slow';
+  ps = int_str(utnet_test_server_port(srv));
+  url = 'http://127.0.0.1:' || ps || '/slow';
 
-  T0 = utnet_test_clock_ms();
-  N = UNetworkAccessManager_Get_Into(M, URL, addr(BUF(1)), 64);
-  T1 = utnet_test_clock_ms();
-  EL = T1 - T0;
-  if EL < 0 then EL = EL + 2000000000;
-  call utnet_test_server_join(SRV);
+  t0 = utnet_test_clock_ms();
+  n = UNetworkAccessManager_Get_Into(m, url, addr(buf(1)), 64);
+  t1 = utnet_test_clock_ms();
+  el = t1 - t0;
+  if el < 0 then el = el + 2000000000;
+  call utnet_test_server_join(srv);
 
-  if N ^= UErr_Timeout | N ^= -9 |
-     UNetworkAccessManager_Last_Error(M) ^= UErr_Timeout |
-     UNetworkAccessManager_Last_Error_Text(M) ^= 'UErr_Timeout' |
-     UNetworkAccessManager_Last_Status(M) ^= 0 then do;
+  if n ^= UErr_Timeout | n ^= -9 |
+     UNetworkAccessManager_Last_Error(m) ^= UErr_Timeout |
+     UNetworkAccessManager_Last_Error_Text(m) ^= 'UErr_Timeout'
+       |
+     UNetworkAccessManager_Last_Status(m) ^= 0 then do;
     put skip list('FAIL timeout error/status contract');
     stop;
   end;
-  /* Must abort close to 400 ms deadline, well before 1500 ms delay. */
-  if EL < 250 | EL >= 1200 then do;
+ /* Must abort close to 400 ms deadline, well before 1500 ms delay. */
+  if el < 250 | el >= 1200 then do;
     put skip list('FAIL timeout elapsed boundary');
     stop;
   end;
 
-  /* Same manager remains reusable with its configured timeout. */
-  if UNetworkAccessManager_Timeout(M) ^= 400 then do;
+ /* Same manager remains reusable with its configured timeout. */
+  if UNetworkAccessManager_Timeout(m) ^= 400 then do;
     put skip list('FAIL timeout changed by failure');
     stop;
   end;
-  call UNetworkAccessManager_Set_Timeout(M, 800);
-  V = 'HTTP/1.1 200 OK' || '0D'X || '0A'X || 'Content-Length: 5' ||
-      '0D'X || '0A'X || 'Connection: close' || '0D'X || '0A'X ||
-      '0D'X || '0A'X || 'after';
-  do J = 1 to length(V);
-    substr(RB, J, 1) = substr(V, J, 1);
+  call UNetworkAccessManager_Set_Timeout(m, 800);
+  v = 'HTTP/1.1 200 OK' || '0D'x || '0A'x || 'Content-Length: 5'
+    ||
+      '0D'x || '0A'x || 'Connection: close' || '0D'x || '0A'x ||
+      '0D'x || '0A'x || 'after';
+  do j = 1 to length(v);
+    substr(rb, j, 1) = substr(v, j, 1);
   end;
-  SRV = utnet_test_http_server_start(addr(RB), length(V), 0);
-  PS = int_str(utnet_test_server_port(SRV));
-  URL = 'http://127.0.0.1:' || PS || '/after';
-  N = UNetworkAccessManager_Get_Into(M, URL, addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= 5 | substr(BUF(1), 1, 1) ^= 'a' |
-     substr(BUF(5), 1, 1) ^= 'r' |
-     UNetworkAccessManager_Last_Status(M) ^= 200 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 then do;
+  srv = utnet_test_http_server_start(addr(rb), length(v), 0);
+  ps = int_str(utnet_test_server_port(srv));
+  url = 'http://127.0.0.1:' || ps || '/after';
+  n = UNetworkAccessManager_Get_Into(m, url, addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= 5 | substr(buf(1), 1, 1) ^= 'a' |
+     substr(buf(5), 1, 1) ^= 'r' |
+     UNetworkAccessManager_Last_Status(m) ^= 200 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 then do;
     put skip list('FAIL manager reuse after timeout');
     stop;
   end;
 
-  /* Zero timeout restores documented default (5000 ms). */
-  if UNetworkAccessManager_Set_Timeout(M, 0) ^= 1 |
-     UNetworkAccessManager_Timeout(M) ^=
+ /* Zero timeout restores documented default (5000 ms). */
+  if UNetworkAccessManager_Set_Timeout(m, 0) ^= 1 |
+     UNetworkAccessManager_Timeout(m) ^=
      UNetworkAccessManager_Default_Timeout then do;
     put skip list('FAIL timeout zero reset');
     stop;
   end;
 
   /* Local host resolution failure is transport -7 (Windows loopback
-     drops SYNs to unlistened ports, so avoid ephemeral closed ports). */
-  N = UNetworkAccessManager_Get_Into(M, 'http://bad host/',
-      addr(BUF(1)), 64);
-  if N ^= UErr_Network |
-     UNetworkAccessManager_Last_Error(M) ^= UErr_Network |
-     UNetworkAccessManager_Last_Status(M) ^= 0 then do;
+        drops SYNs to unlistened ports, so avoid ephemeral closed
+        ports). */
+
+
+
+  n = UNetworkAccessManager_Get_Into(m, 'http://bad host/',
+      addr(buf(1)), 64);
+  if n ^= UErr_Network |
+     UNetworkAccessManager_Last_Error(m) ^= UErr_Network |
+     UNetworkAccessManager_Last_Status(m) ^= 0 then do;
     put skip list('FAIL closed port transport error');
     stop;
   end;
 
-  call UNetworkAccessManager_Delete(M);
+  call UNetworkAccessManager_Delete(m);
   put skip list('PASS t_utnetwork_http_timeout');
-end T_UTNETWORK_HTTP_TIMEOUT;
+ end t_utnetwork_http_timeout;

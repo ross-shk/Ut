@@ -1,39 +1,50 @@
-/* t_utwidgets_scrollarea.pli — utwidgets scroll area test. */
-T_UTWIDGETS_SCROLLAREA: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl SA pointer;
-  dcl C pointer;
+ /* t_utwidgets_scrollarea.pli — utwidgets scroll area test. */
+ t_utwidgets_scrollarea: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl sa pointer;
+  dcl c pointer;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_scrollarea: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_scrollarea: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  SA = UScrollArea_New(W);
-  if SA = null() then do; put skip list('FAIL scrollarea new'); stop; end;
-  if UObject_Tag(SA) ^= UObj_Tag_ScrollArea then do; put skip list('FAIL scrollarea tag'); stop; end;
-  if UScrollArea_Widget(SA) ^= null() then do; put skip list('FAIL default widget'); stop; end;
-  if UScrollArea_Widget_Resizable(SA) ^= 1 then do; put skip list('FAIL default widget resizable'); stop; end;
+  sa = UScrollArea_New(w);
+  if sa = null() then do; put skip list('FAIL scrollarea new');
+    stop; end;
+  if UObject_Tag(sa) ^= UObj_Tag_ScrollArea then do; put skip
+    list('FAIL scrollarea tag'); stop; end;
+  if UScrollArea_Widget(sa) ^= null() then do; put skip list(
+    'FAIL default widget'); stop; end;
+  if UScrollArea_Widget_Resizable(sa) ^= 1 then do; put skip
+    list('FAIL default widget resizable'); stop; end;
 
-  C = UWidget_New(SA);
-  if C = null() then do; put skip list('FAIL child new'); stop; end;
-  if UScrollArea_Set_Widget(SA, C) ^= 0 then do; put skip list('FAIL set widget'); stop; end;
-  if UScrollArea_Widget(SA) ^= C then do; put skip list('FAIL widget getter'); stop; end;
+  c = UWidget_New(sa);
+  if c = null() then do; put skip list('FAIL child new'); stop;
+    end;
+  if UScrollArea_Set_Widget(sa, c) ^= 0 then do; put skip list(
+    'FAIL set widget'); stop; end;
+  if UScrollArea_Widget(sa) ^= c then do; put skip list(
+    'FAIL widget getter'); stop; end;
 
-  call UScrollArea_Set_Widget_Resizable(SA, 0);
-  if UScrollArea_Widget_Resizable(SA) ^= 0 then do; put skip list('FAIL set widget resizable'); stop; end;
+  call UScrollArea_Set_Widget_Resizable(sa, 0);
+  if UScrollArea_Widget_Resizable(sa) ^= 0 then do; put skip
+    list('FAIL set widget resizable'); stop; end;
 
-  call UScrollArea_Set_Widget_Resizable(SA, 1);
-  if UScrollArea_Widget_Resizable(SA) ^= 1 then do; put skip list('FAIL set widget resizable back'); stop; end;
+  call UScrollArea_Set_Widget_Resizable(sa, 1);
+  if UScrollArea_Widget_Resizable(sa) ^= 1 then do; put skip
+    list('FAIL set widget resizable back'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_scrollarea');
   return;
-end T_UTWIDGETS_SCROLLAREA;
+ end t_utwidgets_scrollarea;

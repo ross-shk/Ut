@@ -1,196 +1,229 @@
-/* t_utwidgets_combobox_items.pli — insert/remove/clear/find/max count. */
-T9CSIG: package exports(T9C_RESET, T9C_INC, T9C_GET);
-  dcl CNT fixed bin(31) static initial(0);
+ /* t_utwidgets_combobox_items.pli — insert/remove/clear/find/max
+    count. */
 
-  T9C_RESET: procedure();
-    CNT = 0;
-  end T9C_RESET;
 
-  T9C_INC: procedure();
-    CNT = CNT + 1;
-  end T9C_INC;
+ t9csig: package exports(t9c_reset, t9c_inc, t9c_get);
+  dcl cnt fixed bin(31) static initial(0);
 
-  T9C_GET: procedure() returns(fixed bin(31));
-    return(CNT);
-  end T9C_GET;
-end T9CSIG;
+  t9c_reset: procedure();
+    cnt = 0;
+  end t9c_reset;
 
-T_UTWIDGETS_COMBOBOX_ITEMS: procedure options(main);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+  t9c_inc: procedure();
+    cnt = cnt + 1;
+  end t9c_inc;
 
-  dcl T9C_RESET entry() external;
-  dcl T9C_GET entry() returns(fixed bin(31)) external;
-  dcl T9C_CB entry(pointer, pointer, pointer) external;
+  t9c_get: procedure() returns(fixed bin(31));
+    return(cnt);
+  end t9c_get;
+ end t9csig;
 
-  dcl C pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ t_utwidgets_combobox_items: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl t9c_reset entry() external;
+  dcl t9c_get entry() returns(fixed bin(31)) external;
+  dcl t9c_cb entry(pointer, pointer, pointer) external;
+
+  dcl c pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
     put skip list('FAIL t_utwidgets_combobox_items: condition');
     stop;
   end;
 
-  C = UComboBox_New(null());
-  if C = null() then do;
+  c = UComboBox_New(null());
+  if c = null() then do;
     put skip list('FAIL combo new');
     stop;
   end;
-  CB = T9C_CB;
-  if UObject_Connect(C, UComboBox_Sig_Current_Index_Changed, C, CB) ^= 0 then do;
+  cb = t9c_cb;
+  if UObject_Connect(c, UComboBox_Sig_Current_Index_Changed, c,
+    cb) ^= 0 then do;
     put skip list('FAIL combo connect');
     stop;
   end;
 
-  if UComboBox_Max_Count(C) ^= 0 | UComboBox_Current_Index(C) ^= -1 |
-     UComboBox_Item_Text(C, 0) ^= '' | UComboBox_Find_Text(C, 'x') ^= -1 then do;
+  if UComboBox_Max_Count(c) ^= 0 | UComboBox_Current_Index(c) ^=
+    -1 |
+     UComboBox_Item_Text(c, 0) ^= '' | UComboBox_Find_Text(c,
+       'x') ^= -1 then do;
     put skip list('FAIL combo defaults');
     stop;
   end;
 
-  call UComboBox_Add_Item(C, 'alpha');
-  call UComboBox_Add_Item(C, 'beta');
-  call UComboBox_Add_Item(C, 'dup');
-  call UComboBox_Add_Item(C, 'dup');
-  if UComboBox_Current_Index(C) ^= 0 | UComboBox_Text(C) ^= 'alpha' |
-     UComboBox_Item_Text(C, 3) ^= 'dup' | UComboBox_Item_Text(C, 4) ^= '' |
-     UComboBox_Find_Text(C, 'dup') ^= 2 | UComboBox_Find_Text(C, 'beta') ^= 1 |
-     UComboBox_Find_Text(C, 'missing') ^= -1 | T9C_GET() ^= 0 then do;
+  call UComboBox_Add_Item(c, 'alpha');
+  call UComboBox_Add_Item(c, 'beta');
+  call UComboBox_Add_Item(c, 'dup');
+  call UComboBox_Add_Item(c, 'dup');
+  if UComboBox_Current_Index(c) ^= 0 | UComboBox_Text(c) ^=
+    'alpha' |
+     UComboBox_Item_Text(c, 3) ^= 'dup' | UComboBox_Item_Text(c,
+       4) ^= '' |
+     UComboBox_Find_Text(c, 'dup') ^= 2 | UComboBox_Find_Text(c,
+       'beta') ^= 1 |
+     UComboBox_Find_Text(c, 'missing') ^= -1 | t9c_get() ^= 0
+       then do;
     put skip list('FAIL combo add/find duplicates');
     stop;
   end;
 
-  call UComboBox_Set_Current_Index(C, 2);
-  call T9C_RESET();
-  if UComboBox_Insert_Item(C, 0, 'first') ^= 1 |
-     UComboBox_Current_Index(C) ^= 3 | UComboBox_Text(C) ^= 'dup' |
-     UComboBox_Item_Text(C, 0) ^= 'first' |
-     UComboBox_Item_Text(C, 3) ^= 'dup' | T9C_GET() ^= 0 then do;
+  call UComboBox_Set_Current_Index(c, 2);
+  call t9c_reset();
+  if UComboBox_Insert_Item(c, 0, 'first') ^= 1 |
+     UComboBox_Current_Index(c) ^= 3 | UComboBox_Text(c) ^=
+       'dup' |
+     UComboBox_Item_Text(c, 0) ^= 'first' |
+     UComboBox_Item_Text(c, 3) ^= 'dup' | t9c_get() ^= 0 then do;
     put skip list('FAIL combo insert before current');
     stop;
   end;
 
-  if UComboBox_Insert_Item(C, 99, 'bad') ^= 0 |
-     UComboBox_Insert_Item(C, -1, 'bad') ^= 0 |
-     UComboBox_Current_Index(C) ^= 3 | T9C_GET() ^= 0 then do;
+  if UComboBox_Insert_Item(c, 99, 'bad') ^= 0 |
+     UComboBox_Insert_Item(c, -1, 'bad') ^= 0 |
+     UComboBox_Current_Index(c) ^= 3 | t9c_get() ^= 0 then do;
     put skip list('FAIL combo insert invalid index');
     stop;
   end;
 
-  /* Items now [first, alpha, beta, dup, dup], current 3. Remove index 1. */
-  if UComboBox_Remove_Item(C, 1) ^= 1 | UComboBox_Current_Index(C) ^= 2 |
-     UComboBox_Text(C) ^= 'dup' | UComboBox_Item_Text(C, 1) ^= 'beta' |
-     T9C_GET() ^= 0 then do;
+ /* Items now [first, alpha, beta, dup, dup], current 3. Remove index 1.
+  */
+
+
+  if UComboBox_Remove_Item(c, 1) ^= 1 | UComboBox_Current_Index(
+    c) ^= 2 |
+     UComboBox_Text(c) ^= 'dup' | UComboBox_Item_Text(c, 1) ^=
+       'beta' |
+     t9c_get() ^= 0 then do;
     put skip list('FAIL combo remove before current');
     stop;
   end;
 
-  /* Items [first, beta, dup, dup], set current 1 ('beta') then remove it. */
-  call UComboBox_Set_Current_Index(C, 1);
-  call T9C_RESET();
-  if UComboBox_Remove_Item(C, 1) ^= 1 | UComboBox_Current_Index(C) ^= 1 |
-     UComboBox_Text(C) ^= 'dup' | T9C_GET() ^= 1 then do;
+ /* Items [first, beta, dup, dup], set current 1 ('beta') then remove
+    it. */
+
+
+  call UComboBox_Set_Current_Index(c, 1);
+  call t9c_reset();
+  if UComboBox_Remove_Item(c, 1) ^= 1 | UComboBox_Current_Index(
+    c) ^= 1 |
+     UComboBox_Text(c) ^= 'dup' | t9c_get() ^= 1 then do;
     put skip list('FAIL combo remove current emits once');
     stop;
   end;
 
-  /* Remove before current (index 0) shifts index silently. */
-  call T9C_RESET();
-  if UComboBox_Remove_Item(C, 0) ^= 1 | UComboBox_Current_Index(C) ^= 0 |
-     UComboBox_Text(C) ^= 'dup' | T9C_GET() ^= 0 then do;
+ /* Remove before current (index 0) shifts index silently. */
+  call t9c_reset();
+  if UComboBox_Remove_Item(c, 0) ^= 1 | UComboBox_Current_Index(
+    c) ^= 0 |
+     UComboBox_Text(c) ^= 'dup' | t9c_get() ^= 0 then do;
     put skip list('FAIL combo remove after shift');
     stop;
   end;
 
-  /* Items [dup, dup] remain with current 0; remove both down to empty. */
-  call T9C_RESET();
-  if UComboBox_Item_Text(C, 0) ^= 'dup' |
-     UComboBox_Item_Text(C, 1) ^= 'dup' |
-     UComboBox_Item_Text(C, 2) ^= '' |
-     UComboBox_Remove_Item(C, 0) ^= 1 |
-     UComboBox_Current_Index(C) ^= 0 |
-     UComboBox_Text(C) ^= 'dup' | T9C_GET() ^= 1 then do;
+ /* Items [dup, dup] remain with current 0; remove both down to empty.
+  */
+
+
+  call t9c_reset();
+  if UComboBox_Item_Text(c, 0) ^= 'dup' |
+     UComboBox_Item_Text(c, 1) ^= 'dup' |
+     UComboBox_Item_Text(c, 2) ^= '' |
+     UComboBox_Remove_Item(c, 0) ^= 1 |
+     UComboBox_Current_Index(c) ^= 0 |
+     UComboBox_Text(c) ^= 'dup' | t9c_get() ^= 1 then do;
     put skip list('FAIL combo remove first of two');
     stop;
   end;
-  if UComboBox_Remove_Item(C, 0) ^= 1 | UComboBox_Current_Index(C) ^= -1 |
-     UComboBox_Text(C) ^= '' | T9C_GET() ^= 2 |
-     UComboBox_Remove_Item(C, 0) ^= 0 | T9C_GET() ^= 2 then do;
+  if UComboBox_Remove_Item(c, 0) ^= 1 | UComboBox_Current_Index(
+    c) ^= -1 |
+     UComboBox_Text(c) ^= '' | t9c_get() ^= 2 |
+     UComboBox_Remove_Item(c, 0) ^= 0 | t9c_get() ^= 2 then do;
     put skip list('FAIL combo remove to empty');
     stop;
   end;
 
-  call UComboBox_Add_Item(C, 'one');
-  call UComboBox_Add_Item(C, 'two');
-  call T9C_RESET();
-  if UComboBox_Clear(C) ^= 1 | UComboBox_Current_Index(C) ^= -1 |
-     UComboBox_Text(C) ^= '' | UComboBox_Item_Text(C, 0) ^= '' |
-     T9C_GET() ^= 1 | UComboBox_Clear(C) ^= 1 | T9C_GET() ^= 1 then do;
+  call UComboBox_Add_Item(c, 'one');
+  call UComboBox_Add_Item(c, 'two');
+  call t9c_reset();
+  if UComboBox_Clear(c) ^= 1 | UComboBox_Current_Index(c) ^= -1
+    |
+     UComboBox_Text(c) ^= '' | UComboBox_Item_Text(c, 0) ^= '' |
+     t9c_get() ^= 1 | UComboBox_Clear(c) ^= 1 | t9c_get() ^= 1
+       then do;
     put skip list('FAIL combo clear');
     stop;
   end;
 
-  if UComboBox_Set_Max_Count(C, -1) ^= 0 | UComboBox_Max_Count(C) ^= 0 then do;
+  if UComboBox_Set_Max_Count(c, -1) ^= 0 | UComboBox_Max_Count(c)
+    ^= 0 then do;
     put skip list('FAIL negative max count');
     stop;
   end;
-  if UComboBox_Set_Max_Count(C, 2) ^= 1 | UComboBox_Max_Count(C) ^= 2 then do;
+  if UComboBox_Set_Max_Count(c, 2) ^= 1 | UComboBox_Max_Count(c)
+    ^= 2 then do;
     put skip list('FAIL set max count 2');
     stop;
   end;
-  call UComboBox_Add_Item(C, 'a');
-  call UComboBox_Add_Item(C, 'b');
-  call UComboBox_Add_Item(C, 'c');
-  if UComboBox_Item_Text(C, 2) ^= '' | UComboBox_Insert_Item(C, 0, 'z') ^= 0 then do;
+  call UComboBox_Add_Item(c, 'a');
+  call UComboBox_Add_Item(c, 'b');
+  call UComboBox_Add_Item(c, 'c');
+  if UComboBox_Item_Text(c, 2) ^= '' | UComboBox_Insert_Item(c,
+    0, 'z') ^= 0 then do;
     put skip list('FAIL max count enforced');
     stop;
   end;
-  call T9C_RESET();
-  if UComboBox_Set_Max_Count(C, 1) ^= 1 then do;
+  call t9c_reset();
+  if UComboBox_Set_Max_Count(c, 1) ^= 1 then do;
     put skip list('FAIL max count set 1');
     stop;
   end;
-  if UComboBox_Item_Text(C, 1) ^= '' | T9C_GET() > 1 then do;
+  if UComboBox_Item_Text(c, 1) ^= '' | t9c_get() > 1 then do;
     put skip list('FAIL max count trim items');
     stop;
   end;
-  if UComboBox_Set_Max_Count(C, 0) ^= 1 | UComboBox_Max_Count(C) ^= 0 then do;
+  if UComboBox_Set_Max_Count(c, 0) ^= 1 | UComboBox_Max_Count(c)
+    ^= 0 then do;
     put skip list('FAIL max count unlimited again');
     stop;
   end;
 
-  /* Two separate combos do not share items on clear/remove. */
+ /* Two separate combos do not share items on clear/remove. */
   do;
-    dcl C2 pointer;
-    C2 = UComboBox_New(null());
-    call UComboBox_Add_Item(C2, 'other');
-    call UComboBox_Clear(C);
-    if UComboBox_Item_Text(C2, 0) ^= 'other' then do;
+    dcl c2 pointer;
+    c2 = UComboBox_New(null());
+    call UComboBox_Add_Item(c2, 'other');
+    call UComboBox_Clear(c);
+    if UComboBox_Item_Text(c2, 0) ^= 'other' then do;
       put skip list('FAIL combo isolation');
       stop;
     end;
-    call UWidget_Delete(C2);
+    call UWidget_Delete(c2);
   end;
 
-  if UComboBox_Max_Count(null()) ^= -1 | UComboBox_Item_Text(null(), 0) ^= '' |
+  if UComboBox_Max_Count(null()) ^= -1 | UComboBox_Item_Text(
+    null(), 0) ^= '' |
      UComboBox_Insert_Item(null(), 0, 'x') ^= 0 |
-     UComboBox_Remove_Item(null(), 0) ^= 0 | UComboBox_Clear(null()) ^= 0 |
+     UComboBox_Remove_Item(null(), 0) ^= 0 | UComboBox_Clear(
+       null()) ^= 0 |
      UComboBox_Find_Text(null(), 'x') ^= -1 |
      UComboBox_Set_Max_Count(null(), 1) ^= 0 then do;
     put skip list('FAIL combo null handles');
     stop;
   end;
 
-  call UWidget_Delete(C);
+  call UWidget_Delete(c);
   put skip list('PASS t_utwidgets_combobox_items');
-end T_UTWIDGETS_COMBOBOX_ITEMS;
+ end t_utwidgets_combobox_items;
 
-T9C_CB: procedure(R, S, A);
-  dcl R pointer;
-  dcl S pointer;
-  dcl A pointer;
-  dcl T9C_INC entry() external;
-  call T9C_INC();
-end T9C_CB;
+ t9c_cb: procedure(r, s, a);
+  dcl r pointer;
+  dcl s pointer;
+  dcl a pointer;
+  dcl t9c_inc entry() external;
+  call t9c_inc();
+ end t9c_cb;

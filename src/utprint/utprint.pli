@@ -1,12 +1,16 @@
- /* utprint/utprint.pli — Printing support: printer handles, page size, resolution, and print execution. */
- UTPRINT: package exports(UPrinter_New, UPrinter_Delete,
+ /* utprint/utprint.pli — Printing support: printer handles, page
+    size, resolution, and print execution. */
+
+
+ utprint: package exports(UPrinter_New, UPrinter_Delete,
      UPrinter_Set_Page_Size, UPrinter_Page_Size,
      UPrinter_Set_Resolution, UPrinter_Resolution,
      UPrinter_Print, UPrinter_Abort);
 
-   %xinclude gen_utprint_ids;
+ %xinclude gen_utprint_ids;
 
-   dcl upr_set_page_size entry(pointer, fixed bin(31), fixed bin(31))
+   dcl upr_set_page_size entry(pointer, fixed bin(31), fixed bin
+     (31))
        options(linkage(system)) external('upr_set_page_size');
    dcl upr_page_size entry(pointer, fixed bin(31), fixed bin(31))
        options(linkage(system)) external('upr_page_size');
@@ -20,72 +24,72 @@
        options(linkage(system)) external('upr_abort');
 
    UPrinter_New: procedure() returns(pointer);
-     dcl P pointer;
-     dcl 1 PR based(P),
-         2 TAG fixed bin(31);
-     allocate PR set(P);
-     PR.TAG = UObj_Tag_Printer;
-     return(P);
+     dcl p pointer;
+     dcl 1 pr based(p),
+         2 tag fixed bin(31);
+     allocate pr set(p);
+     pr.tag = UObj_Tag_Printer;
+     return(p);
    end UPrinter_New;
 
-   UPrinter_Delete: procedure(PRINTER);
-     dcl PRINTER pointer;
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER ^= null() then free PRV;
+   UPrinter_Delete: procedure(printer);
+     dcl printer pointer;
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer ^= null() then free prv;
    end UPrinter_Delete;
 
-   UPrinter_Set_Page_Size: procedure(PRINTER, WIDTH, HEIGHT);
-     dcl PRINTER pointer;
-     dcl WIDTH fixed bin(31);
-     dcl HEIGHT fixed bin(31);
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER = null() then return;
-     call upr_set_page_size(PRINTER, WIDTH, HEIGHT);
+   UPrinter_Set_Page_Size: procedure(printer, width, height);
+     dcl printer pointer;
+     dcl width fixed bin(31);
+     dcl height fixed bin(31);
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer = null() then return;
+     call upr_set_page_size(printer, width, height);
    end UPrinter_Set_Page_Size;
 
-   UPrinter_Page_Size: procedure(PRINTER, WIDTH, HEIGHT);
-     dcl PRINTER pointer;
-     dcl WIDTH fixed bin(31);
-     dcl HEIGHT fixed bin(31);
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER = null() then return;
-     call upr_page_size(PRINTER, WIDTH, HEIGHT);
+   UPrinter_Page_Size: procedure(printer, width, height);
+     dcl printer pointer;
+     dcl width fixed bin(31);
+     dcl height fixed bin(31);
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer = null() then return;
+     call upr_page_size(printer, width, height);
    end UPrinter_Page_Size;
 
-   UPrinter_Set_Resolution: procedure(PRINTER, DPI);
-     dcl PRINTER pointer;
-     dcl DPI fixed bin(31);
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER = null() then return;
-     call upr_set_resolution(PRINTER, DPI);
+   UPrinter_Set_Resolution: procedure(printer, dpi);
+     dcl printer pointer;
+     dcl dpi fixed bin(31);
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer = null() then return;
+     call upr_set_resolution(printer, dpi);
    end UPrinter_Set_Resolution;
 
-   UPrinter_Resolution: procedure(PRINTER) returns(fixed bin(31));
-     dcl PRINTER pointer;
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER = null() then return(0);
-     return(upr_resolution(PRINTER));
+   UPrinter_Resolution: procedure(printer) returns(fixed bin(31));
+     dcl printer pointer;
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer = null() then return(0);
+     return(upr_resolution(printer));
    end UPrinter_Resolution;
 
-   UPrinter_Print: procedure(PRINTER) returns(fixed bin(31));
-     dcl PRINTER pointer;
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER = null() then return(0);
-     return(upr_print(PRINTER));
+   UPrinter_Print: procedure(printer) returns(fixed bin(31));
+     dcl printer pointer;
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer = null() then return(0);
+     return(upr_print(printer));
    end UPrinter_Print;
 
-   UPrinter_Abort: procedure(PRINTER);
-     dcl PRINTER pointer;
-     dcl 1 PRV based(PRINTER),
-         2 TAG fixed bin(31);
-     if PRINTER = null() then return;
-     call upr_abort(PRINTER);
+   UPrinter_Abort: procedure(printer);
+     dcl printer pointer;
+     dcl 1 prv based(printer),
+         2 tag fixed bin(31);
+     if printer = null() then return;
+     call upr_abort(printer);
    end UPrinter_Abort;
 
-end UTPRINT;
+ end utprint;

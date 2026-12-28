@@ -1,106 +1,122 @@
-/* t_utmodelview_selection_signals.pli — selection change signal test for utmodelview v1.9.0. */
-T_UTMODELVIEW_SELECTION_SIGNALS: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utmodelview_types;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_selection_signals.pli — selection change signal test
+    for utmodelview v1.9.0. */
 
-  dcl SIGNAL_RESET entry() external;
-  dcl SIGNAL_RECORD_SELECTION_CHANGED entry(fixed bin(31), fixed bin(31)) external;
-  dcl SIGNAL_SELECTION_CHANGED_COUNT entry() returns(fixed bin(31)) external;
-  dcl SIGNAL_FIRST_ROW entry() returns(fixed bin(31)) external;
-  dcl SIGNAL_LAST_ROW entry() returns(fixed bin(31)) external;
-  dcl CB_SC entry(pointer, pointer, pointer) variable;
-  dcl SEL pointer;
 
-  on error begin; put skip list('FAIL t_utmodelview_selection_signals'); stop; end;
+ t_utmodelview_selection_signals: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utmodelview_types;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  CB_SC = CB_SELECTION_CHANGED;
+  dcl signal_reset entry() external;
+  dcl signal_record_selection_changed entry(fixed bin(31), fixed
+    bin(31)) external;
+  dcl signal_selection_changed_count entry() returns(fixed bin(
+    31)) external;
+  dcl signal_first_row entry() returns(fixed bin(31)) external;
+  dcl signal_last_row entry() returns(fixed bin(31)) external;
+  dcl cb_sc entry(pointer, pointer, pointer) variable;
+  dcl sel pointer;
 
-  /* ---------- UItemSelectionModel selectionChanged signal ---------- */
-  call SIGNAL_RESET();
-  SEL = UItemSelectionModel_New(null());
-  if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
-  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
+  on error begin; put skip list(
+    'FAIL t_utmodelview_selection_signals'); stop; end;
 
-  /* selectionChanged on selectRow */
-  call UObject_Connect(SEL, UItemSelectionModel_Sig_Selection_Changed, SEL, CB_SC);
-  call UItemSelectionModel_Select_Row(SEL, 3);
-  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 1 then do;
+  cb_sc = cb_selection_changed;
+
+ /* ---------- UItemSelectionModel selectionChanged signal ---------- */
+  call signal_reset();
+  sel = UItemSelectionModel_New(null());
+  if sel = null() then do; put skip list('FAIL sel new'); stop;
+    end;
+  call UItemSelectionModel_Set_Selection_Mode(sel,
+    USelection_Multi);
+
+ /* selectionChanged on selectRow */
+  call UObject_Connect(sel,
+    UItemSelectionModel_Sig_Selection_Changed, sel, cb_sc);
+  call UItemSelectionModel_Select_Row(sel, 3);
+  if signal_selection_changed_count() ^= 1 then do;
     put skip list('FAIL sel selectionChanged count'); stop; end;
-  if SIGNAL_FIRST_ROW() ^= 3 then do;
-    put skip list('FAIL sel selectionChanged firstRow'); stop; end;
-  if SIGNAL_LAST_ROW() ^= 3 then do;
-    put skip list('FAIL sel selectionChanged lastRow'); stop; end;
+  if signal_first_row() ^= 3 then do;
+    put skip list('FAIL sel selectionChanged firstRow'); stop;
+      end;
+  if signal_last_row() ^= 3 then do;
+    put skip list('FAIL sel selectionChanged lastRow'); stop;
+      end;
 
-  /* selectionChanged on deselectRow */
-  call UItemSelectionModel_Deselect_Row(SEL, 3);
-  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 2 then do;
+ /* selectionChanged on deselectRow */
+  call UItemSelectionModel_Deselect_Row(sel, 3);
+  if signal_selection_changed_count() ^= 2 then do;
     put skip list('FAIL sel deselect count'); stop; end;
-  if SIGNAL_FIRST_ROW() ^= 3 then do;
+  if signal_first_row() ^= 3 then do;
     put skip list('FAIL sel deselect firstRow'); stop; end;
-  if SIGNAL_LAST_ROW() ^= 3 then do;
+  if signal_last_row() ^= 3 then do;
     put skip list('FAIL sel deselect lastRow'); stop; end;
 
-  /* selectionChanged on clearSelection */
-  call UItemSelectionModel_Select_Row(SEL, 1);
-  call UItemSelectionModel_Select_Row(SEL, 2);
-  call UItemSelectionModel_Select_Row(SEL, 3);
-  call UItemSelectionModel_Clear_Selection(SEL);
-  if SIGNAL_SELECTION_CHANGED_COUNT() ^= 6 then do;
+ /* selectionChanged on clearSelection */
+  call UItemSelectionModel_Select_Row(sel, 1);
+  call UItemSelectionModel_Select_Row(sel, 2);
+  call UItemSelectionModel_Select_Row(sel, 3);
+  call UItemSelectionModel_Clear_Selection(sel);
+  if signal_selection_changed_count() ^= 6 then do;
     put skip list('FAIL sel clear count'); stop; end;
-  if SIGNAL_FIRST_ROW() ^= -1 then do;
+  if signal_first_row() ^= -1 then do;
     put skip list('FAIL sel clear firstRow'); stop; end;
-  if SIGNAL_LAST_ROW() ^= -1 then do;
+  if signal_last_row() ^= -1 then do;
     put skip list('FAIL sel clear lastRow'); stop; end;
 
-  call UItemSelectionModel_Delete(SEL);
+  call UItemSelectionModel_Delete(sel);
 
   put skip list('PASS t_utmodelview_selection_signals');
   return;
-end T_UTMODELVIEW_SELECTION_SIGNALS;
+ end t_utmodelview_selection_signals;
 
-CB_SELECTION_CHANGED: procedure(R, S, A);
-  dcl R pointer;
-  dcl S pointer;
-  dcl A pointer;
-  dcl 1 ARGS based(A),
-      2 FIRSTROW fixed bin(31),
-      2 LASTROW fixed bin(31);
-  dcl SIGNAL_RECORD_SELECTION_CHANGED entry(fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_RECORD_SELECTION_CHANGED(ARGS.FIRSTROW, ARGS.LASTROW);
-end CB_SELECTION_CHANGED;
+ cb_selection_changed: procedure(r, s, a);
+  dcl r pointer;
+  dcl s pointer;
+  dcl a pointer;
+  dcl 1 args based(a),
+      2 firstrow fixed bin(31),
+      2 lastrow fixed bin(31);
+  dcl signal_record_selection_changed entry(fixed bin(31), fixed
+    bin(31)) external;
+  call signal_record_selection_changed(args.firstrow, args.
+    lastrow);
+ end cb_selection_changed;
 
-SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_SELECTION_CHANGED,
-    SIGNAL_SELECTION_CHANGED_COUNT, SIGNAL_FIRST_ROW, SIGNAL_LAST_ROW);
-  dcl SELECTION_CHANGED_COUNT fixed bin(31) static initial(0);
-  dcl FIRST_ROW fixed bin(31) static initial(0);
-  dcl LAST_ROW fixed bin(31) static initial(0);
+ signal_test: package exports(signal_reset,
+   signal_record_selection_changed,
+    signal_selection_changed_count, signal_first_row,
+      signal_last_row);
+  dcl selection_changed_count fixed bin(31) static initial(0);
+  dcl first_row fixed bin(31) static initial(0);
+  dcl last_row fixed bin(31) static initial(0);
 
-  SIGNAL_RESET: procedure();
-    SELECTION_CHANGED_COUNT = 0;
-    FIRST_ROW = 0;
-    LAST_ROW = 0;
-  end SIGNAL_RESET;
+  signal_reset: procedure();
+    selection_changed_count = 0;
+    first_row = 0;
+    last_row = 0;
+  end signal_reset;
 
-  SIGNAL_RECORD_SELECTION_CHANGED: procedure(F, L);
-    dcl F fixed bin(31);
-    dcl L fixed bin(31);
-    SELECTION_CHANGED_COUNT = SELECTION_CHANGED_COUNT + 1;
-    FIRST_ROW = F;
-    LAST_ROW = L;
-  end SIGNAL_RECORD_SELECTION_CHANGED;
+  signal_record_selection_changed: procedure(f, l);
+    dcl f fixed bin(31);
+    dcl l fixed bin(31);
+    selection_changed_count = selection_changed_count + 1;
+    first_row = f;
+    last_row = l;
+  end signal_record_selection_changed;
 
-  SIGNAL_SELECTION_CHANGED_COUNT: procedure() returns(fixed bin(31));
-    return(SELECTION_CHANGED_COUNT);
-  end SIGNAL_SELECTION_CHANGED_COUNT;
+  signal_selection_changed_count: procedure() returns(fixed bin(
+    31));
+    return(selection_changed_count);
+  end signal_selection_changed_count;
 
-  SIGNAL_FIRST_ROW: procedure() returns(fixed bin(31));
-    return(FIRST_ROW);
-  end SIGNAL_FIRST_ROW;
+  signal_first_row: procedure() returns(fixed bin(31));
+    return(first_row);
+  end signal_first_row;
 
-  SIGNAL_LAST_ROW: procedure() returns(fixed bin(31));
-    return(LAST_ROW);
-  end SIGNAL_LAST_ROW;
-end SIGNAL_TEST;
+  signal_last_row: procedure() returns(fixed bin(31));
+    return(last_row);
+  end signal_last_row;
+ end signal_test;

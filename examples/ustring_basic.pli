@@ -1,16 +1,19 @@
-/* ustring_basic.pli — byte-counted UTF-8 string example using generated declarations. */
-USTRING_BASIC: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl S pointer;
-  dcl BUF char(64) varying;
+ /* ustring_basic.pli — byte-counted UTF-8 string example using
+    generated declarations. */
 
-  S = UString_From_Utf8('hello ut');
-  if S = null() OR UString_Length(S) ^= 8 then do;
+
+ ustring_basic: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl s pointer;
+  dcl buf char(64) varying;
+
+  s = UString_From_Utf8('hello ut');
+  if s = null() or UString_Length(s) ^= 8 then do;
     put skip list('FAIL ustring_basic');
     stop;
   end;
-  call UString_Copy_To(S, BUF);
-  put skip list(BUF);
-  call UString_Delete(S);
-end USTRING_BASIC;
+  call UString_Copy_To(s, buf);
+  put skip list(buf);
+  call UString_Delete(s);
+ end ustring_basic;

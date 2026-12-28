@@ -1,167 +1,223 @@
-/* t_utmodelview_header_data.pli — header data test for utmodelview v1.16.0. */
-T_UTMODELVIEW_HEADER_DATA: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_header_data.pli — header data test for utmodelview
+    v1.16.0. */
 
-  dcl SM pointer;
-  dcl SL pointer;
-  dcl H char(256) varying;
-  dcl RC fixed bin(31);
-  dcl I fixed bin(31);
 
-  dcl SIGNAL_RESET entry() external;
-  dcl SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl SIGNAL_HEADER_DATA_CHANGED_COUNT entry() returns(fixed bin(31)) external;
-  dcl SIGNAL_HEADER_ORIENTATION entry() returns(fixed bin(31)) external;
-  dcl SIGNAL_HEADER_FIRST entry() returns(fixed bin(31)) external;
-  dcl SIGNAL_HEADER_LAST entry() returns(fixed bin(31)) external;
-  dcl CB_HDC entry(pointer, pointer, pointer) variable;
+ t_utmodelview_header_data: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  on error begin; put skip list('FAIL t_utmodelview_header_data: unexpected condition'); stop; end;
+  dcl sm pointer;
+  dcl sl pointer;
+  dcl h char(256) varying;
+  dcl rc fixed bin(31);
+  dcl i fixed bin(31);
 
-  /* ---------- standard item model header data ---------- */
-  SM = UStandardItemModel_New(2, 2);
-  if SM = null() then do; put skip list('FAIL t_utmodelview_header_data: sm new'); stop; end;
+  dcl signal_reset entry() external;
+  dcl signal_record_header_data_changed entry(fixed bin(31),
+    fixed bin(31), fixed bin(31)) external;
+  dcl signal_header_data_changed_count entry() returns(fixed bin
+    (31)) external;
+  dcl signal_header_orientation entry() returns(fixed bin(31))
+    external;
+  dcl signal_header_first entry() returns(fixed bin(31))
+    external;
+  dcl signal_header_last entry() returns(fixed bin(31)) external;
+  dcl cb_hdc entry(pointer, pointer, pointer) variable;
 
-  /* no header set yet -> empty string */
-  H = UStandardItemModel_Header_Data(SM, 0, UHeader_Horizontal);
-  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sm empty horiz'); stop; end;
-  H = UStandardItemModel_Header_Data(SM, 0, UHeader_Vertical);
-  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sm empty vert'); stop; end;
+  on error begin; put skip list(
+    'FAIL t_utmodelview_header_data: unexpected condition');
+    stop; end;
 
-  /* set horizontal headers */
-  RC = UStandardItemModel_Set_Header_Data(SM, 0, UHeader_Horizontal, 'col1');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set h0'); stop; end;
-  RC = UStandardItemModel_Set_Header_Data(SM, 1, UHeader_Horizontal, 'col2');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set h1'); stop; end;
+ /* ---------- standard item model header data ---------- */
+  sm = UStandardItemModel_New(2, 2);
+  if sm = null() then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm new'); stop; end;
 
-  /* set vertical headers */
-  RC = UStandardItemModel_Set_Header_Data(SM, 0, UHeader_Vertical, 'row1');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set v0'); stop; end;
-  RC = UStandardItemModel_Set_Header_Data(SM, 1, UHeader_Vertical, 'row2');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm set v1'); stop; end;
+ /* no header set yet -> empty string */
+  h = UStandardItemModel_Header_Data(sm, 0, UHeader_Horizontal);
+  if h ^= '' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm empty horiz'); stop; end;
+  h = UStandardItemModel_Header_Data(sm, 0, UHeader_Vertical);
+  if h ^= '' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm empty vert'); stop; end;
 
-  /* get them back */
-  H = UStandardItemModel_Header_Data(SM, 0, UHeader_Horizontal);
-  if H ^= 'col1' then do; put skip list('FAIL t_utmodelview_header_data: sm get h0'); stop; end;
-  H = UStandardItemModel_Header_Data(SM, 1, UHeader_Horizontal);
-  if H ^= 'col2' then do; put skip list('FAIL t_utmodelview_header_data: sm get h1'); stop; end;
-  H = UStandardItemModel_Header_Data(SM, 0, UHeader_Vertical);
-  if H ^= 'row1' then do; put skip list('FAIL t_utmodelview_header_data: sm get v0'); stop; end;
-  H = UStandardItemModel_Header_Data(SM, 1, UHeader_Vertical);
-  if H ^= 'row2' then do; put skip list('FAIL t_utmodelview_header_data: sm get v1'); stop; end;
+ /* set horizontal headers */
+  rc = UStandardItemModel_Set_Header_Data(sm, 0,
+    UHeader_Horizontal, 'col1');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm set h0'); stop; end;
+  rc = UStandardItemModel_Set_Header_Data(sm, 1,
+    UHeader_Horizontal, 'col2');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm set h1'); stop; end;
 
-  /* overwrite a header */
-  RC = UStandardItemModel_Set_Header_Data(SM, 0, UHeader_Horizontal, 'first');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sm overwrite'); stop; end;
-  H = UStandardItemModel_Header_Data(SM, 0, UHeader_Horizontal);
-  if H ^= 'first' then do; put skip list('FAIL t_utmodelview_header_data: sm overwritten'); stop; end;
+ /* set vertical headers */
+  rc = UStandardItemModel_Set_Header_Data(sm, 0,
+    UHeader_Vertical, 'row1');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm set v0'); stop; end;
+  rc = UStandardItemModel_Set_Header_Data(sm, 1,
+    UHeader_Vertical, 'row2');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm set v1'); stop; end;
 
-  /* out-of-range section returns empty */
-  H = UStandardItemModel_Header_Data(SM, 99, UHeader_Horizontal);
-  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sm oor'); stop; end;
+ /* get them back */
+  h = UStandardItemModel_Header_Data(sm, 0, UHeader_Horizontal);
+  if h ^= 'col1' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm get h0'); stop; end;
+  h = UStandardItemModel_Header_Data(sm, 1, UHeader_Horizontal);
+  if h ^= 'col2' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm get h1'); stop; end;
+  h = UStandardItemModel_Header_Data(sm, 0, UHeader_Vertical);
+  if h ^= 'row1' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm get v0'); stop; end;
+  h = UStandardItemModel_Header_Data(sm, 1, UHeader_Vertical);
+  if h ^= 'row2' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm get v1'); stop; end;
 
-  call UStandardItemModel_Delete(SM);
+ /* overwrite a header */
+  rc = UStandardItemModel_Set_Header_Data(sm, 0,
+    UHeader_Horizontal, 'first');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm overwrite'); stop; end;
+  h = UStandardItemModel_Header_Data(sm, 0, UHeader_Horizontal);
+  if h ^= 'first' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm overwritten'); stop; end;
 
-  /* ---------- string list model header data ---------- */
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL t_utmodelview_header_data: sl new'); stop; end;
+ /* out-of-range section returns empty */
+  h = UStandardItemModel_Header_Data(sm, 99, UHeader_Horizontal);
+  if h ^= '' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sm oor'); stop; end;
 
-  H = UStringListModel_Header_Data(SL, 0, UHeader_Horizontal);
-  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sl empty'); stop; end;
+  call UStandardItemModel_Delete(sm);
 
-  /* set header data on string list model */
-  RC = UStringListModel_Set_Header_Data(SL, 0, UHeader_Horizontal, 'col1');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sl set h0'); stop; end;
-  RC = UStringListModel_Set_Header_Data(SL, 1, UHeader_Horizontal, 'col2');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sl set h1'); stop; end;
-  RC = UStringListModel_Set_Header_Data(SL, 0, UHeader_Vertical, 'row1');
-  if RC ^= 1 then do; put skip list('FAIL t_utmodelview_header_data: sl set v0'); stop; end;
+ /* ---------- string list model header data ---------- */
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl new'); stop; end;
 
-  /* get them back */
-  H = UStringListModel_Header_Data(SL, 0, UHeader_Horizontal);
-  if H ^= 'col1' then do; put skip list('FAIL t_utmodelview_header_data: sl get h0'); stop; end;
-  H = UStringListModel_Header_Data(SL, 1, UHeader_Horizontal);
-  if H ^= 'col2' then do; put skip list('FAIL t_utmodelview_header_data: sl get h1'); stop; end;
-  H = UStringListModel_Header_Data(SL, 0, UHeader_Vertical);
-  if H ^= 'row1' then do; put skip list('FAIL t_utmodelview_header_data: sl get v0'); stop; end;
+  h = UStringListModel_Header_Data(sl, 0, UHeader_Horizontal);
+  if h ^= '' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl empty'); stop; end;
 
-  /* out-of-range section returns empty */
-  H = UStringListModel_Header_Data(SL, 99, UHeader_Horizontal);
-  if H ^= '' then do; put skip list('FAIL t_utmodelview_header_data: sl oor'); stop; end;
+ /* set header data on string list model */
+  rc = UStringListModel_Set_Header_Data(sl, 0,
+    UHeader_Horizontal, 'col1');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl set h0'); stop; end;
+  rc = UStringListModel_Set_Header_Data(sl, 1,
+    UHeader_Horizontal, 'col2');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl set h1'); stop; end;
+  rc = UStringListModel_Set_Header_Data(sl, 0, UHeader_Vertical,
+    'row1');
+  if rc ^= 1 then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl set v0'); stop; end;
 
-  /* headerDataChanged signal on string list model */
-  CB_HDC = CB_HEADER_DATA_CHANGED;
-  call SIGNAL_RESET();
-  call UObject_Connect(SL, UStringListModel_Sig_Header_Data_Changed, SL, CB_HDC);
-  if UStringListModel_Set_Header_Data(SL, 2, UHeader_Horizontal, 'col3') ^= 1 then do;
-    put skip list('FAIL t_utmodelview_header_data: sl set h2'); stop; end;
-  if SIGNAL_HEADER_DATA_CHANGED_COUNT() ^= 1 then do;
-    put skip list('FAIL t_utmodelview_header_data: sl signal count'); stop; end;
-  if SIGNAL_HEADER_ORIENTATION() ^= UHeader_Horizontal then do;
-    put skip list('FAIL t_utmodelview_header_data: sl signal orientation'); stop; end;
-  if SIGNAL_HEADER_FIRST() ^= 2 then do;
-    put skip list('FAIL t_utmodelview_header_data: sl signal first'); stop; end;
-  if SIGNAL_HEADER_LAST() ^= 2 then do;
-    put skip list('FAIL t_utmodelview_header_data: sl signal last'); stop; end;
+ /* get them back */
+  h = UStringListModel_Header_Data(sl, 0, UHeader_Horizontal);
+  if h ^= 'col1' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl get h0'); stop; end;
+  h = UStringListModel_Header_Data(sl, 1, UHeader_Horizontal);
+  if h ^= 'col2' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl get h1'); stop; end;
+  h = UStringListModel_Header_Data(sl, 0, UHeader_Vertical);
+  if h ^= 'row1' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl get v0'); stop; end;
 
-  call UStringListModel_Delete(SL);
+ /* out-of-range section returns empty */
+  h = UStringListModel_Header_Data(sl, 99, UHeader_Horizontal);
+  if h ^= '' then do; put skip list(
+    'FAIL t_utmodelview_header_data: sl oor'); stop; end;
+
+ /* headerDataChanged signal on string list model */
+  cb_hdc = cb_header_data_changed;
+  call signal_reset();
+  call UObject_Connect(sl,
+    UStringListModel_Sig_Header_Data_Changed, sl, cb_hdc);
+  if UStringListModel_Set_Header_Data(sl, 2, UHeader_Horizontal,
+    'col3') ^= 1 then do;
+    put skip list('FAIL t_utmodelview_header_data: sl set h2');
+      stop; end;
+  if signal_header_data_changed_count() ^= 1 then do;
+    put skip list(
+      'FAIL t_utmodelview_header_data: sl signal count'); stop;
+      end;
+  if signal_header_orientation() ^= UHeader_Horizontal then do;
+    put skip list(
+      'FAIL t_utmodelview_header_data: sl signal orientation');
+      stop; end;
+  if signal_header_first() ^= 2 then do;
+    put skip list(
+      'FAIL t_utmodelview_header_data: sl signal first'); stop;
+      end;
+  if signal_header_last() ^= 2 then do;
+    put skip list(
+      'FAIL t_utmodelview_header_data: sl signal last'); stop;
+      end;
+
+  call UStringListModel_Delete(sl);
 
   put skip list('PASS t_utmodelview_header_data');
   return;
-end T_UTMODELVIEW_HEADER_DATA;
+ end t_utmodelview_header_data;
 
-CB_HEADER_DATA_CHANGED: procedure(R, S, A);
-  dcl R pointer;
-  dcl S pointer;
-  dcl A pointer;
-  dcl 1 ARGS based(A),
-      2 FIRST fixed bin(31),
-      2 LAST fixed bin(31),
-      2 ORIENTATION fixed bin(31);
-  dcl SIGNAL_RECORD_HEADER_DATA_CHANGED entry(fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  call SIGNAL_RECORD_HEADER_DATA_CHANGED(ARGS.ORIENTATION, ARGS.FIRST, ARGS.LAST);
-end CB_HEADER_DATA_CHANGED;
+ cb_header_data_changed: procedure(r, s, a);
+  dcl r pointer;
+  dcl s pointer;
+  dcl a pointer;
+  dcl 1 args based(a),
+      2 first fixed bin(31),
+      2 last fixed bin(31),
+      2 orientation fixed bin(31);
+  dcl signal_record_header_data_changed entry(fixed bin(31),
+    fixed bin(31), fixed bin(31)) external;
+  call signal_record_header_data_changed(args.orientation, args.
+    first, args.last);
+ end cb_header_data_changed;
 
-SIGNAL_TEST: package exports(SIGNAL_RESET, SIGNAL_RECORD_HEADER_DATA_CHANGED,
-    SIGNAL_HEADER_DATA_CHANGED_COUNT, SIGNAL_HEADER_ORIENTATION, SIGNAL_HEADER_FIRST, SIGNAL_HEADER_LAST);
-  dcl HEADER_DATA_CHANGED_COUNT fixed bin(31) static initial(0);
-  dcl HEADER_ORIENTATION fixed bin(31) static initial(0);
-  dcl HEADER_FIRST fixed bin(31) static initial(0);
-  dcl HEADER_LAST fixed bin(31) static initial(0);
+ signal_test: package exports(signal_reset,
+   signal_record_header_data_changed,
+    signal_header_data_changed_count, signal_header_orientation,
+      signal_header_first, signal_header_last);
+  dcl header_data_changed_count fixed bin(31) static initial(0);
+  dcl header_orientation fixed bin(31) static initial(0);
+  dcl header_first fixed bin(31) static initial(0);
+  dcl header_last fixed bin(31) static initial(0);
 
-  SIGNAL_RESET: procedure();
-    HEADER_DATA_CHANGED_COUNT = 0;
-    HEADER_ORIENTATION = 0; HEADER_FIRST = 0; HEADER_LAST = 0;
-  end SIGNAL_RESET;
+  signal_reset: procedure();
+    header_data_changed_count = 0;
+    header_orientation = 0; header_first = 0; header_last = 0;
+  end signal_reset;
 
-  SIGNAL_RECORD_HEADER_DATA_CHANGED: procedure(O, F, L);
-    dcl O fixed bin(31);
-    dcl F fixed bin(31);
-    dcl L fixed bin(31);
-    HEADER_DATA_CHANGED_COUNT = HEADER_DATA_CHANGED_COUNT + 1;
-    HEADER_ORIENTATION = O;
-    HEADER_FIRST = F;
-    HEADER_LAST = L;
-  end SIGNAL_RECORD_HEADER_DATA_CHANGED;
+  signal_record_header_data_changed: procedure(o, f, l);
+    dcl o fixed bin(31);
+    dcl f fixed bin(31);
+    dcl l fixed bin(31);
+    header_data_changed_count = header_data_changed_count + 1;
+    header_orientation = o;
+    header_first = f;
+    header_last = l;
+  end signal_record_header_data_changed;
 
-  SIGNAL_HEADER_DATA_CHANGED_COUNT: procedure() returns(fixed bin(31));
-    return(HEADER_DATA_CHANGED_COUNT);
-  end SIGNAL_HEADER_DATA_CHANGED_COUNT;
+  signal_header_data_changed_count: procedure() returns(fixed
+    bin(31));
+    return(header_data_changed_count);
+  end signal_header_data_changed_count;
 
-  SIGNAL_HEADER_ORIENTATION: procedure() returns(fixed bin(31));
-    return(HEADER_ORIENTATION);
-  end SIGNAL_HEADER_ORIENTATION;
+  signal_header_orientation: procedure() returns(fixed bin(31));
+    return(header_orientation);
+  end signal_header_orientation;
 
-  SIGNAL_HEADER_FIRST: procedure() returns(fixed bin(31));
-    return(HEADER_FIRST);
-  end SIGNAL_HEADER_FIRST;
+  signal_header_first: procedure() returns(fixed bin(31));
+    return(header_first);
+  end signal_header_first;
 
-  SIGNAL_HEADER_LAST: procedure() returns(fixed bin(31));
-    return(HEADER_LAST);
-  end SIGNAL_HEADER_LAST;
-end SIGNAL_TEST;
+  signal_header_last: procedure() returns(fixed bin(31));
+    return(header_last);
+  end signal_header_last;
+ end signal_test;

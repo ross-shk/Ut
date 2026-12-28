@@ -1,214 +1,238 @@
-/* t_utcore_ulist_edit.pli — UList insertion, search, move, take, mid.
+ /* t_utcore_ulist_edit.pli — UList insertion, search, move, take,
+    mid.
    Prints PASS t_utcore_ulist_edit on success. */
-T_UTCORE_ULIST_EDIT: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl L pointer;
-  dcl E pointer;
-  dcl M pointer;
-  dcl V1 fixed bin(31) initial(1);
-  dcl V2 fixed bin(31) initial(2);
-  dcl V3 fixed bin(31) initial(3);
-  dcl V4 fixed bin(31) initial(4);
-  dcl V5 fixed bin(31) initial(5);
-  dcl V6 fixed bin(31) initial(6);
-  dcl P1 pointer;
-  dcl P2 pointer;
-  dcl P3 pointer;
-  dcl P4 pointer;
-  dcl P5 pointer;
-  dcl P6 pointer;
-  dcl RC fixed bin(31);
 
-  P1 = addr(V1); P2 = addr(V2); P3 = addr(V3);
-  P4 = addr(V4); P5 = addr(V5); P6 = addr(V6);
+
+
+ t_utcore_ulist_edit: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl l pointer;
+  dcl e pointer;
+  dcl m pointer;
+  dcl v1 fixed bin(31) initial(1);
+  dcl v2 fixed bin(31) initial(2);
+  dcl v3 fixed bin(31) initial(3);
+  dcl v4 fixed bin(31) initial(4);
+  dcl v5 fixed bin(31) initial(5);
+  dcl v6 fixed bin(31) initial(6);
+  dcl p1 pointer;
+  dcl p2 pointer;
+  dcl p3 pointer;
+  dcl p4 pointer;
+  dcl p5 pointer;
+  dcl p6 pointer;
+  dcl rc fixed bin(31);
+
+  p1 = addr(v1); p2 = addr(v2); p3 = addr(v3);
+  p4 = addr(v4); p5 = addr(v5); p6 = addr(v6);
 
   on error begin;
     call UCore_Set_Alloc_Fail(0);
-    put skip list('FAIL t_utcore_ulist_edit: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_ulist_edit: unexpected condition');
     stop;
   end;
 
-  L = UList_New();
-  E = UList_New();
-  if L = null() | E = null() then do;
+  l = UList_New();
+  e = UList_New();
+  if l = null() | e = null() then do;
     put skip list('FAIL t_utcore_ulist_edit: ctor');
     stop;
   end;
-  call UList_Append(L, P2);
-  call UList_Append(L, P3);
-  call UList_Append(L, P4);
-  if UList_Prepend(L, P1) ^= UErr_None then do;
+  call UList_Append(l, p2);
+  call UList_Append(l, p3);
+  call UList_Append(l, p4);
+  if UList_Prepend(l, p1) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ulist_edit: prepend');
     stop;
   end;
-  if UList_First(L) ^= P1 | UList_Last(L) ^= P4 | UList_Count(L) ^= 4 then
+  if UList_First(l) ^= p1 | UList_Last(l) ^= p4 | UList_Count(l)
+    ^= 4 then
   do;
     put skip list('FAIL t_utcore_ulist_edit: first last');
     stop;
   end;
 
-  if UList_Insert(L, 4, P5) ^= UErr_None | UList_Insert(L, 0, P6) ^= 0 then
+  if UList_Insert(l, 4, p5) ^= UErr_None | UList_Insert(l, 0, p6)
+    ^= 0 then
   do;
     put skip list('FAIL t_utcore_ulist_edit: insert rc');
     stop;
   end;
-  if UList_At(L, 0) ^= P6 | UList_At(L, 5) ^= P5 then do;
+  if UList_At(l, 0) ^= p6 | UList_At(l, 5) ^= p5 then do;
     put skip list('FAIL t_utcore_ulist_edit: insert pos');
     stop;
   end;
-  if UList_Insert(L, -1, P6) ^= UErr_Invalid_Argument then do;
+  if UList_Insert(l, -1, p6) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ulist_edit: insert neg');
     stop;
   end;
-  if UList_Insert(L, 7, P6) ^= UErr_Invalid_Argument then do;
+  if UList_Insert(l, 7, p6) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ulist_edit: insert past');
     stop;
   end;
-  if UList_Insert(null(), 0, P6) ^= UErr_Invalid_Argument then do;
+  if UList_Insert(null(), 0, p6) ^= UErr_Invalid_Argument then
+    do;
     put skip list('FAIL t_utcore_ulist_edit: insert null');
     stop;
   end;
-  if UList_Take_At(L, 0) ^= P6 | UList_Count(L) ^= 5 then do;
+  if UList_Take_At(l, 0) ^= p6 | UList_Count(l) ^= 5 then do;
     put skip list('FAIL t_utcore_ulist_edit: take 0');
     stop;
   end;
 
-  /* Order now [P1,P2,P3,P4,P5]. OOM insert must not mutate. */
+ /* Order now [P1,P2,P3,P4,P5]. OOM insert must not mutate. */
   call UCore_Set_Alloc_Fail(1);
-  RC = UList_Insert(L, 1, P6);
+  rc = UList_Insert(l, 1, p6);
   call UCore_Set_Alloc_Fail(0);
-  if RC ^= UErr_Out_Of_Memory | UList_Count(L) ^= 5 | UList_At(L, 1) ^= P2
+  if rc ^= UErr_Out_Of_Memory | UList_Count(l) ^= 5 | UList_At(l,
+    1) ^= p2
   then do;
     put skip list('FAIL t_utcore_ulist_edit: insert oom');
     stop;
   end;
-  if UList_Replace(L, 1, P6) ^= UErr_None | UList_At(L, 1) ^= P6 then do;
+  if UList_Replace(l, 1, p6) ^= UErr_None | UList_At(l, 1) ^= p6
+    then do;
     put skip list('FAIL t_utcore_ulist_edit: replace');
     stop;
   end;
-  call UList_Replace(L, 1, P2);
-  if UList_Replace(L, -1, P6) ^= UErr_Invalid_Argument |
-     UList_Replace(L, 5, P6) ^= UErr_Invalid_Argument |
-     UList_Replace(null(), 0, P6) ^= UErr_Invalid_Argument then do;
+  call UList_Replace(l, 1, p2);
+  if UList_Replace(l, -1, p6) ^= UErr_Invalid_Argument |
+     UList_Replace(l, 5, p6) ^= UErr_Invalid_Argument |
+     UList_Replace(null(), 0, p6) ^= UErr_Invalid_Argument then
+       do;
     put skip list('FAIL t_utcore_ulist_edit: replace bad');
     stop;
   end;
 
-  /* Search on [P1,P2,P3,P4,P5] plus duplicate P3. */
-  call UList_Append(L, P3);
-  if UList_Index_Of(L, P3, 0) ^= 2 | UList_Index_Of(L, P3, 3) ^= 5 then do;
+ /* Search on [P1,P2,P3,P4,P5] plus duplicate P3. */
+  call UList_Append(l, p3);
+  if UList_Index_Of(l, p3, 0) ^= 2 | UList_Index_Of(l, p3, 3) ^=
+    5 then do;
     put skip list('FAIL t_utcore_ulist_edit: index_of');
     stop;
   end;
-  if UList_Last_Index_Of(L, P3, 4) ^= 2 |
-     UList_Last_Index_Of(L, P3, 99) ^= 5 then do;
+  if UList_Last_Index_Of(l, p3, 4) ^= 2 |
+     UList_Last_Index_Of(l, p3, 99) ^= 5 then do;
     put skip list('FAIL t_utcore_ulist_edit: last_index_of');
     stop;
   end;
-  if UList_Last_Index_Of(L, P3, -1) ^= UErr_Invalid_Argument |
-     UList_Index_Of(L, P3, -1) ^= UErr_Invalid_Argument then do;
+  if UList_Last_Index_Of(l, p3, -1) ^= UErr_Invalid_Argument |
+     UList_Index_Of(l, p3, -1) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ulist_edit: index neg');
     stop;
   end;
-  if UList_Contains(L, P3) ^= 1 | UList_Contains(L, P6) ^= 0 |
-     UList_Count_Item(L, P3) ^= 2 | UList_Count_Item(L, P6) ^= 0 then do;
+  if UList_Contains(l, p3) ^= 1 | UList_Contains(l, p6) ^= 0 |
+     UList_Count_Item(l, p3) ^= 2 | UList_Count_Item(l, p6) ^= 0
+       then do;
     put skip list('FAIL t_utcore_ulist_edit: contains count');
     stop;
   end;
-  if UList_Contains(null(), P3) ^= UErr_Invalid_Argument then do;
+  if UList_Contains(null(), p3) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ulist_edit: contains null');
     stop;
   end;
 
-  /* [P1,P2,P3,P4,P5,P3] -> remove one -> [P1,P2,P4,P5,P3] */
-  if UList_Remove_One(L, P3) ^= 1 | UList_Count(L) ^= 5 |
-     UList_At(L, 2) ^= P4 then do;
+ /* [P1,P2,P3,P4,P5,P3] -> remove one -> [P1,P2,P4,P5,P3] */
+  if UList_Remove_One(l, p3) ^= 1 | UList_Count(l) ^= 5 |
+     UList_At(l, 2) ^= p4 then do;
     put skip list('FAIL t_utcore_ulist_edit: remove_one');
     stop;
   end;
-  if UList_Remove_One(L, P3) ^= 1 | UList_Remove_One(L, P6) ^= 0 then do;
+  if UList_Remove_One(l, p3) ^= 1 | UList_Remove_One(l, p6) ^= 0
+    then do;
     put skip list('FAIL t_utcore_ulist_edit: remove_one 2');
     stop;
   end;
-  /* Now [P1,P2,P4,P5]; add P2 twice -> 3 copies of P2. */
-  call UList_Append(L, P2);
-  call UList_Append(L, P2);
-  if UList_Remove_All(L, P2) ^= 3 | UList_Remove_All(L, P2) ^= 0 then do;
+ /* Now [P1,P2,P4,P5]; add P2 twice -> 3 copies of P2. */
+  call UList_Append(l, p2);
+  call UList_Append(l, p2);
+  if UList_Remove_All(l, p2) ^= 3 | UList_Remove_All(l, p2) ^= 0
+    then do;
     put skip list('FAIL t_utcore_ulist_edit: remove_all');
     stop;
   end;
-  if UList_Remove_All(null(), P2) ^= UErr_Invalid_Argument then do;
+  if UList_Remove_All(null(), p2) ^= UErr_Invalid_Argument then
+    do;
     put skip list('FAIL t_utcore_ulist_edit: remove_all null');
     stop;
   end;
-  /* Remaining [P1,P4,P5]. */
-  if UList_Count(L) ^= 3 | UList_Move(L, 0, 2) ^= UErr_None then do;
+ /* Remaining [P1,P4,P5]. */
+  if UList_Count(l) ^= 3 | UList_Move(l, 0, 2) ^= UErr_None then
+    do;
     put skip list('FAIL t_utcore_ulist_edit: move fwd');
     stop;
   end;
-  /* Now [P4,P5,P1]. */
-  if UList_At(L, 0) ^= P4 | UList_At(L, 1) ^= P5 | UList_At(L, 2) ^= P1 then
+ /* Now [P4,P5,P1]. */
+  if UList_At(l, 0) ^= p4 | UList_At(l, 1) ^= p5 | UList_At(l, 2)
+    ^= p1 then
   do;
     put skip list('FAIL t_utcore_ulist_edit: move fwd order');
     stop;
   end;
-  call UList_Append(L, P3);
-  /* Now [P4,P5,P1,P3]; Move(3,1) -> [P4,P3,P5,P1]. */
-  if UList_Move(L, 3, 1) ^= UErr_None | UList_At(L, 1) ^= P3 |
-     UList_At(L, 2) ^= P5 | UList_At(L, 3) ^= P1 then do;
+  call UList_Append(l, p3);
+ /* Now [P4,P5,P1,P3]; Move(3,1) -> [P4,P3,P5,P1]. */
+  if UList_Move(l, 3, 1) ^= UErr_None | UList_At(l, 1) ^= p3 |
+     UList_At(l, 2) ^= p5 | UList_At(l, 3) ^= p1 then do;
     put skip list('FAIL t_utcore_ulist_edit: move bwd');
     stop;
   end;
-  if UList_Move(L, -1, 0) ^= UErr_Invalid_Argument |
-     UList_Move(L, 0, 4) ^= UErr_Invalid_Argument then do;
+  if UList_Move(l, -1, 0) ^= UErr_Invalid_Argument |
+     UList_Move(l, 0, 4) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ulist_edit: move bad');
     stop;
   end;
-  if UList_Swap_Items(L, 0, 3) ^= UErr_None | UList_At(L, 0) ^= P1 |
-     UList_At(L, 3) ^= P4 then do;
+  if UList_Swap_Items(l, 0, 3) ^= UErr_None | UList_At(l, 0) ^=
+    p1 |
+     UList_At(l, 3) ^= p4 then do;
     put skip list('FAIL t_utcore_ulist_edit: swap');
     stop;
   end;
-  /* Now [P1,P3,P5,P4]. */
-  M = UList_Mid(L, 1, 2);
-  if M = null() | UList_Count(M) ^= 2 | UList_At(M, 0) ^= P3 |
-     UList_At(M, 1) ^= P5 then do;
+ /* Now [P1,P3,P5,P4]. */
+  m = UList_Mid(l, 1, 2);
+  if m = null() | UList_Count(m) ^= 2 | UList_At(m, 0) ^= p3 |
+     UList_At(m, 1) ^= p5 then do;
     put skip list('FAIL t_utcore_ulist_edit: mid');
     stop;
   end;
-  call UList_Delete(M);
-  if UList_Contains(L, P3) ^= 1 then do;
+  call UList_Delete(m);
+  if UList_Contains(l, p3) ^= 1 then do;
     put skip list('FAIL t_utcore_ulist_edit: mid borrowed');
     stop;
   end;
-  M = UList_Mid(L, 2, 99);
-  if M = null() | UList_Count(M) ^= 2 | UList_At(M, 1) ^= P4 then do;
+  m = UList_Mid(l, 2, 99);
+  if m = null() | UList_Count(m) ^= 2 | UList_At(m, 1) ^= p4
+    then do;
     put skip list('FAIL t_utcore_ulist_edit: mid clamp');
     stop;
   end;
-  call UList_Delete(M);
-  if UList_Mid(L, -1, 1) ^= null() | UList_Mid(L, 5, 1) ^= null() |
-     UList_Mid(L, 0, -1) ^= null() | UList_Mid(null(), 0, 1) ^= null()
+  call UList_Delete(m);
+  if UList_Mid(l, -1, 1) ^= null() | UList_Mid(l, 5, 1) ^= null()
+    |
+     UList_Mid(l, 0, -1) ^= null() | UList_Mid(null(), 0, 1) ^=
+       null()
   then do;
     put skip list('FAIL t_utcore_ulist_edit: mid bad');
     stop;
   end;
 
-  if UList_Take_First(L) ^= P1 | UList_Take_Last(L) ^= P4 |
-     UList_Count(L) ^= 2 then do;
+  if UList_Take_First(l) ^= p1 | UList_Take_Last(l) ^= p4 |
+     UList_Count(l) ^= 2 then do;
     put skip list('FAIL t_utcore_ulist_edit: take ends');
     stop;
   end;
-  if UList_First(E) ^= null() | UList_Last(E) ^= null() |
-     UList_Take_First(E) ^= null() | UList_Take_Last(E) ^= null() |
-     UList_Take_At(L, -1) ^= null() | UList_First(null()) ^= null() then
+  if UList_First(e) ^= null() | UList_Last(e) ^= null() |
+     UList_Take_First(e) ^= null() | UList_Take_Last(e) ^= null()
+       |
+     UList_Take_At(l, -1) ^= null() | UList_First(null()) ^=
+       null() then
   do;
     put skip list('FAIL t_utcore_ulist_edit: empty ends');
     stop;
   end;
 
-  call UList_Delete(E);
-  call UList_Delete(L);
+  call UList_Delete(e);
+  call UList_Delete(l);
   put skip list('PASS t_utcore_ulist_edit');
-end T_UTCORE_ULIST_EDIT;
+ end t_utcore_ulist_edit;

@@ -1,288 +1,306 @@
-/* t_utnetwork_http_status.pli - HTTP status, body, errors. */
-T_UTNETWORK_HTTP_STATUS: procedure options(main);
-  %xinclude gen_utnetwork_ids;
-  %xinclude gen_utnetwork_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utnetwork_http_status.pli - HTTP status, body, errors. */
+ t_utnetwork_http_status: procedure options(main);
+ %xinclude gen_utnetwork_ids;
+ %xinclude gen_utnetwork_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
   dcl utnet_test_http_server_start entry(pointer, fixed bin(31),
       fixed bin(31)) returns(pointer) options(linkage(system))
       external('utnet_test_http_server_start');
-  dcl utnet_test_server_join entry(pointer) options(linkage(system))
+  dcl utnet_test_server_join entry(pointer) options(linkage(
+    system))
       external('utnet_test_server_join');
   dcl utnet_test_server_port entry(pointer) returns(fixed bin(31))
       options(linkage(system)) external('utnet_test_server_port');
-  dcl utnet_test_bytes_equal entry(pointer, fixed bin(31), pointer,
+  dcl utnet_test_bytes_equal entry(pointer, fixed bin(31),
+    pointer,
       fixed bin(31), fixed bin(31)) returns(fixed bin(31))
       options(linkage(system)) external('utnet_test_bytes_equal');
 
-  dcl M pointer;
-  dcl SRV pointer;
-  dcl PORT fixed bin(31);
-  dcl N fixed bin(31);
-  dcl I fixed bin(31);
-  dcl L fixed bin(31);
-  dcl L1 fixed bin(31);
-  dcl L2 fixed bin(31);
-  dcl RB char(16384);
-  dcl BUF(512) char(1);
-  dcl EXP(512) char(1);
-  dcl CR char(1) initial('0D'X);
-  dcl LF char(1) initial('0A'X);
-  dcl SEP char(4);
-  dcl BODY char(256) varying;
-  dcl V char(16384) varying;
+  dcl m pointer;
+  dcl srv pointer;
+  dcl port fixed bin(31);
+  dcl n fixed bin(31);
+  dcl i fixed bin(31);
+  dcl l fixed bin(31);
+  dcl l1 fixed bin(31);
+  dcl l2 fixed bin(31);
+  dcl rb char(16384);
+  dcl buf(512) char(1);
+  dcl exp(512) char(1);
+  dcl cr char(1) initial('0D'x);
+  dcl lf char(1) initial('0A'x);
+  dcl sep char(4);
+  dcl body char(256) varying;
+  dcl v char(16384) varying;
 
   on error begin;
     put skip list('FAIL t_utnetwork_http_status: condition');
     stop;
   end;
 
-  SEP = CR || LF || CR || LF;
+  sep = cr || lf || cr || lf;
 
-  int_str: procedure(N) returns(char(*) varying);
-    dcl N fixed bin(31);
-    dcl S char(32) varying;
-    dcl I2 fixed bin(31);
-    dcl L2 fixed bin(31);
-    put string(S) list(N);
-    do I2 = 1 to length(S);
-      if substr(S, I2, 1) ^= ' ' then leave;
+  int_str: procedure(n) returns(char(*) varying);
+    dcl n fixed bin(31);
+    dcl s char(32) varying;
+    dcl i2 fixed bin(31);
+    dcl l2 fixed bin(31);
+    put string(s) list(n);
+    do i2 = 1 to length(s);
+      if substr(s, i2, 1) ^= ' ' then leave;
     end;
-    do L2 = length(S) to 1 by -1;
-      if substr(S, L2, 1) ^= ' ' then leave;
+    do l2 = length(s) to 1 by -1;
+      if substr(s, l2, 1) ^= ' ' then leave;
     end;
-    return(substr(S, I2, L2 - I2 + 1));
+    return(substr(s, i2, l2 - i2 + 1));
   end int_str;
 
-  mk_url: procedure(SRV, PATH) returns(char(*) varying);
-    dcl SRV pointer;
-    dcl PATH char(*) varying;
+  mk_url: procedure(srv, path) returns(char(*) varying);
+    dcl srv pointer;
+    dcl path char(*) varying;
     return('http://127.0.0.1:' ||
-           int_str(utnet_test_server_port(SRV)) || PATH);
+           int_str(utnet_test_server_port(srv)) || path);
   end mk_url;
 
-  start_raw: procedure(TEXT, DELAY) returns(pointer);
-    dcl TEXT char(*) varying;
-    dcl DELAY fixed bin(31);
-    dcl J fixed bin(31);
-    do J = 1 to length(TEXT);
-      substr(RB, J, 1) = substr(TEXT, J, 1);
+  start_raw: procedure(text, delay) returns(pointer);
+    dcl text char(*) varying;
+    dcl delay fixed bin(31);
+    dcl j fixed bin(31);
+    do j = 1 to length(text);
+      substr(rb, j, 1) = substr(text, j, 1);
     end;
-    return(utnet_test_http_server_start(addr(RB),
-      length(TEXT), DELAY));
+    return(utnet_test_http_server_start(addr(rb),
+      length(text), delay));
   end start_raw;
 
-  M = UNetworkAccessManager_New();
-  if M = null() then do;
+  m = UNetworkAccessManager_New();
+  if m = null() then do;
     put skip list('FAIL manager new');
     stop;
   end;
-  if UNetworkAccessManager_Timeout(M) ^=
+  if UNetworkAccessManager_Timeout(m) ^=
      UNetworkAccessManager_Default_Timeout |
-     UNetworkAccessManager_Timeout(M) ^= 5000 |
-     UNetworkAccessManager_Last_Status(M) ^= 0 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 |
-     UNetworkAccessManager_Last_Error_Text(M) ^= 'UErr_None' then do;
+     UNetworkAccessManager_Timeout(m) ^= 5000 |
+     UNetworkAccessManager_Last_Status(m) ^= 0 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 |
+     UNetworkAccessManager_Last_Error_Text(m) ^= 'UErr_None'
+       then do;
     put skip list('FAIL initial manager http state');
     stop;
   end;
 
-  /* 1. Binary 200 body with NUL bytes; exact count, no NUL added. */
-  BODY = 'ab' || collate(0) || 'c' || collate(0) || collate(0) || 'de';
-  L = length(BODY);
-  do I = 1 to 512;
-    BUF(I) = '7E'X;
+ /* 1. Binary 200 body with NUL bytes; exact count, no NUL added. */
+  body = 'ab' || collate(0) || 'c' || collate(0) || collate(0)
+    || 'de';
+  l = length(body);
+  do i = 1 to 512;
+    buf(i) = '7E'x;
   end;
-  V = 'HTTP/1.1 200 OK' || CR || LF || 'Content-Length: ' ||
-      int_str(L) || CR || LF || 'Connection: close' || SEP || BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/bin'),
-      addr(BUF(1)), 512);
-  call utnet_test_server_join(SRV);
-  do I = 1 to L;
-    EXP(I) = substr(BODY, I, 1);
+  v = 'HTTP/1.1 200 OK' || cr || lf || 'Content-Length: ' ||
+      int_str(l) || cr || lf || 'Connection: close' || sep ||
+        body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/bin'),
+      addr(buf(1)), 512);
+  call utnet_test_server_join(srv);
+  do i = 1 to l;
+    exp(i) = substr(body, i, 1);
   end;
-  if N ^= L | utnet_test_bytes_equal(addr(BUF(1)), 0, addr(EXP(1)),
-     0, L) ^= 1 | BUF(L + 1) ^= '7E'X |
-     UNetworkAccessManager_Last_Status(M) ^= 200 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 |
+  if n ^= l | utnet_test_bytes_equal(addr(buf(1)), 0, addr(exp(1)),
+     0, l) ^= 1 | buf(l + 1) ^= '7E'x |
+     UNetworkAccessManager_Last_Status(m) ^= 200 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 |
      UError_Last() ^= UErr_None then do;
     put skip list('FAIL binary 200 get_into');
     stop;
   end;
 
-  /* 2. Empty body returns 0 (valid success, not negative). */
-  V = 'HTTP/1.1 204 No Content' || CR || LF || 'Content-Length: 0' ||
-      CR || LF || 'Connection: close' || SEP;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/empty'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= 0 | UNetworkAccessManager_Last_Status(M) ^= 204 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 |
-     UNetworkAccessManager_Last_Error_Text(M) ^= 'UErr_None' then do;
+ /* 2. Empty body returns 0 (valid success, not negative). */
+  v = 'HTTP/1.1 204 No Content' || cr || lf ||
+    'Content-Length: 0' ||
+      cr || lf || 'Connection: close' || sep;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/empty'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= 0 | UNetworkAccessManager_Last_Status(m) ^= 204 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 |
+     UNetworkAccessManager_Last_Error_Text(m) ^= 'UErr_None'
+       then do;
     put skip list('FAIL empty 204 body');
     stop;
   end;
 
-  /* 3. Exact-capacity body fits with capacity == body length. */
-  BODY = '0123456789';
-  L = length(BODY);
-  V = 'HTTP/1.1 200 OK' || CR || LF || 'Content-Length: ' ||
-      int_str(L) || CR || LF || 'Connection: close' || SEP || BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/exact'),
-      addr(BUF(1)), L);
-  call utnet_test_server_join(SRV);
-  do I = 1 to L;
-    EXP(I) = substr(BODY, I, 1);
+ /* 3. Exact-capacity body fits with capacity == body length. */
+  body = '0123456789';
+  l = length(body);
+  v = 'HTTP/1.1 200 OK' || cr || lf || 'Content-Length: ' ||
+      int_str(l) || cr || lf || 'Connection: close' || sep ||
+        body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/exact'),
+      addr(buf(1)), l);
+  call utnet_test_server_join(srv);
+  do i = 1 to l;
+    exp(i) = substr(body, i, 1);
   end;
-  if N ^= L | utnet_test_bytes_equal(addr(BUF(1)), 0, addr(EXP(1)),
-     0, L) ^= 1 | UNetworkAccessManager_Last_Status(M) ^= 200 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 then do;
+  if n ^= l | utnet_test_bytes_equal(addr(buf(1)), 0, addr(exp(1)),
+     0, l) ^= 1 | UNetworkAccessManager_Last_Status(m) ^= 200 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 then do;
     put skip list('FAIL exact capacity');
     stop;
   end;
 
   /* 4. Too-small capacity returns -8, status kept, buffer untouched,
         then same manager succeeds on next request. */
-  BODY = '0123456789abcdefghij';
-  L = length(BODY);
-  do I = 1 to 64;
-    BUF(I) = '55'X;
+
+
+
+  body = '0123456789abcdefghij';
+  l = length(body);
+  do i = 1 to 64;
+    buf(i) = '55'x;
   end;
-  V = 'HTTP/1.1 201 Created' || CR || LF || 'Content-Length: ' ||
-      int_str(L) || CR || LF || 'Connection: close' || SEP || BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/small'),
-      addr(BUF(1)), L - 1);
-  call utnet_test_server_join(SRV);
-  if N ^= UErr_Buffer_Too_Small | N ^= -8 |
-     UNetworkAccessManager_Last_Error(M) ^= -8 |
-     UNetworkAccessManager_Last_Error_Text(M) ^=
+  v = 'HTTP/1.1 201 Created' || cr || lf || 'Content-Length: '
+    ||
+      int_str(l) || cr || lf || 'Connection: close' || sep ||
+        body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/small'),
+      addr(buf(1)), l - 1);
+  call utnet_test_server_join(srv);
+  if n ^= UErr_Buffer_Too_Small | n ^= -8 |
+     UNetworkAccessManager_Last_Error(m) ^= -8 |
+     UNetworkAccessManager_Last_Error_Text(m) ^=
      'UErr_Buffer_Too_Small' |
-     UNetworkAccessManager_Last_Status(M) ^= 201 |
-     BUF(1) ^= '55'X | BUF(L) ^= '55'X | UError_Last() ^= -8 then do;
+     UNetworkAccessManager_Last_Status(m) ^= 201 |
+     buf(1) ^= '55'x | buf(l) ^= '55'x | UError_Last() ^= -8
+       then do;
     put skip list('FAIL buffer too small status/error');
     stop;
   end;
 
-  BODY = 'ok';
-  L = length(BODY);
-  V = 'HTTP/1.1 200 OK' || CR || LF || 'Content-Length: 2' ||
-      CR || LF || 'Connection: close' || SEP || BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/reuse'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= L | substr(BODY, 1, 1) ^= substr(BUF(1), 1, 1) |
-     UNetworkAccessManager_Last_Status(M) ^= 200 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 then do;
+  body = 'ok';
+  l = length(body);
+  v = 'HTTP/1.1 200 OK' || cr || lf || 'Content-Length: 2' ||
+      cr || lf || 'Connection: close' || sep || body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/reuse'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= l | substr(body, 1, 1) ^= substr(buf(1), 1, 1) |
+     UNetworkAccessManager_Last_Status(m) ^= 200 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 then do;
     put skip list('FAIL manager reuse after -8');
     stop;
   end;
 
-  /* 5. HTTP 404 and 500 are not transport errors. */
-  BODY = 'missing';
-  V = 'HTTP/1.1 404 Not Found' || CR || LF || 'Content-Length: 7' ||
-      CR || LF || 'Connection: close' || SEP || BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/404'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= 7 | UNetworkAccessManager_Last_Status(M) ^= 404 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 then do;
+ /* 5. HTTP 404 and 500 are not transport errors. */
+  body = 'missing';
+  v = 'HTTP/1.1 404 Not Found' || cr || lf ||
+    'Content-Length: 7' ||
+      cr || lf || 'Connection: close' || sep || body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/404'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= 7 | UNetworkAccessManager_Last_Status(m) ^= 404 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 then do;
     put skip list('FAIL 404 status');
     stop;
   end;
 
-  BODY = 'oops';
-  V = 'HTTP/1.1 500 Internal Server Error' || CR || LF ||
-      'Content-Length: 4' || CR || LF || 'Connection: close' || SEP ||
-      BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/500'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= 4 | UNetworkAccessManager_Last_Status(M) ^= 500 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 then do;
+  body = 'oops';
+  v = 'HTTP/1.1 500 Internal Server Error' || cr || lf ||
+      'Content-Length: 4' || cr || lf || 'Connection: close' ||
+        sep ||
+      body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/500'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= 4 | UNetworkAccessManager_Last_Status(m) ^= 500 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 then do;
     put skip list('FAIL 500 status');
     stop;
   end;
 
-  /* 6. Close-delimited body without Content-Length. */
-  BODY = 'close-delimited-body';
-  L = length(BODY);
-  V = 'HTTP/1.1 200 OK' || CR || LF || 'Connection: close' ||
-      SEP || BODY;
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/cd'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  do I = 1 to L;
-    EXP(I) = substr(BODY, I, 1);
+ /* 6. Close-delimited body without Content-Length. */
+  body = 'close-delimited-body';
+  l = length(body);
+  v = 'HTTP/1.1 200 OK' || cr || lf || 'Connection: close' ||
+      sep || body;
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/cd'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  do i = 1 to l;
+    exp(i) = substr(body, i, 1);
   end;
-  if N ^= L | utnet_test_bytes_equal(addr(BUF(1)), 0, addr(EXP(1)),
-     0, L) ^= 1 | UNetworkAccessManager_Last_Status(M) ^= 200 |
-     UNetworkAccessManager_Last_Error(M) ^= 0 then do;
+  if n ^= l | utnet_test_bytes_equal(addr(buf(1)), 0, addr(exp(1)),
+     0, l) ^= 1 | UNetworkAccessManager_Last_Status(m) ^= 200 |
+     UNetworkAccessManager_Last_Error(m) ^= 0 then do;
     put skip list('FAIL close-delimited body');
     stop;
   end;
 
-  /* 7. Malformed status line and unterminated headers -> -10. */
-  V = 'NOT-HTTP garbage' || CR || LF || 'X: 1' || SEP || 'zz';
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/bad'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= UErr_Malformed_Response | N ^= -10 |
-     UNetworkAccessManager_Last_Error(M) ^= -10 |
-     UNetworkAccessManager_Last_Error_Text(M) ^=
+ /* 7. Malformed status line and unterminated headers -> -10. */
+  v = 'NOT-HTTP garbage' || cr || lf || 'X: 1' || sep || 'zz';
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/bad'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= UErr_Malformed_Response | n ^= -10 |
+     UNetworkAccessManager_Last_Error(m) ^= -10 |
+     UNetworkAccessManager_Last_Error_Text(m) ^=
      'UErr_Malformed_Response' |
-     UNetworkAccessManager_Last_Status(M) ^= 0 then do;
+     UNetworkAccessManager_Last_Status(m) ^= 0 then do;
     put skip list('FAIL malformed status line');
     stop;
   end;
 
-  V = 'HTTP/1.1 200 OK' || CR || LF || 'Content-Length: 5';
-  SRV = start_raw(V, 0);
-  N = UNetworkAccessManager_Get_Into(M, mk_url(SRV, '/trunc'),
-      addr(BUF(1)), 64);
-  call utnet_test_server_join(SRV);
-  if N ^= -10 | UNetworkAccessManager_Last_Status(M) ^= 0 |
-     UNetworkAccessManager_Last_Error(M) ^= -10 then do;
+  v = 'HTTP/1.1 200 OK' || cr || lf || 'Content-Length: 5';
+  srv = start_raw(v, 0);
+  n = UNetworkAccessManager_Get_Into(m, mk_url(srv, '/trunc'),
+      addr(buf(1)), 64);
+  call utnet_test_server_join(srv);
+  if n ^= -10 | UNetworkAccessManager_Last_Status(m) ^= 0 |
+     UNetworkAccessManager_Last_Error(m) ^= -10 then do;
     put skip list('FAIL unterminated headers');
     stop;
   end;
 
-  /* 8. Unsupported schemes -> -11. */
-  N = UNetworkAccessManager_Get_Into(M, 'https://127.0.0.1/x',
-      addr(BUF(1)), 64);
-  if N ^= UErr_Unsupported_Scheme | N ^= -11 |
-     UNetworkAccessManager_Last_Error(M) ^= -11 |
-     UNetworkAccessManager_Last_Error_Text(M) ^=
+ /* 8. Unsupported schemes -> -11. */
+  n = UNetworkAccessManager_Get_Into(m, 'https://127.0.0.1/x',
+      addr(buf(1)), 64);
+  if n ^= UErr_Unsupported_Scheme | n ^= -11 |
+     UNetworkAccessManager_Last_Error(m) ^= -11 |
+     UNetworkAccessManager_Last_Error_Text(m) ^=
      'UErr_Unsupported_Scheme' |
-     UNetworkAccessManager_Last_Status(M) ^= 0 then do;
+     UNetworkAccessManager_Last_Status(m) ^= 0 then do;
     put skip list('FAIL https scheme');
     stop;
   end;
-  N = UNetworkAccessManager_Get_Into(M, 'ftp://example.com/a',
-      addr(BUF(1)), 64);
-  if N ^= -11 | UNetworkAccessManager_Last_Error(M) ^= -11 then do;
+  n = UNetworkAccessManager_Get_Into(m, 'ftp://example.com/a',
+      addr(buf(1)), 64);
+  if n ^= -11 | UNetworkAccessManager_Last_Error(m) ^= -11 then
+    do;
     put skip list('FAIL ftp scheme');
     stop;
   end;
 
-  /* 9. Invalid handles and arguments -> -3. */
+ /* 9. Invalid handles and arguments -> -3. */
   if UNetworkAccessManager_Get_Into(null(), 'http://127.0.0.1/',
-     addr(BUF(1)), 64) ^= -3 | UError_Last() ^= -3 |
-     UNetworkAccessManager_Get_Into(M, 'http://127.0.0.1/',
-     null(), 10) ^= -3 | UNetworkAccessManager_Last_Error(M) ^= -3 |
-     UNetworkAccessManager_Get_Into(M, 'http://127.0.0.1/',
-     addr(BUF(1)), -1) ^= -3 |
-     UNetworkAccessManager_Get_Into(M, 'http:///nohost',
-     addr(BUF(1)), 10) ^= -3 |
+     addr(buf(1)), 64) ^= -3 | UError_Last() ^= -3 |
+     UNetworkAccessManager_Get_Into(m, 'http://127.0.0.1/',
+     null(), 10) ^= -3 | UNetworkAccessManager_Last_Error(m) ^=
+       -3 |
+     UNetworkAccessManager_Get_Into(m, 'http://127.0.0.1/',
+     addr(buf(1)), -1) ^= -3 |
+     UNetworkAccessManager_Get_Into(m, 'http:///nohost',
+     addr(buf(1)), 10) ^= -3 |
      UNetworkAccessManager_Set_Timeout(null(), 100) ^= 0 |
      UNetworkAccessManager_Timeout(null()) ^= -3 |
      UNetworkAccessManager_Last_Status(null()) ^= 0 |
@@ -291,6 +309,6 @@ T_UTNETWORK_HTTP_STATUS: procedure options(main);
     stop;
   end;
 
-  call UNetworkAccessManager_Delete(M);
+  call UNetworkAccessManager_Delete(m);
   put skip list('PASS t_utnetwork_http_status');
-end T_UTNETWORK_HTTP_STATUS;
+ end t_utnetwork_http_status;

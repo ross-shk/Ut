@@ -1,41 +1,51 @@
-/* t_utwidgets_messagebox.pli — utwidgets message box test. */
-T_UTWIDGETS_MESSAGEBOX: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl M pointer;
-  dcl RC fixed bin(31);
+ /* t_utwidgets_messagebox.pli — utwidgets message box test. */
+ t_utwidgets_messagebox: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl m pointer;
+  dcl rc fixed bin(31);
 
   on error begin;
-    put skip list('FAIL t_utwidgets_messagebox: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_messagebox: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  M = UMessageBox_New(W);
-  if M = null() then do; put skip list('FAIL messagebox new'); stop; end;
-  if UObject_Tag(M) ^= UObj_Tag_MessageBox then do; put skip list('FAIL messagebox tag'); stop; end;
-  if UMessageBox_Text(M) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UMessageBox_Informative_Text(M) ^= '' then do; put skip list('FAIL default informative text'); stop; end;
-  if UMessageBox_Standard_Buttons(M) ^= 1 then do; put skip list('FAIL default standard buttons'); stop; end;
+  m = UMessageBox_New(w);
+  if m = null() then do; put skip list('FAIL messagebox new');
+    stop; end;
+  if UObject_Tag(m) ^= UObj_Tag_MessageBox then do; put skip
+    list('FAIL messagebox tag'); stop; end;
+  if UMessageBox_Text(m) ^= '' then do; put skip list(
+    'FAIL default text'); stop; end;
+  if UMessageBox_Informative_Text(m) ^= '' then do; put skip
+    list('FAIL default informative text'); stop; end;
+  if UMessageBox_Standard_Buttons(m) ^= 1 then do; put skip list
+    ('FAIL default standard buttons'); stop; end;
 
-  call UMessageBox_Set_Text(M, 'Hello');
-  if UMessageBox_Text(M) ^= 'Hello' then do; put skip list('FAIL messagebox text'); stop; end;
+  call UMessageBox_Set_Text(m, 'Hello');
+  if UMessageBox_Text(m) ^= 'Hello' then do; put skip list(
+    'FAIL messagebox text'); stop; end;
 
-  call UMessageBox_Set_Informative_Text(M, 'Details');
-  if UMessageBox_Informative_Text(M) ^= 'Details' then do; put skip list('FAIL informative text'); stop; end;
+  call UMessageBox_Set_Informative_Text(m, 'Details');
+  if UMessageBox_Informative_Text(m) ^= 'Details' then do; put
+    skip list('FAIL informative text'); stop; end;
 
-  call UMessageBox_Set_Standard_Buttons(M, 3);
-  if UMessageBox_Standard_Buttons(M) ^= 3 then do; put skip list('FAIL standard buttons'); stop; end;
+  call UMessageBox_Set_Standard_Buttons(m, 3);
+  if UMessageBox_Standard_Buttons(m) ^= 3 then do; put skip list
+    ('FAIL standard buttons'); stop; end;
 
-  call UMessageBox_Exec(M);
-  RC = UMessageBox_Result(M);
+  call UMessageBox_Exec(m);
+  rc = UMessageBox_Result(m);
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_messagebox');
   return;
-end T_UTWIDGETS_MESSAGEBOX;
+ end t_utwidgets_messagebox;

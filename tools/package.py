@@ -174,7 +174,9 @@ def main() -> int:
                 if path.is_file() and rel not in seen:
                     seen.add(rel)
                     lines.append(f"{sha256(path)}  {rel}")
-        (ROOT / "packaging" / "checksums.sha256").write_text("\n".join(sorted(lines)) + "\n")
+        (ROOT / "packaging" / "checksums.sha256").write_bytes(
+            ("\n".join(sorted(lines)) + "\n").encode("utf-8")
+        )
         print(f"checksums: wrote {len(lines)} file(s)")
     if args.verify_checksums:
         rc |= verify_checksums()

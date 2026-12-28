@@ -1,53 +1,62 @@
-/* t_utgui_basic.pli — utgui smoke test. */
-T_UTGUI_BASIC: procedure options(MAIN);
-  %xinclude gen_utgui_ids;
-  %xinclude gen_utgui_api;
-  %xinclude gen_utcore_ids;
-  dcl IM pointer;
-  dcl P pointer;
-  dcl F pointer;
-  dcl PEN pointer;
-  dcl BRUSH pointer;
-  dcl BITS pointer;
-  dcl I fixed bin(31);
+ /* t_utgui_basic.pli — utgui smoke test. */
+ t_utgui_basic: procedure options(main);
+ %xinclude gen_utgui_ids;
+ %xinclude gen_utgui_api;
+ %xinclude gen_utcore_ids;
+  dcl im pointer;
+  dcl p pointer;
+  dcl f pointer;
+  dcl pen pointer;
+  dcl brush pointer;
+  dcl bits pointer;
+  dcl i fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_utgui_basic: unexpected condition');
     stop;
   end;
 
-  if UColor_Red(UColor_Rgb(10,20,30)) ^= 10 then do; put skip list('FAIL color red'); stop; end;
-  if UColor_Green(UColor_Rgb(10,20,30)) ^= 20 then do; put skip list('FAIL color green'); stop; end;
-  if UColor_Blue(UColor_Rgb(10,20,30)) ^= 30 then do; put skip list('FAIL color blue'); stop; end;
+  if UColor_Red(UColor_Rgb(10,20,30)) ^= 10 then do; put skip
+    list('FAIL color red'); stop; end;
+  if UColor_Green(UColor_Rgb(10,20,30)) ^= 20 then do; put skip
+    list('FAIL color green'); stop; end;
+  if UColor_Blue(UColor_Rgb(10,20,30)) ^= 30 then do; put skip
+    list('FAIL color blue'); stop; end;
 
-  F = UFont_New('Sans', 12);
-  if F = null() then do; put skip list('FAIL font'); stop; end;
-  if UFont_Point_Size(F) ^= 12 then do; put skip list('FAIL fontsize'); stop; end;
-  call UFont_Delete(F);
+  f = UFont_New('Sans', 12);
+  if f = null() then do; put skip list('FAIL font'); stop; end;
+  if UFont_Point_Size(f) ^= 12 then do; put skip list(
+    'FAIL fontsize'); stop; end;
+  call UFont_Delete(f);
 
-  IM = UImage_New(4, 3);
-  if IM = null() then do; put skip list('FAIL image'); stop; end;
-  if UImage_Width(IM) ^= 4 | UImage_Height(IM) ^= 3 then do; put skip list('FAIL dims'); stop; end;
-  call UImage_Fill(IM, UColor_Rgb(1,2,3));
-  BITS = UImage_Bits(IM);
-  if BITS = null() then do; put skip list('FAIL bits'); stop; end;
+  im = UImage_New(4, 3);
+  if im = null() then do; put skip list('FAIL image'); stop; end;
+  if UImage_Width(im) ^= 4 | UImage_Height(im) ^= 3 then do; put
+    skip list('FAIL dims'); stop; end;
+  call UImage_Fill(im, UColor_Rgb(1,2,3));
+  bits = UImage_Bits(im);
+  if bits = null() then do; put skip list('FAIL bits'); stop;
+    end;
 
-  PEN = UPen_New(UColor_Rgb(4,5,6), 2);
-  BRUSH = UBrush_New(UColor_Rgb(7,8,9));
-  P = UPainter_Begin(IM);
-  if P = null() then do; put skip list('FAIL painter'); stop; end;
-  call UPainter_Set_Pen(P, PEN);
-  call UPainter_Set_Brush(P, BRUSH);
-  call UPainter_Fill_Rect(P, 0, 0, 2, 2);
-  call UPainter_Draw_Line(P, 0, 0, 3, 2);
-  call UPainter_Draw_Text(P, 'Hi', 0, 0);
-  call UPainter_End(P);
-  call UPen_Delete(PEN);
-  call UBrush_Delete(BRUSH);
-  call UImage_Delete(IM);
+  pen = UPen_New(UColor_Rgb(4,5,6), 2);
+  brush = UBrush_New(UColor_Rgb(7,8,9));
+  p = UPainter_Begin(im);
+  if p = null() then do; put skip list('FAIL painter'); stop;
+    end;
+  call UPainter_Set_Pen(p, pen);
+  call UPainter_Set_Brush(p, brush);
+  call UPainter_Fill_Rect(p, 0, 0, 2, 2);
+  call UPainter_Draw_Line(p, 0, 0, 3, 2);
+  call UPainter_Draw_Text(p, 'Hi', 0, 0);
+  call UPainter_End(p);
+  call UPen_Delete(pen);
+  call UBrush_Delete(brush);
+  call UImage_Delete(im);
 
-  if UText_Width('abcd', 8) ^= 32 then do; put skip list('FAIL textwidth'); stop; end;
-  if UText_Height('abcd', 8) ^= 8 then do; put skip list('FAIL textheight'); stop; end;
+  if UText_Width('abcd', 8) ^= 32 then do; put skip list(
+    'FAIL textwidth'); stop; end;
+  if UText_Height('abcd', 8) ^= 8 then do; put skip list(
+    'FAIL textheight'); stop; end;
 
   put skip list('PASS t_utgui_basic');
-end T_UTGUI_BASIC;
+ end t_utgui_basic;

@@ -1,9 +1,12 @@
- /* examples/simple_gui.pli — window with layout, label, and button. */
+ /* examples/simple_gui.pli — window with layout, label, and button.
+  */
+
+
  simple_gui: procedure options(main);
-   %xinclude gen_utcore_ids;
-   %xinclude gen_utcore_api;
-   %xinclude gen_utwidgets_ids;
-   %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
 
    dcl app pointer;
    dcl w pointer;
@@ -18,11 +21,13 @@
    if app = null() then do; put skip list('fail app'); stop; end;
 
    w = UMainWindow_New();
-   if w = null() then do; put skip list('fail window'); stop; end;
+   if w = null() then do; put skip list('fail window'); stop;
+     end;
    call UMainWindow_Set_Window_Title(w, 'Simple Ut GUI');
 
    bl = UBoxlayout_New(w);
-   if bl = null() then do; put skip list('fail layout'); stop; end;
+   if bl = null() then do; put skip list('fail layout'); stop;
+     end;
 
    l = ULabel_New(w);
    if l = null() then do; put skip list('fail label'); stop; end;
@@ -30,7 +35,8 @@
    call ULayout_Add_Widget(bl, l, 0);
 
    b = UPushButton_New(w);
-   if b = null() then do; put skip list('fail button'); stop; end;
+   if b = null() then do; put skip list('fail button'); stop;
+     end;
    call UPushButton_Set_Text(b, 'Click Me');
    call ULayout_Add_Widget(bl, b, 0);
 
@@ -39,7 +45,8 @@
    call UWidget_Set_Geometry(w, 100, 100, 400, 300);
    call UMainWindow_Show(w);
 
-   put skip list('simple_gui running (window shows for 5 seconds)');
+   put skip list(
+     'simple_gui running (window shows for 5 seconds)');
    do i = 1 to 50;
      call UApplication_Process_Events(app, 100);
    end;

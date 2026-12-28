@@ -1,62 +1,81 @@
-/* t_utwidgets_tabwidget.pli — utwidgets tab widget test. */
-T_UTWIDGETS_TABWIDGET: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl T pointer;
-  dcl P1 pointer;
-  dcl P2 pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_tabwidget.pli — utwidgets tab widget test. */
+ t_utwidgets_tabwidget: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl t pointer;
+  dcl p1 pointer;
+  dcl p2 pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_tabwidget: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_tabwidget: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  T = UTabWidget_New(W);
-  if T = null() then do; put skip list('FAIL tabwidget new'); stop; end;
-  if UObject_Tag(T) ^= UObj_Tag_TabWidget then do; put skip list('FAIL tabwidget tag'); stop; end;
-  if UTabWidget_Count(T) ^= 0 then do; put skip list('FAIL default count'); stop; end;
-  if UTabWidget_Current_Index(T) ^= -1 then do; put skip list('FAIL default current index'); stop; end;
+  t = UTabWidget_New(w);
+  if t = null() then do; put skip list('FAIL tabwidget new');
+    stop; end;
+  if UObject_Tag(t) ^= UObj_Tag_TabWidget then do; put skip list
+    ('FAIL tabwidget tag'); stop; end;
+  if UTabWidget_Count(t) ^= 0 then do; put skip list(
+    'FAIL default count'); stop; end;
+  if UTabWidget_Current_Index(t) ^= -1 then do; put skip list(
+    'FAIL default current index'); stop; end;
 
-  P1 = UWidget_New(T);
-  if P1 = null() then do; put skip list('FAIL page1 new'); stop; end;
-  if UTabWidget_Add_Tab(T, P1, 'Page One') ^= 0 then do; put skip list('FAIL add tab 1'); stop; end;
-  if UTabWidget_Count(T) ^= 1 then do; put skip list('FAIL count after add'); stop; end;
-  if UTabWidget_Current_Index(T) ^= 0 then do; put skip list('FAIL current index after first tab'); stop; end;
+  p1 = UWidget_New(t);
+  if p1 = null() then do; put skip list('FAIL page1 new'); stop;
+    end;
+  if UTabWidget_Add_Tab(t, p1, 'Page One') ^= 0 then do; put
+    skip list('FAIL add tab 1'); stop; end;
+  if UTabWidget_Count(t) ^= 1 then do; put skip list(
+    'FAIL count after add'); stop; end;
+  if UTabWidget_Current_Index(t) ^= 0 then do; put skip list(
+    'FAIL current index after first tab'); stop; end;
 
-  P2 = UWidget_New(T);
-  if P2 = null() then do; put skip list('FAIL page2 new'); stop; end;
-  if UTabWidget_Add_Tab(T, P2, 'Page Two') ^= 1 then do; put skip list('FAIL add tab 2'); stop; end;
-  if UTabWidget_Count(T) ^= 2 then do; put skip list('FAIL count after add 2'); stop; end;
+  p2 = UWidget_New(t);
+  if p2 = null() then do; put skip list('FAIL page2 new'); stop;
+    end;
+  if UTabWidget_Add_Tab(t, p2, 'Page Two') ^= 1 then do; put
+    skip list('FAIL add tab 2'); stop; end;
+  if UTabWidget_Count(t) ^= 2 then do; put skip list(
+    'FAIL count after add 2'); stop; end;
 
-  call UTabWidget_Set_Current_Index(T, 1);
-  if UTabWidget_Current_Index(T) ^= 1 then do; put skip list('FAIL set current index'); stop; end;
+  call UTabWidget_Set_Current_Index(t, 1);
+  if UTabWidget_Current_Index(t) ^= 1 then do; put skip list(
+    'FAIL set current index'); stop; end;
 
-  call UTabWidget_Set_Current_Index(T, 99);
-  if UTabWidget_Current_Index(T) ^= 1 then do; put skip list('FAIL set current index clamp'); stop; end;
+  call UTabWidget_Set_Current_Index(t, 99);
+  if UTabWidget_Current_Index(t) ^= 1 then do; put skip list(
+    'FAIL set current index clamp'); stop; end;
 
-  call UTabWidget_Set_Tab_Text(T, 0, 'First');
-  if UTabWidget_Tab_Text(T, 0) ^= 'First' then do; put skip list('FAIL tab text'); stop; end;
+  call UTabWidget_Set_Tab_Text(t, 0, 'First');
+  if UTabWidget_Tab_Text(t, 0) ^= 'First' then do; put skip list
+    ('FAIL tab text'); stop; end;
 
-  CB = CURRENT_CHANGED_HANDLER;
-  call UObject_Connect(T, UTabWidget_Sig_Current_Changed, W, CB);
-  call UTabWidget_Set_Current_Index(T, 0);
-  if UTabWidget_Current_Index(T) ^= 0 then do; put skip list('FAIL set current index 0'); stop; end;
-  if UObject_Object_Name(W) ^= 'currentChanged' then do; put skip list('FAIL currentChanged signal'); stop; end;
+  cb = current_changed_handler;
+  call UObject_Connect(t, UTabWidget_Sig_Current_Changed, w, cb);
+  call UTabWidget_Set_Current_Index(t, 0);
+  if UTabWidget_Current_Index(t) ^= 0 then do; put skip list(
+    'FAIL set current index 0'); stop; end;
+  if UObject_Object_Name(w) ^= 'currentChanged' then do; put
+    skip list('FAIL currentChanged signal'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_tabwidget');
   return;
-end T_UTWIDGETS_TABWIDGET;
+ end t_utwidgets_tabwidget;
 
-CURRENT_CHANGED_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'currentChanged');
-end CURRENT_CHANGED_HANDLER;
+ current_changed_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'currentChanged');
+ end current_changed_handler;

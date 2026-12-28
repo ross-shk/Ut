@@ -1,41 +1,46 @@
-/* t_utgui_painter_state.pli — painter save/restore, opacity, scale state.
+ /* t_utgui_painter_state.pli — painter save/restore, opacity, scale
+    state.
    Prints PASS t_utgui_painter_state on success. */
-T_UTGUI_PAINTER_STATE: procedure options(main);
-  %xinclude gen_utgui_ids;
-  %xinclude gen_utgui_api;
-  %xinclude gen_utcore_ids;
-  dcl IM pointer;
-  dcl P pointer;
-  dcl PEN1 pointer;
-  dcl PEN2 pointer;
-  dcl BR1 pointer;
-  dcl BR2 pointer;
-  dcl F1 pointer;
-  dcl F2 pointer;
-  dcl OP float bin(53);
-  dcl RC fixed bin(31);
+
+
+
+ t_utgui_painter_state: procedure options(main);
+ %xinclude gen_utgui_ids;
+ %xinclude gen_utgui_api;
+ %xinclude gen_utcore_ids;
+  dcl im pointer;
+  dcl p pointer;
+  dcl pen1 pointer;
+  dcl pen2 pointer;
+  dcl br1 pointer;
+  dcl br2 pointer;
+  dcl f1 pointer;
+  dcl f2 pointer;
+  dcl op float bin(53);
+  dcl rc fixed bin(31);
   dcl UCore_Set_Alloc_Fail entry(fixed bin(31)) external;
 
   on error begin;
     call UCore_Set_Alloc_Fail(0);
-    put skip list('FAIL t_utgui_painter_state: unexpected condition');
+    put skip list(
+      'FAIL t_utgui_painter_state: unexpected condition');
     stop;
   end;
 
-  IM = UImage_New(20, 20);
-  PEN1 = UPen_New(UColor_Rgb(10, 0, 0), 1);
-  PEN2 = UPen_New(UColor_Rgb(20, 0, 0), 3);
-  BR1 = UBrush_New(UColor_Rgb(0, 30, 0));
-  BR2 = UBrush_New(UColor_Rgb(0, 40, 0));
-  F1 = UFont_New('Sans', 12);
-  F2 = UFont_New('Serif', 18);
-  P = UPainter_Begin(IM);
-  if IM = null() | P = null() then do;
+  im = UImage_New(20, 20);
+  pen1 = UPen_New(UColor_Rgb(10, 0, 0), 1);
+  pen2 = UPen_New(UColor_Rgb(20, 0, 0), 3);
+  br1 = UBrush_New(UColor_Rgb(0, 30, 0));
+  br2 = UBrush_New(UColor_Rgb(0, 40, 0));
+  f1 = UFont_New('Sans', 12);
+  f2 = UFont_New('Serif', 18);
+  p = UPainter_Begin(im);
+  if im = null() | p = null() then do;
     put skip list('FAIL t_utgui_painter_state: ctor');
     stop;
   end;
 
-  if UPainter_Restore(P) ^= UErr_Invalid_State then do;
+  if UPainter_Restore(p) ^= UErr_Invalid_State then do;
     put skip list('FAIL t_utgui_painter_state: underflow rc');
     stop;
   end;
@@ -45,108 +50,121 @@ T_UTGUI_PAINTER_STATE: procedure options(main);
     stop;
   end;
 
-  if UPainter_Opacity(P) < 0.99 then do;
+  if UPainter_Opacity(p) < 0.99 then do;
     put skip list('FAIL t_utgui_painter_state: default opacity');
     stop;
   end;
-  if UPainter_Set_Opacity(P, -0.1) ^= UErr_Invalid_Argument |
-     UPainter_Set_Opacity(P, 1.5) ^= UErr_Invalid_Argument then do;
+  if UPainter_Set_Opacity(p, -0.1) ^= UErr_Invalid_Argument |
+     UPainter_Set_Opacity(p, 1.5) ^= UErr_Invalid_Argument then
+       do;
     put skip list('FAIL t_utgui_painter_state: bad opacity rc');
     stop;
   end;
-  if UPainter_Set_Opacity(P, 0.5) ^= UErr_None then do;
+  if UPainter_Set_Opacity(p, 0.5) ^= UErr_None then do;
     put skip list('FAIL t_utgui_painter_state: set 0.5');
     stop;
   end;
-  OP = UPainter_Opacity(P);
-  if OP < 0.49 | OP > 0.51 then do;
+  op = UPainter_Opacity(p);
+  if op < 0.49 | op > 0.51 then do;
     put skip list('FAIL t_utgui_painter_state: opacity val');
     stop;
   end;
 
-  call UPainter_Set_Pen(P, PEN1);
-  call UPainter_Set_Brush(P, BR1);
-  call UPainter_Set_Font(P, F1);
-  call UPainter_Set_Clip_Rect(P, 2, 3, 8, 9);
-  call UPainter_Translate(P, 4, 5);
-  if UPainter_Clip_Enabled(P) ^= 1 then do;
+  call UPainter_Set_Pen(p, pen1);
+  call UPainter_Set_Brush(p, br1);
+  call UPainter_Set_Font(p, f1);
+  call UPainter_Set_Clip_Rect(p, 2, 3, 8, 9);
+  call UPainter_Translate(p, 4, 5);
+  if UPainter_Clip_Enabled(p) ^= 1 then do;
     put skip list('FAIL t_utgui_painter_state: clip on');
     stop;
   end;
-  if UPainter_Save(P) ^= UErr_None then do;
+  if UPainter_Save(p) ^= UErr_None then do;
     put skip list('FAIL t_utgui_painter_state: save');
     stop;
   end;
 
-  call UPainter_Set_Pen(P, PEN2);
-  call UPainter_Set_Brush(P, BR2);
-  call UPainter_Set_Font(P, F2);
-  call UPainter_Set_Clip_Rect(P, 0, 0, 3, 3);
-  call UPainter_Translate(P, 10, 20);
-  call UPainter_Scale(P, 2.0, 3.0);
-  if UPainter_Set_Opacity(P, 0.25) ^= UErr_None then do;
+  call UPainter_Set_Pen(p, pen2);
+  call UPainter_Set_Brush(p, br2);
+  call UPainter_Set_Font(p, f2);
+  call UPainter_Set_Clip_Rect(p, 0, 0, 3, 3);
+  call UPainter_Translate(p, 10, 20);
+  call UPainter_Scale(p, 2.0, 3.0);
+  if UPainter_Set_Opacity(p, 0.25) ^= UErr_None then do;
     put skip list('FAIL t_utgui_painter_state: set 0.25');
     stop;
   end;
 
-  /* Transform behavior check: after restore, fill at logical (1,1) lands at (5,6). */
-  if UPainter_Restore(P) ^= UErr_None then do;
+ /* Transform behavior check: after restore, fill at logical (1,1) lands
+    at (5,6). */
+
+
+  if UPainter_Restore(p) ^= UErr_None then do;
     put skip list('FAIL t_utgui_painter_state: restore');
     stop;
   end;
-  if UPainter_Restore(P) ^= UErr_Invalid_State then do;
-    put skip list('FAIL t_utgui_painter_state: underflow after pop');
+  if UPainter_Restore(p) ^= UErr_Invalid_State then do;
+    put skip list(
+      'FAIL t_utgui_painter_state: underflow after pop');
     stop;
   end;
-  OP = UPainter_Opacity(P);
-  if OP < 0.49 | OP > 0.51 then do;
+  op = UPainter_Opacity(p);
+  if op < 0.49 | op > 0.51 then do;
     put skip list('FAIL t_utgui_painter_state: restored opacity');
     stop;
   end;
 
-  /* Scale restored from saved state (1.0) by drawing a 1x1 fill. */
-  call UPainter_Set_Brush(P, BR1);
-  call UImage_Fill(IM, 0);
-  if UPainter_Set_Opacity(P, 1.0) ^= 0 then do; put skip list('FAIL t_utgui_painter_state: reset op'); stop; end;
-  call UPainter_Fill_Rect(P, 1, 1, 1, 1);
+ /* Scale restored from saved state (1.0) by drawing a 1x1 fill. */
+  call UPainter_Set_Brush(p, br1);
+  call UImage_Fill(im, 0);
+  if UPainter_Set_Opacity(p, 1.0) ^= 0 then do; put skip list(
+    'FAIL t_utgui_painter_state: reset op'); stop; end;
+  call UPainter_Fill_Rect(p, 1, 1, 1, 1);
   begin;
-    dcl BP pointer;
-    dcl PX(400) fixed bin(31) based(BP);
-    BP = UImage_Bits(IM);
-    /* logical (1,1) with saved trans (4,5) -> device (5,6), index 6*20+5+1 = 126 */
-    if PX(126) ^= UColor_Rgb(0, 30, 0) then do;
+    dcl bp pointer;
+    dcl px(400) fixed bin(31) based(bp);
+    bp = UImage_Bits(im);
+ /* logical (1,1) with saved trans (4,5) -> device (5,6), index 6*20+5+1
+    = 126 */
+
+
+    if px(126) ^= UColor_Rgb(0, 30, 0) then do;
       put skip list('FAIL t_utgui_painter_state: trans restore');
       stop;
     end;
-    /* Restored opacity 0.5 with BR1 over black? Pixel was 0 so blend gives 0. */
+ /* Restored opacity 0.5 with BR1 over black? Pixel was 0 so blend gives
+    0. */
+
+
   end;
 
-  /* OOM on Save returns -1 and does not push partial state. */
+ /* OOM on Save returns -1 and does not push partial state. */
   call UCore_Set_Alloc_Fail(1);
-  RC = UPainter_Save(P);
+  rc = UPainter_Save(p);
   call UCore_Set_Alloc_Fail(0);
-  if RC ^= UErr_Out_Of_Memory then do;
+  if rc ^= UErr_Out_Of_Memory then do;
     put skip list('FAIL t_utgui_painter_state: save oom rc');
     stop;
   end;
-  if UPainter_Restore(P) ^= UErr_Invalid_State then do;
+  if UPainter_Restore(p) ^= UErr_Invalid_State then do;
     put skip list('FAIL t_utgui_painter_state: save oom pushed');
     stop;
   end;
 
-  /* End must free outstanding saved states cleanly. */
-  if UPainter_Save(P) ^= UErr_None | UPainter_Save(P) ^= UErr_None then do;
+ /* End must free outstanding saved states cleanly. */
+  if UPainter_Save(p) ^= UErr_None | UPainter_Save(p) ^=
+    UErr_None then do;
     put skip list('FAIL t_utgui_painter_state: save2');
     stop;
   end;
-  call UPainter_End(P);
+  call UPainter_End(p);
 
-  call UFont_Delete(F1);
-  call UFont_Delete(F2);
-  call UPen_Delete(PEN1);
-  call UPen_Delete(PEN2);
-  call UBrush_Delete(BR1);
-  call UBrush_Delete(BR2);
-  call UImage_Delete(IM);
+  call UFont_Delete(f1);
+  call UFont_Delete(f2);
+  call UPen_Delete(pen1);
+  call UPen_Delete(pen2);
+  call UBrush_Delete(br1);
+  call UBrush_Delete(br2);
+  call UImage_Delete(im);
   put skip list('PASS t_utgui_painter_state');
-end T_UTGUI_PAINTER_STATE;
+ end t_utgui_painter_state;

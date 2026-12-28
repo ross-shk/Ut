@@ -1,5 +1,6 @@
  /* examples/calculator.pli — button-driven calculator demo. */
- calc: package exports(calc_set_label, calc_set_digit, calc_set_op,
+ calc: package exports(calc_set_label, calc_set_digit,
+   calc_set_op,
      calc_digit_cb,
      calc_op_cb, calc_equals_cb, calc_clear_cb);
 
@@ -7,8 +8,8 @@
        returns(fixed bin(31)) external;
 
    dcl label pointer static;
-   dcl digits(0:9) pointer static;
-   dcl ops(0:3) pointer static;
+   dcl digits(0: 9) pointer static;
+   dcl ops(0: 3) pointer static;
    dcl acc fixed bin(31) static initial(0);
    dcl cur fixed bin(31) static initial(0);
    dcl op fixed bin(31) static initial(0);
@@ -100,10 +101,10 @@
  end calc;
 
  calculator: procedure options(main);
-   %xinclude gen_utcore_ids;
-   %xinclude gen_utcore_api;
-   %xinclude gen_utwidgets_ids;
-   %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
 
    dcl calc_set_label entry(pointer) external;
    dcl calc_set_digit entry(fixed bin(31), pointer) external;
@@ -123,8 +124,8 @@
    dcl opcb entry(pointer, pointer, pointer) variable;
    dcl eqcb entry(pointer, pointer, pointer) variable;
    dcl clrcb entry(pointer, pointer, pointer) variable;
-   dcl opnames(0:3) char(1) static initial('+','-','*','/');
-   dcl digitchar(0:9) char(1)
+   dcl opnames(0: 3) char(1) static initial('+','-','*','/');
+   dcl digitchar(0: 9) char(1)
        static initial('0','1','2','3','4','5','6','7','8','9');
 
    on error begin; put skip list('FAIL calculator'); stop; end;
@@ -181,7 +182,7 @@
    if UApplication_Exec(app) ^= 0 then do;
      put skip list('FAIL exec'); stop;
    end;
-   /* Deletion emits signal 1, which is also clicked for push buttons. */
+ /* Deletion emits signal 1, which is also clicked for push buttons. */
    call calc_set_label(null());
    call UMainWindow_Delete(w);
    call UApplication_Delete(app);

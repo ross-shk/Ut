@@ -1,161 +1,170 @@
-/* t_utcore_umap_views.pli — UMap contains, value_or, sorted keys/values.
+ /* t_utcore_umap_views.pli — UMap contains, value_or, sorted
+    keys/values.
    Prints PASS t_utcore_umap_views on success. */
-T_UTCORE_UMAP_VIEWS: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl M pointer;
-  dcl K pointer;
-  dcl V pointer;
-  dcl FB pointer;
-  dcl KV pointer;
-  dcl B char(128) varying;
+
+
+
+ t_utcore_umap_views: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl m pointer;
+  dcl k pointer;
+  dcl v pointer;
+  dcl fb pointer;
+  dcl kv pointer;
+  dcl b char(128) varying;
 
   on error begin;
     call UCore_Set_Alloc_Fail(0);
-    put skip list('FAIL t_utcore_umap_views: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_umap_views: unexpected condition');
     stop;
   end;
 
-  M = UMap_New();
-  FB = UString_From_Utf8('dflt');
-  if M = null() | FB = null() then do;
+  m = UMap_New();
+  fb = UString_From_Utf8('dflt');
+  if m = null() | fb = null() then do;
     put skip list('FAIL t_utcore_umap_views: ctor');
     stop;
   end;
-  if UMap_Set(M, 'b', 'two') ^= UErr_None |
-     UMap_Set(M, 'a', 'one') ^= UErr_None |
-     UMap_Set(M, 'c', 'three') ^= UErr_None then do;
+  if UMap_Set(m, 'b', 'two') ^= UErr_None |
+     UMap_Set(m, 'a', 'one') ^= UErr_None |
+     UMap_Set(m, 'c', 'three') ^= UErr_None then do;
     put skip list('FAIL t_utcore_umap_views: set');
     stop;
   end;
 
-  if UMap_Contains(M, 'b') ^= 1 | UMap_Contains(M, 'z') ^= 0 |
+  if UMap_Contains(m, 'b') ^= 1 | UMap_Contains(m, 'z') ^= 0 |
      UMap_Contains(null(), 'b') ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_umap_views: contains');
     stop;
   end;
 
-  /* Keys and values are sorted by ascending key: a, b, c. */
-  K = UMap_Keys(M);
-  V = UMap_Values(M);
-  if K = null() | V = null() then do;
+ /* Keys and values are sorted by ascending key: a, b, c. */
+  k = UMap_Keys(m);
+  v = UMap_Values(m);
+  if k = null() | v = null() then do;
     put skip list('FAIL t_utcore_umap_views: views null');
     stop;
   end;
-  if UList_Count(K) ^= 3 | UList_Count(V) ^= 3 then do;
+  if UList_Count(k) ^= 3 | UList_Count(v) ^= 3 then do;
     put skip list('FAIL t_utcore_umap_views: view count');
     stop;
   end;
-  call UString_Copy_To(UList_At(K, 0), B);
-  if B ^= 'a' then do;
+  call UString_Copy_To(UList_At(k, 0), b);
+  if b ^= 'a' then do;
     put skip list('FAIL t_utcore_umap_views: key 0');
     stop;
   end;
-  call UString_Copy_To(UList_At(K, 1), B);
-  if B ^= 'b' then do;
+  call UString_Copy_To(UList_At(k, 1), b);
+  if b ^= 'b' then do;
     put skip list('FAIL t_utcore_umap_views: key 1');
     stop;
   end;
-  call UString_Copy_To(UList_At(K, 2), B);
-  if B ^= 'c' then do;
+  call UString_Copy_To(UList_At(k, 2), b);
+  if b ^= 'c' then do;
     put skip list('FAIL t_utcore_umap_views: key 2');
     stop;
   end;
-  call UString_Copy_To(UList_At(V, 0), B);
-  if B ^= 'one' then do;
+  call UString_Copy_To(UList_At(v, 0), b);
+  if b ^= 'one' then do;
     put skip list('FAIL t_utcore_umap_views: val 0');
     stop;
   end;
-  call UString_Copy_To(UList_At(V, 1), B);
-  if B ^= 'two' then do;
+  call UString_Copy_To(UList_At(v, 1), b);
+  if b ^= 'two' then do;
     put skip list('FAIL t_utcore_umap_views: val 1');
     stop;
   end;
-  call UString_Copy_To(UList_At(V, 2), B);
-  if B ^= 'three' then do;
+  call UString_Copy_To(UList_At(v, 2), b);
+  if b ^= 'three' then do;
     put skip list('FAIL t_utcore_umap_views: val 2');
     stop;
   end;
 
-  /* Views borrow strings: deleting views must leave map intact. */
-  call UList_Delete(K);
-  call UList_Delete(V);
-  if UMap_Count(M) ^= 3 then do;
-    put skip list('FAIL t_utcore_umap_views: map after view delete');
+ /* Views borrow strings: deleting views must leave map intact. */
+  call UList_Delete(k);
+  call UList_Delete(v);
+  if UMap_Count(m) ^= 3 then do;
+    put skip list(
+      'FAIL t_utcore_umap_views: map after view delete');
     stop;
   end;
-  call UString_Copy_To(UMap_Get(M, 'a'), B);
-  if B ^= 'one' then do;
-    put skip list('FAIL t_utcore_umap_views: borrowed still live');
+  call UString_Copy_To(UMap_Get(m, 'a'), b);
+  if b ^= 'one' then do;
+    put skip list(
+      'FAIL t_utcore_umap_views: borrowed still live');
     stop;
   end;
 
-  if UMap_Value_Or(M, 'b', null()) ^= UMap_Get(M, 'b') then do;
+  if UMap_Value_Or(m, 'b', null()) ^= UMap_Get(m, 'b') then do;
     put skip list('FAIL t_utcore_umap_views: value_or found');
     stop;
   end;
-  if UMap_Value_Or(M, 'missing', FB) ^= FB then do;
+  if UMap_Value_Or(m, 'missing', fb) ^= fb then do;
     put skip list('FAIL t_utcore_umap_views: value_or fallback');
     stop;
   end;
-  if UMap_Value_Or(M, 'missing', null()) ^= null() then do;
+  if UMap_Value_Or(m, 'missing', null()) ^= null() then do;
     put skip list('FAIL t_utcore_umap_views: value_or null fb');
     stop;
   end;
-  if UMap_Value_Or(null(), 'a', FB) ^= null() then do;
+  if UMap_Value_Or(null(), 'a', fb) ^= null() then do;
     put skip list('FAIL t_utcore_umap_views: value_or null map');
     stop;
   end;
 
-  /* OOM leaves map intact and views return NULL(). */
+ /* OOM leaves map intact and views return NULL(). */
   call UCore_Set_Alloc_Fail(1);
-  K = UMap_Keys(M);
+  k = UMap_Keys(m);
   call UCore_Set_Alloc_Fail(0);
   call UCore_Set_Alloc_Fail(1);
-  V = UMap_Values(M);
+  v = UMap_Values(m);
   call UCore_Set_Alloc_Fail(0);
-  if K ^= null() | V ^= null() then do;
+  if k ^= null() | v ^= null() then do;
     put skip list('FAIL t_utcore_umap_views: oom view nonnull');
     stop;
   end;
   call UCore_Set_Alloc_Fail(1);
-  KV = UString_From_Utf8('x');
+  kv = UString_From_Utf8('x');
   call UCore_Set_Alloc_Fail(0);
-  if KV ^= null() then call UString_Delete(KV);
+  if kv ^= null() then call UString_Delete(kv);
   call UCore_Set_Alloc_Fail(1);
-  if UMap_Set(M, 'a', 'changed') ^= UErr_Out_Of_Memory then do;
+  if UMap_Set(m, 'a', 'changed') ^= UErr_Out_Of_Memory then do;
     call UCore_Set_Alloc_Fail(0);
     put skip list('FAIL t_utcore_umap_views: set oom rc');
     stop;
   end;
   call UCore_Set_Alloc_Fail(0);
-  if UMap_Count(M) ^= 3 then do;
+  if UMap_Count(m) ^= 3 then do;
     put skip list('FAIL t_utcore_umap_views: oom map count');
     stop;
   end;
-  call UString_Copy_To(UMap_Get(M, 'a'), B);
-  if B ^= 'one' then do;
+  call UString_Copy_To(UMap_Get(m, 'a'), b);
+  if b ^= 'one' then do;
     put skip list('FAIL t_utcore_umap_views: oom old value kept');
     stop;
   end;
 
-  /* Empty map views are non-null empty lists. */
-  call UMap_Clear(M);
-  K = UMap_Keys(M);
-  V = UMap_Values(M);
-  if K = null() | V = null() | UList_Count(K) ^= 0 | UList_Count(V) ^= 0
+ /* Empty map views are non-null empty lists. */
+  call UMap_Clear(m);
+  k = UMap_Keys(m);
+  v = UMap_Values(m);
+  if k = null() | v = null() | UList_Count(k) ^= 0 | UList_Count
+    (v) ^= 0
   then do;
     put skip list('FAIL t_utcore_umap_views: empty views');
     stop;
   end;
-  call UList_Delete(K);
-  call UList_Delete(V);
-  if UMap_Keys(null()) ^= null() | UMap_Values(null()) ^= null() then do;
+  call UList_Delete(k);
+  call UList_Delete(v);
+  if UMap_Keys(null()) ^= null() | UMap_Values(null()) ^= null()
+    then do;
     put skip list('FAIL t_utcore_umap_views: null map views');
     stop;
   end;
 
-  call UString_Delete(FB);
-  call UMap_Delete(M);
+  call UString_Delete(fb);
+  call UMap_Delete(m);
   put skip list('PASS t_utcore_umap_views');
-end T_UTCORE_UMAP_VIEWS;
+ end t_utcore_umap_views;

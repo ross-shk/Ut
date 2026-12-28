@@ -1,6 +1,11 @@
-/* t_utcore_alloc_fail.pli — utcore allocation-failure injection test.
-   Spec: specs/utcore.json. Prints PASS t_utcore_alloc_fail on success. */
-T_UTCORE_ALLOC_FAIL: procedure options(MAIN);
+ /* t_utcore_alloc_fail.pli — utcore allocation-failure injection
+    test.
+      Spec: specs/utcore.json. Prints PASS t_utcore_alloc_fail on
+      success. */
+
+
+
+ t_utcore_alloc_fail: procedure options(main);
   dcl UCore_Set_Alloc_Fail entry(fixed bin(31)) external;
   dcl UObject_New entry(pointer) returns(pointer) external;
   dcl UObject_Delete entry(pointer) external;
@@ -9,37 +14,41 @@ T_UTCORE_ALLOC_FAIL: procedure options(MAIN);
   dcl UErr_None fixed bin(31) initial(0);
   dcl UErr_Out_Of_Memory fixed bin(31) initial(-1);
   dcl UObj_Tag_Object fixed bin(31) initial(1);
-  dcl H pointer;
-  dcl RC fixed bin(31);
+  dcl h pointer;
+  dcl rc fixed bin(31);
 
   on error begin;
-    put skip list('FAIL t_utcore_alloc_fail: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_alloc_fail: unexpected condition');
     stop;
   end;
 
   call UCore_Set_Alloc_Fail(1);
-  H = UObject_New(null());
-  if H ^= null() then do;
-    put skip list('FAIL t_utcore_alloc_fail: expected null handle');
+  h = UObject_New(null());
+  if h ^= null() then do;
+    put skip list(
+      'FAIL t_utcore_alloc_fail: expected null handle');
     stop;
   end;
-  RC = UError_Last();
-  if RC ^= UErr_Out_Of_Memory then do;
-    put skip list('FAIL t_utcore_alloc_fail: expected out of memory');
+  rc = UError_Last();
+  if rc ^= UErr_Out_Of_Memory then do;
+    put skip list(
+      'FAIL t_utcore_alloc_fail: expected out of memory');
     stop;
   end;
 
   call UCore_Set_Alloc_Fail(0);
-  H = UObject_New(null());
-  if H = null() then do;
-    put skip list('FAIL t_utcore_alloc_fail: expected non-null handle');
+  h = UObject_New(null());
+  if h = null() then do;
+    put skip list(
+      'FAIL t_utcore_alloc_fail: expected non-null handle');
     stop;
   end;
-  if UObject_Tag(H) ^= UObj_Tag_Object then do;
+  if UObject_Tag(h) ^= UObj_Tag_Object then do;
     put skip list('FAIL t_utcore_alloc_fail: wrong tag');
     stop;
   end;
-  call UObject_Delete(H);
+  call UObject_Delete(h);
 
   put skip list('PASS t_utcore_alloc_fail');
-end T_UTCORE_ALLOC_FAIL;
+ end t_utcore_alloc_fail;

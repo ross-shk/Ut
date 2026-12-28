@@ -1,231 +1,242 @@
-/* platform/pal.pli — v1 headless PAL: event queue, deterministic clock, window registry.
-   Spec: specs/pal.json. Owner: platform. The shim never calls PL/I; PAL is polled. */
-PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
+ /* platform/pal.pli — v1 headless PAL: event queue, deterministic
+    clock, window registry.
+      Spec: specs/pal.json. Owner: platform. The shim never calls PL/I;
+      PAL is polled. */
+
+
+
+ pal: package exports(PAL_INIT, PAL_CREATE_WINDOW,
+   PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
     PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT,
     PAL_THEME_COLOR, PAL_THEME_METRIC);
 
-  /* Event queue: head and tail pointers (package scope, headless singleton). */
-  dcl EV_HEAD pointer static;
-  dcl EV_TAIL pointer static;
+ /* Event queue: head and tail pointers (package scope, headless
+    singleton). */
 
-  /* Monotonic clock, milliseconds. */
-  dcl PAL_CLOCK fixed bin(63) static initial(0);
 
-  /* Quit flag. */
-  dcl PAL_QUIT_FLAG fixed bin(31) static initial(0);
+  dcl ev_head pointer static;
+  dcl ev_tail pointer static;
+
+ /* Monotonic clock, milliseconds. */
+  dcl pal_clock fixed bin(63) static initial(0);
+
+ /* Quit flag. */
+  dcl pal_quit_flag fixed bin(31) static initial(0);
 
   PAL_INIT: procedure() returns(fixed bin(31));
     return(0);
   end PAL_INIT;
 
-  PAL_CREATE_WINDOW: procedure(TITLE, WIDTH, HEIGHT, FLAGS) returns(pointer);
-    dcl TITLE char(*) varying;
-    dcl WIDTH fixed bin(31);
-    dcl HEIGHT fixed bin(31);
-    dcl FLAGS fixed bin(31);
-    dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
+  PAL_CREATE_WINDOW: procedure(title, width, height, flags)
+    returns(pointer);
+    dcl title char(*) varying;
+    dcl width fixed bin(31);
+    dcl height fixed bin(31);
+    dcl flags fixed bin(31);
+    dcl w pointer;
+    dcl 1 uwin based(w),
+        2 magic fixed bin(31),
+        2 visible fixed bin(31),
+        2 width2 fixed bin(31),
+        2 height2 fixed bin(31),
+        2 title2 char(64) varying;
 
-    allocate UWIN set(W);
-    UWIN.MAGIC = 1;
-    UWIN.VISIBLE = 0;
-    UWIN.WIDTH2 = WIDTH;
-    UWIN.HEIGHT2 = HEIGHT;
-    UWIN.TITLE2 = TITLE;
-    return(W);
+    allocate uwin set(w);
+    uwin.magic = 1;
+    uwin.visible = 0;
+    uwin.width2 = width;
+    uwin.height2 = height;
+    uwin.title2 = title;
+    return(w);
   end PAL_CREATE_WINDOW;
 
-  PAL_SHOW_WINDOW: procedure(W);
-    dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
+  PAL_SHOW_WINDOW: procedure(w);
+    dcl w pointer;
+    dcl 1 uwin based(w),
+        2 magic fixed bin(31),
+        2 visible fixed bin(31),
+        2 width2 fixed bin(31),
+        2 height2 fixed bin(31),
+        2 title2 char(64) varying;
 
-    if W ^= null() then UWIN.VISIBLE = 1;
+    if w ^= null() then uwin.visible = 1;
   end PAL_SHOW_WINDOW;
 
-  PAL_HIDE_WINDOW: procedure(W);
-    dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
+  PAL_HIDE_WINDOW: procedure(w);
+    dcl w pointer;
+    dcl 1 uwin based(w),
+        2 magic fixed bin(31),
+        2 visible fixed bin(31),
+        2 width2 fixed bin(31),
+        2 height2 fixed bin(31),
+        2 title2 char(64) varying;
 
-    if W ^= null() then UWIN.VISIBLE = 0;
+    if w ^= null() then uwin.visible = 0;
   end PAL_HIDE_WINDOW;
 
-  PAL_SET_TITLE: procedure(W, TITLE);
-    dcl W pointer;
-    dcl TITLE char(*) varying;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
+  PAL_SET_TITLE: procedure(w, title);
+    dcl w pointer;
+    dcl title char(*) varying;
+    dcl 1 uwin based(w),
+        2 magic fixed bin(31),
+        2 visible fixed bin(31),
+        2 width2 fixed bin(31),
+        2 height2 fixed bin(31),
+        2 title2 char(64) varying;
 
-    if W ^= null() then UWIN.TITLE2 = TITLE;
+    if w ^= null() then uwin.title2 = title;
   end PAL_SET_TITLE;
 
-  PAL_PRESENT: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, W);
-    dcl PIXELS pointer;
-    dcl WIDTH fixed bin(31);
-    dcl HEIGHT fixed bin(31);
-    dcl STRIDE fixed bin(31);
-    dcl W pointer;
-    /* Headless: record presentation dimensions; no display. */
+  PAL_PRESENT: procedure(pixels, width, height, stride, w);
+    dcl pixels pointer;
+    dcl width fixed bin(31);
+    dcl height fixed bin(31);
+    dcl stride fixed bin(31);
+    dcl w pointer;
+ /* Headless: record presentation dimensions; no display. */
   end PAL_PRESENT;
 
-  PAL_POLL_EVENT: procedure(EVENT) returns(fixed bin(31));
-    dcl EVENT pointer;
-    dcl EP pointer;
-    dcl 1 EV based(EP),
-        2 TYPE fixed bin(31),
-        2 PAD fixed bin(31),
-        2 WINDOW pointer,
-        2 X fixed bin(31),
-        2 Y fixed bin(31),
-        2 KEY fixed bin(31),
-        2 BUTTON fixed bin(31),
-        2 NEXT pointer;
-    dcl 1 OUT based(EVENT),
-        2 OUT_TYPE fixed bin(31),
-        2 OUT_PAD fixed bin(31),
-        2 OUT_WINDOW pointer,
-        2 OUT_X fixed bin(31),
-        2 OUT_Y fixed bin(31),
-        2 OUT_KEY fixed bin(31),
-        2 OUT_BUTTON fixed bin(31);
+  PAL_POLL_EVENT: procedure(event) returns(fixed bin(31));
+    dcl event pointer;
+    dcl ep pointer;
+    dcl 1 ev based(ep),
+        2 type fixed bin(31),
+        2 pad fixed bin(31),
+        2 window pointer,
+        2 x fixed bin(31),
+        2 y fixed bin(31),
+        2 key fixed bin(31),
+        2 button fixed bin(31),
+        2 next pointer;
+    dcl 1 out based(event),
+        2 out_type fixed bin(31),
+        2 out_pad fixed bin(31),
+        2 out_window pointer,
+        2 out_x fixed bin(31),
+        2 out_y fixed bin(31),
+        2 out_key fixed bin(31),
+        2 out_button fixed bin(31);
 
-    if EV_HEAD = null() then return(0);
+    if ev_head = null() then return(0);
 
-    EP = EV_HEAD;
-    EV_HEAD = EV.NEXT;
-    if EV_HEAD = null() then EV_TAIL = null();
+    ep = ev_head;
+    ev_head = ev.next;
+    if ev_head = null() then ev_tail = null();
 
-    OUT.OUT_TYPE = EV.TYPE;
-    OUT.OUT_WINDOW = EV.WINDOW;
-    OUT.OUT_X = EV.X;
-    OUT.OUT_Y = EV.Y;
-    OUT.OUT_KEY = EV.KEY;
-    OUT.OUT_BUTTON = EV.BUTTON;
+    out.out_type = ev.type;
+    out.out_window = ev.window;
+    out.out_x = ev.x;
+    out.out_y = ev.y;
+    out.out_key = ev.key;
+    out.out_button = ev.button;
 
-    free EP -> EV;
+    free ep -> ev;
     return(1);
   end PAL_POLL_EVENT;
 
-  PAL_WAIT_EVENT: procedure(EVENT, TIMEOUT) returns(fixed bin(31));
-    dcl EVENT pointer;
-    dcl TIMEOUT fixed bin(31);
-    dcl RC fixed bin(31);
+  PAL_WAIT_EVENT: procedure(event, timeout) returns(fixed bin(31));
+    dcl event pointer;
+    dcl timeout fixed bin(31);
+    dcl rc fixed bin(31);
 
-    RC = PAL_POLL_EVENT(EVENT);
-    if RC = 1 then return(1);
+    rc = PAL_POLL_EVENT(event);
+    if rc = 1 then return(1);
 
-    /* Empty queue: advance the deterministic clock by timeout. */
-    PAL_CLOCK = PAL_CLOCK + TIMEOUT;
+ /* Empty queue: advance the deterministic clock by timeout. */
+    pal_clock = pal_clock + timeout;
     return(0);
   end PAL_WAIT_EVENT;
 
   PAL_NOW_MS: procedure() returns(fixed bin(63));
-    return(PAL_CLOCK);
+    return(pal_clock);
   end PAL_NOW_MS;
 
   PAL_QUIT: procedure();
-    PAL_QUIT_FLAG = 1;
+    pal_quit_flag = 1;
   end PAL_QUIT;
 
-  PAL_DESTROY_WINDOW: procedure(W);
-    dcl W pointer;
-    dcl 1 UWIN based(W),
-        2 MAGIC fixed bin(31),
-        2 VISIBLE fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 TITLE2 char(64) varying;
+  PAL_DESTROY_WINDOW: procedure(w);
+    dcl w pointer;
+    dcl 1 uwin based(w),
+        2 magic fixed bin(31),
+        2 visible fixed bin(31),
+        2 width2 fixed bin(31),
+        2 height2 fixed bin(31),
+        2 title2 char(64) varying;
 
-    if W ^= null() then free UWIN;
+    if w ^= null() then free uwin;
   end PAL_DESTROY_WINDOW;
 
-  PAL_TEXT_MEASURE: procedure(TEXT, SIZE) returns(fixed bin(31));
-    dcl TEXT char(*) varying;
-    dcl SIZE fixed bin(31);
-    return(length(TEXT) * 8);
+  PAL_TEXT_MEASURE: procedure(text, size) returns(fixed bin(31));
+    dcl text char(*) varying;
+    dcl size fixed bin(31);
+    return(length(text) * 8);
   end PAL_TEXT_MEASURE;
 
-  PAL_TEXT_DRAW: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
-    dcl PIXELS pointer;
-    dcl WIDTH fixed bin(31);
-    dcl HEIGHT fixed bin(31);
-    dcl STRIDE fixed bin(31);
-    dcl TEXT char(*) varying;
-    dcl X fixed bin(31);
-    dcl Y fixed bin(31);
-    /* Headless: record text draw call for golden tests. */
+  PAL_TEXT_DRAW: procedure(pixels, width, height, stride, text,
+    x, y);
+    dcl pixels pointer;
+    dcl width fixed bin(31);
+    dcl height fixed bin(31);
+    dcl stride fixed bin(31);
+    dcl text char(*) varying;
+    dcl x fixed bin(31);
+    dcl y fixed bin(31);
+ /* Headless: record text draw call for golden tests. */
   end PAL_TEXT_DRAW;
 
-  PAL_INJECT_EVENT: procedure(TYPE, WINDOW, X, Y, KEY, BUTTON);
-    dcl TYPE fixed bin(31);
-    dcl WINDOW pointer;
-    dcl X fixed bin(31);
-    dcl Y fixed bin(31);
-    dcl KEY fixed bin(31);
-    dcl BUTTON fixed bin(31);
-    dcl NP pointer;
-    dcl TP pointer;
-    dcl 1 EN based(NP),
-        2 EN_TYPE fixed bin(31),
-        2 EN_PAD fixed bin(31),
-        2 EN_WINDOW pointer,
-        2 EN_X fixed bin(31),
-        2 EN_Y fixed bin(31),
-        2 EN_KEY fixed bin(31),
-        2 EN_BUTTON fixed bin(31),
-        2 EN_NEXT pointer;
-    dcl 1 TPV based(TP),
-        2 TPV_TYPE fixed bin(31),
-        2 TPV_PAD fixed bin(31),
-        2 TPV_WINDOW pointer,
-        2 TPV_X fixed bin(31),
-        2 TPV_Y fixed bin(31),
-        2 TPV_KEY fixed bin(31),
-        2 TPV_BUTTON fixed bin(31),
-        2 TPV_NEXT pointer;
+  PAL_INJECT_EVENT: procedure(type, window, x, y, key, button);
+    dcl type fixed bin(31);
+    dcl window pointer;
+    dcl x fixed bin(31);
+    dcl y fixed bin(31);
+    dcl key fixed bin(31);
+    dcl button fixed bin(31);
+    dcl np pointer;
+    dcl tp pointer;
+    dcl 1 en based(np),
+        2 en_type fixed bin(31),
+        2 en_pad fixed bin(31),
+        2 en_window pointer,
+        2 en_x fixed bin(31),
+        2 en_y fixed bin(31),
+        2 en_key fixed bin(31),
+        2 en_button fixed bin(31),
+        2 en_next pointer;
+    dcl 1 tpv based(tp),
+        2 tpv_type fixed bin(31),
+        2 tpv_pad fixed bin(31),
+        2 tpv_window pointer,
+        2 tpv_x fixed bin(31),
+        2 tpv_y fixed bin(31),
+        2 tpv_key fixed bin(31),
+        2 tpv_button fixed bin(31),
+        2 tpv_next pointer;
 
-    allocate EN set(NP);
-    EN.EN_TYPE = TYPE;
-    EN.EN_WINDOW = WINDOW;
-    EN.EN_X = X;
-    EN.EN_Y = Y;
-    EN.EN_KEY = KEY;
-    EN.EN_BUTTON = BUTTON;
-    EN.EN_NEXT = null();
+    allocate en set(np);
+    en.en_type = type;
+    en.en_window = window;
+    en.en_x = x;
+    en.en_y = y;
+    en.en_key = key;
+    en.en_button = button;
+    en.en_next = null();
 
-    if EV_TAIL = null() then do;
-      EV_HEAD = NP;
+    if ev_tail = null() then do;
+      ev_head = np;
     end;
     else do;
-      TP = EV_TAIL;
-      TPV.TPV_NEXT = NP;
+      tp = ev_tail;
+      tpv.tpv_next = np;
     end;
-    EV_TAIL = NP;
+    ev_tail = np;
   end PAL_INJECT_EVENT;
 
-  PAL_THEME_COLOR: procedure(ROLE) returns(fixed bin(31));
-    dcl ROLE fixed bin(31);
-    select (ROLE);
+  PAL_THEME_COLOR: procedure(role) returns(fixed bin(31));
+    dcl role fixed bin(31);
+    select (role);
       when (0) return(242 * 65536 + 242 * 256 + 242);
       when (1) return(235 * 65536 + 235 * 256 + 235);
       when (2) return(160 * 65536 + 160 * 256 + 160);
@@ -239,9 +250,9 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     end;
   end PAL_THEME_COLOR;
 
-  PAL_THEME_METRIC: procedure(METRIC) returns(fixed bin(31));
-    dcl METRIC fixed bin(31);
-    select (METRIC);
+  PAL_THEME_METRIC: procedure(metric) returns(fixed bin(31));
+    dcl metric fixed bin(31);
+    select (metric);
       when (1) return(0);
       when (2) return(3);
       when (3) return(0);
@@ -249,4 +260,4 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     end;
   end PAL_THEME_METRIC;
 
-end PAL;
+ end pal;

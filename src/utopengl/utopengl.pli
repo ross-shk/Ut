@@ -1,9 +1,11 @@
  /* utopengl/utopengl.pli — OpenGL widget and context management. */
- UTOPENGL: package exports(UOpenGLWidget_New, UOpengl_Make_Current,
-     UOpengl_Swap_Buffers, UOpengl_Context_Current, UOpengl_Get_Proc_Address);
+ utopengl: package exports(UOpenGLWidget_New,
+   UOpengl_Make_Current,
+     UOpengl_Swap_Buffers, UOpengl_Context_Current,
+       UOpengl_Get_Proc_Address);
 
-   %xinclude gen_utopengl_ids;
-   %xinclude gen_utwidgets_api;
+ %xinclude gen_utopengl_ids;
+ %xinclude gen_utwidgets_api;
 
    dcl ugl_make_current entry(pointer) returns(fixed bin(31))
        options(linkage(system)) external('ugl_make_current');
@@ -11,51 +13,53 @@
        options(linkage(system)) external('ugl_swap_buffers');
    dcl ugl_context_current entry(pointer) returns(fixed bin(31))
        options(linkage(system)) external('ugl_context_current');
-   dcl ugl_get_proc_address entry(char(*) varying) returns(pointer)
+   dcl ugl_get_proc_address entry(char(*) varying) returns(
+     pointer)
        options(linkage(system)) external('ugl_get_proc_address');
 
-   UOpenGLWidget_New: procedure(PARENT) returns(pointer);
-     dcl PARENT pointer;
-     dcl W pointer;
-     W = UWidget_New(PARENT);
-     if W = null() then return(null());
+   UOpenGLWidget_New: procedure(parent) returns(pointer);
+     dcl parent pointer;
+     dcl w pointer;
+     w = UWidget_New(parent);
+     if w = null() then return(null());
      begin;
-       dcl 1 UW based(W), 2 TAG fixed bin(31);
-       UW.TAG = UObj_Tag_OpenGLWidget;
+       dcl 1 uw based(w), 2 tag fixed bin(31);
+       uw.tag = UObj_Tag_OpenGLWidget;
      end;
-     return(W);
+     return(w);
    end UOpenGLWidget_New;
 
-   UOpengl_Make_Current: procedure(WIDGET) returns(fixed bin(31));
-     dcl WIDGET pointer;
-     dcl 1 UW based(WIDGET),
-         2 TAG fixed bin(31);
-     if WIDGET = null() then return(0);
-     if UW.TAG ^= UObj_Tag_OpenGLWidget then return(0);
-     return(ugl_make_current(WIDGET));
+   UOpengl_Make_Current: procedure(widget) returns(fixed bin(31));
+     dcl widget pointer;
+     dcl 1 uw based(widget),
+         2 tag fixed bin(31);
+     if widget = null() then return(0);
+     if uw.tag ^= UObj_Tag_OpenGLWidget then return(0);
+     return(ugl_make_current(widget));
    end UOpengl_Make_Current;
 
-   UOpengl_Swap_Buffers: procedure(WIDGET);
-     dcl WIDGET pointer;
-     dcl 1 UW based(WIDGET),
-         2 TAG fixed bin(31);
-     if WIDGET = null() then return;
-     if UW.TAG ^= UObj_Tag_OpenGLWidget then return;
-     call ugl_swap_buffers(WIDGET);
+   UOpengl_Swap_Buffers: procedure(widget);
+     dcl widget pointer;
+     dcl 1 uw based(widget),
+         2 tag fixed bin(31);
+     if widget = null() then return;
+     if uw.tag ^= UObj_Tag_OpenGLWidget then return;
+     call ugl_swap_buffers(widget);
    end UOpengl_Swap_Buffers;
 
-   UOpengl_Context_Current: procedure(WIDGET) returns(fixed bin(31));
-     dcl WIDGET pointer;
-     dcl 1 UW based(WIDGET),
-         2 TAG fixed bin(31);
-     if WIDGET = null() then return(0);
-     if UW.TAG ^= UObj_Tag_OpenGLWidget then return(0);
-     return(ugl_context_current(WIDGET));
+   UOpengl_Context_Current: procedure(widget) returns(fixed bin(
+     31));
+     dcl widget pointer;
+     dcl 1 uw based(widget),
+         2 tag fixed bin(31);
+     if widget = null() then return(0);
+     if uw.tag ^= UObj_Tag_OpenGLWidget then return(0);
+     return(ugl_context_current(widget));
    end UOpengl_Context_Current;
 
-   UOpengl_Get_Proc_Address: procedure(NAME) returns(pointer);
-     dcl NAME char(*) varying;
-     return(ugl_get_proc_address(NAME));
+   UOpengl_Get_Proc_Address: procedure(name) returns(pointer);
+     dcl name char(*) varying;
+     return(ugl_get_proc_address(name));
    end UOpengl_Get_Proc_Address;
 
-end UTOPENGL;
+ end utopengl;

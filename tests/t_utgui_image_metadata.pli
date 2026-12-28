@@ -1,148 +1,160 @@
-/* t_utgui_image_metadata.pli — UImage rect, DPR, and DPM metadata.
+ /* t_utgui_image_metadata.pli — UImage rect, DPR, and DPM metadata.
    Prints PASS t_utgui_image_metadata on success. */
-T_UTGUI_IMAGE_METADATA: procedure options(main);
-  %xinclude gen_utgui_ids;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utgui_api;
-  %xinclude gen_utcore_types;
 
-  dcl IM pointer;
-  dcl C pointer;
-  dcl 1 R like URECT;
-  dcl 1 R2 like URECT;
-  dcl BP pointer;
-  dcl PX(25) fixed bin(31) based(BP);
+
+
+ t_utgui_image_metadata: procedure options(main);
+ %xinclude gen_utgui_ids;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utgui_api;
+ %xinclude gen_utcore_types;
+
+  dcl im pointer;
+  dcl c pointer;
+  dcl 1 r like URect;
+  dcl 1 r2 like URect;
+  dcl bp pointer;
+  dcl px(25) fixed bin(31) based(bp);
 
   on error begin;
-    put skip list('FAIL t_utgui_image_metadata: unexpected condition');
+    put skip list(
+      'FAIL t_utgui_image_metadata: unexpected condition');
     stop;
   end;
 
-  IM = UImage_New(5, 4);
-  if IM = null() then do;
+  im = UImage_New(5, 4);
+  if im = null() then do;
     put skip list('FAIL t_utgui_image_metadata: ctor');
     stop;
   end;
-  call UImage_Fill(IM, 12345);
+  call UImage_Fill(im, 12345);
 
-  if UImage_Rect(IM, addr(R)) ^= UErr_None then do;
+  if UImage_Rect(im, addr(r)) ^= UErr_None then do;
     put skip list('FAIL t_utgui_image_metadata: rect rc');
     stop;
   end;
-  if R.X ^= 0 | R.Y ^= 0 | R.WIDTH ^= 5 | R.HEIGHT ^= 4 then do;
+  if r.x ^= 0 | r.y ^= 0 | r.width ^= 5 | r.height ^= 4 then do;
     put skip list('FAIL t_utgui_image_metadata: rect fields');
     stop;
   end;
-  R2 = R;
-  if UImage_Rect(null(), addr(R2)) ^= UErr_Invalid_Argument |
-     UImage_Rect(IM, null()) ^= UErr_Invalid_Argument then do;
+  r2 = r;
+  if UImage_Rect(null(), addr(r2)) ^= UErr_Invalid_Argument |
+     UImage_Rect(im, null()) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utgui_image_metadata: rect null rc');
     stop;
   end;
-  if R2.X ^= 0 | R2.WIDTH ^= 5 then do;
+  if r2.x ^= 0 | r2.width ^= 5 then do;
     put skip list('FAIL t_utgui_image_metadata: rect modified');
     stop;
   end;
 
-  /* DPR defaults to 1.0, accepts positive finite values. */
-  if abs(UImage_Device_Pixel_Ratio(IM) - 1.0) > 0.000001 then do;
+ /* DPR defaults to 1.0, accepts positive finite values. */
+  if abs(UImage_Device_Pixel_Ratio(im) - 1.0) > 0.000001 then do;
     put skip list('FAIL t_utgui_image_metadata: dpr default');
     stop;
   end;
-  if UImage_Set_Device_Pixel_Ratio(IM, 2.5) ^= 0 then do;
+  if UImage_Set_Device_Pixel_Ratio(im, 2.5) ^= 0 then do;
     put skip list('FAIL t_utgui_image_metadata: set dpr');
     stop;
   end;
-  if abs(UImage_Device_Pixel_Ratio(IM) - 2.5) > 0.000001 then do;
+  if abs(UImage_Device_Pixel_Ratio(im) - 2.5) > 0.000001 then do;
     put skip list('FAIL t_utgui_image_metadata: dpr readback');
     stop;
   end;
-  if UImage_Set_Device_Pixel_Ratio(IM, 0.0) ^= UErr_Invalid_Argument |
-     UImage_Set_Device_Pixel_Ratio(IM, -1.0) ^= UErr_Invalid_Argument
+  if UImage_Set_Device_Pixel_Ratio(im, 0.0) ^=
+    UErr_Invalid_Argument |
+     UImage_Set_Device_Pixel_Ratio(im, -1.0) ^=
+       UErr_Invalid_Argument
      then do;
     put skip list('FAIL t_utgui_image_metadata: bad dpr rc');
     stop;
   end;
-  if abs(UImage_Device_Pixel_Ratio(IM) - 2.5) > 0.000001 then do;
+  if abs(UImage_Device_Pixel_Ratio(im) - 2.5) > 0.000001 then do;
     put skip list('FAIL t_utgui_image_metadata: dpr clobbered');
     stop;
   end;
 
-  /* DPM defaults to 0 and accepts nonnegative values. */
-  if UImage_Dots_Per_Meter_X(IM) ^= 0 | UImage_Dots_Per_Meter_Y(IM) ^= 0
+ /* DPM defaults to 0 and accepts nonnegative values. */
+  if UImage_Dots_Per_Meter_X(im) ^= 0 | UImage_Dots_Per_Meter_Y(
+    im) ^= 0
      then do;
     put skip list('FAIL t_utgui_image_metadata: dpm default');
     stop;
   end;
-  if UImage_Set_Dots_Per_Meter_X(IM, 2835) ^= 0 |
-     UImage_Set_Dots_Per_Meter_Y(IM, 5669) ^= 0 then do;
+  if UImage_Set_Dots_Per_Meter_X(im, 2835) ^= 0 |
+     UImage_Set_Dots_Per_Meter_Y(im, 5669) ^= 0 then do;
     put skip list('FAIL t_utgui_image_metadata: set dpm');
     stop;
   end;
-  if UImage_Dots_Per_Meter_X(IM) ^= 2835 |
-     UImage_Dots_Per_Meter_Y(IM) ^= 5669 then do;
+  if UImage_Dots_Per_Meter_X(im) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(im) ^= 5669 then do;
     put skip list('FAIL t_utgui_image_metadata: dpm readback');
     stop;
   end;
-  if UImage_Set_Dots_Per_Meter_X(IM, -1) ^= UErr_Invalid_Argument |
-     UImage_Set_Dots_Per_Meter_Y(IM, -5) ^= UErr_Invalid_Argument then do;
+  if UImage_Set_Dots_Per_Meter_X(im, -1) ^=
+    UErr_Invalid_Argument |
+     UImage_Set_Dots_Per_Meter_Y(im, -5) ^=
+       UErr_Invalid_Argument then do;
     put skip list('FAIL t_utgui_image_metadata: neg dpm rc');
     stop;
   end;
-  if UImage_Dots_Per_Meter_X(IM) ^= 2835 |
-     UImage_Dots_Per_Meter_Y(IM) ^= 5669 then do;
+  if UImage_Dots_Per_Meter_X(im) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(im) ^= 5669 then do;
     put skip list('FAIL t_utgui_image_metadata: dpm clobbered');
     stop;
   end;
 
-  /* Pixel buffer untouched by metadata setters. */
-  BP = UImage_Bits(IM);
-  if PX(1) ^= 12345 | PX(20) ^= 12345 then do;
+ /* Pixel buffer untouched by metadata setters. */
+  bp = UImage_Bits(im);
+  if px(1) ^= 12345 | px(20) ^= 12345 then do;
     put skip list('FAIL t_utgui_image_metadata: pixels altered');
     stop;
   end;
 
-  /* Copy, Scaled, and Mirrored propagate metadata. */
-  C = UImage_Copy(IM, 0, 0, 3, 2);
-  if C = null() |
-     abs(UImage_Device_Pixel_Ratio(C) - 2.5) > 0.000001 |
-     UImage_Dots_Per_Meter_X(C) ^= 2835 |
-     UImage_Dots_Per_Meter_Y(C) ^= 5669 then do;
+ /* Copy, Scaled, and Mirrored propagate metadata. */
+  c = UImage_Copy(im, 0, 0, 3, 2);
+  if c = null() |
+     abs(UImage_Device_Pixel_Ratio(c) - 2.5) > 0.000001 |
+     UImage_Dots_Per_Meter_X(c) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(c) ^= 5669 then do;
     put skip list('FAIL t_utgui_image_metadata: copy metadata');
     stop;
   end;
-  call UImage_Delete(C);
-  C = UImage_Scaled(IM, 10, 8, UAspect_Ignore);
-  if C = null() |
-     abs(UImage_Device_Pixel_Ratio(C) - 2.5) > 0.000001 |
-     UImage_Dots_Per_Meter_X(C) ^= 2835 |
-     UImage_Dots_Per_Meter_Y(C) ^= 5669 then do;
+  call UImage_Delete(c);
+  c = UImage_Scaled(im, 10, 8, UAspect_Ignore);
+  if c = null() |
+     abs(UImage_Device_Pixel_Ratio(c) - 2.5) > 0.000001 |
+     UImage_Dots_Per_Meter_X(c) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(c) ^= 5669 then do;
     put skip list('FAIL t_utgui_image_metadata: scaled metadata');
     stop;
   end;
-  call UImage_Delete(C);
-  C = UImage_Mirrored(IM, 1, 1);
-  if C = null() |
-     abs(UImage_Device_Pixel_Ratio(C) - 2.5) > 0.000001 |
-     UImage_Dots_Per_Meter_X(C) ^= 2835 |
-     UImage_Dots_Per_Meter_Y(C) ^= 5669 then do;
+  call UImage_Delete(c);
+  c = UImage_Mirrored(im, 1, 1);
+  if c = null() |
+     abs(UImage_Device_Pixel_Ratio(c) - 2.5) > 0.000001 |
+     UImage_Dots_Per_Meter_X(c) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(c) ^= 5669 then do;
     put skip list('FAIL t_utgui_image_metadata: mirror metadata');
     stop;
   end;
-  call UImage_Delete(C);
+  call UImage_Delete(c);
 
-  /* NULL() behavior. */
+ /* NULL() behavior. */
   if UImage_Device_Pixel_Ratio(null()) ^= 0.0 |
-     UImage_Set_Device_Pixel_Ratio(null(), 1.0) ^= UErr_Invalid_Argument |
+     UImage_Set_Device_Pixel_Ratio(null(), 1.0) ^=
+       UErr_Invalid_Argument |
      UImage_Dots_Per_Meter_X(null()) ^= 0 |
      UImage_Dots_Per_Meter_Y(null()) ^= 0 |
-     UImage_Set_Dots_Per_Meter_X(null(), 10) ^= UErr_Invalid_Argument |
-     UImage_Set_Dots_Per_Meter_Y(null(), 10) ^= UErr_Invalid_Argument
+     UImage_Set_Dots_Per_Meter_X(null(), 10) ^=
+       UErr_Invalid_Argument |
+     UImage_Set_Dots_Per_Meter_Y(null(), 10) ^=
+       UErr_Invalid_Argument
      then do;
     put skip list('FAIL t_utgui_image_metadata: null handling');
     stop;
   end;
 
-  call UImage_Delete(IM);
+  call UImage_Delete(im);
   put skip list('PASS t_utgui_image_metadata');
-end T_UTGUI_IMAGE_METADATA;
+ end t_utgui_image_metadata;

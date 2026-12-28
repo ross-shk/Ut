@@ -1,187 +1,202 @@
-/* t_utcore_ustring_edit.pli — UString insert, remove, replace, trim, case.
+ /* t_utcore_ustring_edit.pli — UString insert, remove, replace, trim,
+    case.
    Prints PASS t_utcore_ustring_edit on success. */
-T_UTCORE_USTRING_EDIT: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl S pointer;
-  dcl T pointer;
-  dcl B pointer;
-  dcl A pointer;
-  dcl E pointer;
+
+
+
+ t_utcore_ustring_edit: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl s pointer;
+  dcl t pointer;
+  dcl b pointer;
+  dcl a pointer;
+  dcl e pointer;
 
   on error begin;
-    put skip list('FAIL t_utcore_ustring_edit: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_ustring_edit: unexpected condition');
     stop;
   end;
 
-  S = UString_From_Utf8('ac');
-  T = UString_From_Utf8('b');
-  if UString_Insert(S, 1, T) ^= UErr_None then do;
+  s = UString_From_Utf8('ac');
+  t = UString_From_Utf8('b');
+  if UString_Insert(s, 1, t) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: insert mid rc');
     stop;
   end;
-  E = UString_From_Utf8('abc');
-  if UString_Compare(S, E) ^= 0 then do;
+  e = UString_From_Utf8('abc');
+  if UString_Compare(s, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: insert mid bytes');
     stop;
   end;
-  call UString_Delete(E);
-  if UString_Insert(S, 0, T) ^= UErr_None then do;
+  call UString_Delete(e);
+  if UString_Insert(s, 0, t) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: insert zero');
     stop;
   end;
-  if UString_Insert(S, UString_Length(S), T) ^= UErr_None then do;
+  if UString_Insert(s, UString_Length(s), t) ^= UErr_None then
+    do;
     put skip list('FAIL t_utcore_ustring_edit: insert end');
     stop;
   end;
-  E = UString_From_Utf8('babcb');
-  if UString_Compare(S, E) ^= 0 then do;
+  e = UString_From_Utf8('babcb');
+  if UString_Compare(s, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: insert seq bytes');
     stop;
   end;
-  call UString_Delete(E);
-  if UString_Insert(S, -1, T) ^= UErr_Invalid_Argument then do;
+  call UString_Delete(e);
+  if UString_Insert(s, -1, t) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ustring_edit: insert neg');
     stop;
   end;
-  if UString_Insert(S, 99, T) ^= UErr_Invalid_Argument then do;
+  if UString_Insert(s, 99, t) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ustring_edit: insert past end');
     stop;
   end;
-  /* Self-insertion aliasing. */
-  if UString_Insert(S, 1, S) ^= UErr_None then do;
+ /* Self-insertion aliasing. */
+  if UString_Insert(s, 1, s) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: self insert rc');
     stop;
   end;
-  E = UString_From_Utf8('bbabcbabcb');
-  if UString_Compare(S, E) ^= 0 then do;
-    put skip list('FAIL t_utcore_ustring_edit: self insert bytes');
+  e = UString_From_Utf8('bbabcbabcb');
+  if UString_Compare(s, e) ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_ustring_edit: self insert bytes');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(T);
+  call UString_Delete(e);
+  call UString_Delete(t);
 
-  call UString_Delete(S);
-  S = UString_From_Utf8('0123456789');
-  if UString_Remove_Range(S, 3, 4) ^= UErr_None then do;
+  call UString_Delete(s);
+  s = UString_From_Utf8('0123456789');
+  if UString_Remove_Range(s, 3, 4) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: remove rc');
     stop;
   end;
-  E = UString_From_Utf8('012789');
-  if UString_Compare(S, E) ^= 0 then do;
+  e = UString_From_Utf8('012789');
+  if UString_Compare(s, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: remove bytes');
     stop;
   end;
-  call UString_Delete(E);
-  if UString_Remove_Range(S, 4, 50) ^= UErr_None then do;
-    put skip list('FAIL t_utcore_ustring_edit: remove tail clamp');
+  call UString_Delete(e);
+  if UString_Remove_Range(s, 4, 50) ^= UErr_None then do;
+    put skip list(
+      'FAIL t_utcore_ustring_edit: remove tail clamp');
     stop;
   end;
-  if UString_Remove_Range(S, 7, 1) ^= UErr_Invalid_Argument then do;
+  if UString_Remove_Range(s, 7, 1) ^= UErr_Invalid_Argument then
+    do;
     put skip list('FAIL t_utcore_ustring_edit: remove bad pos');
     stop;
   end;
-  call UString_Delete(S);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('aaaa');
-  B = UString_From_Utf8('aa');
-  A = UString_From_Utf8('b');
-  if UString_Replace(S, B, A) ^= UErr_None then do;
+  s = UString_From_Utf8('aaaa');
+  b = UString_From_Utf8('aa');
+  a = UString_From_Utf8('b');
+  if UString_Replace(s, b, a) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: replace shrink');
     stop;
   end;
-  E = UString_From_Utf8('bb');
-  if UString_Compare(S, E) ^= 0 then do;
+  e = UString_From_Utf8('bb');
+  if UString_Compare(s, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: shrink bytes');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(B);
-  call UString_Delete(A);
+  call UString_Delete(e);
+  call UString_Delete(b);
+  call UString_Delete(a);
 
-  /* Replace with growth and self-aliasing replacement. */
-  B = UString_From_Utf8('b');
-  A = UString_From_Utf8('xyz');
-  if UString_Replace(S, B, A) ^= UErr_None then do;
+ /* Replace with growth and self-aliasing replacement. */
+  b = UString_From_Utf8('b');
+  a = UString_From_Utf8('xyz');
+  if UString_Replace(s, b, a) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: replace grow');
     stop;
   end;
-  E = UString_From_Utf8('xyzxyz');
-  if UString_Compare(S, E) ^= 0 then do;
+  e = UString_From_Utf8('xyzxyz');
+  if UString_Compare(s, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: grow bytes');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(B);
-  call UString_Delete(A);
-  B = UString_From_Utf8('xyz');
-  if UString_Replace(S, B, S) ^= UErr_None then do;
+  call UString_Delete(e);
+  call UString_Delete(b);
+  call UString_Delete(a);
+  b = UString_From_Utf8('xyz');
+  if UString_Replace(s, b, s) ^= UErr_None then do;
     put skip list('FAIL t_utcore_ustring_edit: replace self rc');
     stop;
   end;
-  E = UString_From_Utf8('xyzxyzxyzxyz');
-  if UString_Compare(S, E) ^= 0 then do;
-    put skip list('FAIL t_utcore_ustring_edit: replace self bytes');
+  e = UString_From_Utf8('xyzxyzxyzxyz');
+  if UString_Compare(s, e) ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_ustring_edit: replace self bytes');
     stop;
   end;
-  call UString_Delete(E);
-  E = UString_From_Utf8('');
-  if UString_Replace(S, E, B) ^= UErr_Invalid_Argument then do;
-    put skip list('FAIL t_utcore_ustring_edit: replace empty before');
+  call UString_Delete(e);
+  e = UString_From_Utf8('');
+  if UString_Replace(s, e, b) ^= UErr_Invalid_Argument then do;
+    put skip list(
+      'FAIL t_utcore_ustring_edit: replace empty before');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(B);
+  call UString_Delete(e);
+  call UString_Delete(b);
 
-  /* OOM during replace leaves original untouched. */
-  T = UString_From_Utf8('longer-replacement-value');
+ /* OOM during replace leaves original untouched. */
+  t = UString_From_Utf8('longer-replacement-value');
   call UCore_Set_Alloc_Fail(1);
-  if UString_Replace(S, S, T) ^= UErr_Out_Of_Memory then do;
+  if UString_Replace(s, s, t) ^= UErr_Out_Of_Memory then do;
     call UCore_Set_Alloc_Fail(0);
     put skip list('FAIL t_utcore_ustring_edit: replace oom rc');
     stop;
   end;
   call UCore_Set_Alloc_Fail(0);
-  E = UString_From_Utf8('xyzxyzxyzxyz');
-  if UString_Compare(S, E) ^= 0 then do;
-    put skip list('FAIL t_utcore_ustring_edit: replace oom bytes');
+  e = UString_From_Utf8('xyzxyzxyzxyz');
+  if UString_Compare(s, e) ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_ustring_edit: replace oom bytes');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(T);
+  call UString_Delete(e);
+  call UString_Delete(t);
 
-  /* Trim and ASCII case conversion leave non-ASCII bytes unchanged. */
-  call UString_Delete(S);
-  S = UString_From_Utf8('  ' || '09'x || 'Ab' || 'c389'x || '0a'x || '  ');
-  E = UString_Trimmed(S);
-  A = UString_From_Utf8('Ab' || 'c389'x);
-  if E = null() | A = null() then do;
+ /* Trim and ASCII case conversion leave non-ASCII bytes unchanged. */
+  call UString_Delete(s);
+  s = UString_From_Utf8('  ' || '09'x || 'Ab' || 'c389'x ||
+    '0a'x || '  ');
+  e = UString_Trimmed(s);
+  a = UString_From_Utf8('Ab' || 'c389'x);
+  if e = null() | a = null() then do;
     put skip list('FAIL t_utcore_ustring_edit: trim null');
     stop;
   end;
-  if UString_Compare(E, A) ^= 0 then do;
+  if UString_Compare(e, a) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: trim bytes');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(A);
-  E = UString_To_Upper(S);
-  A = UString_From_Utf8('  ' || '09'x || 'AB' || 'c389'x || '0a'x || '  ');
-  if UString_Compare(E, A) ^= 0 then do;
+  call UString_Delete(e);
+  call UString_Delete(a);
+  e = UString_To_Upper(s);
+  a = UString_From_Utf8('  ' || '09'x || 'AB' || 'c389'x ||
+    '0a'x || '  ');
+  if UString_Compare(e, a) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: to_upper');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(A);
-  E = UString_To_Lower(S);
-  A = UString_From_Utf8('  ' || '09'x || 'ab' || 'c389'x || '0a'x || '  ');
-  if UString_Compare(E, A) ^= 0 then do;
+  call UString_Delete(e);
+  call UString_Delete(a);
+  e = UString_To_Lower(s);
+  a = UString_From_Utf8('  ' || '09'x || 'ab' || 'c389'x ||
+    '0a'x || '  ');
+  if UString_Compare(e, a) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_edit: to_lower');
     stop;
   end;
-  call UString_Delete(E);
-  call UString_Delete(A);
-  call UString_Delete(S);
+  call UString_Delete(e);
+  call UString_Delete(a);
+  call UString_Delete(s);
 
   put skip list('PASS t_utcore_ustring_edit');
-end T_UTCORE_USTRING_EDIT;
+ end t_utcore_ustring_edit;

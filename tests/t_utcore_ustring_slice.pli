@@ -1,97 +1,101 @@
-/* t_utcore_ustring_slice.pli — UString slices, chop, clear, reserve.
+ /* t_utcore_ustring_slice.pli — UString slices, chop, clear, reserve.
    Prints PASS t_utcore_ustring_slice on success. */
-T_UTCORE_USTRING_SLICE: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl S pointer;
-  dcl R pointer;
-  dcl E pointer;
+
+
+
+ t_utcore_ustring_slice: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl s pointer;
+  dcl r pointer;
+  dcl e pointer;
 
   on error begin;
-    put skip list('FAIL t_utcore_ustring_slice: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_ustring_slice: unexpected condition');
     stop;
   end;
 
-  S = UString_From_Utf8('hello');
-  R = UString_Left(S, 3);
-  E = UString_From_Utf8('hel');
-  if R = null() | E = null() then do;
+  s = UString_From_Utf8('hello');
+  r = UString_Left(s, 3);
+  e = UString_From_Utf8('hel');
+  if r = null() | e = null() then do;
     put skip list('FAIL t_utcore_ustring_slice: left ctor');
     stop;
   end;
-  if UString_Compare(R, E) ^= 0 then do;
+  if UString_Compare(r, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: left bytes');
     stop;
   end;
-  call UString_Delete(R);
-  call UString_Delete(E);
+  call UString_Delete(r);
+  call UString_Delete(e);
 
-  R = UString_Left(S, 99);
-  if R = null() then do;
+  r = UString_Left(s, 99);
+  if r = null() then do;
     put skip list('FAIL t_utcore_ustring_slice: left clamp null');
     stop;
   end;
-  if UString_Compare(R, S) ^= 0 then do;
+  if UString_Compare(r, s) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: left clamp');
     stop;
   end;
-  call UString_Delete(R);
+  call UString_Delete(r);
 
-  R = UString_Right(S, 2);
-  E = UString_From_Utf8('lo');
-  if R = null() | E = null() then do;
+  r = UString_Right(s, 2);
+  e = UString_From_Utf8('lo');
+  if r = null() | e = null() then do;
     put skip list('FAIL t_utcore_ustring_slice: right ctor');
     stop;
   end;
-  if UString_Compare(R, E) ^= 0 then do;
+  if UString_Compare(r, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: right bytes');
     stop;
   end;
-  call UString_Delete(R);
-  call UString_Delete(E);
+  call UString_Delete(r);
+  call UString_Delete(e);
 
-  R = UString_Mid(S, 1, 3);
-  E = UString_From_Utf8('ell');
-  if R = null() | E = null() then do;
+  r = UString_Mid(s, 1, 3);
+  e = UString_From_Utf8('ell');
+  if r = null() | e = null() then do;
     put skip list('FAIL t_utcore_ustring_slice: mid ctor');
     stop;
   end;
-  if UString_Compare(R, E) ^= 0 then do;
+  if UString_Compare(r, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: mid bytes');
     stop;
   end;
-  call UString_Delete(R);
-  call UString_Delete(E);
+  call UString_Delete(r);
+  call UString_Delete(e);
 
-  R = UString_Mid(S, 3, 50);
-  E = UString_From_Utf8('lo');
-  if R = null() | E = null() then do;
+  r = UString_Mid(s, 3, 50);
+  e = UString_From_Utf8('lo');
+  if r = null() | e = null() then do;
     put skip list('FAIL t_utcore_ustring_slice: mid2 ctor');
     stop;
   end;
-  if UString_Compare(R, E) ^= 0 then do;
+  if UString_Compare(r, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: mid clamp');
     stop;
   end;
-  call UString_Delete(R);
-  call UString_Delete(E);
+  call UString_Delete(r);
+  call UString_Delete(e);
 
-  R = UString_Mid(S, 5, 4);
-  if R = null() | UString_Length(R) ^= 0 then do;
+  r = UString_Mid(s, 5, 4);
+  if r = null() | UString_Length(r) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: mid at end');
     stop;
   end;
-  call UString_Delete(R);
+  call UString_Delete(r);
 
-  if UString_Mid(S, -1, 1) ^= null() then do;
+  if UString_Mid(s, -1, 1) ^= null() then do;
     put skip list('FAIL t_utcore_ustring_slice: mid neg pos');
     stop;
   end;
-  if UString_Mid(S, 6, 1) ^= null() then do;
+  if UString_Mid(s, 6, 1) ^= null() then do;
     put skip list('FAIL t_utcore_ustring_slice: mid past end');
     stop;
   end;
-  if UString_Left(S, -1) ^= null() then do;
+  if UString_Left(s, -1) ^= null() then do;
     put skip list('FAIL t_utcore_ustring_slice: left neg');
     stop;
   end;
@@ -100,33 +104,37 @@ T_UTCORE_USTRING_SLICE: procedure options(main);
     stop;
   end;
 
-  if UString_Reserve(S, 5000) ^= UErr_None | UString_Length(S) ^= 5 then do;
+  if UString_Reserve(s, 5000) ^= UErr_None | UString_Length(s)
+    ^= 5 then do;
     put skip list('FAIL t_utcore_ustring_slice: reserve');
     stop;
   end;
-  if UString_Reserve(S, -1) ^= UErr_Invalid_Argument then do;
+  if UString_Reserve(s, -1) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ustring_slice: reserve neg');
     stop;
   end;
-  if UString_Chop(S, 2) ^= UErr_None | UString_Length(S) ^= 3 then do;
+  if UString_Chop(s, 2) ^= UErr_None | UString_Length(s) ^= 3
+    then do;
     put skip list('FAIL t_utcore_ustring_slice: chop');
     stop;
   end;
-  E = UString_From_Utf8('hel');
-  if UString_Compare(S, E) ^= 0 then do;
+  e = UString_From_Utf8('hel');
+  if UString_Compare(s, e) ^= 0 then do;
     put skip list('FAIL t_utcore_ustring_slice: chop bytes');
     stop;
   end;
-  call UString_Delete(E);
-  if UString_Chop(S, 100) ^= UErr_None | UString_Is_Empty(S) ^= 1 then do;
+  call UString_Delete(e);
+  if UString_Chop(s, 100) ^= UErr_None | UString_Is_Empty(s) ^=
+    1 then do;
     put skip list('FAIL t_utcore_ustring_slice: chop all');
     stop;
   end;
-  if UString_Chop(S, -1) ^= UErr_Invalid_Argument then do;
+  if UString_Chop(s, -1) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_ustring_slice: chop neg');
     stop;
   end;
-  if UString_Clear(S) ^= UErr_None | UString_Length(S) ^= 0 then do;
+  if UString_Clear(s) ^= UErr_None | UString_Length(s) ^= 0 then
+    do;
     put skip list('FAIL t_utcore_ustring_slice: clear');
     stop;
   end;
@@ -135,6 +143,6 @@ T_UTCORE_USTRING_SLICE: procedure options(main);
     stop;
   end;
 
-  call UString_Delete(S);
+  call UString_Delete(s);
   put skip list('PASS t_utcore_ustring_slice');
-end T_UTCORE_USTRING_SLICE;
+ end t_utcore_ustring_slice;

@@ -1,50 +1,63 @@
-/* t_utwidgets_spinbox.pli — utwidgets spin box test. */
-T_UTWIDGETS_SPINBOX: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl S pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_spinbox.pli — utwidgets spin box test. */
+ t_utwidgets_spinbox: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl s pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_spinbox: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_spinbox: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  S = USpinBox_New(W);
-  if S = null() then do; put skip list('FAIL spin new'); stop; end;
-  if UObject_Tag(S) ^= UObj_Tag_SpinBox then do; put skip list('FAIL spin tag'); stop; end;
-  if USpinBox_Value(S) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+  s = USpinBox_New(w);
+  if s = null() then do; put skip list('FAIL spin new'); stop;
+    end;
+  if UObject_Tag(s) ^= UObj_Tag_SpinBox then do; put skip list(
+    'FAIL spin tag'); stop; end;
+  if USpinBox_Value(s) ^= 0 then do; put skip list(
+    'FAIL default value'); stop; end;
 
-  call USpinBox_Set_Value(S, 42);
-  if USpinBox_Value(S) ^= 42 then do; put skip list('FAIL set value'); stop; end;
+  call USpinBox_Set_Value(s, 42);
+  if USpinBox_Value(s) ^= 42 then do; put skip list(
+    'FAIL set value'); stop; end;
 
-  CB = VALUE_CHANGED_HANDLER;
-  call UObject_Connect(S, USpinBox_Sig_Value_Changed, W, CB);
-  call USpinBox_Set_Value(S, 7);
-  if USpinBox_Value(S) ^= 7 then do; put skip list('FAIL set value 7'); stop; end;
-  if UObject_Object_Name(W) ^= 'valueChanged' then do; put skip list('FAIL valueChanged signal'); stop; end;
+  cb = value_changed_handler;
+  call UObject_Connect(s, USpinBox_Sig_Value_Changed, w, cb);
+  call USpinBox_Set_Value(s, 7);
+  if USpinBox_Value(s) ^= 7 then do; put skip list(
+    'FAIL set value 7'); stop; end;
+  if UObject_Object_Name(w) ^= 'valueChanged' then do; put skip
+    list('FAIL valueChanged signal'); stop; end;
 
-  call USpinBox_Set_Range(S, 10, 20);
-  call USpinBox_Set_Value(S, 5);
-  if USpinBox_Value(S) ^= 10 then do; put skip list('FAIL clamp min'); stop; end;
-  call USpinBox_Set_Value(S, 25);
-  if USpinBox_Value(S) ^= 20 then do; put skip list('FAIL clamp max'); stop; end;
-  if UWidget_Is_Visible(S) = 0 then do; put skip list('FAIL base visible'); stop; end;
-  if UWidget_Parent(S) ^= W then do; put skip list('FAIL parent link'); stop; end;
+  call USpinBox_Set_Range(s, 10, 20);
+  call USpinBox_Set_Value(s, 5);
+  if USpinBox_Value(s) ^= 10 then do; put skip list(
+    'FAIL clamp min'); stop; end;
+  call USpinBox_Set_Value(s, 25);
+  if USpinBox_Value(s) ^= 20 then do; put skip list(
+    'FAIL clamp max'); stop; end;
+  if UWidget_Is_Visible(s) = 0 then do; put skip list(
+    'FAIL base visible'); stop; end;
+  if UWidget_Parent(s) ^= w then do; put skip list(
+    'FAIL parent link'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_spinbox');
   return;
-end T_UTWIDGETS_SPINBOX;
+ end t_utwidgets_spinbox;
 
-VALUE_CHANGED_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'valueChanged');
-end VALUE_CHANGED_HANDLER;
+ value_changed_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'valueChanged');
+ end value_changed_handler;

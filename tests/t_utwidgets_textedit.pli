@@ -1,32 +1,39 @@
-/* t_utwidgets_textedit.pli — utwidgets text edit test. */
-T_UTWIDGETS_TEXTEDIT: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl T pointer;
+ /* t_utwidgets_textedit.pli — utwidgets text edit test. */
+ t_utwidgets_textedit: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl t pointer;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_textedit: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_textedit: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  T = UTextEdit_New(W);
-  if T = null() then do; put skip list('FAIL text edit new'); stop; end;
-  if UObject_Tag(T) ^= UObj_Tag_TextEdit then do; put skip list('FAIL text edit tag'); stop; end;
-  if UTextEdit_Text(T) ^= '' then do; put skip list('FAIL default empty text'); stop; end;
+  t = UTextEdit_New(w);
+  if t = null() then do; put skip list('FAIL text edit new');
+    stop; end;
+  if UObject_Tag(t) ^= UObj_Tag_TextEdit then do; put skip list(
+    'FAIL text edit tag'); stop; end;
+  if UTextEdit_Text(t) ^= '' then do; put skip list(
+    'FAIL default empty text'); stop; end;
 
-  call UTextEdit_Set_Text(T, 'first line');
-  if UTextEdit_Text(T) ^= 'first line' then do; put skip list('FAIL text edit set text'); stop; end;
+  call UTextEdit_Set_Text(t, 'first line');
+  if UTextEdit_Text(t) ^= 'first line' then do; put skip list(
+    'FAIL text edit set text'); stop; end;
 
-  call UTextEdit_Append(T, ' second line');
-  if UTextEdit_Text(T) ^= 'first line second line' then do; put skip list('FAIL text edit append'); stop; end;
+  call UTextEdit_Append(t, ' second line');
+  if UTextEdit_Text(t) ^= 'first line second line' then do; put
+    skip list('FAIL text edit append'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_textedit');
   return;
-end T_UTWIDGETS_TEXTEDIT;
+ end t_utwidgets_textedit;

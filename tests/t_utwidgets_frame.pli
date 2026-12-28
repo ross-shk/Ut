@@ -1,36 +1,44 @@
-/* t_utwidgets_frame.pli — utwidgets frame test. */
-T_UTWIDGETS_FRAME: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl F pointer;
+ /* t_utwidgets_frame.pli — utwidgets frame test. */
+ t_utwidgets_frame: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl f pointer;
 
   on error begin;
     put skip list('FAIL t_utwidgets_frame: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  F = UFrame_New(W);
-  if F = null() then do; put skip list('FAIL frame new'); stop; end;
-  if UObject_Tag(F) ^= UObj_Tag_Frame then do; put skip list('FAIL frame tag'); stop; end;
-  if UFrame_Text(F) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UFrame_Line_Width(F) ^= 1 then do; put skip list('FAIL default line width'); stop; end;
+  f = UFrame_New(w);
+  if f = null() then do; put skip list('FAIL frame new'); stop;
+    end;
+  if UObject_Tag(f) ^= UObj_Tag_Frame then do; put skip list(
+    'FAIL frame tag'); stop; end;
+  if UFrame_Text(f) ^= '' then do; put skip list(
+    'FAIL default text'); stop; end;
+  if UFrame_Line_Width(f) ^= 1 then do; put skip list(
+    'FAIL default line width'); stop; end;
 
-  call UFrame_Set_Text(F, 'Frame Title');
-  if UFrame_Text(F) ^= 'Frame Title' then do; put skip list('FAIL frame text'); stop; end;
+  call UFrame_Set_Text(f, 'Frame Title');
+  if UFrame_Text(f) ^= 'Frame Title' then do; put skip list(
+    'FAIL frame text'); stop; end;
 
-  call UFrame_Set_Line_Width(F, 3);
-  if UFrame_Line_Width(F) ^= 3 then do; put skip list('FAIL frame line width'); stop; end;
+  call UFrame_Set_Line_Width(f, 3);
+  if UFrame_Line_Width(f) ^= 3 then do; put skip list(
+    'FAIL frame line width'); stop; end;
 
-  call UFrame_Set_Line_Width(F, -5);
-  if UFrame_Line_Width(F) ^= 0 then do; put skip list('FAIL frame line width clamp'); stop; end;
+  call UFrame_Set_Line_Width(f, -5);
+  if UFrame_Line_Width(f) ^= 0 then do; put skip list(
+    'FAIL frame line width clamp'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_frame');
   return;
-end T_UTWIDGETS_FRAME;
+ end t_utwidgets_frame;

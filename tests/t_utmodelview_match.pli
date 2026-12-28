@@ -1,194 +1,208 @@
-/* t_utmodelview_match.pli — UAbstractItemModel_Match and Find_Items. */
-T_UTMODELVIEW_MATCH: procedure options(main);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_match.pli — UAbstractItemModel_Match and Find_Items.
+  */
 
-  dcl SL pointer;
-  dcl SM pointer;
-  dcl E pointer;
-  dcl S pointer;
-  dcl L pointer;
-  dcl IX pointer;
-  dcl K fixed bin(31);
+
+ t_utmodelview_match: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl sl pointer;
+  dcl sm pointer;
+  dcl e pointer;
+  dcl s pointer;
+  dcl l pointer;
+  dcl ix pointer;
+  dcl k fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_utmodelview_match: unexpected');
     stop;
   end;
 
-  SL = UStringListModel_New();
-  call UStringListModel_Append(SL, 'Apple');
-  call UStringListModel_Append(SL, 'banana');
-  call UStringListModel_Append(SL, 'apple pie');
-  call UStringListModel_Append(SL, 'apple');
-  call UStringListModel_Append(SL, 'CHERRY');
+  sl = UStringListModel_New();
+  call UStringListModel_Append(sl, 'Apple');
+  call UStringListModel_Append(sl, 'banana');
+  call UStringListModel_Append(sl, 'apple pie');
+  call UStringListModel_Append(sl, 'apple');
+  call UStringListModel_Append(sl, 'CHERRY');
 
-  /* Default flags 0: case-sensitive substring. */
-  L = UAbstractItemModel_Match(SL, null(), UItemRole_Display, 'apple', 0, 0);
-  if L = null() | UList_Count(L) ^= 2 then do;
-    /* 'apple pie' (row 2) and 'apple' (row 3) contain lowercase 'apple' */
-    if L ^= null() then do;
+ /* Default flags 0: case-sensitive substring. */
+  l = UAbstractItemModel_Match(sl, null(), UItemRole_Display,
+    'apple', 0, 0);
+  if l = null() | UList_Count(l) ^= 2 then do;
+ /* 'apple pie' (row 2) and 'apple' (row 3) contain lowercase 'apple' */
+    if l ^= null() then do;
       put skip list('FAIL match: default count');
       stop;
     end;
     put skip list('FAIL match: default null list');
     stop;
   end;
-  IX = UList_At(L, 0);
-  if UModelIndex_Row(IX) ^= 2 then do;
+  ix = UList_At(l, 0);
+  if UModelIndex_Row(ix) ^= 2 then do;
     put skip list('FAIL match: first row 2');
     stop;
   end;
-  call UModelIndex_Delete(IX);
-  IX = UList_At(L, 1);
-  if UModelIndex_Row(IX) ^= 3 then do;
+  call UModelIndex_Delete(ix);
+  ix = UList_At(l, 1);
+  if UModelIndex_Row(ix) ^= 3 then do;
     put skip list('FAIL match: second row 3');
     stop;
   end;
-  call UModelIndex_Delete(IX);
-  call UList_Delete(L);
+  call UModelIndex_Delete(ix);
+  call UList_Delete(l);
 
-  /* Case-insensitive finds rows 0, 2, 3. */
-  L = UAbstractItemModel_Match(SL, null(), UItemRole_Display, 'apple',
+ /* Case-insensitive finds rows 0, 2, 3. */
+  l = UAbstractItemModel_Match(sl, null(), UItemRole_Display,
+    'apple',
       UMatch_Case_Insensitive, 0);
-  if L = null() | UList_Count(L) ^= 3 then do;
+  if l = null() | UList_Count(l) ^= 3 then do;
     put skip list('FAIL match: ci count');
     stop;
   end;
-  if UModelIndex_Row(UList_At(L, 0)) ^= 0 |
-     UModelIndex_Row(UList_At(L, 1)) ^= 2 |
-     UModelIndex_Row(UList_At(L, 2)) ^= 3 then do;
+  if UModelIndex_Row(UList_At(l, 0)) ^= 0 |
+     UModelIndex_Row(UList_At(l, 1)) ^= 2 |
+     UModelIndex_Row(UList_At(l, 2)) ^= 3 then do;
     put skip list('FAIL match: ci order');
     stop;
   end;
-  /* Exact + case-insensitive -> rows 0 and 3. */
-  call UList_Delete(L);
-  L = UAbstractItemModel_Match(SL, null(), UItemRole_Display, 'apple',
+ /* Exact + case-insensitive -> rows 0 and 3. */
+  call UList_Delete(l);
+  l = UAbstractItemModel_Match(sl, null(), UItemRole_Display,
+    'apple',
       UMatch_Exact + UMatch_Case_Insensitive, 0);
-  if L = null() | UList_Count(L) ^= 2 then do;
+  if l = null() | UList_Count(l) ^= 2 then do;
     put skip list('FAIL match: exact ci count');
     stop;
   end;
-  if UModelIndex_Row(UList_At(L, 0)) ^= 0 |
-     UModelIndex_Row(UList_At(L, 1)) ^= 3 then do;
+  if UModelIndex_Row(UList_At(l, 0)) ^= 0 |
+     UModelIndex_Row(UList_At(l, 1)) ^= 3 then do;
     put skip list('FAIL match: exact ci rows');
     stop;
   end;
-  call UList_Delete(L);
+  call UList_Delete(l);
 
-  /* Start at row 2 without wrap -> rows 2, 3. */
-  S = UAbstractItemModel_Index(SL, 2, 0);
-  L = UAbstractItemModel_Match(SL, S, UItemRole_Display, 'apple',
+ /* Start at row 2 without wrap -> rows 2, 3. */
+  s = UAbstractItemModel_Index(sl, 2, 0);
+  l = UAbstractItemModel_Match(sl, s, UItemRole_Display, 'apple',
       UMatch_Case_Insensitive, 0);
-  if L = null() then do;
+  if l = null() then do;
     put skip list('FAIL match: start row null');
     stop;
   end;
-  if UList_Count(L) ^= 2 then do;
-    put skip list('FAIL match: start row count ' || UList_Count(L) ||
-        ' r0=' || UModelIndex_Row(UList_At(L, 0)) ||
-        ' r1=' || UModelIndex_Row(UList_At(L, 1)));
+  if UList_Count(l) ^= 2 then do;
+    put skip list('FAIL match: start row count ' || UList_Count(
+      l) ||
+        ' r0=' || UModelIndex_Row(UList_At(l, 0)) ||
+        ' r1=' || UModelIndex_Row(UList_At(l, 1)));
     stop;
   end;
-  call UList_Delete(L);
+  call UList_Delete(l);
 
-  /* Start at row 4 with wrap -> rows 0, 2, 3. */
-  call UModelIndex_Delete(S);
-  S = UAbstractItemModel_Index(SL, 4, 0);
-  L = UAbstractItemModel_Match(SL, S, UItemRole_Display, 'apple',
-      UMatch_Case_Insensitive + UMatch_Wrap + UMatch_Recursive, 0);
-  if L = null() | UList_Count(L) ^= 3 then do;
+ /* Start at row 4 with wrap -> rows 0, 2, 3. */
+  call UModelIndex_Delete(s);
+  s = UAbstractItemModel_Index(sl, 4, 0);
+  l = UAbstractItemModel_Match(sl, s, UItemRole_Display, 'apple',
+      UMatch_Case_Insensitive + UMatch_Wrap + UMatch_Recursive,
+        0);
+  if l = null() | UList_Count(l) ^= 3 then do;
     put skip list('FAIL match: wrap count');
     stop;
   end;
-  if UModelIndex_Row(UList_At(L, 0)) ^= 0 |
-     UModelIndex_Row(UList_At(L, 1)) ^= 2 |
-     UModelIndex_Row(UList_At(L, 2)) ^= 3 then do;
+  if UModelIndex_Row(UList_At(l, 0)) ^= 0 |
+     UModelIndex_Row(UList_At(l, 1)) ^= 2 |
+     UModelIndex_Row(UList_At(l, 2)) ^= 3 then do;
     put skip list('FAIL match: wrap order');
     stop;
   end;
-  call UList_Delete(L);
-  call UModelIndex_Delete(S);
+  call UList_Delete(l);
+  call UModelIndex_Delete(s);
 
-  /* Limit caps results. */
-  L = UAbstractItemModel_Match(SL, null(), UItemRole_Display, 'apple',
+ /* Limit caps results. */
+  l = UAbstractItemModel_Match(sl, null(), UItemRole_Display,
+    'apple',
       UMatch_Case_Insensitive, 2);
-  if L = null() | UList_Count(L) ^= 2 then do;
+  if l = null() | UList_Count(l) ^= 2 then do;
     put skip list('FAIL match: limit');
     stop;
   end;
-  call UList_Delete(L);
+  call UList_Delete(l);
 
-  /* Unsupported role gives empty non-null list. */
-  L = UAbstractItemModel_Match(SL, null(), UItemRole_User, 'apple', 0, 0);
-  if L = null() | UList_Count(L) ^= 0 then do;
+ /* Unsupported role gives empty non-null list. */
+  l = UAbstractItemModel_Match(sl, null(), UItemRole_User,
+    'apple', 0, 0);
+  if l = null() | UList_Count(l) ^= 0 then do;
     put skip list('FAIL match: unsupported role');
     stop;
   end;
-  call UList_Delete(L);
+  call UList_Delete(l);
 
-  /* Empty model terminates immediately with empty list. */
-  E = UStringListModel_New();
-  L = UAbstractItemModel_Match(E, null(), UItemRole_Display, 'x',
+ /* Empty model terminates immediately with empty list. */
+  e = UStringListModel_New();
+  l = UAbstractItemModel_Match(e, null(), UItemRole_Display, 'x',
       UMatch_Wrap + UMatch_Recursive, 10);
-  if L = null() | UList_Count(L) ^= 0 then do;
+  if l = null() | UList_Count(l) ^= 0 then do;
     put skip list('FAIL match: empty model');
     stop;
   end;
-  call UList_Delete(L);
-  call UStringListModel_Delete(E);
+  call UList_Delete(l);
+  call UStringListModel_Delete(e);
 
-  /* Cross-model start index rejected. */
-  SM = UStandardItemModel_New(2, 2);
-  S = UAbstractItemModel_Index(SM, 0, 0);
-  if UAbstractItemModel_Match(SL, S, UItemRole_Display, 'a', 0, 0) ^= null() then do;
+ /* Cross-model start index rejected. */
+  sm = UStandardItemModel_New(2, 2);
+  s = UAbstractItemModel_Index(sm, 0, 0);
+  if UAbstractItemModel_Match(sl, s, UItemRole_Display, 'a', 0,
+    0) ^= null() then do;
     put skip list('FAIL match: cross-model start accepted');
     stop;
   end;
-  call UModelIndex_Delete(S);
+  call UModelIndex_Delete(s);
 
-  /* Find_Items row-major across all columns. */
-  call UStandardItemModel_Set_Data(SM, 0, 1, 'hit');
-  call UStandardItemModel_Set_Data(SM, 1, 0, 'HIT');
-  call UStandardItemModel_Set_Data(SM, 1, 1, 'xx hit yy');
-  L = UStandardItemModel_Find_Items(SM, 'hit', UMatch_Case_Insensitive);
-  if L = null() | UList_Count(L) ^= 3 then do;
+ /* Find_Items row-major across all columns. */
+  call UStandardItemModel_Set_Data(sm, 0, 1, 'hit');
+  call UStandardItemModel_Set_Data(sm, 1, 0, 'HIT');
+  call UStandardItemModel_Set_Data(sm, 1, 1, 'xx hit yy');
+  l = UStandardItemModel_Find_Items(sm, 'hit',
+    UMatch_Case_Insensitive);
+  if l = null() | UList_Count(l) ^= 3 then do;
     put skip list('FAIL match: find_items count');
     stop;
   end;
-  if UModelIndex_Row(UList_At(L, 0)) ^= 0 |
-     UModelIndex_Column(UList_At(L, 0)) ^= 1 |
-     UModelIndex_Row(UList_At(L, 1)) ^= 1 |
-     UModelIndex_Column(UList_At(L, 1)) ^= 0 |
-     UModelIndex_Column(UList_At(L, 2)) ^= 1 then do;
+  if UModelIndex_Row(UList_At(l, 0)) ^= 0 |
+     UModelIndex_Column(UList_At(l, 0)) ^= 1 |
+     UModelIndex_Row(UList_At(l, 1)) ^= 1 |
+     UModelIndex_Column(UList_At(l, 1)) ^= 0 |
+     UModelIndex_Column(UList_At(l, 2)) ^= 1 then do;
     put skip list('FAIL match: find_items order');
     stop;
   end;
-  do while (UList_Count(L) > 0);
-    IX = UList_At(L, 0);
-    call UModelIndex_Delete(IX);
-    call UList_Remove(L, 0);
+  do while (UList_Count(l) > 0);
+    ix = UList_At(l, 0);
+    call UModelIndex_Delete(ix);
+    call UList_Remove(l, 0);
   end;
-  call UList_Delete(L);
-  L = UStandardItemModel_Find_Items(SM, 'hit', UMatch_Exact + UMatch_Case_Insensitive);
-  if L = null() | UList_Count(L) ^= 2 then do;
+  call UList_Delete(l);
+  l = UStandardItemModel_Find_Items(sm, 'hit', UMatch_Exact +
+    UMatch_Case_Insensitive);
+  if l = null() | UList_Count(l) ^= 2 then do;
     put skip list('FAIL match: find_items exact');
     stop;
   end;
-  do while (UList_Count(L) > 0);
-    IX = UList_At(L, 0);
-    call UModelIndex_Delete(IX);
-    call UList_Remove(L, 0);
+  do while (UList_Count(l) > 0);
+    ix = UList_At(l, 0);
+    call UModelIndex_Delete(ix);
+    call UList_Remove(l, 0);
   end;
-  call UList_Delete(L);
-  if UStandardItemModel_Find_Items(null(), 'x', 0) ^= null() then do;
+  call UList_Delete(l);
+  if UStandardItemModel_Find_Items(null(), 'x', 0) ^= null()
+    then do;
     put skip list('FAIL match: find_items null');
     stop;
   end;
 
-  call UStringListModel_Delete(SL);
-  call UStandardItemModel_Delete(SM);
+  call UStringListModel_Delete(sl);
+  call UStandardItemModel_Delete(sm);
   put skip list('PASS t_utmodelview_match');
-end T_UTMODELVIEW_MATCH;
+ end t_utmodelview_match;

@@ -1,48 +1,60 @@
-/* t_utwidgets_lineedit.pli — utwidgets line edit test. */
-T_UTWIDGETS_LINEEDIT: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl E pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_lineedit.pli — utwidgets line edit test. */
+ t_utwidgets_lineedit: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl e pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_lineedit: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_lineedit: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  E = ULineEdit_New(W);
-  if E = null() then do; put skip list('FAIL line edit new'); stop; end;
-  if UObject_Tag(E) ^= UObj_Tag_LineEdit then do; put skip list('FAIL line edit tag'); stop; end;
-  if ULineEdit_Text(E) ^= '' then do; put skip list('FAIL default empty text'); stop; end;
-  if ULineEdit_Is_Read_Only(E) ^= 0 then do; put skip list('FAIL default not read-only'); stop; end;
+  e = ULineEdit_New(w);
+  if e = null() then do; put skip list('FAIL line edit new');
+    stop; end;
+  if UObject_Tag(e) ^= UObj_Tag_LineEdit then do; put skip list(
+    'FAIL line edit tag'); stop; end;
+  if ULineEdit_Text(e) ^= '' then do; put skip list(
+    'FAIL default empty text'); stop; end;
+  if ULineEdit_Is_Read_Only(e) ^= 0 then do; put skip list(
+    'FAIL default not read-only'); stop; end;
 
-  call ULineEdit_Set_Text(E, 'hello');
-  if ULineEdit_Text(E) ^= 'hello' then do; put skip list('FAIL line edit text'); stop; end;
+  call ULineEdit_Set_Text(e, 'hello');
+  if ULineEdit_Text(e) ^= 'hello' then do; put skip list(
+    'FAIL line edit text'); stop; end;
 
-  CB = TEXT_CHANGED_HANDLER;
-  call UObject_Connect(E, ULineEdit_Sig_Text_Changed, W, CB);
-  call ULineEdit_Set_Text(E, 'world');
-  if ULineEdit_Text(E) ^= 'world' then do; put skip list('FAIL set text'); stop; end;
-  if UObject_Object_Name(W) ^= 'textChanged' then do; put skip list('FAIL textChanged signal'); stop; end;
+  cb = text_changed_handler;
+  call UObject_Connect(e, ULineEdit_Sig_Text_Changed, w, cb);
+  call ULineEdit_Set_Text(e, 'world');
+  if ULineEdit_Text(e) ^= 'world' then do; put skip list(
+    'FAIL set text'); stop; end;
+  if UObject_Object_Name(w) ^= 'textChanged' then do; put skip
+    list('FAIL textChanged signal'); stop; end;
 
-  call ULineEdit_Set_Read_Only(E, 1);
-  if ULineEdit_Is_Read_Only(E) ^= 1 then do; put skip list('FAIL set read-only'); stop; end;
-  call ULineEdit_Set_Read_Only(E, 0);
-  if ULineEdit_Is_Read_Only(E) ^= 0 then do; put skip list('FAIL clear read-only'); stop; end;
+  call ULineEdit_Set_Read_Only(e, 1);
+  if ULineEdit_Is_Read_Only(e) ^= 1 then do; put skip list(
+    'FAIL set read-only'); stop; end;
+  call ULineEdit_Set_Read_Only(e, 0);
+  if ULineEdit_Is_Read_Only(e) ^= 0 then do; put skip list(
+    'FAIL clear read-only'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_lineedit');
   return;
-end T_UTWIDGETS_LINEEDIT;
+ end t_utwidgets_lineedit;
 
-TEXT_CHANGED_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'textChanged');
-end TEXT_CHANGED_HANDLER;
+ text_changed_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'textChanged');
+ end text_changed_handler;

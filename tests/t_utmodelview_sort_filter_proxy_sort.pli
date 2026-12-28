@@ -1,270 +1,337 @@
-/* t_utmodelview_sort_filter_proxy_sort.pli — USortFilterProxyModel sort test for utmodelview v1.28.0. */
-T_UTMODELVIEW_SORT_FILTER_PROXY_SORT: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utmodelview_types;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_sort_filter_proxy_sort.pli — USortFilterProxyModel
+    sort test for utmodelview v1.28.0. */
 
-  dcl SIGNAL_RESET entry() external;
-  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
-  dcl SIGNAL_MODEL_RESET_COUNT entry() returns(fixed bin(31)) external;
-  dcl CB_MR entry(pointer, pointer, pointer) variable;
-  dcl SL pointer;
-  dcl SM pointer;
-  dcl PM pointer;
-  dcl RC fixed bin(31);
-  dcl DT char(256) varying;
-  dcl I fixed bin(31);
 
-  on error begin; put skip list('FAIL t_utmodelview_sort_filter_proxy_sort'); stop; end;
+ t_utmodelview_sort_filter_proxy_sort: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utmodelview_types;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  CB_MR = CB_MODEL_RESET;
+  dcl signal_reset entry() external;
+  dcl signal_record_model_reset entry() external;
+  dcl signal_model_reset_count entry() returns(fixed bin(31))
+    external;
+  dcl cb_mr entry(pointer, pointer, pointer) variable;
+  dcl sl pointer;
+  dcl sm pointer;
+  dcl pm pointer;
+  dcl rc fixed bin(31);
+  dcl dt char(256) varying;
+  dcl i fixed bin(31);
 
-  /* ---------- Default sort state ---------- */
-  call SIGNAL_RESET();
-  PM = USortFilterProxyModel_New();
-  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
+  on error begin; put skip list(
+    'FAIL t_utmodelview_sort_filter_proxy_sort'); stop; end;
 
-  RC = USortFilterProxyModel_Sort_Column(PM);
-  if RC ^= -1 then do; put skip list('FAIL default sort column'); stop; end;
-  RC = USortFilterProxyModel_Sort_Order(PM);
-  if RC ^= USort_Ascending then do; put skip list('FAIL default sort order'); stop; end;
+  cb_mr = cb_model_reset;
 
-  call USortFilterProxyModel_Delete(PM);
+ /* ---------- Default sort state ---------- */
+  call signal_reset();
+  pm = USortFilterProxyModel_New();
+  if pm = null() then do; put skip list('FAIL pm new'); stop;
+    end;
 
-  /* ---------- Sort string list model ascending ---------- */
-  call SIGNAL_RESET();
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call UStringListModel_Append(SL, 'cherry');
-  call UStringListModel_Append(SL, 'apple');
-  call UStringListModel_Append(SL, 'date');
-  call UStringListModel_Append(SL, 'banana');
+  rc = USortFilterProxyModel_Sort_Column(pm);
+  if rc ^= -1 then do; put skip list('FAIL default sort column');
+    stop; end;
+  rc = USortFilterProxyModel_Sort_Order(pm);
+  if rc ^= USort_Ascending then do; put skip list(
+    'FAIL default sort order'); stop; end;
 
-  PM = USortFilterProxyModel_New();
-  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
+  call USortFilterProxyModel_Delete(pm);
+
+ /* ---------- Sort string list model ascending ---------- */
+  call signal_reset();
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list('FAIL sl new'); stop;
+    end;
+  call UStringListModel_Append(sl, 'cherry');
+  call UStringListModel_Append(sl, 'apple');
+  call UStringListModel_Append(sl, 'date');
+  call UStringListModel_Append(sl, 'banana');
+
+  pm = USortFilterProxyModel_New();
+  if pm = null() then do; put skip list('FAIL pm new'); stop;
+    end;
+  if USortFilterProxyModel_Set_Source_Model(pm, sl) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  /* No sort: source order preserved */
-  DT = USortFilterProxyModel_Data(PM, 0, 0);
-  if DT ^= 'cherry' then do; put skip list('FAIL sort no-sort 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 3, 0);
-  if DT ^= 'banana' then do; put skip list('FAIL sort no-sort 3'); stop; end;
+ /* No sort: source order preserved */
+  dt = USortFilterProxyModel_Data(pm, 0, 0);
+  if dt ^= 'cherry' then do; put skip list('FAIL sort no-sort 0');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 3, 0);
+  if dt ^= 'banana' then do; put skip list('FAIL sort no-sort 3');
+    stop; end;
 
-  call UObject_Connect(PM, USortFilterProxyModel_Sig_Model_Reset, PM, CB_MR);
+  call UObject_Connect(pm, USortFilterProxyModel_Sig_Model_Reset,
+    pm, cb_mr);
 
-  /* Set sort column 0 ascending */
-  if USortFilterProxyModel_Set_Sort(PM, 0, USort_Ascending) ^= 1 then do;
+ /* Set sort column 0 ascending */
+  if USortFilterProxyModel_Set_Sort(pm, 0, USort_Ascending) ^= 1
+    then do;
     put skip list('FAIL pm set sort'); stop; end;
-  if SIGNAL_MODEL_RESET_COUNT() ^= 1 then do;
+  if signal_model_reset_count() ^= 1 then do;
     put skip list('FAIL sort emits modelReset'); stop; end;
-  RC = USortFilterProxyModel_Sort_Column(PM);
-  if RC ^= 0 then do; put skip list('FAIL sort column getter'); stop; end;
-  RC = USortFilterProxyModel_Sort_Order(PM);
-  if RC ^= USort_Ascending then do; put skip list('FAIL sort order getter'); stop; end;
+  rc = USortFilterProxyModel_Sort_Column(pm);
+  if rc ^= 0 then do; put skip list('FAIL sort column getter');
+    stop; end;
+  rc = USortFilterProxyModel_Sort_Order(pm);
+  if rc ^= USort_Ascending then do; put skip list(
+    'FAIL sort order getter'); stop; end;
 
-  /* Rows should now be alphabetical: apple, banana, cherry, date */
-  DT = USortFilterProxyModel_Data(PM, 0, 0);
-  if DT ^= 'apple' then do; put skip list('FAIL sort asc 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 1, 0);
-  if DT ^= 'banana' then do; put skip list('FAIL sort asc 1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 2, 0);
-  if DT ^= 'cherry' then do; put skip list('FAIL sort asc 2'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 3, 0);
-  if DT ^= 'date' then do; put skip list('FAIL sort asc 3'); stop; end;
-  RC = USortFilterProxyModel_Row_Count(PM);
-  if RC ^= 4 then do; put skip list('FAIL sort row count'); stop; end;
+ /* Rows should now be alphabetical: apple, banana, cherry, date */
+  dt = USortFilterProxyModel_Data(pm, 0, 0);
+  if dt ^= 'apple' then do; put skip list('FAIL sort asc 0');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 1, 0);
+  if dt ^= 'banana' then do; put skip list('FAIL sort asc 1');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 2, 0);
+  if dt ^= 'cherry' then do; put skip list('FAIL sort asc 2');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 3, 0);
+  if dt ^= 'date' then do; put skip list('FAIL sort asc 3');
+    stop; end;
+  rc = USortFilterProxyModel_Row_Count(pm);
+  if rc ^= 4 then do; put skip list('FAIL sort row count'); stop;
+    end;
 
-  call USortFilterProxyModel_Delete(PM);
-  call UStringListModel_Delete(SL);
+  call USortFilterProxyModel_Delete(pm);
+  call UStringListModel_Delete(sl);
 
-  /* ---------- Sort string list model descending ---------- */
-  call SIGNAL_RESET();
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call UStringListModel_Append(SL, 'apple');
-  call UStringListModel_Append(SL, 'banana');
-  call UStringListModel_Append(SL, 'cherry');
-  call UStringListModel_Append(SL, 'date');
+ /* ---------- Sort string list model descending ---------- */
+  call signal_reset();
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list('FAIL sl new'); stop;
+    end;
+  call UStringListModel_Append(sl, 'apple');
+  call UStringListModel_Append(sl, 'banana');
+  call UStringListModel_Append(sl, 'cherry');
+  call UStringListModel_Append(sl, 'date');
 
-  PM = USortFilterProxyModel_New();
-  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
+  pm = USortFilterProxyModel_New();
+  if pm = null() then do; put skip list('FAIL pm new'); stop;
+    end;
+  if USortFilterProxyModel_Set_Source_Model(pm, sl) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  if USortFilterProxyModel_Set_Sort(PM, 0, USort_Descending) ^= 1 then do;
+  if USortFilterProxyModel_Set_Sort(pm, 0, USort_Descending) ^=
+    1 then do;
     put skip list('FAIL pm set sort desc'); stop; end;
 
-  /* Rows should now be reverse alphabetical: date, cherry, banana, apple */
-  DT = USortFilterProxyModel_Data(PM, 0, 0);
-  if DT ^= 'date' then do; put skip list('FAIL sort desc 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 1, 0);
-  if DT ^= 'cherry' then do; put skip list('FAIL sort desc 1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 2, 0);
-  if DT ^= 'banana' then do; put skip list('FAIL sort desc 2'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 3, 0);
-  if DT ^= 'apple' then do; put skip list('FAIL sort desc 3'); stop; end;
+ /* Rows should now be reverse alphabetical: date, cherry, banana, apple
+  */
 
-  call USortFilterProxyModel_Delete(PM);
-  call UStringListModel_Delete(SL);
 
-  /* ---------- Sort column out of range (no-op) ---------- */
-  call SIGNAL_RESET();
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call UStringListModel_Append(SL, 'z');
-  call UStringListModel_Append(SL, 'a');
-  call UStringListModel_Append(SL, 'm');
+  dt = USortFilterProxyModel_Data(pm, 0, 0);
+  if dt ^= 'date' then do; put skip list('FAIL sort desc 0');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 1, 0);
+  if dt ^= 'cherry' then do; put skip list('FAIL sort desc 1');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 2, 0);
+  if dt ^= 'banana' then do; put skip list('FAIL sort desc 2');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 3, 0);
+  if dt ^= 'apple' then do; put skip list('FAIL sort desc 3');
+    stop; end;
 
-  PM = USortFilterProxyModel_New();
-  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
+  call USortFilterProxyModel_Delete(pm);
+  call UStringListModel_Delete(sl);
+
+ /* ---------- Sort column out of range (no-op) ---------- */
+  call signal_reset();
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list('FAIL sl new'); stop;
+    end;
+  call UStringListModel_Append(sl, 'z');
+  call UStringListModel_Append(sl, 'a');
+  call UStringListModel_Append(sl, 'm');
+
+  pm = USortFilterProxyModel_New();
+  if pm = null() then do; put skip list('FAIL pm new'); stop;
+    end;
+  if USortFilterProxyModel_Set_Source_Model(pm, sl) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  /* Sort column 5 (out of range for string list, only column 0 valid): no-op */
-  if USortFilterProxyModel_Set_Sort(PM, 5, USort_Ascending) ^= 1 then do;
+ /* Sort column 5 (out of range for string list, only column 0 valid):
+    no-op */
+
+
+  if USortFilterProxyModel_Set_Sort(pm, 5, USort_Ascending) ^= 1
+    then do;
     put skip list('FAIL pm set sort out of range'); stop; end;
-  /* No modelReset emitted for no-op sort (column unchanged at -1) */
-  if SIGNAL_MODEL_RESET_COUNT() ^= 0 then do;
-    put skip list('FAIL sort out of range should not emit'); stop; end;
-  RC = USortFilterProxyModel_Sort_Column(PM);
-  if RC ^= -1 then do; put skip list('FAIL sort column after no-op'); stop; end;
+ /* No modelReset emitted for no-op sort (column unchanged at -1) */
+  if signal_model_reset_count() ^= 0 then do;
+    put skip list('FAIL sort out of range should not emit');
+      stop; end;
+  rc = USortFilterProxyModel_Sort_Column(pm);
+  if rc ^= -1 then do; put skip list(
+    'FAIL sort column after no-op'); stop; end;
 
-  /* Order still ascending by default */
-  RC = USortFilterProxyModel_Sort_Order(PM);
-  if RC ^= USort_Ascending then do; put skip list('FAIL sort order default'); stop; end;
+ /* Order still ascending by default */
+  rc = USortFilterProxyModel_Sort_Order(pm);
+  if rc ^= USort_Ascending then do; put skip list(
+    'FAIL sort order default'); stop; end;
 
-  /* Data still in source order (no sort applied) */
-  DT = USortFilterProxyModel_Data(PM, 0, 0);
-  if DT ^= 'z' then do; put skip list('FAIL sort no-op data 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 1, 0);
-  if DT ^= 'a' then do; put skip list('FAIL sort no-op data 1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 2, 0);
-  if DT ^= 'm' then do; put skip list('FAIL sort no-op data 2'); stop; end;
+ /* Data still in source order (no sort applied) */
+  dt = USortFilterProxyModel_Data(pm, 0, 0);
+  if dt ^= 'z' then do; put skip list('FAIL sort no-op data 0');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 1, 0);
+  if dt ^= 'a' then do; put skip list('FAIL sort no-op data 1');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 2, 0);
+  if dt ^= 'm' then do; put skip list('FAIL sort no-op data 2');
+    stop; end;
 
-  call USortFilterProxyModel_Delete(PM);
-  call UStringListModel_Delete(SL);
+  call USortFilterProxyModel_Delete(pm);
+  call UStringListModel_Delete(sl);
 
-  /* ---------- Sort standard item model by column ---------- */
-  call SIGNAL_RESET();
-  SM = UStandardItemModel_New(3, 2);
-  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
-  call UStandardItemModel_Set_Data(SM, 0, 0, 'delta');
-  call UStandardItemModel_Set_Data(SM, 0, 1, 'D');
-  call UStandardItemModel_Set_Data(SM, 1, 0, 'alpha');
-  call UStandardItemModel_Set_Data(SM, 1, 1, 'A');
-  call UStandardItemModel_Set_Data(SM, 2, 0, 'charlie');
-  call UStandardItemModel_Set_Data(SM, 2, 1, 'C');
+ /* ---------- Sort standard item model by column ---------- */
+  call signal_reset();
+  sm = UStandardItemModel_New(3, 2);
+  if sm = null() then do; put skip list('FAIL sm new'); stop;
+    end;
+  call UStandardItemModel_Set_Data(sm, 0, 0, 'delta');
+  call UStandardItemModel_Set_Data(sm, 0, 1, 'D');
+  call UStandardItemModel_Set_Data(sm, 1, 0, 'alpha');
+  call UStandardItemModel_Set_Data(sm, 1, 1, 'A');
+  call UStandardItemModel_Set_Data(sm, 2, 0, 'charlie');
+  call UStandardItemModel_Set_Data(sm, 2, 1, 'C');
 
-  PM = USortFilterProxyModel_New();
-  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USortFilterProxyModel_Set_Source_Model(PM, SM) ^= 1 then do;
+  pm = USortFilterProxyModel_New();
+  if pm = null() then do; put skip list('FAIL pm new'); stop;
+    end;
+  if USortFilterProxyModel_Set_Source_Model(pm, sm) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  /* Sort by column 0 ascending: alpha, charlie, delta */
-  if USortFilterProxyModel_Set_Sort(PM, 0, USort_Ascending) ^= 1 then do;
+ /* Sort by column 0 ascending: alpha, charlie, delta */
+  if USortFilterProxyModel_Set_Sort(pm, 0, USort_Ascending) ^= 1
+    then do;
     put skip list('FAIL pm set sort col0'); stop; end;
 
-  DT = USortFilterProxyModel_Data(PM, 0, 0);
-  if DT ^= 'alpha' then do; put skip list('FAIL sort sim col0 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 0, 1);
-  if DT ^= 'A' then do; put skip list('FAIL sort sim col0 0,1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 1, 0);
-  if DT ^= 'charlie' then do; put skip list('FAIL sort sim col0 1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 2, 0);
-  if DT ^= 'delta' then do; put skip list('FAIL sort sim col0 2'); stop; end;
+  dt = USortFilterProxyModel_Data(pm, 0, 0);
+  if dt ^= 'alpha' then do; put skip list('FAIL sort sim col0 0');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 0, 1);
+  if dt ^= 'A' then do; put skip list('FAIL sort sim col0 0,1');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 1, 0);
+  if dt ^= 'charlie' then do; put skip list(
+    'FAIL sort sim col0 1'); stop; end;
+  dt = USortFilterProxyModel_Data(pm, 2, 0);
+  if dt ^= 'delta' then do; put skip list('FAIL sort sim col0 2');
+    stop; end;
 
-  /* Sort by column 1 descending: D, C, A */
-  if USortFilterProxyModel_Set_Sort(PM, 1, USort_Descending) ^= 1 then do;
+ /* Sort by column 1 descending: D, C, A */
+  if USortFilterProxyModel_Set_Sort(pm, 1, USort_Descending) ^=
+    1 then do;
     put skip list('FAIL pm set sort col1 desc'); stop; end;
-  RC = USortFilterProxyModel_Sort_Column(PM);
-  if RC ^= 1 then do; put skip list('FAIL sort sim col1 column'); stop; end;
-  RC = USortFilterProxyModel_Sort_Order(PM);
-  if RC ^= USort_Descending then do; put skip list('FAIL sort sim col1 order'); stop; end;
+  rc = USortFilterProxyModel_Sort_Column(pm);
+  if rc ^= 1 then do; put skip list('FAIL sort sim col1 column');
+    stop; end;
+  rc = USortFilterProxyModel_Sort_Order(pm);
+  if rc ^= USort_Descending then do; put skip list(
+    'FAIL sort sim col1 order'); stop; end;
 
-  DT = USortFilterProxyModel_Data(PM, 0, 1);
-  if DT ^= 'D' then do; put skip list('FAIL sort sim col1 desc 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 1, 1);
-  if DT ^= 'C' then do; put skip list('FAIL sort sim col1 desc 1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 2, 1);
-  if DT ^= 'A' then do; put skip list('FAIL sort sim col1 desc 2'); stop; end;
+  dt = USortFilterProxyModel_Data(pm, 0, 1);
+  if dt ^= 'D' then do; put skip list(
+    'FAIL sort sim col1 desc 0'); stop; end;
+  dt = USortFilterProxyModel_Data(pm, 1, 1);
+  if dt ^= 'C' then do; put skip list(
+    'FAIL sort sim col1 desc 1'); stop; end;
+  dt = USortFilterProxyModel_Data(pm, 2, 1);
+  if dt ^= 'A' then do; put skip list(
+    'FAIL sort sim col1 desc 2'); stop; end;
 
-  call USortFilterProxyModel_Delete(PM);
-  call UStandardItemModel_Delete(SM);
+  call USortFilterProxyModel_Delete(pm);
+  call UStandardItemModel_Delete(sm);
 
-  /* ---------- Sort combined with filter ---------- */
-  call SIGNAL_RESET();
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
-  call UStringListModel_Append(SL, 'alpha');
-  call UStringListModel_Append(SL, 'beta');
-  call UStringListModel_Append(SL, 'gamma');
-  call UStringListModel_Append(SL, 'delta');
+ /* ---------- Sort combined with filter ---------- */
+  call signal_reset();
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list('FAIL sl new'); stop;
+    end;
+  call UStringListModel_Append(sl, 'alpha');
+  call UStringListModel_Append(sl, 'beta');
+  call UStringListModel_Append(sl, 'gamma');
+  call UStringListModel_Append(sl, 'delta');
 
-  PM = USortFilterProxyModel_New();
-  if PM = null() then do; put skip list('FAIL pm new'); stop; end;
-  if USortFilterProxyModel_Set_Source_Model(PM, SL) ^= 1 then do;
+  pm = USortFilterProxyModel_New();
+  if pm = null() then do; put skip list('FAIL pm new'); stop;
+    end;
+  if USortFilterProxyModel_Set_Source_Model(pm, sl) ^= 1 then do;
     put skip list('FAIL pm set source'); stop; end;
 
-  /* Filter: rows containing 'a' -> alpha, beta, gamma, delta */
-  call USortFilterProxyModel_Set_Filter_Regexp(PM, 'a');
-  RC = USortFilterProxyModel_Row_Count(PM);
-  if RC ^= 4 then do; put skip list('FAIL sort+filter row count'); stop; end;
+ /* Filter: rows containing 'a' -> alpha, beta, gamma, delta */
+  call USortFilterProxyModel_Set_Filter_Regexp(pm, 'a');
+  rc = USortFilterProxyModel_Row_Count(pm);
+  if rc ^= 4 then do; put skip list('FAIL sort+filter row count');
+    stop; end;
 
-  /* Sort filtered rows ascending: alpha, beta, delta, gamma */
-  if USortFilterProxyModel_Set_Sort(PM, 0, USort_Ascending) ^= 1 then do;
+ /* Sort filtered rows ascending: alpha, beta, delta, gamma */
+  if USortFilterProxyModel_Set_Sort(pm, 0, USort_Ascending) ^= 1
+    then do;
     put skip list('FAIL pm set sort filtered'); stop; end;
 
-  DT = USortFilterProxyModel_Data(PM, 0, 0);
-  if DT ^= 'alpha' then do; put skip list('FAIL sort+filter 0'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 1, 0);
-  if DT ^= 'beta' then do; put skip list('FAIL sort+filter 1'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 2, 0);
-  if DT ^= 'delta' then do; put skip list('FAIL sort+filter 2'); stop; end;
-  DT = USortFilterProxyModel_Data(PM, 3, 0);
-  if DT ^= 'gamma' then do; put skip list('FAIL sort+filter 3'); stop; end;
+  dt = USortFilterProxyModel_Data(pm, 0, 0);
+  if dt ^= 'alpha' then do; put skip list('FAIL sort+filter 0');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 1, 0);
+  if dt ^= 'beta' then do; put skip list('FAIL sort+filter 1');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 2, 0);
+  if dt ^= 'delta' then do; put skip list('FAIL sort+filter 2');
+    stop; end;
+  dt = USortFilterProxyModel_Data(pm, 3, 0);
+  if dt ^= 'gamma' then do; put skip list('FAIL sort+filter 3');
+    stop; end;
 
-  call USortFilterProxyModel_Delete(PM);
-  call UStringListModel_Delete(SL);
+  call USortFilterProxyModel_Delete(pm);
+  call UStringListModel_Delete(sl);
 
-  /* ---------- Null proxy ---------- */
-  RC = USortFilterProxyModel_Sort_Column(null());
-  if RC ^= -1 then do; put skip list('FAIL null sort column'); stop; end;
-  RC = USortFilterProxyModel_Sort_Order(null());
-  if RC ^= USort_Ascending then do; put skip list('FAIL null sort order'); stop; end;
-  if USortFilterProxyModel_Set_Sort(null(), 0, USort_Ascending) ^= 0 then do;
+ /* ---------- Null proxy ---------- */
+  rc = USortFilterProxyModel_Sort_Column(null());
+  if rc ^= -1 then do; put skip list('FAIL null sort column');
+    stop; end;
+  rc = USortFilterProxyModel_Sort_Order(null());
+  if rc ^= USort_Ascending then do; put skip list(
+    'FAIL null sort order'); stop; end;
+  if USortFilterProxyModel_Set_Sort(null(), 0, USort_Ascending)
+    ^= 0 then do;
     put skip list('FAIL null set sort'); stop; end;
 
   put skip list('PASS t_utmodelview_sort_filter_proxy_sort');
   return;
-end T_UTMODELVIEW_SORT_FILTER_PROXY_SORT;
+ end t_utmodelview_sort_filter_proxy_sort;
 
-CB_MODEL_RESET: procedure(R, S, A);
-  dcl R pointer;
-  dcl S pointer;
-  dcl A pointer;
-  dcl SIGNAL_RECORD_MODEL_RESET entry() external;
-  call SIGNAL_RECORD_MODEL_RESET();
-end CB_MODEL_RESET;
+ cb_model_reset: procedure(r, s, a);
+  dcl r pointer;
+  dcl s pointer;
+  dcl a pointer;
+  dcl signal_record_model_reset entry() external;
+  call signal_record_model_reset();
+ end cb_model_reset;
 
-SIGNAL_TEST: package exports(SIGNAL_RESET,
-    SIGNAL_RECORD_MODEL_RESET,
-    SIGNAL_MODEL_RESET_COUNT);
+ signal_test: package exports(signal_reset,
+    signal_record_model_reset,
+    signal_model_reset_count);
 
-  dcl SIGNAL_MODEL_RESET_COUNT_N fixed bin(31) static initial(0);
+  dcl signal_model_reset_count_n fixed bin(31) static initial(0);
 
-  SIGNAL_RESET: procedure();
-    SIGNAL_MODEL_RESET_COUNT_N = 0;
-  end SIGNAL_RESET;
+  signal_reset: procedure();
+    signal_model_reset_count_n = 0;
+  end signal_reset;
 
-  SIGNAL_RECORD_MODEL_RESET: procedure();
-    SIGNAL_MODEL_RESET_COUNT_N = SIGNAL_MODEL_RESET_COUNT_N + 1;
-  end SIGNAL_RECORD_MODEL_RESET;
+  signal_record_model_reset: procedure();
+    signal_model_reset_count_n = signal_model_reset_count_n + 1;
+  end signal_record_model_reset;
 
-  SIGNAL_MODEL_RESET_COUNT: procedure() returns(fixed bin(31));
-    return(SIGNAL_MODEL_RESET_COUNT_N);
-  end SIGNAL_MODEL_RESET_COUNT;
+  signal_model_reset_count: procedure() returns(fixed bin(31));
+    return(signal_model_reset_count_n);
+  end signal_model_reset_count;
 
-end SIGNAL_TEST;
+ end signal_test;

@@ -61,7 +61,7 @@ def pli_type(ref: str, model=None, module: str | None = None) -> str | None:
             if kind == "enum":
                 return "FIXED BIN(31)"
             if kind == "value":
-                return "LIKE " + name.upper()
+                return "LIKE " + name
     # Unknown named references default to opaque pointers rather than templates.
     return "POINTER"
 

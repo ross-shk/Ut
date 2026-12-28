@@ -1,132 +1,144 @@
-/* t_utwidgets_spin_progress.pli — spin prefix/step and progress format. */
-T_UTWIDGETS_SPIN_PROGRESS: procedure options(main);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utwidgets_spin_progress.pli — spin prefix/step and progress
+    format. */
 
-  dcl SP pointer;
-  dcl P pointer;
-  dcl W pointer;
+
+ t_utwidgets_spin_progress: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl sp pointer;
+  dcl p pointer;
+  dcl w pointer;
 
   on error begin;
     put skip list('FAIL t_utwidgets_spin_progress: condition');
     stop;
   end;
 
-  SP = USpinBox_New(null());
-  P = UProgressBar_New(null());
-  if SP = null() | P = null() then do;
+  sp = USpinBox_New(null());
+  p = UProgressBar_New(null());
+  if sp = null() | p = null() then do;
     put skip list('FAIL spin/progress new');
     stop;
   end;
 
-  if USpinBox_Prefix(SP) ^= '' | USpinBox_Suffix(SP) ^= '' |
-     USpinBox_Single_Step(SP) ^= 1 | USpinBox_Keyboard_Tracking(SP) ^= 1 then do;
+  if USpinBox_Prefix(sp) ^= '' | USpinBox_Suffix(sp) ^= '' |
+     USpinBox_Single_Step(sp) ^= 1 | USpinBox_Keyboard_Tracking(
+       sp) ^= 1 then do;
     put skip list('FAIL spin defaults');
     stop;
   end;
-  if USpinBox_Set_Prefix(SP, '$') ^= 1 |
-     USpinBox_Set_Suffix(SP, ' USD') ^= 1 |
-     USpinBox_Prefix(SP) ^= '$' | USpinBox_Suffix(SP) ^= ' USD' |
-     USpinBox_Text_From_Value(SP, 42) ^= '$42 USD' |
-     USpinBox_Text_From_Value(SP, -7) ^= '$-7 USD' then do;
+  if USpinBox_Set_Prefix(sp, '$') ^= 1 |
+     USpinBox_Set_Suffix(sp, ' USD') ^= 1 |
+     USpinBox_Prefix(sp) ^= '$' | USpinBox_Suffix(sp) ^= ' USD'
+       |
+     USpinBox_Text_From_Value(sp, 42) ^= '$42 USD' |
+     USpinBox_Text_From_Value(sp, -7) ^= '$-7 USD' then do;
     put skip list('FAIL spin prefix/suffix format');
     stop;
   end;
-  if USpinBox_Set_Single_Step(SP, 5) ^= 1 | USpinBox_Single_Step(SP) ^= 5 |
-     USpinBox_Set_Single_Step(SP, 0) ^= 0 | USpinBox_Single_Step(SP) ^= 5 then do;
+  if USpinBox_Set_Single_Step(sp, 5) ^= 1 | USpinBox_Single_Step
+    (sp) ^= 5 |
+     USpinBox_Set_Single_Step(sp, 0) ^= 0 | USpinBox_Single_Step
+       (sp) ^= 5 then do;
     put skip list('FAIL spin single step');
     stop;
   end;
-  if USpinBox_Set_Keyboard_Tracking(SP, 0) ^= 1 |
-     USpinBox_Keyboard_Tracking(SP) ^= 0 then do;
+  if USpinBox_Set_Keyboard_Tracking(sp, 0) ^= 1 |
+     USpinBox_Keyboard_Tracking(sp) ^= 0 then do;
     put skip list('FAIL spin keyboard tracking');
     stop;
   end;
-  call USpinBox_Set_Range(SP, 0, 50);
-  call USpinBox_Set_Value(SP, 12);
-  if USpinBox_Value(SP) ^= 12 | USpinBox_Text_From_Value(SP, 99) ^= '$99 USD' then do;
+  call USpinBox_Set_Range(sp, 0, 50);
+  call USpinBox_Set_Value(sp, 12);
+  if USpinBox_Value(sp) ^= 12 | USpinBox_Text_From_Value(sp, 99)
+    ^= '$99 USD' then do;
     put skip list('FAIL spin value independent of text format');
     stop;
   end;
 
-  if UProgressBar_Text_Visible(P) ^= 1 | UProgressBar_Inverted_Appearance(P) ^= 0 |
-     UProgressBar_Format(P) ^= '0/100' then do;
+  if UProgressBar_Text_Visible(p) ^= 1 |
+    UProgressBar_Inverted_Appearance(p) ^= 0 |
+     UProgressBar_Format(p) ^= '0/100' then do;
     put skip list('FAIL progress defaults');
     stop;
   end;
-  call UProgressBar_Set_Range(P, 0, 200);
-  call UProgressBar_Set_Value(P, 150);
-  if UProgressBar_Format(P) ^= '150/200' then do;
+  call UProgressBar_Set_Range(p, 0, 200);
+  call UProgressBar_Set_Value(p, 150);
+  if UProgressBar_Format(p) ^= '150/200' then do;
     put skip list('FAIL progress default format expand');
     stop;
   end;
-  if UProgressBar_Set_Format(P, '%v of %m (%% done, %p)') ^= 1 |
-     UProgressBar_Format(P) ^= '150 of 200 (% done, %p)' then do;
+  if UProgressBar_Set_Format(p, '%v of %m (%% done, %p)') ^= 1 |
+     UProgressBar_Format(p) ^= '150 of 200 (% done, %p)' then do;
     put skip list('FAIL progress format grammar');
     stop;
   end;
-  if UProgressBar_Set_Format(P, '100%') ^= 1 |
-     UProgressBar_Format(P) ^= '100%' then do;
+  if UProgressBar_Set_Format(p, '100%') ^= 1 |
+     UProgressBar_Format(p) ^= '100%' then do;
     put skip list('FAIL trailing percent literal');
     stop;
   end;
-  if UProgressBar_Set_Format(P, '') ^= 1 | UProgressBar_Format(P) ^= '' then do;
+  if UProgressBar_Set_Format(p, '') ^= 1 | UProgressBar_Format(p)
+    ^= '' then do;
     put skip list('FAIL empty format');
     stop;
   end;
 
-  if UProgressBar_Set_Text_Visible(P, 0) ^= 1 |
-     UProgressBar_Text_Visible(P) ^= 0 then do;
+  if UProgressBar_Set_Text_Visible(p, 0) ^= 1 |
+     UProgressBar_Text_Visible(p) ^= 0 then do;
     put skip list('FAIL text visible set 0');
     stop;
   end;
-  if UProgressBar_Set_Inverted_Appearance(P, 1) ^= 1 |
-     UProgressBar_Inverted_Appearance(P) ^= 1 then do;
+  if UProgressBar_Set_Inverted_Appearance(p, 1) ^= 1 |
+     UProgressBar_Inverted_Appearance(p) ^= 1 then do;
     put skip list('FAIL inverted set 1');
     stop;
   end;
 
-  call UProgressBar_Set_Range(P, 10, 100);
-  call UProgressBar_Set_Value(P, 55);
-  if UProgressBar_Set_Format(P, '%v/%m') ^= 1 |
-     UProgressBar_Set_Text_Visible(P, 1) ^= 1 |
-     UProgressBar_Set_Inverted_Appearance(P, 0) ^= 1 then do;
+  call UProgressBar_Set_Range(p, 10, 100);
+  call UProgressBar_Set_Value(p, 55);
+  if UProgressBar_Set_Format(p, '%v/%m') ^= 1 |
+     UProgressBar_Set_Text_Visible(p, 1) ^= 1 |
+     UProgressBar_Set_Inverted_Appearance(p, 0) ^= 1 then do;
     put skip list('FAIL pre-reset setup');
     stop;
   end;
-  if UProgressBar_Reset(P) ^= 1 | UProgressBar_Value(P) ^= 10 |
-     UProgressBar_Format(P) ^= '10/100' | UProgressBar_Text_Visible(P) ^= 1 |
-     UProgressBar_Inverted_Appearance(P) ^= 0 then do;
+  if UProgressBar_Reset(p) ^= 1 | UProgressBar_Value(p) ^= 10 |
+     UProgressBar_Format(p) ^= '10/100' |
+       UProgressBar_Text_Visible(p) ^= 1 |
+     UProgressBar_Inverted_Appearance(p) ^= 0 then do;
     put skip list('FAIL progress reset');
     stop;
   end;
 
-  /* Raster paint with text visible, format, inverted appearance runs. */
-  W = UWidget_New(null());
+ /* Raster paint with text visible, format, inverted appearance runs. */
+  w = UWidget_New(null());
   do;
-    dcl P2 pointer;
-    P2 = UProgressBar_New(W);
-    if W = null() | P2 = null() then do;
+    dcl p2 pointer;
+    p2 = UProgressBar_New(w);
+    if w = null() | p2 = null() then do;
       put skip list('FAIL progress paint widget');
       stop;
     end;
-    call UWidget_Set_Geometry(W, 0, 0, 220, 60);
-    call UWidget_Set_Geometry(P2, 5, 5, 200, 24);
-    call UProgressBar_Set_Format(P2, '%v%%');
-    call UProgressBar_Set_Value(P2, 60);
-    call UProgressBar_Set_Text_Visible(P2, 1);
-    call UWidget_Show(W);
-    call UWidget_Update(P2);
-    call UProgressBar_Set_Inverted_Appearance(P2, 1);
-    call UWidget_Update(P2);
-    call UProgressBar_Set_Text_Visible(P2, 0);
-    call UWidget_Update(P2);
+    call UWidget_Set_Geometry(w, 0, 0, 220, 60);
+    call UWidget_Set_Geometry(p2, 5, 5, 200, 24);
+    call UProgressBar_Set_Format(p2, '%v%%');
+    call UProgressBar_Set_Value(p2, 60);
+    call UProgressBar_Set_Text_Visible(p2, 1);
+    call UWidget_Show(w);
+    call UWidget_Update(p2);
+    call UProgressBar_Set_Inverted_Appearance(p2, 1);
+    call UWidget_Update(p2);
+    call UProgressBar_Set_Text_Visible(p2, 0);
+    call UWidget_Update(p2);
   end;
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
 
-  if USpinBox_Prefix(null()) ^= '' | USpinBox_Suffix(null()) ^= '' |
+  if USpinBox_Prefix(null()) ^= '' | USpinBox_Suffix(null()) ^=
+    '' |
      USpinBox_Single_Step(null()) ^= -1 |
      USpinBox_Keyboard_Tracking(null()) ^= 0 |
      USpinBox_Text_From_Value(null(), 1) ^= '' |
@@ -139,15 +151,17 @@ T_UTWIDGETS_SPIN_PROGRESS: procedure options(main);
   end;
   if UProgressBar_Text_Visible(null()) ^= 0 |
      UProgressBar_Inverted_Appearance(null()) ^= 0 |
-     UProgressBar_Format(null()) ^= '' | UProgressBar_Reset(null()) ^= 0 |
+     UProgressBar_Format(null()) ^= '' | UProgressBar_Reset(null
+       ()) ^= 0 |
      UProgressBar_Set_Text_Visible(null(), 1) ^= 0 |
      UProgressBar_Set_Format(null(), 'x') ^= 0 |
-     UProgressBar_Set_Inverted_Appearance(null(), 1) ^= 0 then do;
+     UProgressBar_Set_Inverted_Appearance(null(), 1) ^= 0 then
+       do;
     put skip list('FAIL progress null handles');
     stop;
   end;
 
-  call UWidget_Delete(SP);
-  call UWidget_Delete(P);
+  call UWidget_Delete(sp);
+  call UWidget_Delete(p);
   put skip list('PASS t_utwidgets_spin_progress');
-end T_UTWIDGETS_SPIN_PROGRESS;
+ end t_utwidgets_spin_progress;

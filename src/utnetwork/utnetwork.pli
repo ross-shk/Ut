@@ -1,619 +1,649 @@
  /* utnetwork/utnetwork.pli — TCP sockets and HTTP GET. */
-UTNETWORK: package exports(UTcpSocket_New, UTcpSocket_Connect,
+ utnetwork: package exports(UTcpSocket_New, UTcpSocket_Connect,
     UTcpSocket_Write, UTcpSocket_Read, UTcpSocket_Close,
     UTcpSocket_Delete, UNetworkAccessManager_New,
     UNetworkAccessManager_Get, UNetworkAccessManager_Delete,
     UTcpSocket_Write_Data, UTcpSocket_Read_Into,
-    UTcpSocket_Bytes_Available, UTcpSocket_State, UTcpSocket_Error,
+    UTcpSocket_Bytes_Available, UTcpSocket_State,
+      UTcpSocket_Error,
     UTcpSocket_Error_Text, UTcpSocket_Local_Port,
     UTcpSocket_Peer_Port, UTcpSocket_Peer_Address,
-    UNetworkAccessManager_Set_Timeout, UNetworkAccessManager_Timeout,
+    UNetworkAccessManager_Set_Timeout,
+      UNetworkAccessManager_Timeout,
     UNetworkAccessManager_Last_Status,
     UNetworkAccessManager_Last_Error,
     UNetworkAccessManager_Last_Error_Text,
     UNetworkAccessManager_Get_Into);
 
-   %xinclude gen_utnetwork_ids;
-   %xinclude gen_utcore_ids;
+ %xinclude gen_utnetwork_ids;
+ %xinclude gen_utcore_ids;
 
-   dcl utnet_connect entry(char(*) varying, fixed bin(31)) returns(fixed bin(31))
+   dcl utnet_connect entry(char(*) varying, fixed bin(31))
+     returns(fixed bin(31))
        options(linkage(system)) external('utnet_connect');
-   dcl utnet_write entry(fixed bin(31), char(*) varying) returns(fixed bin(31))
+   dcl utnet_write entry(fixed bin(31), char(*) varying) returns
+     (fixed bin(31))
        options(linkage(system)) external('utnet_write');
-   dcl utnet_read entry(fixed bin(31), fixed bin(31)) returns(pointer)
+   dcl utnet_read entry(fixed bin(31), fixed bin(31)) returns(
+     pointer)
        options(linkage(system)) external('utnet_read');
-   dcl utnet_close entry(fixed bin(31)) options(linkage(system)) external('utnet_close');
+   dcl utnet_close entry(fixed bin(31)) options(linkage(system))
+     external('utnet_close');
    dcl utnet_read_all entry(fixed bin(31)) returns(pointer)
        options(linkage(system)) external('utnet_read_all');
-   dcl utnet_free entry(pointer) options(linkage(system)) external('utnet_free');
-   dcl utnet_write_data entry(fixed bin(31), pointer, fixed bin(31))
+   dcl utnet_free entry(pointer) options(linkage(system))
+     external('utnet_free');
+   dcl utnet_write_data entry(fixed bin(31), pointer, fixed bin(
+     31))
        returns(fixed bin(31)) options(linkage(system))
        external('utnet_write_data');
-   dcl utnet_read_into entry(fixed bin(31), pointer, fixed bin(31))
+   dcl utnet_read_into entry(fixed bin(31), pointer, fixed bin(
+     31))
        returns(fixed bin(31)) options(linkage(system))
        external('utnet_read_into');
    dcl utnet_bytes_available entry(fixed bin(31), pointer)
        returns(fixed bin(31)) options(linkage(system))
        external('utnet_bytes_available');
-   dcl utnet_socket_connected entry(fixed bin(31)) returns(fixed bin(31))
-       options(linkage(system)) external('utnet_socket_connected');
-   dcl utnet_local_port entry(fixed bin(31)) returns(fixed bin(31))
+   dcl utnet_socket_connected entry(fixed bin(31)) returns(fixed
+     bin(31))
+       options(linkage(system)) external(
+         'utnet_socket_connected');
+   dcl utnet_local_port entry(fixed bin(31)) returns(fixed bin(
+     31))
        options(linkage(system)) external('utnet_local_port');
    dcl utnet_peer_port entry(fixed bin(31)) returns(fixed bin(31))
        options(linkage(system)) external('utnet_peer_port');
-   dcl utnet_peer_address entry(fixed bin(31), pointer, fixed bin(31))
+   dcl utnet_peer_address entry(fixed bin(31), pointer, fixed
+     bin(31))
        returns(fixed bin(31)) options(linkage(system))
        external('utnet_peer_address');
 
-   dcl utnet_http_get_into entry(pointer, fixed bin(31), fixed bin(31),
-       pointer, fixed bin(31), fixed bin(31), pointer, fixed bin(31),
+   dcl utnet_http_get_into entry(pointer, fixed bin(31), fixed
+     bin(31),
+       pointer, fixed bin(31), fixed bin(31), pointer, fixed bin
+         (31),
        pointer) returns(fixed bin(31)) options(linkage(system))
        external('utnet_http_get_into');
    dcl UError_Set entry(fixed bin(31)) external;
-   dcl UError_Text entry(fixed bin(31)) returns(char(*) varying) external;
+   dcl UError_Text entry(fixed bin(31)) returns(char(*) varying)
+     external;
 
-   TCP_FAIL: procedure(SOCKET, CODE) returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl CODE fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET ^= null() & SV.TAG = UObj_Tag_TcpSocket then
-       SV.LAST_ERR = CODE;
-     call UError_Set(CODE);
-     return(CODE);
-   end TCP_FAIL;
+   tcp_fail: procedure(socket, code) returns(fixed bin(31));
+     dcl socket pointer;
+     dcl code fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket ^= null() & sv.tag = UObj_Tag_TcpSocket then
+       sv.last_err = code;
+     call UError_Set(code);
+     return(code);
+   end tcp_fail;
 
    UTcpSocket_New: procedure() returns(pointer);
-     dcl S pointer;
-     dcl 1 SOCK based(S),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     allocate SOCK set(S);
-     if S = null() then return(null());
-     SOCK.TAG = UObj_Tag_TcpSocket;
-     SOCK.FD = -1;
-     SOCK.LAST_ERR = UErr_None;
-     return(S);
+     dcl s pointer;
+     dcl 1 sock based(s),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     allocate sock set(s);
+     if s = null() then return(null());
+     sock.tag = UObj_Tag_TcpSocket;
+     sock.fd = -1;
+     sock.last_err = UErr_None;
+     return(s);
    end UTcpSocket_New;
 
-   UTcpSocket_Connect: procedure(SOCKET, HOST, PORT)
+   UTcpSocket_Connect: procedure(socket, host, port)
        returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl HOST char(*) varying;
-     dcl PORT fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     dcl FD fixed bin(31);
-     if SOCKET = null() then do;
+     dcl socket pointer;
+     dcl host char(*) varying;
+     dcl port fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     dcl fd fixed bin(31);
+     if socket = null() then do;
        call UError_Set(UErr_Invalid_Argument);
        return(0);
      end;
-     if SV.TAG ^= UObj_Tag_TcpSocket then do;
+     if sv.tag ^= UObj_Tag_TcpSocket then do;
        call UError_Set(UErr_Invalid_Argument);
        return(0);
      end;
-     if PORT < 1 | PORT > 65535 then do;
-       call TCP_FAIL(SOCKET, UErr_Invalid_Argument);
+     if port < 1 | port > 65535 then do;
+       call tcp_fail(socket, UErr_Invalid_Argument);
        return(0);
      end;
-     if SV.FD >= 0 then do;
-       call utnet_close(SV.FD);
-       SV.FD = -1;
+     if sv.fd >= 0 then do;
+       call utnet_close(sv.fd);
+       sv.fd = -1;
      end;
-     FD = utnet_connect(HOST, PORT);
-     if FD < 0 then do;
-       call TCP_FAIL(SOCKET, UErr_Network);
+     fd = utnet_connect(host, port);
+     if fd < 0 then do;
+       call tcp_fail(socket, UErr_Network);
        return(0);
      end;
-     SV.FD = FD;
-     call TCP_FAIL(SOCKET, UErr_None);
+     sv.fd = fd;
+     call tcp_fail(socket, UErr_None);
      return(1);
    end UTcpSocket_Connect;
 
-   UTcpSocket_Write: procedure(SOCKET, DATA) returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl DATA char(*) varying;
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     dcl N fixed bin(31);
-     if SOCKET = null() then return(0);
-     if SV.TAG ^= UObj_Tag_TcpSocket then return(0);
-     if SV.FD < 0 then do;
-       call TCP_FAIL(SOCKET, UErr_Invalid_State);
+   UTcpSocket_Write: procedure(socket, data) returns(fixed bin(
+     31));
+     dcl socket pointer;
+     dcl data char(*) varying;
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     dcl n fixed bin(31);
+     if socket = null() then return(0);
+     if sv.tag ^= UObj_Tag_TcpSocket then return(0);
+     if sv.fd < 0 then do;
+       call tcp_fail(socket, UErr_Invalid_State);
        return(0);
      end;
-     N = utnet_write(SV.FD, DATA);
-     if N < 0 then do;
-       call TCP_FAIL(SOCKET, UErr_Network);
+     n = utnet_write(sv.fd, data);
+     if n < 0 then do;
+       call tcp_fail(socket, UErr_Network);
        return(0);
      end;
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(N);
+     call tcp_fail(socket, UErr_None);
+     return(n);
    end UTcpSocket_Write;
 
-   UTcpSocket_Read: procedure(SOCKET, LIMIT) returns(char(*) varying);
-     dcl SOCKET pointer;
-     dcl LIMIT fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     dcl CP pointer;
-     dcl R char(4096) varying;
-     dcl I fixed bin(31);
-     dcl 1 C(*) char(1) based(CP);
-     if SOCKET = null() then return('');
-     if SV.TAG ^= UObj_Tag_TcpSocket then return('');
-     CP = utnet_read(SV.FD, LIMIT);
-     if CP = null() then return('');
-     R = '';
-     do I = 1 to 4096;
-       if I > LIMIT then leave;
-       if rank(C(I)) = 0 then leave;
-       R = R || C(I);
+   UTcpSocket_Read: procedure(socket, limit) returns(char(*)
+     varying);
+     dcl socket pointer;
+     dcl limit fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     dcl cp pointer;
+     dcl r char(4096) varying;
+     dcl i fixed bin(31);
+     dcl 1 c(*) char(1) based(cp);
+     if socket = null() then return('');
+     if sv.tag ^= UObj_Tag_TcpSocket then return('');
+     cp = utnet_read(sv.fd, limit);
+     if cp = null() then return('');
+     r = '';
+     do i = 1 to 4096;
+       if i > limit then leave;
+       if rank(c(i)) = 0 then leave;
+       r = r || c(i);
      end;
-     call utnet_free(CP);
-     return(R);
+     call utnet_free(cp);
+     return(r);
    end UTcpSocket_Read;
 
-   UTcpSocket_Close: procedure(SOCKET);
-     dcl SOCKET pointer;
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then return;
-     if SV.TAG ^= UObj_Tag_TcpSocket then return;
-     if SV.FD >= 0 then do;
-       call utnet_close(SV.FD);
-       SV.FD = -1;
+   UTcpSocket_Close: procedure(socket);
+     dcl socket pointer;
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then return;
+     if sv.tag ^= UObj_Tag_TcpSocket then return;
+     if sv.fd >= 0 then do;
+       call utnet_close(sv.fd);
+       sv.fd = -1;
      end;
    end UTcpSocket_Close;
 
-   UTcpSocket_Delete: procedure(SOCKET);
-     dcl SOCKET pointer;
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then return;
-     if SV.TAG ^= UObj_Tag_TcpSocket then return;
-     if SV.FD >= 0 then call utnet_close(SV.FD);
-     free SV;
+   UTcpSocket_Delete: procedure(socket);
+     dcl socket pointer;
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then return;
+     if sv.tag ^= UObj_Tag_TcpSocket then return;
+     if sv.fd >= 0 then call utnet_close(sv.fd);
+     free sv;
    end UTcpSocket_Delete;
 
-   UTcpSocket_Write_Data: procedure(SOCKET, DATA, LENGTH)
+   UTcpSocket_Write_Data: procedure(socket, data, length)
        returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl DATA pointer;
-     dcl LENGTH fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     dcl N fixed bin(31);
-     if SOCKET = null() then
-      return(TCP_FAIL(null(), UErr_Invalid_Argument));
-     if SV.TAG ^= UObj_Tag_TcpSocket then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if LENGTH < 0 then
-      return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if DATA = null() & LENGTH > 0 then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if LENGTH = 0 then do;
-       call TCP_FAIL(SOCKET, UErr_None);
+     dcl socket pointer;
+     dcl data pointer;
+     dcl length fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     dcl n fixed bin(31);
+     if socket = null() then
+      return(tcp_fail(null(), UErr_Invalid_Argument));
+     if sv.tag ^= UObj_Tag_TcpSocket then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if length < 0 then
+      return(tcp_fail(socket, UErr_Invalid_Argument));
+     if data = null() & length > 0 then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if length = 0 then do;
+       call tcp_fail(socket, UErr_None);
        return(0);
      end;
-     if SV.FD < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     N = utnet_write_data(SV.FD, DATA, LENGTH);
-     if N ^= LENGTH then return(TCP_FAIL(SOCKET, UErr_Network));
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(LENGTH);
+     if sv.fd < 0 then return(tcp_fail(socket,
+       UErr_Invalid_State));
+     n = utnet_write_data(sv.fd, data, length);
+     if n ^= length then return(tcp_fail(socket, UErr_Network));
+     call tcp_fail(socket, UErr_None);
+     return(length);
    end UTcpSocket_Write_Data;
 
-   UTcpSocket_Read_Into: procedure(SOCKET, BUFFER, CAPACITY)
+   UTcpSocket_Read_Into: procedure(socket, buffer, capacity)
        returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl BUFFER pointer;
-     dcl CAPACITY fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     dcl N fixed bin(31);
-     if SOCKET = null() then
-      return(TCP_FAIL(null(), UErr_Invalid_Argument));
-     if SV.TAG ^= UObj_Tag_TcpSocket then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if CAPACITY < 0 then
-      return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if BUFFER = null() & CAPACITY > 0 then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if CAPACITY = 0 then do;
-       call TCP_FAIL(SOCKET, UErr_None);
+     dcl socket pointer;
+     dcl buffer pointer;
+     dcl capacity fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     dcl n fixed bin(31);
+     if socket = null() then
+      return(tcp_fail(null(), UErr_Invalid_Argument));
+     if sv.tag ^= UObj_Tag_TcpSocket then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if capacity < 0 then
+      return(tcp_fail(socket, UErr_Invalid_Argument));
+     if buffer = null() & capacity > 0 then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if capacity = 0 then do;
+       call tcp_fail(socket, UErr_None);
        return(0);
      end;
-     if SV.FD < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     N = utnet_read_into(SV.FD, BUFFER, CAPACITY);
-     if N < 0 then return(TCP_FAIL(SOCKET, UErr_Network));
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(N);
+     if sv.fd < 0 then return(tcp_fail(socket,
+       UErr_Invalid_State));
+     n = utnet_read_into(sv.fd, buffer, capacity);
+     if n < 0 then return(tcp_fail(socket, UErr_Network));
+     call tcp_fail(socket, UErr_None);
+     return(n);
    end UTcpSocket_Read_Into;
 
-   UTcpSocket_Bytes_Available: procedure(SOCKET)
+   UTcpSocket_Bytes_Available: procedure(socket)
        returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl AV pointer;
-     dcl N fixed bin(31);
-     dcl RC fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then
-      return(TCP_FAIL(null(), UErr_Invalid_Argument));
-     if SV.TAG ^= UObj_Tag_TcpSocket then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if SV.FD < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     AV = addr(N);
-     RC = utnet_bytes_available(SV.FD, AV);
-     if RC ^= 0 then return(TCP_FAIL(SOCKET, UErr_Network));
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(N);
+     dcl socket pointer;
+     dcl av pointer;
+     dcl n fixed bin(31);
+     dcl rc fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then
+      return(tcp_fail(null(), UErr_Invalid_Argument));
+     if sv.tag ^= UObj_Tag_TcpSocket then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if sv.fd < 0 then return(tcp_fail(socket,
+       UErr_Invalid_State));
+     av = addr(n);
+     rc = utnet_bytes_available(sv.fd, av);
+     if rc ^= 0 then return(tcp_fail(socket, UErr_Network));
+     call tcp_fail(socket, UErr_None);
+     return(n);
    end UTcpSocket_Bytes_Available;
 
-   UTcpSocket_State: procedure(SOCKET) returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then return(UTcpState_Unconnected);
-     if SV.TAG ^= UObj_Tag_TcpSocket then
+   UTcpSocket_State: procedure(socket) returns(fixed bin(31));
+     dcl socket pointer;
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then return(UTcpState_Unconnected);
+     if sv.tag ^= UObj_Tag_TcpSocket then
       return(UTcpState_Unconnected);
-     if SV.FD < 0 then return(UTcpState_Unconnected);
-     if utnet_socket_connected(SV.FD) = 1 then
+     if sv.fd < 0 then return(UTcpState_Unconnected);
+     if utnet_socket_connected(sv.fd) = 1 then
       return(UTcpState_Connected);
      return(UTcpState_Unconnected);
    end UTcpSocket_State;
 
-   UTcpSocket_Error: procedure(SOCKET) returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then return(UErr_Invalid_Argument);
-     if SV.TAG ^= UObj_Tag_TcpSocket then
+   UTcpSocket_Error: procedure(socket) returns(fixed bin(31));
+     dcl socket pointer;
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then return(UErr_Invalid_Argument);
+     if sv.tag ^= UObj_Tag_TcpSocket then
       return(UErr_Invalid_Argument);
-     return(SV.LAST_ERR);
+     return(sv.last_err);
    end UTcpSocket_Error;
 
-   UTcpSocket_Error_Text: procedure(SOCKET) returns(char(*) varying);
-     dcl SOCKET pointer;
-     dcl TXT char(64) varying;
-     TXT = UError_Text(UTcpSocket_Error(SOCKET));
-     return(TXT);
+   UTcpSocket_Error_Text: procedure(socket) returns(char(*)
+     varying);
+     dcl socket pointer;
+     dcl txt char(64) varying;
+     txt = UError_Text(UTcpSocket_Error(socket));
+     return(txt);
    end UTcpSocket_Error_Text;
 
-   UTcpSocket_Local_Port: procedure(SOCKET) returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl N fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then
-      return(TCP_FAIL(null(), UErr_Invalid_Argument));
-     if SV.TAG ^= UObj_Tag_TcpSocket then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if SV.FD < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     N = utnet_local_port(SV.FD);
-     if N < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(N);
+   UTcpSocket_Local_Port: procedure(socket) returns(fixed bin(31));
+     dcl socket pointer;
+     dcl n fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then
+      return(tcp_fail(null(), UErr_Invalid_Argument));
+     if sv.tag ^= UObj_Tag_TcpSocket then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if sv.fd < 0 then return(tcp_fail(socket,
+       UErr_Invalid_State));
+     n = utnet_local_port(sv.fd);
+     if n < 0 then return(tcp_fail(socket, UErr_Invalid_State));
+     call tcp_fail(socket, UErr_None);
+     return(n);
    end UTcpSocket_Local_Port;
 
-   UTcpSocket_Peer_Port: procedure(SOCKET) returns(fixed bin(31));
-     dcl SOCKET pointer;
-     dcl N fixed bin(31);
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then
-      return(TCP_FAIL(null(), UErr_Invalid_Argument));
-     if SV.TAG ^= UObj_Tag_TcpSocket then
-       return(TCP_FAIL(SOCKET, UErr_Invalid_Argument));
-     if SV.FD < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     N = utnet_peer_port(SV.FD);
-     if N < 0 then return(TCP_FAIL(SOCKET, UErr_Invalid_State));
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(N);
+   UTcpSocket_Peer_Port: procedure(socket) returns(fixed bin(31));
+     dcl socket pointer;
+     dcl n fixed bin(31);
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then
+      return(tcp_fail(null(), UErr_Invalid_Argument));
+     if sv.tag ^= UObj_Tag_TcpSocket then
+       return(tcp_fail(socket, UErr_Invalid_Argument));
+     if sv.fd < 0 then return(tcp_fail(socket,
+       UErr_Invalid_State));
+     n = utnet_peer_port(sv.fd);
+     if n < 0 then return(tcp_fail(socket, UErr_Invalid_State));
+     call tcp_fail(socket, UErr_None);
+     return(n);
    end UTcpSocket_Peer_Port;
 
-   UTcpSocket_Peer_Address: procedure(SOCKET) returns(char(*) varying);
-     dcl SOCKET pointer;
-     dcl N fixed bin(31);
-     dcl I fixed bin(31);
-     dcl BUF char(64);
-     dcl R char(64) varying;
-     dcl 1 SV based(SOCKET),
-         2 TAG fixed bin(31),
-         2 FD fixed bin(31),
-         2 LAST_ERR fixed bin(31);
-     if SOCKET = null() then do;
+   UTcpSocket_Peer_Address: procedure(socket) returns(char(*)
+     varying);
+     dcl socket pointer;
+     dcl n fixed bin(31);
+     dcl i fixed bin(31);
+     dcl buf char(64);
+     dcl r char(64) varying;
+     dcl 1 sv based(socket),
+         2 tag fixed bin(31),
+         2 fd fixed bin(31),
+         2 last_err fixed bin(31);
+     if socket = null() then do;
        call UError_Set(UErr_Invalid_Argument);
        return('');
      end;
-     if SV.TAG ^= UObj_Tag_TcpSocket then do;
+     if sv.tag ^= UObj_Tag_TcpSocket then do;
        call UError_Set(UErr_Invalid_Argument);
        return('');
      end;
-     if SV.FD < 0 then do;
-       call TCP_FAIL(SOCKET, UErr_Invalid_State);
+     if sv.fd < 0 then do;
+       call tcp_fail(socket, UErr_Invalid_State);
        return('');
      end;
-     N = utnet_peer_address(SV.FD, addr(BUF), 64);
-     if N <= 0 | N > 63 then do;
-       call TCP_FAIL(SOCKET, UErr_Invalid_State);
+     n = utnet_peer_address(sv.fd, addr(buf), 64);
+     if n <= 0 | n > 63 then do;
+       call tcp_fail(socket, UErr_Invalid_State);
        return('');
      end;
-     R = '';
-     do I = 1 to N;
-       R = R || substr(BUF, I, 1);
+     r = '';
+     do i = 1 to n;
+       r = r || substr(buf, i, 1);
      end;
-     call TCP_FAIL(SOCKET, UErr_None);
-     return(R);
+     call tcp_fail(socket, UErr_None);
+     return(r);
    end UTcpSocket_Peer_Address;
 
    UNetworkAccessManager_New: procedure() returns(pointer);
-     dcl M pointer;
-     dcl 1 MGR based(M),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     allocate MGR set(M);
-     if M = null() then return(null());
-     MGR.TAG2 = UObj_Tag_NetworkAccessManager;
-     MGR.TIMEOUT_MS = UNetworkAccessManager_Default_Timeout;
-     MGR.LAST_STATUS = 0;
-     MGR.LAST_ERROR = 0;
-     return(M);
+     dcl m pointer;
+     dcl 1 mgr based(m),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     allocate mgr set(m);
+     if m = null() then return(null());
+     mgr.tag2 = UObj_Tag_NetworkAccessManager;
+     mgr.timeout_ms = UNetworkAccessManager_Default_Timeout;
+     mgr.last_status = 0;
+     mgr.last_error = 0;
+     return(m);
    end UNetworkAccessManager_New;
 
-   UNetworkAccessManager_Get: procedure(MANAGER, URL)
+   UNetworkAccessManager_Get: procedure(manager, url)
        returns(char(*) varying);
-     dcl MANAGER pointer;
-     dcl URL char(*) varying;
-     dcl CP pointer;
-     dcl R char(8192) varying;
-     dcl I fixed bin(31);
-     dcl FD fixed bin(31);
-     dcl 1 C(*) char(1) based(CP);
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     dcl U char(4096) varying;
-     dcl HOST char(256) varying;
-     dcl PATH char(1024) varying;
-     dcl REQ char(4096) varying;
-     dcl CR char(1) initial('0D'X);
-     dcl LF char(1) initial('0A'X);
-     dcl SEP char(4) varying;
-     if MANAGER = null() then return('');
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return('');
-     U = URL;
-     if index(U, 'http://') = 1 then U = substr(U, 8, length(U) - 7);
-     I = index(U, '/');
-     if I = 0 then do;
-       HOST = U;
-       PATH = '/';
+     dcl manager pointer;
+     dcl url char(*) varying;
+     dcl cp pointer;
+     dcl r char(8192) varying;
+     dcl i fixed bin(31);
+     dcl fd fixed bin(31);
+     dcl 1 c(*) char(1) based(cp);
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     dcl u char(4096) varying;
+     dcl host char(256) varying;
+     dcl path char(1024) varying;
+     dcl req char(4096) varying;
+     dcl cr char(1) initial('0D'x);
+     dcl lf char(1) initial('0A'x);
+     dcl sep char(4) varying;
+     if manager = null() then return('');
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then return('');
+     u = url;
+     if index(u, 'http://') = 1 then u = substr(u, 8, length(u)
+       - 7);
+     i = index(u, '/');
+     if i = 0 then do;
+       host = u;
+       path = '/';
      end;
      else do;
-       HOST = substr(U, 1, I - 1);
-       PATH = substr(U, I, length(U) - I + 1);
+       host = substr(u, 1, i - 1);
+       path = substr(u, i, length(u) - i + 1);
      end;
-     SEP = CR || LF || CR || LF;
-     FD = utnet_connect(HOST, 80);
-     if FD < 0 then return('');
-     REQ = 'GET ' || PATH || CR || LF || 'Host: ' || HOST || CR || LF ||
-           'Connection: close' || CR || LF || CR || LF;
-     call utnet_write(FD, REQ);
-     CP = utnet_read_all(FD);
-     call utnet_close(FD);
-     if CP = null() then return('');
-     R = '';
-     do I = 1 to 8192;
-       if rank(C(I)) = 0 then leave;
-       R = R || C(I);
+     sep = cr || lf || cr || lf;
+     fd = utnet_connect(host, 80);
+     if fd < 0 then return('');
+     req = 'GET ' || path || cr || lf || 'Host: ' || host || cr
+       || lf ||
+           'Connection: close' || cr || lf || cr || lf;
+     call utnet_write(fd, req);
+     cp = utnet_read_all(fd);
+     call utnet_close(fd);
+     if cp = null() then return('');
+     r = '';
+     do i = 1 to 8192;
+       if rank(c(i)) = 0 then leave;
+       r = r || c(i);
      end;
-     call utnet_free(CP);
-     I = index(R, SEP);
-     if I > 0 then R = substr(R, I + 4, length(R) - I - 3);
-     return(R);
+     call utnet_free(cp);
+     i = index(r, sep);
+     if i > 0 then r = substr(r, i + 4, length(r) - i - 3);
+     return(r);
    end UNetworkAccessManager_Get;
 
-   UNetworkAccessManager_Delete: procedure(MANAGER);
-     dcl MANAGER pointer;
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     if MANAGER = null() then return;
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return;
-     if MANAGER ^= null() then free MGR;
+   UNetworkAccessManager_Delete: procedure(manager);
+     dcl manager pointer;
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     if manager = null() then return;
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then return;
+     if manager ^= null() then free mgr;
    end UNetworkAccessManager_Delete;
 
-   HTTP_FAIL: procedure(MANAGER, CODE) returns(fixed bin(31));
-     dcl MANAGER pointer;
-     dcl CODE fixed bin(31);
-     dcl 1 MGRF based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     if MANAGER ^= null() &
-        MGRF.TAG2 = UObj_Tag_NetworkAccessManager then do;
-       MGRF.LAST_ERROR = CODE;
-       MGRF.LAST_STATUS = 0;
+   http_fail: procedure(manager, code) returns(fixed bin(31));
+     dcl manager pointer;
+     dcl code fixed bin(31);
+     dcl 1 mgrf based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     if manager ^= null() &
+        mgrf.tag2 = UObj_Tag_NetworkAccessManager then do;
+       mgrf.last_error = code;
+       mgrf.last_status = 0;
      end;
-     call UError_Set(CODE);
-     return(CODE);
-   end HTTP_FAIL;
+     call UError_Set(code);
+     return(code);
+   end http_fail;
 
-   UNetworkAccessManager_Set_Timeout: procedure(MANAGER, TIMEOUT_MS)
+   UNetworkAccessManager_Set_Timeout: procedure(manager,
+     timeout_ms)
        returns(fixed bin(31));
-     dcl MANAGER pointer;
-     dcl TIMEOUT_MS fixed bin(31);
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     if MANAGER = null() then return(0);
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return(0);
-     if TIMEOUT_MS < 0 then return(0);
-     if TIMEOUT_MS = 0 then MGR.TIMEOUT_MS =
+     dcl manager pointer;
+     dcl timeout_ms fixed bin(31);
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     if manager = null() then return(0);
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then return(0);
+     if timeout_ms < 0 then return(0);
+     if timeout_ms = 0 then mgr.timeout_ms =
        UNetworkAccessManager_Default_Timeout;
-     else MGR.TIMEOUT_MS = TIMEOUT_MS;
+     else mgr.timeout_ms = timeout_ms;
      return(1);
    end UNetworkAccessManager_Set_Timeout;
 
-   UNetworkAccessManager_Timeout: procedure(MANAGER)
+   UNetworkAccessManager_Timeout: procedure(manager)
        returns(fixed bin(31));
-     dcl MANAGER pointer;
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     if MANAGER = null() then return(UErr_Invalid_Argument);
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then
+     dcl manager pointer;
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     if manager = null() then return(UErr_Invalid_Argument);
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then
        return(UErr_Invalid_Argument);
-     return(MGR.TIMEOUT_MS);
+     return(mgr.timeout_ms);
    end UNetworkAccessManager_Timeout;
 
-   UNetworkAccessManager_Last_Status: procedure(MANAGER)
+   UNetworkAccessManager_Last_Status: procedure(manager)
        returns(fixed bin(31));
-     dcl MANAGER pointer;
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     if MANAGER = null() then return(0);
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return(0);
-     return(MGR.LAST_STATUS);
+     dcl manager pointer;
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     if manager = null() then return(0);
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then return(0);
+     return(mgr.last_status);
    end UNetworkAccessManager_Last_Status;
 
-   UNetworkAccessManager_Last_Error: procedure(MANAGER)
+   UNetworkAccessManager_Last_Error: procedure(manager)
        returns(fixed bin(31));
-     dcl MANAGER pointer;
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     if MANAGER = null() then return(UErr_Invalid_Argument);
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then
+     dcl manager pointer;
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     if manager = null() then return(UErr_Invalid_Argument);
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then
        return(UErr_Invalid_Argument);
-     return(MGR.LAST_ERROR);
+     return(mgr.last_error);
    end UNetworkAccessManager_Last_Error;
 
-   UNetworkAccessManager_Last_Error_Text: procedure(MANAGER)
+   UNetworkAccessManager_Last_Error_Text: procedure(manager)
        returns(char(*) varying);
-     dcl MANAGER pointer;
-     return(UError_Text(UNetworkAccessManager_Last_Error(MANAGER)));
+     dcl manager pointer;
+     return(UError_Text(UNetworkAccessManager_Last_Error(manager)));
    end UNetworkAccessManager_Last_Error_Text;
 
-   UNetworkAccessManager_Get_Into: procedure(MANAGER, URL, BUFFER,
-       CAPACITY) returns(fixed bin(31));
-     dcl MANAGER pointer;
-     dcl URL char(*) varying;
-     dcl BUFFER pointer;
-     dcl CAPACITY fixed bin(31);
-     dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31),
-         2 TIMEOUT_MS fixed bin(31),
-         2 LAST_STATUS fixed bin(31),
-         2 LAST_ERROR fixed bin(31);
-     dcl U char(4096) varying;
-     dcl AUTH char(2048) varying;
-     dcl HSTR char(256) varying;
-     dcl PST char(32) varying;
-     dcl PATH char(1024) varying;
-     dcl HB char(256);
-     dcl PB char(1024);
-     dcl PORT, CI, SL, I, RC, ST fixed bin(31);
-     if MANAGER = null() then
-       return(HTTP_FAIL(null(), UErr_Invalid_Argument));
-     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then
-       return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
-     if CAPACITY < 0 | (BUFFER = null() & CAPACITY > 0) then
-       return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
-     if length(URL) < 7 | index(URL, 'http://') ^= 1 then
-       return(HTTP_FAIL(MANAGER, UErr_Unsupported_Scheme));
-     U = substr(URL, 8, length(URL) - 7);
-     SL = index(U, '/');
-     if SL = 0 then do;
-       AUTH = U;
-       PATH = '/';
+   UNetworkAccessManager_Get_Into: procedure(manager, url,
+     buffer,
+       capacity) returns(fixed bin(31));
+     dcl manager pointer;
+     dcl url char(*) varying;
+     dcl buffer pointer;
+     dcl capacity fixed bin(31);
+     dcl 1 mgr based(manager),
+         2 tag2 fixed bin(31),
+         2 timeout_ms fixed bin(31),
+         2 last_status fixed bin(31),
+         2 last_error fixed bin(31);
+     dcl u char(4096) varying;
+     dcl auth char(2048) varying;
+     dcl hstr char(256) varying;
+     dcl pst char(32) varying;
+     dcl path char(1024) varying;
+     dcl hb char(256);
+     dcl pb char(1024);
+     dcl port, ci, sl, i, rc, st fixed bin(31);
+     if manager = null() then
+       return(http_fail(null(), UErr_Invalid_Argument));
+     if mgr.tag2 ^= UObj_Tag_NetworkAccessManager then
+       return(http_fail(manager, UErr_Invalid_Argument));
+     if capacity < 0 | (buffer = null() & capacity > 0) then
+       return(http_fail(manager, UErr_Invalid_Argument));
+     if length(url) < 7 | index(url, 'http://') ^= 1 then
+       return(http_fail(manager, UErr_Unsupported_Scheme));
+     u = substr(url, 8, length(url) - 7);
+     sl = index(u, '/');
+     if sl = 0 then do;
+       auth = u;
+       path = '/';
      end;
      else do;
-       AUTH = substr(U, 1, SL - 1);
-       PATH = substr(U, SL, length(U) - SL + 1);
+       auth = substr(u, 1, sl - 1);
+       path = substr(u, sl, length(u) - sl + 1);
      end;
-     CI = index(AUTH, ':');
-     if CI = 0 then do;
-       HSTR = AUTH;
-       PORT = 80;
+     ci = index(auth, ':');
+     if ci = 0 then do;
+       hstr = auth;
+       port = 80;
      end;
      else do;
-       HSTR = substr(AUTH, 1, CI - 1);
-       PST = substr(AUTH, CI + 1, length(AUTH) - CI);
-       if length(PST) = 0 then
-         return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
-       PORT = 0;
-       do I = 1 to length(PST);
-         if rank(substr(PST, I, 1)) < 48 |
-            rank(substr(PST, I, 1)) > 57 then
-           return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
-         PORT = PORT * 10 + rank(substr(PST, I, 1)) - 48;
-         if PORT > 65535 then
-           return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+       hstr = substr(auth, 1, ci - 1);
+       pst = substr(auth, ci + 1, length(auth) - ci);
+       if length(pst) = 0 then
+         return(http_fail(manager, UErr_Invalid_Argument));
+       port = 0;
+       do i = 1 to length(pst);
+         if rank(substr(pst, i, 1)) < 48 |
+            rank(substr(pst, i, 1)) > 57 then
+           return(http_fail(manager, UErr_Invalid_Argument));
+         port = port * 10 + rank(substr(pst, i, 1)) - 48;
+         if port > 65535 then
+           return(http_fail(manager, UErr_Invalid_Argument));
        end;
-       if PORT < 1 then
-         return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+       if port < 1 then
+         return(http_fail(manager, UErr_Invalid_Argument));
      end;
-     if length(HSTR) < 1 | length(HSTR) > 255 |
-        length(PATH) > 1023 then
-       return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
-     do I = 1 to length(HSTR);
-       substr(HB, I, 1) = substr(HSTR, I, 1);
+     if length(hstr) < 1 | length(hstr) > 255 |
+        length(path) > 1023 then
+       return(http_fail(manager, UErr_Invalid_Argument));
+     do i = 1 to length(hstr);
+       substr(hb, i, 1) = substr(hstr, i, 1);
      end;
-     do I = 1 to length(PATH);
-       substr(PB, I, 1) = substr(PATH, I, 1);
+     do i = 1 to length(path);
+       substr(pb, i, 1) = substr(path, i, 1);
      end;
-     ST = 0;
-     RC = utnet_http_get_into(addr(HB), length(HSTR), PORT, addr(PB),
-         length(PATH), MGR.TIMEOUT_MS, BUFFER, CAPACITY, addr(ST));
-     MGR.LAST_STATUS = ST;
-     if RC < 0 then MGR.LAST_ERROR = RC;
-     else MGR.LAST_ERROR = 0;
-     call UError_Set(MGR.LAST_ERROR);
-     return(RC);
+     st = 0;
+     rc = utnet_http_get_into(addr(hb), length(hstr), port, addr
+       (pb),
+         length(path), mgr.timeout_ms, buffer, capacity, addr(st));
+     mgr.last_status = st;
+     if rc < 0 then mgr.last_error = rc;
+     else mgr.last_error = 0;
+     call UError_Set(mgr.last_error);
+     return(rc);
    end UNetworkAccessManager_Get_Into;
 
-end UTNETWORK;
+ end utnetwork;

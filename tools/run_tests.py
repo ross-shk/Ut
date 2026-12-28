@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import json
 import os
 import sys
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,15 +43,28 @@ def run_command(cmd: list[str], timeout: int):
         return None
 
 
-def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool) -> Result:
+def run_one(test: Path, link: list[Path], backend: str, timeout: int, keep: bool,
+            compile_slots: threading.BoundedSemaphore | None = None,
+            compile_retries: int = 1) -> Result:
     name = test.stem
     LOGDIR.mkdir(parents=True, exist_ok=True)
     BINDIR.mkdir(parents=True, exist_ok=True)
     binary = BINDIR / name
     cmd = [PLI, str(test), *(str(p) for p in link), "-o", str(binary)] + backend_link_args(backend)
-    compiled = run_command(cmd, timeout)
+    compiled = None
+    slot_guard = compile_slots if compile_slots is not None else contextlib.nullcontext()
+    for attempt in range(compile_retries + 1):
+        with slot_guard:
+            compiled = run_command(cmd, timeout)
+        if compiled is not None and compiled.returncode == 0:
+            break
     if compiled is None or compiled.returncode != 0:
-        detail = "" if compiled is None else compiled.stderr.strip()[:2000]
+        if compiled is None:
+            detail = f"timeout after {timeout}s"
+        else:
+            # pli writes many diagnostics to stdout rather than stderr.
+            text = (compiled.stderr.strip() + "\n" + compiled.stdout.strip()).strip()
+            detail = text[:2000] or f"exit status {compiled.returncode} (no output)"
         return Result(name, False, f"compile failed: {detail}")
     env = pli_env()
     env["UTPLI_BACKEND"] = backend
@@ -83,6 +98,10 @@ def main() -> int:
     parser.add_argument("--update-goldens", help="reserved for golden-image tests")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--compile-workers", type=int, default=None,
+                        help="max concurrent pli compiles (default: 4 on Windows, --workers elsewhere)")
+    parser.add_argument("--compile-retries", type=int, default=1,
+                        help="retries after a failed test compile (default: 1)")
     parser.add_argument("--json", metavar="PATH",
                         help="write results as JSON to PATH (default build/test-results.json)")
     args = parser.parse_args()
@@ -99,10 +118,18 @@ def main() -> int:
         return 1
 
     link = sources(args.backend) + ensure_c_objects(args.backend, 'debug')
+    compile_workers = args.compile_workers
+    if compile_workers is None:
+        compile_workers = min(4, args.workers) if os.name == "nt" else args.workers
+    compile_slots = (threading.BoundedSemaphore(compile_workers)
+                     if compile_workers > 0 and compile_workers < args.workers else None)
     start = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(run_one, t, link, args.backend, args.timeout, args.keep): t
-                   for t in tests}
+        futures = {
+            pool.submit(run_one, t, link, args.backend, args.timeout, args.keep,
+                        compile_slots, max(0, args.compile_retries)): t
+            for t in tests
+        }
         results = [future.result() for future in futures]  # completed, but report sorted below
     by_name = {r.name: r for r in results}
     elapsed = time.monotonic() - start

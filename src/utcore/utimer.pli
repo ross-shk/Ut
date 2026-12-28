@@ -1,469 +1,482 @@
-/* utcore/utimer.pli — GUI-thread timer list. Owner: utcore. Spec: specs/utcore.json.
+ /* utcore/utimer.pli — GUI-thread timer list. Owner: utcore. Spec:
+    specs/utcore.json.
    Tests: tests/t_utcore_timer.pli, tests/t_utcore_timer_remaining.pli,
-   tests/t_utcore_timer_restart.pli, tests/t_utcore_timer_singleshot.pli. */
-UTIMER: package exports(UTimer_New, UTimer_Delete, UTimer_Start, UTimer_Stop,
+      tests/t_utcore_timer_restart.pli,
+      tests/t_utcore_timer_singleshot.pli. */
+
+
+
+ utimer: package exports(UTimer_New, UTimer_Delete, UTimer_Start,
+   UTimer_Stop,
     UTimer_Active, UTimer_Set_Interval, UTimer_Set_Single_Shot,
-    UTimer_Interval, UTimer_Single_Shot, UTimer_Remaining, UTimer_Restart,
-    UTimer_Timeout_Connect, UTimer_Disconnect_Receiver, UTimer_Fire_Due);
+    UTimer_Interval, UTimer_Single_Shot, UTimer_Remaining,
+      UTimer_Restart,
+    UTimer_Timeout_Connect, UTimer_Disconnect_Receiver,
+      UTimer_Fire_Due);
 
-  dcl UTIMER_HEAD pointer static;
-  dcl UTIMER_FIRE_DEPTH fixed bin(31) static initial(0);
+  dcl utimer_head pointer static;
+  dcl utimer_fire_depth fixed bin(31) static initial(0);
 
-  dcl pal_now_ms entry() returns(fixed bin(63)) external;
-  dcl ucore_alloc_bytes entry(fixed bin(31)) returns(pointer) external;
-  dcl ucore_free_bytes entry(pointer, fixed bin(31)) external;
-  dcl uerror_set entry(fixed bin(31)) external;
-  dcl uslot_alloc entry() returns(fixed bin(31)) external;
-  dcl uslot_free entry(fixed bin(31)) external;
-  dcl uslot_set entry(fixed bin(31),
+  dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
+  dcl UCore_Alloc_Bytes entry(fixed bin(31)) returns(pointer)
+    external;
+  dcl UCore_Free_Bytes entry(pointer, fixed bin(31)) external;
+  dcl UError_Set entry(fixed bin(31)) external;
+  dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
+  dcl USLOT_FREE entry(fixed bin(31)) external;
+  dcl USLOT_SET entry(fixed bin(31),
       entry(pointer, pointer, pointer) variable) external;
-  dcl uslot_invoke entry(fixed bin(31), pointer, pointer, pointer) external;
+  dcl USLOT_INVOKE entry(fixed bin(31), pointer, pointer,
+    pointer) external;
 
-  UTIMER_FREE_CONNS: procedure(TIMER);
-    dcl TIMER pointer;
-    dcl CP pointer;
-    dcl NEXTP pointer;
-    dcl 1 TC based(TIMER),
-        2 TNEXT pointer,
-        2 TINTERVAL fixed bin(31),
-        2 TSINGLE fixed bin(31),
-        2 TACTIVE fixed bin(31),
-        2 TDEAD fixed bin(31),
-        2 TDEADLINE fixed bin(63),
-        2 TFIRST_CONN pointer;
-    dcl 1 C based(CP),
-        2 CNEXT pointer,
-        2 CRECEIVER pointer,
-        2 CSLOT fixed bin(31),
-        2 CFLAGS fixed bin(31),
-        2 CPAD fixed bin(31);
+  utimer_free_conns: procedure(timer);
+    dcl timer pointer;
+    dcl cp pointer;
+    dcl nextp pointer;
+    dcl 1 tc based(timer),
+        2 tnext pointer,
+        2 tinterval fixed bin(31),
+        2 tsingle fixed bin(31),
+        2 tactive fixed bin(31),
+        2 tdead fixed bin(31),
+        2 tdeadline fixed bin(63),
+        2 tfirst_conn pointer;
+    dcl 1 c based(cp),
+        2 cnext pointer,
+        2 creceiver pointer,
+        2 cslot fixed bin(31),
+        2 cflags fixed bin(31),
+        2 cpad fixed bin(31);
 
-    if TIMER = null() then return;
-    CP = TC.TFIRST_CONN;
-    do while (CP ^= null());
-      NEXTP = C.CNEXT;
-      if C.CSLOT >= 1 then call uslot_free(C.CSLOT);
-      call ucore_free_bytes(CP, 32);
-      CP = NEXTP;
+    if timer = null() then return;
+    cp = tc.tfirst_conn;
+    do while (cp ^= null());
+      nextp = c.cnext;
+      if c.cslot >= 1 then call USLOT_FREE(c.cslot);
+      call UCore_Free_Bytes(cp, 32);
+      cp = nextp;
     end;
-    TC.TFIRST_CONN = null();
-  end UTIMER_FREE_CONNS;
+    tc.tfirst_conn = null();
+  end utimer_free_conns;
 
-  UTIMER_SWEEP: procedure();
-    dcl TP pointer;
-    dcl PREVT pointer;
-    dcl NEXTPP pointer;
-    dcl CP pointer;
-    dcl PREVC pointer;
-    dcl NEXTPP2 pointer;
-    dcl 1 T based(TP),
-        2 TNEXT pointer,
-        2 TINTERVAL fixed bin(31),
-        2 TSINGLE fixed bin(31),
-        2 TACTIVE fixed bin(31),
-        2 TDEAD fixed bin(31),
-        2 TDEADLINE fixed bin(63),
-        2 TFIRST_CONN pointer;
-    dcl 1 TPREV based(PREVT),
-        2 TNEXTPR pointer;
-    dcl 1 C based(CP),
-        2 CNEXT pointer,
-        2 CRECEIVER pointer,
-        2 CSLOT fixed bin(31),
-        2 CFLAGS fixed bin(31),
-        2 CPAD fixed bin(31);
-    dcl 1 CPREV based(PREVC),
-        2 CNEXT2 pointer;
+  utimer_sweep: procedure();
+    dcl tp pointer;
+    dcl prevt pointer;
+    dcl nextpp pointer;
+    dcl cp pointer;
+    dcl prevc pointer;
+    dcl nextpp2 pointer;
+    dcl 1 t based(tp),
+        2 tnext pointer,
+        2 tinterval fixed bin(31),
+        2 tsingle fixed bin(31),
+        2 tactive fixed bin(31),
+        2 tdead fixed bin(31),
+        2 tdeadline fixed bin(63),
+        2 tfirst_conn pointer;
+    dcl 1 tprev based(prevt),
+        2 tnextpr pointer;
+    dcl 1 c based(cp),
+        2 cnext pointer,
+        2 creceiver pointer,
+        2 cslot fixed bin(31),
+        2 cflags fixed bin(31),
+        2 cpad fixed bin(31);
+    dcl 1 cprev based(prevc),
+        2 cnext2 pointer;
 
-    TP = UTIMER_HEAD;
-    PREVT = null();
-    do while (TP ^= null());
-      NEXTPP = T.TNEXT;
-      CP = T.TFIRST_CONN;
-      PREVC = null();
-      do while (CP ^= null());
-        NEXTPP2 = C.CNEXT;
-        if C.CFLAGS ^= 0 then do;
-          if PREVC = null() then T.TFIRST_CONN = C.CNEXT;
-          else CPREV.CNEXT2 = C.CNEXT;
-          call ucore_free_bytes(CP, 32);
+    tp = utimer_head;
+    prevt = null();
+    do while (tp ^= null());
+      nextpp = t.tnext;
+      cp = t.tfirst_conn;
+      prevc = null();
+      do while (cp ^= null());
+        nextpp2 = c.cnext;
+        if c.cflags ^= 0 then do;
+          if prevc = null() then t.tfirst_conn = c.cnext;
+          else cprev.cnext2 = c.cnext;
+          call UCore_Free_Bytes(cp, 32);
         end;
         else do;
-          PREVC = CP;
+          prevc = cp;
         end;
-        CP = NEXTPP2;
+        cp = nextpp2;
       end;
-      if T.TDEAD ^= 0 then do;
-        call UTIMER_FREE_CONNS(TP);
-        if PREVT = null() then UTIMER_HEAD = NEXTPP;
-        else TPREV.TNEXTPR = NEXTPP;
-        call ucore_free_bytes(TP, 40);
+      if t.tdead ^= 0 then do;
+        call utimer_free_conns(tp);
+        if prevt = null() then utimer_head = nextpp;
+        else tprev.tnextpr = nextpp;
+        call UCore_Free_Bytes(tp, 40);
       end;
       else do;
-        PREVT = TP;
+        prevt = tp;
       end;
-      TP = NEXTPP;
+      tp = nextpp;
     end;
-  end UTIMER_SWEEP;
+  end utimer_sweep;
 
-  UTimer_New: procedure(INTERVAL, SINGLE_SHOT) returns(pointer);
-    dcl INTERVAL fixed bin(31);
-    dcl SINGLE_SHOT fixed bin(31);
-    dcl H pointer;
-    dcl 1 T based(H),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_New: procedure(interval, single_shot) returns(pointer);
+    dcl interval fixed bin(31);
+    dcl single_shot fixed bin(31);
+    dcl h pointer;
+    dcl 1 t based(h),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    H = ucore_alloc_bytes(40);
-    if H = null() then return(null());
-    T.NEXT = UTIMER_HEAD;
-    T.INTERVAL2 = INTERVAL;
-    T.SINGLE_SHOT2 = SINGLE_SHOT;
-    T.ACTIVE2 = 0;
-    T.DEAD2 = 0;
-    T.DEADLINE = 0;
-    T.FIRST_CONN = null();
-    UTIMER_HEAD = H;
-    return(H);
+    h = UCore_Alloc_Bytes(40);
+    if h = null() then return(null());
+    t.next = utimer_head;
+    t.interval2 = interval;
+    t.single_shot2 = single_shot;
+    t.active2 = 0;
+    t.dead2 = 0;
+    t.deadline = 0;
+    t.first_conn = null();
+    utimer_head = h;
+    return(h);
   end UTimer_New;
 
-  UTimer_Delete: procedure(TIMER);
-    dcl TIMER pointer;
-    dcl PP pointer;
-    dcl PREV pointer;
-    dcl CP pointer;
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
-    dcl 1 TP based(PP),
-        2 NEXT2 pointer;
-    dcl 1 TPREV based(PREV),
-        2 NEXT3 pointer;
-    dcl 1 C based(CP),
-        2 CNEXT pointer,
-        2 CRECEIVER pointer,
-        2 CSLOT fixed bin(31),
-        2 CFLAGS fixed bin(31),
-        2 CPAD fixed bin(31);
+  UTimer_Delete: procedure(timer);
+    dcl timer pointer;
+    dcl pp pointer;
+    dcl prev pointer;
+    dcl cp pointer;
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
+    dcl 1 tp based(pp),
+        2 next2 pointer;
+    dcl 1 tprev based(prev),
+        2 next3 pointer;
+    dcl 1 c based(cp),
+        2 cnext pointer,
+        2 creceiver pointer,
+        2 cslot fixed bin(31),
+        2 cflags fixed bin(31),
+        2 cpad fixed bin(31);
 
-    if TIMER = null() then return;
-    PREV = null();
-    PP = UTIMER_HEAD;
-    do while (PP ^= null());
-      if PP = TIMER then do;
-        if T.DEAD2 ^= 0 then return;
-        if UTIMER_FIRE_DEPTH > 0 then do;
-          T.DEAD2 = 1;
-          T.ACTIVE2 = 0;
-          CP = T.FIRST_CONN;
-          do while (CP ^= null());
-            if C.CFLAGS = 0 & C.CSLOT >= 1 then do;
-              call uslot_free(C.CSLOT);
-              C.CSLOT = -1;
-              C.CFLAGS = 1;
+    if timer = null() then return;
+    prev = null();
+    pp = utimer_head;
+    do while (pp ^= null());
+      if pp = timer then do;
+        if t.dead2 ^= 0 then return;
+        if utimer_fire_depth > 0 then do;
+          t.dead2 = 1;
+          t.active2 = 0;
+          cp = t.first_conn;
+          do while (cp ^= null());
+            if c.cflags = 0 & c.cslot >= 1 then do;
+              call USLOT_FREE(c.cslot);
+              c.cslot = -1;
+              c.cflags = 1;
             end;
-            CP = C.CNEXT;
+            cp = c.cnext;
           end;
           return;
         end;
-        if PREV = null() then
-          UTIMER_HEAD = TP.NEXT2;
+        if prev = null() then
+          utimer_head = tp.next2;
         else
-          TPREV.NEXT3 = TP.NEXT2;
-        call UTIMER_FREE_CONNS(TIMER);
-        call ucore_free_bytes(TIMER, 40);
+          tprev.next3 = tp.next2;
+        call utimer_free_conns(timer);
+        call UCore_Free_Bytes(timer, 40);
         return;
       end;
-      PREV = PP;
-      PP = TP.NEXT2;
+      prev = pp;
+      pp = tp.next2;
     end;
   end UTimer_Delete;
 
-  UTimer_Start: procedure(TIMER) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Start: procedure(timer) returns(fixed bin(31));
+    dcl timer pointer;
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(-3);
-    if T.DEAD2 ^= 0 then return(-3);
-    T.DEADLINE = pal_now_ms() + T.INTERVAL2;
-    T.ACTIVE2 = 1;
+    if timer = null() then return(-3);
+    if t.dead2 ^= 0 then return(-3);
+    t.deadline = PAL_NOW_MS() + t.interval2;
+    t.active2 = 1;
     return(0);
   end UTimer_Start;
 
-  UTimer_Restart: procedure(TIMER) returns(fixed bin(31));
-    dcl TIMER pointer;
+  UTimer_Restart: procedure(timer) returns(fixed bin(31));
+    dcl timer pointer;
 
-    return(UTimer_Start(TIMER));
+    return(UTimer_Start(timer));
   end UTimer_Restart;
 
-  UTimer_Stop: procedure(TIMER) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Stop: procedure(timer) returns(fixed bin(31));
+    dcl timer pointer;
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(-3);
-    T.ACTIVE2 = 0;
+    if timer = null() then return(-3);
+    t.active2 = 0;
     return(0);
   end UTimer_Stop;
 
-  UTimer_Active: procedure(TIMER) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Active: procedure(timer) returns(fixed bin(31));
+    dcl timer pointer;
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(0);
-    if T.DEAD2 ^= 0 then return(0);
-    return(T.ACTIVE2);
+    if timer = null() then return(0);
+    if t.dead2 ^= 0 then return(0);
+    return(t.active2);
   end UTimer_Active;
 
-  UTimer_Set_Interval: procedure(TIMER, INTERVAL) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl INTERVAL fixed bin(31);
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Set_Interval: procedure(timer, interval) returns(fixed
+    bin(31));
+    dcl timer pointer;
+    dcl interval fixed bin(31);
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(-3);
-    T.INTERVAL2 = INTERVAL;
+    if timer = null() then return(-3);
+    t.interval2 = interval;
     return(0);
   end UTimer_Set_Interval;
 
-  UTimer_Set_Single_Shot: procedure(TIMER, SINGLE_SHOT);
-    dcl TIMER pointer;
-    dcl SINGLE_SHOT fixed bin(31);
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Set_Single_Shot: procedure(timer, single_shot);
+    dcl timer pointer;
+    dcl single_shot fixed bin(31);
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return;
-    T.SINGLE_SHOT2 = SINGLE_SHOT;
+    if timer = null() then return;
+    t.single_shot2 = single_shot;
   end UTimer_Set_Single_Shot;
 
-  UTimer_Interval: procedure(TIMER) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Interval: procedure(timer) returns(fixed bin(31));
+    dcl timer pointer;
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(0);
-    return(T.INTERVAL2);
+    if timer = null() then return(0);
+    return(t.interval2);
   end UTimer_Interval;
 
-  UTimer_Single_Shot: procedure(TIMER) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Single_Shot: procedure(timer) returns(fixed bin(31));
+    dcl timer pointer;
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(0);
-    return(T.SINGLE_SHOT2);
+    if timer = null() then return(0);
+    return(t.single_shot2);
   end UTimer_Single_Shot;
 
-  UTimer_Remaining: procedure(TIMER) returns(fixed bin(63));
-    dcl TIMER pointer;
-    dcl REM fixed bin(63);
-    dcl 1 T based(TIMER),
-        2 NEXT pointer,
-        2 INTERVAL2 fixed bin(31),
-        2 SINGLE_SHOT2 fixed bin(31),
-        2 ACTIVE2 fixed bin(31),
-        2 DEAD2 fixed bin(31),
-        2 DEADLINE fixed bin(63),
-        2 FIRST_CONN pointer;
+  UTimer_Remaining: procedure(timer) returns(fixed bin(63));
+    dcl timer pointer;
+    dcl rem fixed bin(63);
+    dcl 1 t based(timer),
+        2 next pointer,
+        2 interval2 fixed bin(31),
+        2 single_shot2 fixed bin(31),
+        2 active2 fixed bin(31),
+        2 dead2 fixed bin(31),
+        2 deadline fixed bin(63),
+        2 first_conn pointer;
 
-    if TIMER = null() then return(-1);
-    if T.DEAD2 ^= 0 | T.ACTIVE2 = 0 then return(-1);
-    REM = T.DEADLINE - pal_now_ms();
-    if REM < 0 then return(0);
-    return(REM);
+    if timer = null() then return(-1);
+    if t.dead2 ^= 0 | t.active2 = 0 then return(-1);
+    rem = t.deadline - PAL_NOW_MS();
+    if rem < 0 then return(0);
+    return(rem);
   end UTimer_Remaining;
 
-  UTimer_Timeout_Connect: procedure(TIMER, RECEIVER, CB) returns(fixed bin(31));
-    dcl TIMER pointer;
-    dcl RECEIVER pointer;
-    dcl CB entry(pointer, pointer, pointer) variable;
-    dcl S fixed bin(31);
-    dcl HP pointer;
-    dcl 1 T based(TIMER),
-        2 TNEXT pointer,
-        2 TINTERVAL fixed bin(31),
-        2 TSINGLE fixed bin(31),
-        2 TACTIVE fixed bin(31),
-        2 TDEAD fixed bin(31),
-        2 TDEADLINE fixed bin(63),
-        2 TFIRST_CONN pointer;
-    dcl 1 C based(HP),
-        2 CNEXT pointer,
-        2 CRECEIVER pointer,
-        2 CSLOT fixed bin(31),
-        2 CFLAGS fixed bin(31),
-        2 CPAD fixed bin(31);
+  UTimer_Timeout_Connect: procedure(timer, receiver, cb) returns
+    (fixed bin(31));
+    dcl timer pointer;
+    dcl receiver pointer;
+    dcl cb entry(pointer, pointer, pointer) variable;
+    dcl s fixed bin(31);
+    dcl hp pointer;
+    dcl 1 t based(timer),
+        2 tnext pointer,
+        2 tinterval fixed bin(31),
+        2 tsingle fixed bin(31),
+        2 tactive fixed bin(31),
+        2 tdead fixed bin(31),
+        2 tdeadline fixed bin(63),
+        2 tfirst_conn pointer;
+    dcl 1 c based(hp),
+        2 cnext pointer,
+        2 creceiver pointer,
+        2 cslot fixed bin(31),
+        2 cflags fixed bin(31),
+        2 cpad fixed bin(31);
 
-    if TIMER = null() | T.TDEAD ^= 0 then do;
-      call uerror_set(-3);
+    if timer = null() | t.tdead ^= 0 then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    S = uslot_alloc();
-    if S < 1 then do;
-      call uerror_set(-4);
+    s = USLOT_ALLOC();
+    if s < 1 then do;
+      call UError_Set(-4);
       return(-4);
     end;
-    HP = ucore_alloc_bytes(32);
-    if HP = null() then do;
-      call uslot_free(S);
+    hp = UCore_Alloc_Bytes(32);
+    if hp = null() then do;
+      call USLOT_FREE(s);
       return(-1);
     end;
-    C.CNEXT = T.TFIRST_CONN;
-    C.CRECEIVER = RECEIVER;
-    C.CSLOT = S;
-    C.CFLAGS = 0;
-    C.CPAD = 0;
-    call uslot_set(S, CB);
-    T.TFIRST_CONN = HP;
+    c.cnext = t.tfirst_conn;
+    c.creceiver = receiver;
+    c.cslot = s;
+    c.cflags = 0;
+    c.cpad = 0;
+    call USLOT_SET(s, cb);
+    t.tfirst_conn = hp;
     return(0);
   end UTimer_Timeout_Connect;
 
-  UTimer_Disconnect_Receiver: procedure(RECEIVER);
-    dcl RECEIVER pointer;
-    dcl TP pointer;
-    dcl CP pointer;
-    dcl PREVC pointer;
-    dcl NEXTCP pointer;
-    dcl UNLINKED fixed bin(31);
-    dcl 1 T based(TP),
-        2 TNEXT pointer,
-        2 TINTERVAL fixed bin(31),
-        2 TSINGLE fixed bin(31),
-        2 TACTIVE fixed bin(31),
-        2 TDEAD fixed bin(31),
-        2 TDEADLINE fixed bin(63),
-        2 TFIRST_CONN pointer;
-    dcl 1 C based(CP),
-        2 CNEXT pointer,
-        2 CRECEIVER pointer,
-        2 CSLOT fixed bin(31),
-        2 CFLAGS fixed bin(31),
-        2 CPAD fixed bin(31);
-    dcl 1 CPREV based(PREVC),
-        2 CNEXT2 pointer;
+  UTimer_Disconnect_Receiver: procedure(receiver);
+    dcl receiver pointer;
+    dcl tp pointer;
+    dcl cp pointer;
+    dcl prevc pointer;
+    dcl nextcp pointer;
+    dcl unlinked fixed bin(31);
+    dcl 1 t based(tp),
+        2 tnext pointer,
+        2 tinterval fixed bin(31),
+        2 tsingle fixed bin(31),
+        2 tactive fixed bin(31),
+        2 tdead fixed bin(31),
+        2 tdeadline fixed bin(63),
+        2 tfirst_conn pointer;
+    dcl 1 c based(cp),
+        2 cnext pointer,
+        2 creceiver pointer,
+        2 cslot fixed bin(31),
+        2 cflags fixed bin(31),
+        2 cpad fixed bin(31);
+    dcl 1 cprev based(prevc),
+        2 cnext2 pointer;
 
-    if RECEIVER = null() then return;
-    TP = UTIMER_HEAD;
-    do while (TP ^= null());
-      CP = T.TFIRST_CONN;
-      PREVC = null();
-      do while (CP ^= null());
-        NEXTCP = C.CNEXT;
-        UNLINKED = 0;
-        if C.CRECEIVER = RECEIVER & C.CFLAGS = 0 then do;
-          if C.CSLOT >= 1 then call uslot_free(C.CSLOT);
-          C.CSLOT = -1;
-          if UTIMER_FIRE_DEPTH > 0 then C.CFLAGS = 1;
+    if receiver = null() then return;
+    tp = utimer_head;
+    do while (tp ^= null());
+      cp = t.tfirst_conn;
+      prevc = null();
+      do while (cp ^= null());
+        nextcp = c.cnext;
+        unlinked = 0;
+        if c.creceiver = receiver & c.cflags = 0 then do;
+          if c.cslot >= 1 then call USLOT_FREE(c.cslot);
+          c.cslot = -1;
+          if utimer_fire_depth > 0 then c.cflags = 1;
           else do;
-            if PREVC = null() then T.TFIRST_CONN = C.CNEXT;
-            else CPREV.CNEXT2 = C.CNEXT;
-            call ucore_free_bytes(CP, 32);
-            UNLINKED = 1;
+            if prevc = null() then t.tfirst_conn = c.cnext;
+            else cprev.cnext2 = c.cnext;
+            call UCore_Free_Bytes(cp, 32);
+            unlinked = 1;
           end;
         end;
-        if UNLINKED = 0 then PREVC = CP;
-        CP = NEXTCP;
+        if unlinked = 0 then prevc = cp;
+        cp = nextcp;
       end;
-      TP = T.TNEXT;
+      tp = t.tnext;
     end;
   end UTimer_Disconnect_Receiver;
 
   UTimer_Fire_Due: procedure();
-    dcl NOW fixed bin(63);
-    dcl TP pointer;
-    dcl NEXT_TP pointer;
-    dcl CP pointer;
-    dcl NEXT_CP pointer;
-    dcl 1 T based(TP),
-        2 TNEXT pointer,
-        2 TINTERVAL fixed bin(31),
-        2 TSINGLE fixed bin(31),
-        2 TACTIVE fixed bin(31),
-        2 TDEAD fixed bin(31),
-        2 TDEADLINE fixed bin(63),
-        2 TFIRST_CONN pointer;
-    dcl 1 C based(CP),
-        2 CNEXT pointer,
-        2 CRECEIVER pointer,
-        2 CSLOT fixed bin(31),
-        2 CFLAGS fixed bin(31),
-        2 CPAD fixed bin(31);
+    dcl now fixed bin(63);
+    dcl tp pointer;
+    dcl next_tp pointer;
+    dcl cp pointer;
+    dcl next_cp pointer;
+    dcl 1 t based(tp),
+        2 tnext pointer,
+        2 tinterval fixed bin(31),
+        2 tsingle fixed bin(31),
+        2 tactive fixed bin(31),
+        2 tdead fixed bin(31),
+        2 tdeadline fixed bin(63),
+        2 tfirst_conn pointer;
+    dcl 1 c based(cp),
+        2 cnext pointer,
+        2 creceiver pointer,
+        2 cslot fixed bin(31),
+        2 cflags fixed bin(31),
+        2 cpad fixed bin(31);
 
-    if UTIMER_HEAD = null() then return;
-    UTIMER_FIRE_DEPTH = UTIMER_FIRE_DEPTH + 1;
-    NOW = pal_now_ms();
-    TP = UTIMER_HEAD;
-    do while (TP ^= null());
-      NEXT_TP = T.TNEXT;
-      if T.TDEAD = 0 & T.TACTIVE ^= 0 & T.TDEADLINE <= NOW then do;
-        if T.TSINGLE ^= 0 then T.TACTIVE = 0;
-        else T.TDEADLINE = NOW + T.TINTERVAL;
-        CP = T.TFIRST_CONN;
-        do while (CP ^= null() & T.TDEAD = 0);
-          NEXT_CP = C.CNEXT;
-          if C.CFLAGS = 0 & C.CSLOT >= 1 then
-            call uslot_invoke(C.CSLOT, C.CRECEIVER, TP, null());
-          CP = NEXT_CP;
+    if utimer_head = null() then return;
+    utimer_fire_depth = utimer_fire_depth + 1;
+    now = PAL_NOW_MS();
+    tp = utimer_head;
+    do while (tp ^= null());
+      next_tp = t.tnext;
+      if t.tdead = 0 & t.tactive ^= 0 & t.tdeadline <= now then
+        do;
+        if t.tsingle ^= 0 then t.tactive = 0;
+        else t.tdeadline = now + t.tinterval;
+        cp = t.tfirst_conn;
+        do while (cp ^= null() & t.tdead = 0);
+          next_cp = c.cnext;
+          if c.cflags = 0 & c.cslot >= 1 then
+            call USLOT_INVOKE(c.cslot, c.creceiver, tp, null());
+          cp = next_cp;
         end;
       end;
-      TP = NEXT_TP;
+      tp = next_tp;
     end;
-    UTIMER_FIRE_DEPTH = UTIMER_FIRE_DEPTH - 1;
-    if UTIMER_FIRE_DEPTH = 0 then call UTIMER_SWEEP();
+    utimer_fire_depth = utimer_fire_depth - 1;
+    if utimer_fire_depth = 0 then call utimer_sweep();
   end UTimer_Fire_Due;
 
-end UTIMER;
+ end utimer;

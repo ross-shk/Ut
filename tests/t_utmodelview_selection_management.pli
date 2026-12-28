@@ -1,61 +1,77 @@
-/* t_utmodelview_selection_management.pli — selection management test for utmodelview v1.5.0. */
-T_UTMODELVIEW_SELECTION_MANAGEMENT: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_selection_management.pli — selection management test
+    for utmodelview v1.5.0. */
 
-  dcl SEL pointer;
-  dcl MODE fixed bin(31);
-  dcl CNT fixed bin(31);
 
-  on error begin; put skip list('FAIL t_utmodelview_selection_management'); stop; end;
+ t_utmodelview_selection_management: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  /* create selection model */
-  SEL = UItemSelectionModel_New(null());
-  if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
+  dcl sel pointer;
+  dcl mode fixed bin(31);
+  dcl cnt fixed bin(31);
 
-  /* default: no selection */
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 0 then do; put skip list('FAIL default count'); stop; end;
-  if UItemSelectionModel_Has_Selection(SEL) ^= 0 then do; put skip list('FAIL default has'); stop; end;
+  on error begin; put skip list(
+    'FAIL t_utmodelview_selection_management'); stop; end;
 
-  /* set mode to multi for multi-select testing */
-  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Multi);
+ /* create selection model */
+  sel = UItemSelectionModel_New(null());
+  if sel = null() then do; put skip list('FAIL sel new'); stop;
+    end;
 
-  /* select rows 0, 2, 5 */
-  call UItemSelectionModel_Select_Row(SEL, 0);
-  call UItemSelectionModel_Select_Row(SEL, 2);
-  call UItemSelectionModel_Select_Row(SEL, 5);
+ /* default: no selection */
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 0 then do; put skip list('FAIL default count'); stop;
+    end;
+  if UItemSelectionModel_Has_Selection(sel) ^= 0 then do; put
+    skip list('FAIL default has'); stop; end;
 
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 3 then do; put skip list('FAIL count after select'); stop; end;
-  if UItemSelectionModel_Has_Selection(SEL) ^= 1 then do; put skip list('FAIL has after select'); stop; end;
+ /* set mode to multi for multi-select testing */
+  call UItemSelectionModel_Set_Selection_Mode(sel,
+    USelection_Multi);
 
-  /* deselect row 2 */
-  call UItemSelectionModel_Deselect_Row(SEL, 2);
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 2 then do; put skip list('FAIL count after deselect'); stop; end;
+ /* select rows 0, 2, 5 */
+  call UItemSelectionModel_Select_Row(sel, 0);
+  call UItemSelectionModel_Select_Row(sel, 2);
+  call UItemSelectionModel_Select_Row(sel, 5);
 
-  /* clear selection */
-  call UItemSelectionModel_Clear_Selection(SEL);
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 0 then do; put skip list('FAIL count after clear'); stop; end;
-  if UItemSelectionModel_Has_Selection(SEL) ^= 0 then do; put skip list('FAIL has after clear'); stop; end;
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 3 then do; put skip list('FAIL count after select');
+    stop; end;
+  if UItemSelectionModel_Has_Selection(sel) ^= 1 then do; put
+    skip list('FAIL has after select'); stop; end;
 
-  /* single mode: selecting a new row clears previous */
-  call UItemSelectionModel_Set_Selection_Mode(SEL, USelection_Single);
-  call UItemSelectionModel_Select_Row(SEL, 10);
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 1 then do; put skip list('FAIL single count 1'); stop; end;
-  call UItemSelectionModel_Select_Row(SEL, 20);
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 1 then do; put skip list('FAIL single count 2'); stop; end;
+ /* deselect row 2 */
+  call UItemSelectionModel_Deselect_Row(sel, 2);
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 2 then do; put skip list('FAIL count after deselect');
+    stop; end;
 
-  call UItemSelectionModel_Delete(SEL);
+ /* clear selection */
+  call UItemSelectionModel_Clear_Selection(sel);
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 0 then do; put skip list('FAIL count after clear');
+    stop; end;
+  if UItemSelectionModel_Has_Selection(sel) ^= 0 then do; put
+    skip list('FAIL has after clear'); stop; end;
+
+ /* single mode: selecting a new row clears previous */
+  call UItemSelectionModel_Set_Selection_Mode(sel,
+    USelection_Single);
+  call UItemSelectionModel_Select_Row(sel, 10);
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 1 then do; put skip list('FAIL single count 1');
+    stop; end;
+  call UItemSelectionModel_Select_Row(sel, 20);
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 1 then do; put skip list('FAIL single count 2');
+    stop; end;
+
+  call UItemSelectionModel_Delete(sel);
 
   put skip list('PASS t_utmodelview_selection_management');
   return;
-end T_UTMODELVIEW_SELECTION_MANAGEMENT;
+ end t_utmodelview_selection_management;

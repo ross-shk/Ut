@@ -7,7 +7,7 @@ from pathlib import Path
 SECTION_HEADERS = {
     'Type tags', 'Signal IDs', 'Enum values', 'Constants',
     'PAL event IDs',
-    'Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>;',
+    'Templates only: dcl 1 a based(p) like <template>;',
     'Callers only: do not include in the module that defines these procedures.',
 }
 
@@ -36,22 +36,25 @@ def sort_struct_fields(line: str) -> str:
 def normalize(content: str) -> str:
     """Normalize whitespace, hashes, blank lines, section headers for comparison."""
     lines = content.replace('\r\n', '\n').replace('\r', '\n').split('\n')
-    # Join continuation lines (lines not starting with dcl/end/* following a line ending with , or ()
-    joined = []
+    # Rejoin statements (until ';') and block comments (until '*/') that were
+    # word-wrapped to fit columns 2..72 by either generator.
+    logical = []
     for line in lines:
         line = line.strip()
         if line == '':
             continue
         line = re.sub(r'[0-9a-f]{64}', 'HASH', line)
+        if logical and not logical[-1].endswith(';') and not logical[-1].endswith('*/'):
+            logical[-1] = logical[-1] + ' ' + line
+        else:
+            logical.append(line)
+    joined = []
+    for line in logical:
         if line.startswith('/*') and line.endswith('*/'):
-            inner = line[2:-2].strip()
+            inner = ' '.join(line[2:-2].split())
             if inner in SECTION_HEADERS:
                 continue
-        if (joined and not line.startswith('dcl') and not line.startswith('end')
-                and joined[-1].rstrip().endswith((',', '('))):
-            joined[-1] = joined[-1] + ' ' + line
-        else:
-            joined.append(line)
+        joined.append(line)
     # Sort struct fields within dcl 1 lines
     joined = [sort_struct_fields(l) for l in joined]
     # Sort dcl lines to ignore ordering differences between generators

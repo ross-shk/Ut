@@ -1,6 +1,11 @@
-/* platform/win/pal_win.pli — Windows backend PAL (v2).
-   Spec: specs/pal.json. Owner: platform. Binds to platform/win/pal_win_shim.c. */
-PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
+ /* platform/win/pal_win.pli — Windows backend PAL (v2).
+      Spec: specs/pal.json. Owner: platform. Binds to
+      platform/win/pal_win_shim.c. */
+
+
+
+ pal: package exports(PAL_INIT, PAL_CREATE_WINDOW,
+   PAL_SHOW_WINDOW,
     PAL_HIDE_WINDOW, PAL_SET_TITLE, PAL_PRESENT, PAL_POLL_EVENT,
     PAL_WAIT_EVENT, PAL_NOW_MS, PAL_QUIT, PAL_DESTROY_WINDOW,
     PAL_TEXT_MEASURE, PAL_TEXT_DRAW, PAL_INJECT_EVENT,
@@ -8,7 +13,8 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
 
   dcl palw_init entry() returns(fixed bin(31))
       options(linkage(system)) external('palw_init');
-  dcl palw_create_window entry(char(*) varying, fixed bin(31), fixed bin(31),
+  dcl palw_create_window entry(char(*) varying, fixed bin(31),
+    fixed bin(31),
       fixed bin(31)) returns(pointer)
       options(linkage(system)) external('palw_create_window');
   dcl palw_show_window entry(pointer)
@@ -17,76 +23,84 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
       options(linkage(system)) external('palw_hide_window');
   dcl palw_set_title entry(pointer, char(*) varying)
       options(linkage(system)) external('palw_set_title');
-  dcl palw_present entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+  dcl palw_present entry(pointer, fixed bin(31), fixed bin(31),
+    fixed bin(31),
       pointer) options(linkage(system)) external('palw_present');
   dcl palw_poll_event entry(pointer) returns(fixed bin(31))
       options(linkage(system)) external('palw_poll_event');
-  dcl palw_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31))
+  dcl palw_wait_event entry(pointer, fixed bin(31)) returns(
+    fixed bin(31))
       options(linkage(system)) external('palw_wait_event');
   dcl palw_now_ms entry() returns(fixed bin(63))
       options(linkage(system)) external('palw_now_ms');
-  dcl palw_quit entry() options(linkage(system)) external('palw_quit');
+  dcl palw_quit entry() options(linkage(system)) external(
+    'palw_quit');
   dcl palw_destroy_window entry(pointer)
       options(linkage(system)) external('palw_destroy_window');
-  dcl palw_text_measure entry(char(*) varying, fixed bin(31)) returns(fixed bin(31))
+  dcl palw_text_measure entry(char(*) varying, fixed bin(31))
+    returns(fixed bin(31))
       options(linkage(system)) external('palw_text_measure');
-  dcl palw_text_draw entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+  dcl palw_text_draw entry(pointer, fixed bin(31), fixed bin(31),
+    fixed bin(31),
       char(*) varying, fixed bin(31), fixed bin(31))
       options(linkage(system)) external('palw_text_draw');
-  dcl palw_inject_event entry(fixed bin(31), pointer, fixed bin(31),
+  dcl palw_inject_event entry(fixed bin(31), pointer, fixed bin(
+    31),
       fixed bin(31), fixed bin(31), fixed bin(31))
       options(linkage(system)) external('palw_inject_event');
   dcl palw_theme_color entry(fixed bin(31)) returns(fixed bin(31))
       options(linkage(system)) external('palw_theme_color');
-  dcl palw_theme_metric entry(fixed bin(31)) returns(fixed bin(31))
+  dcl palw_theme_metric entry(fixed bin(31)) returns(fixed bin(
+    31))
       options(linkage(system)) external('palw_theme_metric');
 
   PAL_INIT: procedure() returns(fixed bin(31));
     return(palw_init());
   end PAL_INIT;
 
-  PAL_CREATE_WINDOW: procedure(TITLE, WIDTH, HEIGHT, FLAGS) returns(pointer);
-    dcl TITLE char(*) varying;
-    dcl WIDTH fixed bin(31);
-    dcl HEIGHT fixed bin(31);
-    dcl FLAGS fixed bin(31);
-    return(palw_create_window(TITLE, WIDTH, HEIGHT, FLAGS));
+  PAL_CREATE_WINDOW: procedure(title, width, height, flags)
+    returns(pointer);
+    dcl title char(*) varying;
+    dcl width fixed bin(31);
+    dcl height fixed bin(31);
+    dcl flags fixed bin(31);
+    return(palw_create_window(title, width, height, flags));
   end PAL_CREATE_WINDOW;
 
-  PAL_SHOW_WINDOW: procedure(W);
-    dcl W pointer;
-    call palw_show_window(W);
+  PAL_SHOW_WINDOW: procedure(w);
+    dcl w pointer;
+    call palw_show_window(w);
   end PAL_SHOW_WINDOW;
 
-  PAL_HIDE_WINDOW: procedure(W);
-    dcl W pointer;
-    call palw_hide_window(W);
+  PAL_HIDE_WINDOW: procedure(w);
+    dcl w pointer;
+    call palw_hide_window(w);
   end PAL_HIDE_WINDOW;
 
-  PAL_SET_TITLE: procedure(W, TITLE);
-    dcl W pointer;
-    dcl TITLE char(*) varying;
-    call palw_set_title(W, TITLE);
+  PAL_SET_TITLE: procedure(w, title);
+    dcl w pointer;
+    dcl title char(*) varying;
+    call palw_set_title(w, title);
   end PAL_SET_TITLE;
 
-  PAL_PRESENT: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, W);
-    dcl PIXELS pointer;
-    dcl WIDTH fixed bin(31);
-    dcl HEIGHT fixed bin(31);
-    dcl STRIDE fixed bin(31);
-    dcl W pointer;
-    call palw_present(PIXELS, WIDTH, HEIGHT, STRIDE, W);
+  PAL_PRESENT: procedure(pixels, width, height, stride, w);
+    dcl pixels pointer;
+    dcl width fixed bin(31);
+    dcl height fixed bin(31);
+    dcl stride fixed bin(31);
+    dcl w pointer;
+    call palw_present(pixels, width, height, stride, w);
   end PAL_PRESENT;
 
-  PAL_POLL_EVENT: procedure(EVENT) returns(fixed bin(31));
-    dcl EVENT pointer;
-    return(palw_poll_event(EVENT));
+  PAL_POLL_EVENT: procedure(event) returns(fixed bin(31));
+    dcl event pointer;
+    return(palw_poll_event(event));
   end PAL_POLL_EVENT;
 
-  PAL_WAIT_EVENT: procedure(EVENT, TIMEOUT) returns(fixed bin(31));
-    dcl EVENT pointer;
-    dcl TIMEOUT fixed bin(31);
-    return(palw_wait_event(EVENT, TIMEOUT));
+  PAL_WAIT_EVENT: procedure(event, timeout) returns(fixed bin(31));
+    dcl event pointer;
+    dcl timeout fixed bin(31);
+    return(palw_wait_event(event, timeout));
   end PAL_WAIT_EVENT;
 
   PAL_NOW_MS: procedure() returns(fixed bin(63));
@@ -97,46 +111,48 @@ PAL: package exports(PAL_INIT, PAL_CREATE_WINDOW, PAL_SHOW_WINDOW,
     call palw_quit();
   end PAL_QUIT;
 
-  PAL_DESTROY_WINDOW: procedure(W);
-    dcl W pointer;
-    call palw_destroy_window(W);
+  PAL_DESTROY_WINDOW: procedure(w);
+    dcl w pointer;
+    call palw_destroy_window(w);
   end PAL_DESTROY_WINDOW;
 
-  PAL_TEXT_MEASURE: procedure(TEXT, SIZE) returns(fixed bin(31));
-    dcl TEXT char(*) varying;
-    dcl SIZE fixed bin(31);
-    return(palw_text_measure(TEXT, SIZE));
+  PAL_TEXT_MEASURE: procedure(text, size) returns(fixed bin(31));
+    dcl text char(*) varying;
+    dcl size fixed bin(31);
+    return(palw_text_measure(text, size));
   end PAL_TEXT_MEASURE;
 
-  PAL_TEXT_DRAW: procedure(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
-    dcl PIXELS pointer;
-    dcl WIDTH fixed bin(31);
-    dcl HEIGHT fixed bin(31);
-    dcl STRIDE fixed bin(31);
-    dcl TEXT char(*) varying;
-    dcl X fixed bin(31);
-    dcl Y fixed bin(31);
-    call palw_text_draw(PIXELS, WIDTH, HEIGHT, STRIDE, TEXT, X, Y);
+  PAL_TEXT_DRAW: procedure(pixels, width, height, stride, text,
+    x, y);
+    dcl pixels pointer;
+    dcl width fixed bin(31);
+    dcl height fixed bin(31);
+    dcl stride fixed bin(31);
+    dcl text char(*) varying;
+    dcl x fixed bin(31);
+    dcl y fixed bin(31);
+    call palw_text_draw(pixels, width, height, stride, text, x,
+      y);
   end PAL_TEXT_DRAW;
 
-  PAL_INJECT_EVENT: procedure(TYPE, WINDOW, X, Y, KEY, BUTTON);
-    dcl TYPE fixed bin(31);
-    dcl WINDOW pointer;
-    dcl X fixed bin(31);
-    dcl Y fixed bin(31);
-    dcl KEY fixed bin(31);
-    dcl BUTTON fixed bin(31);
-    call palw_inject_event(TYPE, WINDOW, X, Y, KEY, BUTTON);
+  PAL_INJECT_EVENT: procedure(type, window, x, y, key, button);
+    dcl type fixed bin(31);
+    dcl window pointer;
+    dcl x fixed bin(31);
+    dcl y fixed bin(31);
+    dcl key fixed bin(31);
+    dcl button fixed bin(31);
+    call palw_inject_event(type, window, x, y, key, button);
   end PAL_INJECT_EVENT;
 
-  PAL_THEME_COLOR: procedure(ROLE) returns(fixed bin(31));
-    dcl ROLE fixed bin(31);
-    return(palw_theme_color(ROLE));
+  PAL_THEME_COLOR: procedure(role) returns(fixed bin(31));
+    dcl role fixed bin(31);
+    return(palw_theme_color(role));
   end PAL_THEME_COLOR;
 
-  PAL_THEME_METRIC: procedure(METRIC) returns(fixed bin(31));
-    dcl METRIC fixed bin(31);
-    return(palw_theme_metric(METRIC));
+  PAL_THEME_METRIC: procedure(metric) returns(fixed bin(31));
+    dcl metric fixed bin(31);
+    return(palw_theme_metric(metric));
   end PAL_THEME_METRIC;
 
-end PAL;
+ end pal;

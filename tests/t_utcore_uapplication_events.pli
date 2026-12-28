@@ -1,82 +1,98 @@
-/* t_utcore_uapplication_events.pli — UApplication input/quit/close dispatch.
+ /* t_utcore_uapplication_events.pli — UApplication input/quit/close
+    dispatch.
    Prints PASS t_utcore_uapplication_events on success. */
-T_UAPP_EVT_STATE: package exports(EVT_RESET, EVT_CALLS, EVT_LAST_X,
-    EVT_LAST_KEY, EVT_ON_EVENT, EVT_ON_PAINT, PAINT_CALLS);
 
-  dcl CALLS fixed bin(31) static initial(0);
-  dcl PAINTS fixed bin(31) static initial(0);
-  dcl LASTX fixed bin(31) static initial(0);
-  dcl LASTKEY fixed bin(31) static initial(0);
 
-  EVT_RESET: procedure();
-    CALLS = 0;
-    PAINTS = 0;
-    LASTX = 0;
-    LASTKEY = 0;
-  end EVT_RESET;
 
-  EVT_CALLS: procedure() returns(fixed bin(31));
-    return(CALLS);
-  end EVT_CALLS;
+ t_uapp_evt_state: package exports(evt_reset, evt_calls,
+   evt_last_x,
+    evt_last_key, evt_on_event, evt_on_paint, paint_calls);
 
-  EVT_LAST_X: procedure() returns(fixed bin(31));
-    return(LASTX);
-  end EVT_LAST_X;
+  dcl calls fixed bin(31) static initial(0);
+  dcl paints fixed bin(31) static initial(0);
+  dcl lastx fixed bin(31) static initial(0);
+  dcl lastkey fixed bin(31) static initial(0);
 
-  EVT_LAST_KEY: procedure() returns(fixed bin(31));
-    return(LASTKEY);
-  end EVT_LAST_KEY;
+  evt_reset: procedure();
+    calls = 0;
+    paints = 0;
+    lastx = 0;
+    lastkey = 0;
+  end evt_reset;
 
-  PAINT_CALLS: procedure() returns(fixed bin(31));
-    return(PAINTS);
-  end PAINT_CALLS;
+  evt_calls: procedure() returns(fixed bin(31));
+    return(calls);
+  end evt_calls;
 
-  EVT_ON_EVENT: procedure(PW, T, X, Y, K, B) returns(fixed bin(31));
-    dcl PW pointer;
-    dcl T fixed bin(31);
-    dcl X fixed bin(31);
-    dcl Y fixed bin(31);
-    dcl K fixed bin(31);
-    dcl B fixed bin(31);
-    CALLS = CALLS + 1;
-    LASTX = X;
-    LASTKEY = K;
+  evt_last_x: procedure() returns(fixed bin(31));
+    return(lastx);
+  end evt_last_x;
+
+  evt_last_key: procedure() returns(fixed bin(31));
+    return(lastkey);
+  end evt_last_key;
+
+  paint_calls: procedure() returns(fixed bin(31));
+    return(paints);
+  end paint_calls;
+
+  evt_on_event: procedure(pw, t, x, y, k, b) returns(fixed bin(
+    31));
+    dcl pw pointer;
+    dcl t fixed bin(31);
+    dcl x fixed bin(31);
+    dcl y fixed bin(31);
+    dcl k fixed bin(31);
+    dcl b fixed bin(31);
+    calls = calls + 1;
+    lastx = x;
+    lastkey = k;
     return(1);
-  end EVT_ON_EVENT;
+  end evt_on_event;
 
-  EVT_ON_PAINT: procedure(PW, T) returns(fixed bin(31));
-    dcl PW pointer;
-    dcl T fixed bin(31);
-    PAINTS = PAINTS + 1;
+  evt_on_paint: procedure(pw, t) returns(fixed bin(31));
+    dcl pw pointer;
+    dcl t fixed bin(31);
+    paints = paints + 1;
     return(1);
-  end EVT_ON_PAINT;
+  end evt_on_paint;
 
-end T_UAPP_EVT_STATE;
+ end t_uapp_evt_state;
 
-T_UTCORE_UAPPLICATION_EVENTS: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+ t_utcore_uapplication_events: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
+    31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl UAPPLICATION_SET_EVENT_HANDLER entry(entry(pointer, fixed bin(31),
+  dcl uapplication_set_event_handler entry(entry(pointer, fixed
+    bin(31),
       fixed bin(31), fixed bin(31), fixed bin(31), fixed bin(31))
-      returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
-  dcl UAPPLICATION_SET_PAINT_HANDLER entry(entry(pointer, fixed bin(31))
-      returns(fixed bin(31)) variable) returns(fixed bin(31)) external;
-  dcl EVT_ON_EVENT entry(pointer, fixed bin(31), fixed bin(31),
-      fixed bin(31), fixed bin(31), fixed bin(31)) returns(fixed bin(31)) external;
-  dcl EVT_ON_PAINT entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
-  dcl EVT_RESET entry() external;
-  dcl EVT_CALLS entry() returns(fixed bin(31)) external;
-  dcl EVT_LAST_X entry() returns(fixed bin(31)) external;
-  dcl EVT_LAST_KEY entry() returns(fixed bin(31)) external;
-  dcl PAINT_CALLS entry() returns(fixed bin(31)) external;
-  dcl APP pointer;
-  dcl EH entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
-      fixed bin(31), fixed bin(31)) returns(fixed bin(31)) variable;
-  dcl PH entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable;
-  dcl N fixed bin(31);
-  dcl RC fixed bin(31);
+      returns(fixed bin(31)) variable) returns(fixed bin(31))
+        external;
+  dcl uapplication_set_paint_handler entry(entry(pointer, fixed
+    bin(31))
+      returns(fixed bin(31)) variable) returns(fixed bin(31))
+        external;
+  dcl evt_on_event entry(pointer, fixed bin(31), fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31)) returns(fixed
+        bin(31)) external;
+  dcl evt_on_paint entry(pointer, fixed bin(31)) returns(fixed
+    bin(31)) external;
+  dcl evt_reset entry() external;
+  dcl evt_calls entry() returns(fixed bin(31)) external;
+  dcl evt_last_x entry() returns(fixed bin(31)) external;
+  dcl evt_last_key entry() returns(fixed bin(31)) external;
+  dcl paint_calls entry() returns(fixed bin(31)) external;
+  dcl app pointer;
+  dcl eh entry(pointer, fixed bin(31), fixed bin(31), fixed bin(
+    31),
+      fixed bin(31), fixed bin(31)) returns(fixed bin(31))
+        variable;
+  dcl ph entry(pointer, fixed bin(31)) returns(fixed bin(31))
+    variable;
+  dcl n fixed bin(31);
+  dcl rc fixed bin(31);
   dcl UEVENT_MOUSE fixed bin(31) initial(5);
   dcl UEVENT_QUIT fixed bin(31) initial(2);
   dcl UEVENT_CLOSE fixed bin(31) initial(7);
@@ -86,40 +102,47 @@ T_UTCORE_UAPPLICATION_EVENTS: procedure options(MAIN);
     stop;
   end;
 
-  APP = UApplication_New();
-  if APP = null() then do; put skip list('FAIL new'); stop; end;
+  app = UApplication_New();
+  if app = null() then do; put skip list('FAIL new'); stop; end;
 
-  call EVT_RESET();
-  EH = EVT_ON_EVENT;
-  PH = EVT_ON_PAINT;
-  if UAPPLICATION_SET_EVENT_HANDLER(EH) ^= 0 then do;
+  call evt_reset();
+  eh = evt_on_event;
+  ph = evt_on_paint;
+  if uapplication_set_event_handler(eh) ^= 0 then do;
     put skip list('FAIL set event handler'); stop;
   end;
-  if UAPPLICATION_SET_PAINT_HANDLER(PH) ^= 0 then do;
+  if uapplication_set_paint_handler(ph) ^= 0 then do;
     put skip list('FAIL set paint handler'); stop;
   end;
 
   call PAL_INJECT_EVENT(UEVENT_MOUSE, null(), 17, 23, 1, 1);
   call PAL_INJECT_EVENT(UEVENT_MOUSE, null(), 18, 24, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if N ^= 2 then do; put skip list('FAIL mouse count'); stop; end;
-  if EVT_CALLS() ^= 2 then do; put skip list('FAIL handler calls'); stop; end;
-  if EVT_LAST_X() ^= 18 then do; put skip list('FAIL last x'); stop; end;
-  if EVT_LAST_KEY() ^= 1 then do; put skip list('FAIL last key'); stop; end;
-  if PAINT_CALLS() < 2 then do; put skip list('FAIL repaint'); stop; end;
+  n = UApplication_Process_Events(app, 0);
+  if n ^= 2 then do; put skip list('FAIL mouse count'); stop;
+    end;
+  if evt_calls() ^= 2 then do; put skip list(
+    'FAIL handler calls'); stop; end;
+  if evt_last_x() ^= 18 then do; put skip list('FAIL last x');
+    stop; end;
+  if evt_last_key() ^= 1 then do; put skip list('FAIL last key');
+    stop; end;
+  if paint_calls() < 2 then do; put skip list('FAIL repaint');
+    stop; end;
 
-  /* Injected close makes UApplication_Exec exit with 0. */
+ /* Injected close makes UApplication_Exec exit with 0. */
   call PAL_INJECT_EVENT(UEVENT_CLOSE, null(), 0, 0, 0, 0);
-  RC = UApplication_Exec(APP);
-  if RC ^= 0 then do; put skip list('FAIL exec close'); stop; end;
+  rc = UApplication_Exec(app);
+  if rc ^= 0 then do; put skip list('FAIL exec close'); stop;
+    end;
 
-  call UApplication_Delete(APP);
-  APP = UApplication_New();
-  if APP = null() then do; put skip list('FAIL new 2'); stop; end;
+  call UApplication_Delete(app);
+  app = UApplication_New();
+  if app = null() then do; put skip list('FAIL new 2'); stop;
+    end;
   call PAL_INJECT_EVENT(UEVENT_QUIT, null(), 0, 0, 0, 0);
-  RC = UApplication_Exec(APP);
-  if RC ^= 0 then do; put skip list('FAIL exec quit'); stop; end;
-  call UApplication_Delete(APP);
+  rc = UApplication_Exec(app);
+  if rc ^= 0 then do; put skip list('FAIL exec quit'); stop; end;
+  call UApplication_Delete(app);
 
   put skip list('PASS t_utcore_uapplication_events');
-end T_UTCORE_UAPPLICATION_EVENTS;
+ end t_utcore_uapplication_events;

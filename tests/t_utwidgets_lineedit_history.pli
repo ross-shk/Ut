@@ -1,54 +1,58 @@
-/* t_utwidgets_lineedit_history.pli — undo/redo via real key input. */
-T9HSIG: package exports(T9H_RESET, T9H_INC, T9H_GET);
-  dcl CNT fixed bin(31) static initial(0);
+ /* t_utwidgets_lineedit_history.pli — undo/redo via real key input.
+  */
 
-  T9H_RESET: procedure();
-    CNT = 0;
-  end T9H_RESET;
 
-  T9H_INC: procedure();
-    CNT = CNT + 1;
-  end T9H_INC;
+ t9hsig: package exports(t9h_reset, t9h_inc, t9h_get);
+  dcl cnt fixed bin(31) static initial(0);
 
-  T9H_GET: procedure() returns(fixed bin(31));
-    return(CNT);
-  end T9H_GET;
-end T9HSIG;
+  t9h_reset: procedure();
+    cnt = 0;
+  end t9h_reset;
 
-T_UTWIDGETS_LINEEDIT_HISTORY: procedure options(main);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+  t9h_inc: procedure();
+    cnt = cnt + 1;
+  end t9h_inc;
 
-  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+  t9h_get: procedure() returns(fixed bin(31));
+    return(cnt);
+  end t9h_get;
+ end t9hsig;
+
+ t_utwidgets_lineedit_history: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
+    31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl T9H_RESET entry() external;
-  dcl T9H_GET entry() returns(fixed bin(31)) external;
-  dcl T9H_CB entry(pointer, pointer, pointer) external;
+  dcl t9h_reset entry() external;
+  dcl t9h_get entry() returns(fixed bin(31)) external;
+  dcl t9h_cb entry(pointer, pointer, pointer) external;
 
-  dcl APP pointer;
-  dcl W pointer;
-  dcl E pointer;
-  dcl PW pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
-  dcl N fixed bin(31);
-  dcl K fixed bin(31);
-  dcl UNDONE fixed bin(31);
-  dcl 1 UW based(W),
-      2 TAG fixed bin(31),
-      2 PARENT2 pointer,
-      2 FIRST_CHILD pointer,
-      2 CHILD_NEXT pointer,
-      2 FIRST_CONN pointer,
-      2 NAME char(64) varying,
-      2 VISIBLE fixed bin(31),
-      2 X fixed bin(31),
-      2 Y fixed bin(31),
-      2 WIDTH2 fixed bin(31),
-      2 HEIGHT2 fixed bin(31),
-      2 TEXT char(256) varying,
-      2 PALWIN pointer;
+  dcl app pointer;
+  dcl w pointer;
+  dcl e pointer;
+  dcl pw pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl n fixed bin(31);
+  dcl k fixed bin(31);
+  dcl undone fixed bin(31);
+  dcl 1 uw based(w),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x fixed bin(31),
+      2 y fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text char(256) varying,
+      2 palwin pointer;
 
   on error begin;
     put skip list('FAIL t_utwidgets_lineedit_history: condition');
@@ -57,166 +61,177 @@ T_UTWIDGETS_LINEEDIT_HISTORY: procedure options(main);
 
   type_code: procedure(code);
     dcl code fixed bin(31);
-    dcl EVN fixed bin(31);
-    call PAL_INJECT_EVENT(4, PW, 2, 0, code, 0);
-    EVN = UApplication_Process_Events(APP, 0);
+    dcl evn fixed bin(31);
+    call PAL_INJECT_EVENT(4, pw, 2, 0, code, 0);
+    evn = UApplication_Process_Events(app, 0);
   end type_code;
 
-  APP = UApplication_New();
-  W = UMainWindow_New();
-  E = ULineEdit_New(W);
-  if APP = null() | W = null() | E = null() then do;
+  app = UApplication_New();
+  w = UMainWindow_New();
+  e = ULineEdit_New(w);
+  if app = null() | w = null() | e = null() then do;
     put skip list('FAIL history new');
     stop;
   end;
-  call UWidget_Set_Geometry(W, 0, 0, 300, 100);
-  call UWidget_Set_Geometry(E, 10, 10, 200, 28);
-  call UMainWindow_Show(W);
-  PW = UW.PALWIN;
-  if PW = null() then do;
+  call UWidget_Set_Geometry(w, 0, 0, 300, 100);
+  call UWidget_Set_Geometry(e, 10, 10, 200, 28);
+  call UMainWindow_Show(w);
+  pw = uw.palwin;
+  if pw = null() then do;
     put skip list('FAIL history palwin');
     stop;
   end;
 
-  call T9H_RESET();
-  CB = T9H_CB;
-  if UObject_Connect(E, ULineEdit_Sig_Text_Changed, W, CB) ^= 0 then do;
+  call t9h_reset();
+  cb = t9h_cb;
+  if UObject_Connect(e, ULineEdit_Sig_Text_Changed, w, cb) ^= 0
+    then do;
     put skip list('FAIL history connect');
     stop;
   end;
 
-  /* Focus the line edit via left mouse press. */
-  call PAL_INJECT_EVENT(5, PW, 20, 20, 1, 1);
-  call PAL_INJECT_EVENT(5, PW, 20, 20, 0, 1);
-  N = UApplication_Process_Events(APP, 0);
+ /* Focus the line edit via left mouse press. */
+  call PAL_INJECT_EVENT(5, pw, 20, 20, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, 20, 20, 0, 1);
+  n = UApplication_Process_Events(app, 0);
 
   call type_code(97);
   call type_code(98);
   call type_code(99);
-  if ULineEdit_Text(E) ^= 'abc' | ULineEdit_Cursor_Position(E) ^= 3 |
-     ULineEdit_Is_Modified(E) ^= 1 | ULineEdit_Undo_Available(E) ^= 1 |
-     ULineEdit_Redo_Available(E) ^= 0 | T9H_GET() ^= 3 then do;
+  if ULineEdit_Text(e) ^= 'abc' | ULineEdit_Cursor_Position(e)
+    ^= 3 |
+     ULineEdit_Is_Modified(e) ^= 1 | ULineEdit_Undo_Available(e)
+       ^= 1 |
+     ULineEdit_Redo_Available(e) ^= 0 | t9h_get() ^= 3 then do;
     put skip list('FAIL history typing abc');
     stop;
   end;
 
   call type_code(8);
-  if ULineEdit_Text(E) ^= 'ab' | ULineEdit_Cursor_Position(E) ^= 2 |
-     T9H_GET() ^= 4 then do;
+  if ULineEdit_Text(e) ^= 'ab' | ULineEdit_Cursor_Position(e) ^=
+    2 |
+     t9h_get() ^= 4 then do;
     put skip list('FAIL history backspace');
     stop;
   end;
 
-  if ULineEdit_Undo(E) ^= 1 | ULineEdit_Text(E) ^= 'abc' |
-     ULineEdit_Cursor_Position(E) ^= 3 | ULineEdit_Redo_Available(E) ^= 1 |
-     T9H_GET() ^= 5 then do;
+  if ULineEdit_Undo(e) ^= 1 | ULineEdit_Text(e) ^= 'abc' |
+     ULineEdit_Cursor_Position(e) ^= 3 |
+       ULineEdit_Redo_Available(e) ^= 1 |
+     t9h_get() ^= 5 then do;
     put skip list('FAIL undo 1');
     stop;
   end;
-  if ULineEdit_Undo(E) ^= 1 | ULineEdit_Text(E) ^= 'ab' |
-     ULineEdit_Cursor_Position(E) ^= 2 then do;
+  if ULineEdit_Undo(e) ^= 1 | ULineEdit_Text(e) ^= 'ab' |
+     ULineEdit_Cursor_Position(e) ^= 2 then do;
     put skip list('FAIL undo 2');
     stop;
   end;
-  if ULineEdit_Redo(E) ^= 1 | ULineEdit_Text(E) ^= 'abc' |
-     ULineEdit_Cursor_Position(E) ^= 3 then do;
+  if ULineEdit_Redo(e) ^= 1 | ULineEdit_Text(e) ^= 'abc' |
+     ULineEdit_Cursor_Position(e) ^= 3 then do;
     put skip list('FAIL redo 1');
     stop;
   end;
 
-  /* Selection replacement through typing and exact snapshot restore. */
-  if ULineEdit_Set_Selection(E, 0, 1) ^= 1 then do;
+ /* Selection replacement through typing and exact snapshot restore. */
+  if ULineEdit_Set_Selection(e, 0, 1) ^= 1 then do;
     put skip list('FAIL sel setup');
     stop;
   end;
   call type_code(88);
-  if ULineEdit_Text(E) ^= 'Xbc' | ULineEdit_Cursor_Position(E) ^= 1 |
-     ULineEdit_Selection_Length(E) ^= 0 then do;
+  if ULineEdit_Text(e) ^= 'Xbc' | ULineEdit_Cursor_Position(e)
+    ^= 1 |
+     ULineEdit_Selection_Length(e) ^= 0 then do;
     put skip list('FAIL selection replace type');
     stop;
   end;
-  if ULineEdit_Undo(E) ^= 1 | ULineEdit_Text(E) ^= 'abc' |
-     ULineEdit_Selection_Start(E) ^= 0 |
-     ULineEdit_Selection_Length(E) ^= 1 then do;
+  if ULineEdit_Undo(e) ^= 1 | ULineEdit_Text(e) ^= 'abc' |
+     ULineEdit_Selection_Start(e) ^= 0 |
+     ULineEdit_Selection_Length(e) ^= 1 then do;
     put skip list('FAIL undo restores selection');
     stop;
   end;
-  call ULineEdit_Deselect(E);
+  call ULineEdit_Deselect(e);
 
-  /* Branching after undo clears redo stack. */
-  if ULineEdit_Undo(E) ^= 1 | ULineEdit_Text(E) ^= 'ab' then do;
+ /* Branching after undo clears redo stack. */
+  if ULineEdit_Undo(e) ^= 1 | ULineEdit_Text(e) ^= 'ab' then do;
     put skip list('FAIL branch setup undo');
     stop;
   end;
   call type_code(122);
-  if ULineEdit_Text(E) ^= 'abz' then do;
+  if ULineEdit_Text(e) ^= 'abz' then do;
     put skip list('FAIL branch edit text');
     stop;
   end;
-  if ULineEdit_Redo_Available(E) ^= 0 | ULineEdit_Undo_Available(E) ^= 1 then do;
+  if ULineEdit_Redo_Available(e) ^= 0 | ULineEdit_Undo_Available
+    (e) ^= 1 then do;
     put skip list('FAIL redo cleared after branch');
     stop;
   end;
 
-  /* Programmatic Set_Text clears history and resets modified/cursor. */
-  call ULineEdit_Set_Text(E, 'reset');
-  if ULineEdit_Undo_Available(E) ^= 0 | ULineEdit_Redo_Available(E) ^= 0 |
-     ULineEdit_Is_Modified(E) ^= 0 | ULineEdit_Cursor_Position(E) ^= 5 |
-     ULineEdit_Text(E) ^= 'reset' then do;
+ /* Programmatic Set_Text clears history and resets modified/cursor. */
+  call ULineEdit_Set_Text(e, 'reset');
+  if ULineEdit_Undo_Available(e) ^= 0 | ULineEdit_Redo_Available
+    (e) ^= 0 |
+     ULineEdit_Is_Modified(e) ^= 0 | ULineEdit_Cursor_Position(e)
+       ^= 5 |
+     ULineEdit_Text(e) ^= 'reset' then do;
     put skip list('FAIL set text history reset');
     stop;
   end;
 
   call type_code(33);
-  if ULineEdit_Text(E) ^= 'reset!' | ULineEdit_Undo_Available(E) ^= 1 then do;
+  if ULineEdit_Text(e) ^= 'reset!' | ULineEdit_Undo_Available(e)
+    ^= 1 then do;
     put skip list('FAIL type after reset');
     stop;
   end;
-  call ULineEdit_Set_Read_Only(E, 1);
-  N = T9H_GET();
-  if ULineEdit_Undo_Available(E) ^= 0 | ULineEdit_Undo(E) ^= 0 |
-     ULineEdit_Redo_Available(E) ^= 0 then do;
+  call ULineEdit_Set_Read_Only(e, 1);
+  n = t9h_get();
+  if ULineEdit_Undo_Available(e) ^= 0 | ULineEdit_Undo(e) ^= 0 |
+     ULineEdit_Redo_Available(e) ^= 0 then do;
     put skip list('FAIL read-only undo state');
     stop;
   end;
   call type_code(63);
-  if ULineEdit_Text(E) ^= 'reset!' | T9H_GET() ^= N then do;
+  if ULineEdit_Text(e) ^= 'reset!' | t9h_get() ^= n then do;
     put skip list('FAIL read-only typing blocked');
     stop;
   end;
-  call ULineEdit_Set_Read_Only(E, 0);
-  if ULineEdit_Undo(E) ^= 1 | ULineEdit_Text(E) ^= 'reset' then do;
+  call ULineEdit_Set_Read_Only(e, 0);
+  if ULineEdit_Undo(e) ^= 1 | ULineEdit_Text(e) ^= 'reset' then
+    do;
     put skip list('FAIL undo after read-only off');
     stop;
   end;
 
-  /* Bounded history: typing 40 characters keeps only 32 undo steps. */
-  call ULineEdit_Set_Text(E, '');
-  do K = 1 to 40;
+ /* Bounded history: typing 40 characters keeps only 32 undo steps. */
+  call ULineEdit_Set_Text(e, '');
+  do k = 1 to 40;
     call type_code(97);
   end;
-  if length(ULineEdit_Text(E)) ^= 40 then do;
+  if length(ULineEdit_Text(e)) ^= 40 then do;
     put skip list('FAIL 40 chars typed');
     stop;
   end;
-  UNDONE = 0;
-  do K = 1 to 40;
-    if ULineEdit_Undo(E) = 1 then UNDONE = UNDONE + 1;
+  undone = 0;
+  do k = 1 to 40;
+    if ULineEdit_Undo(e) = 1 then undone = undone + 1;
   end;
-  if UNDONE ^= 32 | ULineEdit_Undo_Available(E) ^= 0 then do;
-    put skip list('FAIL bounded history count ' || UNDONE);
+  if undone ^= 32 | ULineEdit_Undo_Available(e) ^= 0 then do;
+    put skip list('FAIL bounded history count ' || undone);
     stop;
   end;
 
-  call UMainWindow_Delete(W);
-  call UApplication_Delete(APP);
+  call UMainWindow_Delete(w);
+  call UApplication_Delete(app);
   put skip list('PASS t_utwidgets_lineedit_history');
-end T_UTWIDGETS_LINEEDIT_HISTORY;
+ end t_utwidgets_lineedit_history;
 
-T9H_CB: procedure(R, S, A);
-  dcl R pointer;
-  dcl S pointer;
-  dcl A pointer;
-  dcl T9H_INC entry() external;
-  call T9H_INC();
-end T9H_CB;
+ t9h_cb: procedure(r, s, a);
+  dcl r pointer;
+  dcl s pointer;
+  dcl a pointer;
+  dcl t9h_inc entry() external;
+  call t9h_inc();
+ end t9h_cb;

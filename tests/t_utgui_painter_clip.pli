@@ -1,111 +1,121 @@
-/* t_utgui_painter_clip.pli — clip rect and opacity raster effects.
+ /* t_utgui_painter_clip.pli — clip rect and opacity raster effects.
    Prints PASS t_utgui_painter_clip on success. */
-T_UTGUI_PAINTER_CLIP: procedure options(main);
-  %xinclude gen_utgui_ids;
-  %xinclude gen_utgui_api;
-  %xinclude gen_utcore_ids;
-  dcl IM pointer;
-  dcl P pointer;
-  dcl BP pointer;
-  dcl PX(64) fixed bin(31) based(BP);
+
+
+
+ t_utgui_painter_clip: procedure options(main);
+ %xinclude gen_utgui_ids;
+ %xinclude gen_utgui_api;
+ %xinclude gen_utcore_ids;
+  dcl im pointer;
+  dcl p pointer;
+  dcl bp pointer;
+  dcl px(64) fixed bin(31) based(bp);
 
   on error begin;
-    put skip list('FAIL t_utgui_painter_clip: unexpected condition');
+    put skip list(
+      'FAIL t_utgui_painter_clip: unexpected condition');
     stop;
   end;
 
-  IM = UImage_New(8, 8);
-  P = UPainter_Begin(IM);
-  if IM = null() | P = null() then do;
+  im = UImage_New(8, 8);
+  p = UPainter_Begin(im);
+  if im = null() | p = null() then do;
     put skip list('FAIL t_utgui_painter_clip: ctor');
     stop;
   end;
-  BP = UImage_Bits(IM);
-  if UPainter_Clip_Enabled(P) ^= 0 then do;
+  bp = UImage_Bits(im);
+  if UPainter_Clip_Enabled(p) ^= 0 then do;
     put skip list('FAIL t_utgui_painter_clip: initial clip');
     stop;
   end;
 
-  call UImage_Fill(IM, 0);
-  call UPainter_Set_Clip_Rect(P, 2, 2, 3, 3);
-  if UPainter_Clip_Enabled(P) ^= 1 then do;
+  call UImage_Fill(im, 0);
+  call UPainter_Set_Clip_Rect(p, 2, 2, 3, 3);
+  if UPainter_Clip_Enabled(p) ^= 1 then do;
     put skip list('FAIL t_utgui_painter_clip: clip enabled');
     stop;
   end;
   begin;
-    dcl B pointer;
-    B = UBrush_New(UColor_Rgb(200, 100, 50));
-    call UPainter_Set_Brush(P, B);
-    call UPainter_Fill_Rect(P, 0, 0, 8, 8);
-    /* Inside clip: x=2, y=2 -> index 2*8+2+1 = 19 */
-    if PX(19) ^= UColor_Rgb(200, 100, 50) then do;
-      put skip list('FAIL t_utgui_painter_clip: inside not drawn');
+    dcl b pointer;
+    b = UBrush_New(UColor_Rgb(200, 100, 50));
+    call UPainter_Set_Brush(p, b);
+    call UPainter_Fill_Rect(p, 0, 0, 8, 8);
+ /* Inside clip: x=2, y=2 -> index 2*8+2+1 = 19 */
+    if px(19) ^= UColor_Rgb(200, 100, 50) then do;
+      put skip list(
+        'FAIL t_utgui_painter_clip: inside not drawn');
       stop;
     end;
-    /* Outside clip corners and edges must stay 0. */
-    if PX(1) ^= 0 | PX(2) ^= 0 | PX(5 + 1) ^= 0 | PX(5*8 + 2 + 1) ^= 0 then do;
+ /* Outside clip corners and edges must stay 0. */
+    if px(1) ^= 0 | px(2) ^= 0 | px(5 + 1) ^= 0 | px(5*8 + 2 + 1)
+      ^= 0 then do;
       put skip list('FAIL t_utgui_painter_clip: outside drawn');
       stop;
     end;
-    /* Lines also respect clip: draw diagonal (0,0)-(7,7). */
+ /* Lines also respect clip: draw diagonal (0,0)-(7,7). */
     begin;
-      dcl PEN pointer;
-      PEN = UPen_New(UColor_Rgb(1, 2, 3), 1);
-      call UPainter_Set_Pen(P, PEN);
-      call UImage_Fill(IM, 0);
-      call UPainter_Draw_Line(P, 0, 0, 7, 7);
-      if PX(3*8 + 3 + 1) ^= UColor_Rgb(1, 2, 3) then do;
+      dcl pen pointer;
+      pen = UPen_New(UColor_Rgb(1, 2, 3), 1);
+      call UPainter_Set_Pen(p, pen);
+      call UImage_Fill(im, 0);
+      call UPainter_Draw_Line(p, 0, 0, 7, 7);
+      if px(3*8 + 3 + 1) ^= UColor_Rgb(1, 2, 3) then do;
         put skip list('FAIL t_utgui_painter_clip: line inside');
         stop;
       end;
-      if PX(1) ^= 0 | PX(64) ^= 0 then do;
+      if px(1) ^= 0 | px(64) ^= 0 then do;
         put skip list('FAIL t_utgui_painter_clip: line outside');
         stop;
       end;
-      call UPen_Delete(PEN);
+      call UPen_Delete(pen);
     end;
-    call UBrush_Delete(B);
+    call UBrush_Delete(b);
   end;
 
-  /* Negative w disables clipping. */
-  call UPainter_Set_Clip_Rect(P, 0, 0, -1, -1);
-  if UPainter_Clip_Enabled(P) ^= 0 then do;
+ /* Negative w disables clipping. */
+  call UPainter_Set_Clip_Rect(p, 0, 0, -1, -1);
+  if UPainter_Clip_Enabled(p) ^= 0 then do;
     put skip list('FAIL t_utgui_painter_clip: clip disabled');
     stop;
   end;
 
-  /* Opacity 0.5 over black with white brush gives 127 or 128 per channel. */
+ /* Opacity 0.5 over black with white brush gives 127 or 128 per
+    channel. */
+
+
   begin;
-    dcl B2 pointer;
-    dcl C fixed bin(31);
-    B2 = UBrush_New(UColor_Rgb(255, 255, 255));
-    call UPainter_Set_Brush(P, B2);
-    call UImage_Fill(IM, 0);
-    if UPainter_Set_Opacity(P, 0.5) ^= 0 then do;
+    dcl b2 pointer;
+    dcl c fixed bin(31);
+    b2 = UBrush_New(UColor_Rgb(255, 255, 255));
+    call UPainter_Set_Brush(p, b2);
+    call UImage_Fill(im, 0);
+    if UPainter_Set_Opacity(p, 0.5) ^= 0 then do;
       put skip list('FAIL t_utgui_painter_clip: op 0.5');
       stop;
     end;
-    call UPainter_Fill_Rect(P, 0, 0, 2, 2);
-    C = PX(1);
-    if UColor_Red(C) < 126 | UColor_Red(C) > 129 |
-       UColor_Red(C) ^= UColor_Green(C) then do;
+    call UPainter_Fill_Rect(p, 0, 0, 2, 2);
+    c = px(1);
+    if UColor_Red(c) < 126 | UColor_Red(c) > 129 |
+       UColor_Red(c) ^= UColor_Green(c) then do;
       put skip list('FAIL t_utgui_painter_clip: blended pixel');
       stop;
     end;
-    /* Opacity 0 leaves destination untouched. */
-    if UPainter_Set_Opacity(P, 0.0) ^= 0 then do;
+ /* Opacity 0 leaves destination untouched. */
+    if UPainter_Set_Opacity(p, 0.0) ^= 0 then do;
       put skip list('FAIL t_utgui_painter_clip: op 0');
       stop;
     end;
-    call UPainter_Fill_Rect(P, 0, 0, 2, 2);
-    if PX(1) ^= C then do;
-      put skip list('FAIL t_utgui_painter_clip: op 0 changed pixel');
+    call UPainter_Fill_Rect(p, 0, 0, 2, 2);
+    if px(1) ^= c then do;
+      put skip list(
+        'FAIL t_utgui_painter_clip: op 0 changed pixel');
       stop;
     end;
-    call UBrush_Delete(B2);
+    call UBrush_Delete(b2);
   end;
 
-  call UPainter_End(P);
-  call UImage_Delete(IM);
+  call UPainter_End(p);
+  call UImage_Delete(im);
   put skip list('PASS t_utgui_painter_clip');
-end T_UTGUI_PAINTER_CLIP;
+ end t_utgui_painter_clip;

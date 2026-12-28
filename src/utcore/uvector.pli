@@ -1,571 +1,599 @@
-/* utcore/uvector.pli — UVector growable array of borrowed item pointers.
-   Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_uvector*.pli. */
-UVECTOR: package exports(UVector_New, UVector_Delete, UVector_Count,
+ /* utcore/uvector.pli — UVector growable array of borrowed item
+    pointers.
+      Owner: utcore. Spec: specs/utcore.json. Tests:
+      tests/t_utcore_uvector*.pli. */
+
+
+
+ UVector: package exports(UVector_New, UVector_Delete,
+   UVector_Count,
     UVector_At, UVector_Append, UVector_Remove, UVector_Clear,
     UVector_Reserve, UVector_Capacity,
-    UVector_Prepend, UVector_Insert, UVector_Replace, UVector_Take_At,
-    UVector_First, UVector_Last, UVector_Index_Of, UVector_Last_Index_Of,
+    UVector_Prepend, UVector_Insert, UVector_Replace,
+      UVector_Take_At,
+    UVector_First, UVector_Last, UVector_Index_Of,
+      UVector_Last_Index_Of,
     UVector_Contains, UVector_Count_Item, UVector_Remove_One,
     UVector_Remove_All, UVector_Move, UVector_Swap_Items,
     UVector_Resize, UVector_Squeeze, UVector_Mid);
 
-  dcl ucore_alloc_bytes entry(fixed bin(31)) returns(pointer) external;
-  dcl ucore_free_bytes entry(pointer, fixed bin(31)) external;
-  dcl uerror_set entry(fixed bin(31)) external;
+  dcl UCore_Alloc_Bytes entry(fixed bin(31)) returns(pointer)
+    external;
+  dcl UCore_Free_Bytes entry(pointer, fixed bin(31)) external;
+  dcl UError_Set entry(fixed bin(31)) external;
 
-  /* Replacement-first reallocation to NEW_CAP slots; zero-fills all slots
-     past COUNT and leaves the original untouched on allocation failure. */
-  UVECTOR_REALLOC: procedure(V, NEW_CAP) returns(fixed bin(31));
-    dcl V pointer;
-    dcl NEW_CAP fixed bin(31);
-    dcl NP pointer;
-    dcl DP pointer;
-    dcl OLD_DP pointer;
-    dcl I fixed bin(31);
-    dcl OLDCAP fixed bin(31);
-    dcl 1 VEC based(V),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl NIT(1) pointer based(NP);
-    dcl OIT(1) pointer based(OLD_DP);
+  /* Replacement-first reallocation to NEW_CAP slots; zero-fills all
+     slots
+        past COUNT and leaves the original untouched on allocation
+        failure. */
 
-    if NEW_CAP < 0 | NEW_CAP > 268435455 then do;
-      call uerror_set(-1);
+
+
+  uvector_realloc: procedure(v, new_cap) returns(fixed bin(31));
+    dcl v pointer;
+    dcl new_cap fixed bin(31);
+    dcl np pointer;
+    dcl dp pointer;
+    dcl old_dp pointer;
+    dcl i fixed bin(31);
+    dcl oldcap fixed bin(31);
+    dcl 1 vec based(v),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl nit(1) pointer based(np);
+    dcl oit(1) pointer based(old_dp);
+
+    if new_cap < 0 | new_cap > 268435455 then do;
+      call UError_Set(-1);
       return(-1);
     end;
-    if NEW_CAP = 0 then do;
-      OLD_DP = VEC.DATA;
-      OLDCAP = VEC.CAP;
-      VEC.DATA = null();
-      VEC.CAP = 0;
-      if OLD_DP ^= null() then call ucore_free_bytes(OLD_DP, OLDCAP * 8);
+    if new_cap = 0 then do;
+      old_dp = vec.data;
+      oldcap = vec.cap;
+      vec.data = null();
+      vec.cap = 0;
+      if old_dp ^= null() then call UCore_Free_Bytes(old_dp,
+        oldcap * 8);
       return(0);
     end;
-    NP = ucore_alloc_bytes(NEW_CAP * 8);
-    if NP = null() then return(-1);
-    OLD_DP = VEC.DATA;
-    do I = 1 to VEC.COUNT;
-      NIT(I) = OIT(I);
+    np = UCore_Alloc_Bytes(new_cap * 8);
+    if np = null() then return(-1);
+    old_dp = vec.data;
+    do i = 1 to vec.count;
+      nit(i) = oit(i);
     end;
-    do I = VEC.COUNT + 1 to NEW_CAP;
-      NIT(I) = null();
+    do i = vec.count + 1 to new_cap;
+      nit(i) = null();
     end;
-    OLDCAP = VEC.CAP;
-    VEC.DATA = NP;
-    VEC.CAP = NEW_CAP;
-    if OLD_DP ^= null() then call ucore_free_bytes(OLD_DP, OLDCAP * 8);
+    oldcap = vec.cap;
+    vec.data = np;
+    vec.cap = new_cap;
+    if old_dp ^= null() then call UCore_Free_Bytes(old_dp,
+      oldcap * 8);
     return(0);
-  end UVECTOR_REALLOC;
+  end uvector_realloc;
 
-  /* Ensure capacity for at least NEEDED slots. */
-  UVECTOR_ENSURE: procedure(V, NEEDED) returns(fixed bin(31));
-    dcl V pointer;
-    dcl NEEDED fixed bin(31);
-    dcl NEW_CAP fixed bin(31);
-    dcl 1 VEC based(V),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if NEEDED <= VEC.CAP then return(0);
-    NEW_CAP = VEC.CAP;
-    if NEW_CAP < 4 then NEW_CAP = 4;
-    do while (NEW_CAP < NEEDED);
-      if NEW_CAP > 134217727 then do;
-        NEW_CAP = NEEDED;
+ /* Ensure capacity for at least NEEDED slots. */
+  uvector_ensure: procedure(v, needed) returns(fixed bin(31));
+    dcl v pointer;
+    dcl needed fixed bin(31);
+    dcl new_cap fixed bin(31);
+    dcl 1 vec based(v),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if needed <= vec.cap then return(0);
+    new_cap = vec.cap;
+    if new_cap < 4 then new_cap = 4;
+    do while (new_cap < needed);
+      if new_cap > 134217727 then do;
+        new_cap = needed;
         leave;
       end;
-      NEW_CAP = NEW_CAP * 2;
+      new_cap = new_cap * 2;
     end;
-    return(UVECTOR_REALLOC(V, NEW_CAP));
-  end UVECTOR_ENSURE;
+    return(uvector_realloc(v, new_cap));
+  end uvector_ensure;
 
   UVector_New: procedure() returns(pointer);
-    dcl V pointer;
-    dcl 1 VEC based(V),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    V = ucore_alloc_bytes(16);
-    if V = null() then return(null());
-    VEC.COUNT = 0;
-    VEC.CAP = 0;
-    VEC.DATA = null();
-    return(V);
+    dcl v pointer;
+    dcl 1 vec based(v),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    v = UCore_Alloc_Bytes(16);
+    if v = null() then return(null());
+    vec.count = 0;
+    vec.cap = 0;
+    vec.data = null();
+    return(v);
   end UVector_New;
 
-  UVector_Delete: procedure(VECTOR);
-    dcl VECTOR pointer;
-    dcl DP pointer;
-    dcl CAP fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP2 fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return;
-    DP = VEC.DATA;
-    CAP = VEC.CAP2;
-    if DP ^= null() then call ucore_free_bytes(DP, CAP * 8);
-    call ucore_free_bytes(VECTOR, 16);
+  UVector_Delete: procedure(vector);
+    dcl vector pointer;
+    dcl dp pointer;
+    dcl cap fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap2 fixed bin(31),
+        2 data pointer;
+    if vector = null() then return;
+    dp = vec.data;
+    cap = vec.cap2;
+    if dp ^= null() then call UCore_Free_Bytes(dp, cap * 8);
+    call UCore_Free_Bytes(vector, 16);
   end UVector_Delete;
 
-  UVector_Count: procedure(VECTOR) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return(0);
-    return(VEC.COUNT);
+  UVector_Count: procedure(vector) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then return(0);
+    return(vec.count);
   end UVector_Count;
 
-  UVector_At: procedure(VECTOR, INDEX) returns(pointer);
-    dcl VECTOR pointer;
-    dcl INDEX fixed bin(31);
-    dcl DP pointer;
-    dcl ITEMS(1) pointer based(DP);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return(null());
-    if INDEX < 0 | INDEX >= VEC.COUNT then return(null());
-    DP = VEC.DATA;
-    return(ITEMS(INDEX + 1));
+  UVector_At: procedure(vector, index) returns(pointer);
+    dcl vector pointer;
+    dcl index fixed bin(31);
+    dcl dp pointer;
+    dcl items(1) pointer based(dp);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then return(null());
+    if index < 0 | index >= vec.count then return(null());
+    dp = vec.data;
+    return(items(index + 1));
   end UVector_At;
 
-  UVector_Insert: procedure(VECTOR, INDEX, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl INDEX fixed bin(31);
-    dcl ITEM pointer;
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
+  UVector_Insert: procedure(vector, index, item) returns(fixed
+    bin(31));
+    dcl vector pointer;
+    dcl index fixed bin(31);
+    dcl item pointer;
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
 
-    if VECTOR = null() then return(-3);
-    if INDEX < 0 | INDEX > VEC.COUNT then return(-3);
-    if VEC.COUNT >= VEC.CAP then do;
-      if UVECTOR_ENSURE(VECTOR, VEC.COUNT + 1) ^= 0 then return(-1);
+    if vector = null() then return(-3);
+    if index < 0 | index > vec.count then return(-3);
+    if vec.count >= vec.cap then do;
+      if uvector_ensure(vector, vec.count + 1) ^= 0 then return(
+        -1);
     end;
-    DP = VEC.DATA;
-    do I = VEC.COUNT to INDEX + 1 by -1;
-      ITEMS(I + 1) = ITEMS(I);
+    dp = vec.data;
+    do i = vec.count to index + 1 by -1;
+      items(i + 1) = items(i);
     end;
-    ITEMS(INDEX + 1) = ITEM;
-    VEC.COUNT = VEC.COUNT + 1;
+    items(index + 1) = item;
+    vec.count = vec.count + 1;
     return(0);
   end UVector_Insert;
 
-  UVector_Append: procedure(VECTOR, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return(-3);
-    return(UVector_Insert(VECTOR, VEC.COUNT, ITEM));
+  UVector_Append: procedure(vector, item) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl item pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then return(-3);
+    return(UVector_Insert(vector, vec.count, item));
   end UVector_Append;
 
-  UVector_Prepend: procedure(VECTOR, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    return(UVector_Insert(VECTOR, 0, ITEM));
+  UVector_Prepend: procedure(vector, item) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl item pointer;
+    return(UVector_Insert(vector, 0, item));
   end UVector_Prepend;
 
-  UVector_Remove: procedure(VECTOR, INDEX) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl INDEX fixed bin(31);
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() then return(-3);
-    if INDEX < 0 | INDEX >= VEC.COUNT then return(-3);
-    DP = VEC.DATA;
-    do I = INDEX + 2 to VEC.COUNT;
-      ITEMS(I - 1) = ITEMS(I);
+  UVector_Remove: procedure(vector, index) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl index fixed bin(31);
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() then return(-3);
+    if index < 0 | index >= vec.count then return(-3);
+    dp = vec.data;
+    do i = index + 2 to vec.count;
+      items(i - 1) = items(i);
     end;
-    ITEMS(VEC.COUNT) = null();
-    VEC.COUNT = VEC.COUNT - 1;
+    items(vec.count) = null();
+    vec.count = vec.count - 1;
     return(0);
   end UVector_Remove;
 
-  UVector_Clear: procedure(VECTOR);
-    dcl VECTOR pointer;
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() then return;
-    DP = VEC.DATA;
-    if DP ^= null() then do;
-      do I = 1 to VEC.CAP;
-        ITEMS(I) = null();
+  UVector_Clear: procedure(vector);
+    dcl vector pointer;
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() then return;
+    dp = vec.data;
+    if dp ^= null() then do;
+      do i = 1 to vec.cap;
+        items(i) = null();
       end;
     end;
-    VEC.COUNT = 0;
+    vec.count = 0;
   end UVector_Clear;
 
-  UVector_Reserve: procedure(VECTOR, CAPACITY) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl CAPACITY fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return(-3);
-    if CAPACITY <= VEC.CAP then return(0);
-    return(UVECTOR_REALLOC(VECTOR, CAPACITY));
+  UVector_Reserve: procedure(vector, capacity) returns(fixed bin
+    (31));
+    dcl vector pointer;
+    dcl capacity fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then return(-3);
+    if capacity <= vec.cap then return(0);
+    return(uvector_realloc(vector, capacity));
   end UVector_Reserve;
 
-  UVector_Capacity: procedure(VECTOR) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return(0);
-    return(VEC.CAP);
+  UVector_Capacity: procedure(vector) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then return(0);
+    return(vec.cap);
   end UVector_Capacity;
 
-  UVector_Replace: procedure(VECTOR, INDEX, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl INDEX fixed bin(31);
-    dcl ITEM pointer;
-    dcl DP pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() then return(-3);
-    if INDEX < 0 | INDEX >= VEC.COUNT then return(-3);
-    DP = VEC.DATA;
-    ITEMS(INDEX + 1) = ITEM;
+  UVector_Replace: procedure(vector, index, item) returns(fixed
+    bin(31));
+    dcl vector pointer;
+    dcl index fixed bin(31);
+    dcl item pointer;
+    dcl dp pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() then return(-3);
+    if index < 0 | index >= vec.count then return(-3);
+    dp = vec.data;
+    items(index + 1) = item;
     return(0);
   end UVector_Replace;
 
-  UVector_Take_At: procedure(VECTOR, INDEX) returns(pointer);
-    dcl VECTOR pointer;
-    dcl INDEX fixed bin(31);
-    dcl IT pointer;
-    dcl DP pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() | INDEX < 0 then do;
-      call uerror_set(-3);
+  UVector_Take_At: procedure(vector, index) returns(pointer);
+    dcl vector pointer;
+    dcl index fixed bin(31);
+    dcl it pointer;
+    dcl dp pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() | index < 0 then do;
+      call UError_Set(-3);
       return(null());
     end;
-    if INDEX >= VEC.COUNT then do;
-      call uerror_set(-3);
+    if index >= vec.count then do;
+      call UError_Set(-3);
       return(null());
     end;
-    DP = VEC.DATA;
-    IT = ITEMS(INDEX + 1);
-    if UVector_Remove(VECTOR, INDEX) ^= 0 then do;
-      call uerror_set(-3);
+    dp = vec.data;
+    it = items(index + 1);
+    if UVector_Remove(vector, index) ^= 0 then do;
+      call UError_Set(-3);
       return(null());
     end;
-    return(IT);
+    return(it);
   end UVector_Take_At;
 
-  UVector_First: procedure(VECTOR) returns(pointer);
-    dcl VECTOR pointer;
-    return(UVector_At(VECTOR, 0));
+  UVector_First: procedure(vector) returns(pointer);
+    dcl vector pointer;
+    return(UVector_At(vector, 0));
   end UVector_First;
 
-  UVector_Last: procedure(VECTOR) returns(pointer);
-    dcl VECTOR pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then return(null());
-    return(UVector_At(VECTOR, VEC.COUNT - 1));
+  UVector_Last: procedure(vector) returns(pointer);
+    dcl vector pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then return(null());
+    return(UVector_At(vector, vec.count - 1));
   end UVector_Last;
 
-  UVector_Index_Of: procedure(VECTOR, ITEM, FROMPOS) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    dcl FROMPOS fixed bin(31);
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() | FROMPOS < 0 then do;
-      call uerror_set(-3);
+  UVector_Index_Of: procedure(vector, item, frompos) returns(
+    fixed bin(31));
+    dcl vector pointer;
+    dcl item pointer;
+    dcl frompos fixed bin(31);
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() | frompos < 0 then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    if FROMPOS > VEC.COUNT then do;
-      call uerror_set(-3);
+    if frompos > vec.count then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    DP = VEC.DATA;
-    do I = FROMPOS to VEC.COUNT - 1;
-      if ITEMS(I + 1) = ITEM then return(I);
+    dp = vec.data;
+    do i = frompos to vec.count - 1;
+      if items(i + 1) = item then return(i);
     end;
     return(-1);
   end UVector_Index_Of;
 
-  UVector_Last_Index_Of: procedure(VECTOR, ITEM, FROMPOS) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    dcl FROMPOS fixed bin(31);
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl STARTP fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() | FROMPOS < 0 then do;
-      call uerror_set(-3);
+  UVector_Last_Index_Of: procedure(vector, item, frompos)
+    returns(fixed bin(31));
+    dcl vector pointer;
+    dcl item pointer;
+    dcl frompos fixed bin(31);
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl startp fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() | frompos < 0 then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    STARTP = FROMPOS;
-    if STARTP > VEC.COUNT - 1 then STARTP = VEC.COUNT - 1;
-    if STARTP < 0 then return(-1);
-    DP = VEC.DATA;
-    do I = STARTP to 0 by -1;
-      if ITEMS(I + 1) = ITEM then return(I);
+    startp = frompos;
+    if startp > vec.count - 1 then startp = vec.count - 1;
+    if startp < 0 then return(-1);
+    dp = vec.data;
+    do i = startp to 0 by -1;
+      if items(i + 1) = item then return(i);
     end;
     return(-1);
   end UVector_Last_Index_Of;
 
-  UVector_Contains: procedure(VECTOR, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    if VECTOR = null() then do;
-      call uerror_set(-3);
+  UVector_Contains: procedure(vector, item) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl item pointer;
+    if vector = null() then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    if UVector_Index_Of(VECTOR, ITEM, 0) >= 0 then return(1);
+    if UVector_Index_Of(vector, item, 0) >= 0 then return(1);
     return(0);
   end UVector_Contains;
 
-  UVector_Count_Item: procedure(VECTOR, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl CNT fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() then do;
-      call uerror_set(-3);
+  UVector_Count_Item: procedure(vector, item) returns(fixed bin(
+    31));
+    dcl vector pointer;
+    dcl item pointer;
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl cnt fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    DP = VEC.DATA;
-    CNT = 0;
-    do I = 1 to VEC.COUNT;
-      if ITEMS(I) = ITEM then CNT = CNT + 1;
+    dp = vec.data;
+    cnt = 0;
+    do i = 1 to vec.count;
+      if items(i) = item then cnt = cnt + 1;
     end;
-    return(CNT);
+    return(cnt);
   end UVector_Count_Item;
 
-  UVector_Remove_One: procedure(VECTOR, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    dcl IX fixed bin(31);
-    if VECTOR = null() then do;
-      call uerror_set(-3);
+  UVector_Remove_One: procedure(vector, item) returns(fixed bin(
+    31));
+    dcl vector pointer;
+    dcl item pointer;
+    dcl ix fixed bin(31);
+    if vector = null() then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    IX = UVector_Index_Of(VECTOR, ITEM, 0);
-    if IX < 0 then return(0);
-    call UVector_Remove(VECTOR, IX);
+    ix = UVector_Index_Of(vector, item, 0);
+    if ix < 0 then return(0);
+    call UVector_Remove(vector, ix);
     return(1);
   end UVector_Remove_One;
 
-  UVector_Remove_All: procedure(VECTOR, ITEM) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl ITEM pointer;
-    dcl DP pointer;
-    dcl R fixed bin(31);
-    dcl W fixed bin(31);
-    dcl CNT fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() then do;
-      call uerror_set(-3);
+  UVector_Remove_All: procedure(vector, item) returns(fixed bin(
+    31));
+    dcl vector pointer;
+    dcl item pointer;
+    dcl dp pointer;
+    dcl r fixed bin(31);
+    dcl w fixed bin(31);
+    dcl cnt fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    DP = VEC.DATA;
-    W = 0;
-    do R = 0 to VEC.COUNT - 1;
-      if ITEMS(R + 1) ^= ITEM then do;
-        W = W + 1;
-        ITEMS(W) = ITEMS(R + 1);
+    dp = vec.data;
+    w = 0;
+    do r = 0 to vec.count - 1;
+      if items(r + 1) ^= item then do;
+        w = w + 1;
+        items(w) = items(r + 1);
       end;
     end;
-    CNT = VEC.COUNT - W;
-    do R = W + 1 to VEC.COUNT;
-      ITEMS(R) = null();
+    cnt = vec.count - w;
+    do r = w + 1 to vec.count;
+      items(r) = null();
     end;
-    VEC.COUNT = W;
-    return(CNT);
+    vec.count = w;
+    return(cnt);
   end UVector_Remove_All;
 
-  UVector_Move: procedure(VECTOR, FROMPOS, TOPOS) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl FROMPOS fixed bin(31);
-    dcl TOPOS fixed bin(31);
-    dcl DP pointer;
-    dcl TMP pointer;
-    dcl I fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() | FROMPOS < 0 | FROMPOS >= VEC.COUNT |
-       TOPOS < 0 | TOPOS >= VEC.COUNT then do;
-      call uerror_set(-3);
+  UVector_Move: procedure(vector, frompos, topos) returns(fixed
+    bin(31));
+    dcl vector pointer;
+    dcl frompos fixed bin(31);
+    dcl topos fixed bin(31);
+    dcl dp pointer;
+    dcl tmp pointer;
+    dcl i fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() | frompos < 0 | frompos >= vec.count |
+       topos < 0 | topos >= vec.count then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    if FROMPOS = TOPOS then return(0);
-    DP = VEC.DATA;
-    TMP = ITEMS(FROMPOS + 1);
-    if FROMPOS < TOPOS then do;
-      do I = FROMPOS to TOPOS - 1;
-        ITEMS(I + 1) = ITEMS(I + 2);
+    if frompos = topos then return(0);
+    dp = vec.data;
+    tmp = items(frompos + 1);
+    if frompos < topos then do;
+      do i = frompos to topos - 1;
+        items(i + 1) = items(i + 2);
       end;
     end;
     else do;
-      do I = FROMPOS to TOPOS + 1 by -1;
-        ITEMS(I + 1) = ITEMS(I);
+      do i = frompos to topos + 1 by -1;
+        items(i + 1) = items(i);
       end;
     end;
-    ITEMS(TOPOS + 1) = TMP;
+    items(topos + 1) = tmp;
     return(0);
   end UVector_Move;
 
-  UVector_Swap_Items: procedure(VECTOR, I, J) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl I fixed bin(31);
-    dcl J fixed bin(31);
-    dcl DP pointer;
-    dcl TMP pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() | I < 0 | I >= VEC.COUNT |
-       J < 0 | J >= VEC.COUNT then do;
-      call uerror_set(-3);
+  UVector_Swap_Items: procedure(vector, i, j) returns(fixed bin(
+    31));
+    dcl vector pointer;
+    dcl i fixed bin(31);
+    dcl j fixed bin(31);
+    dcl dp pointer;
+    dcl tmp pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() | i < 0 | i >= vec.count |
+       j < 0 | j >= vec.count then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    DP = VEC.DATA;
-    TMP = ITEMS(I + 1);
-    ITEMS(I + 1) = ITEMS(J + 1);
-    ITEMS(J + 1) = TMP;
+    dp = vec.data;
+    tmp = items(i + 1);
+    items(i + 1) = items(j + 1);
+    items(j + 1) = tmp;
     return(0);
   end UVector_Swap_Items;
 
-  UVector_Resize: procedure(VECTOR, COUNT) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl COUNT fixed bin(31);
-    dcl NEW_CAP fixed bin(31);
-    dcl I fixed bin(31);
-    dcl DP pointer;
-    dcl 1 VEC based(VECTOR),
-        2 VCOUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
-    if VECTOR = null() | COUNT < 0 then do;
-      call uerror_set(-3);
+  UVector_Resize: procedure(vector, count) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl count fixed bin(31);
+    dcl new_cap fixed bin(31);
+    dcl i fixed bin(31);
+    dcl dp pointer;
+    dcl 1 vec based(vector),
+        2 vcount fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
+    if vector = null() | count < 0 then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    if COUNT > VEC.CAP then do;
-      NEW_CAP = COUNT;
-      if NEW_CAP < VEC.CAP * 2 then NEW_CAP = VEC.CAP * 2;
-      if UVECTOR_REALLOC(VECTOR, NEW_CAP) ^= 0 then return(-1);
+    if count > vec.cap then do;
+      new_cap = count;
+      if new_cap < vec.cap * 2 then new_cap = vec.cap * 2;
+      if uvector_realloc(vector, new_cap) ^= 0 then return(-1);
     end;
-    if COUNT < VEC.VCOUNT then do;
-      DP = VEC.DATA;
-      do I = COUNT + 1 to VEC.VCOUNT;
-        ITEMS(I) = null();
+    if count < vec.vcount then do;
+      dp = vec.data;
+      do i = count + 1 to vec.vcount;
+        items(i) = null();
       end;
     end;
     else do;
-      DP = VEC.DATA;
-      do I = VEC.VCOUNT + 1 to COUNT;
-        ITEMS(I) = null();
+      dp = vec.data;
+      do i = vec.vcount + 1 to count;
+        items(i) = null();
       end;
     end;
-    VEC.VCOUNT = COUNT;
+    vec.vcount = count;
     return(0);
   end UVector_Resize;
 
-  UVector_Squeeze: procedure(VECTOR) returns(fixed bin(31));
-    dcl VECTOR pointer;
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    if VECTOR = null() then do;
-      call uerror_set(-3);
+  UVector_Squeeze: procedure(vector) returns(fixed bin(31));
+    dcl vector pointer;
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    if vector = null() then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    if VEC.CAP = VEC.COUNT then return(0);
-    return(UVECTOR_REALLOC(VECTOR, VEC.COUNT));
+    if vec.cap = vec.count then return(0);
+    return(uvector_realloc(vector, vec.count));
   end UVector_Squeeze;
 
-  UVector_Mid: procedure(VECTOR, POS, LEN) returns(pointer);
-    dcl VECTOR pointer;
-    dcl POS fixed bin(31);
-    dcl LEN fixed bin(31);
-    dcl M pointer;
-    dcl DP pointer;
-    dcl I fixed bin(31);
-    dcl 1 VEC based(VECTOR),
-        2 COUNT fixed bin(31),
-        2 CAP fixed bin(31),
-        2 DATA pointer;
-    dcl ITEMS(1) pointer based(DP);
+  UVector_Mid: procedure(vector, pos, len) returns(pointer);
+    dcl vector pointer;
+    dcl pos fixed bin(31);
+    dcl len fixed bin(31);
+    dcl m pointer;
+    dcl dp pointer;
+    dcl i fixed bin(31);
+    dcl 1 vec based(vector),
+        2 count fixed bin(31),
+        2 cap fixed bin(31),
+        2 data pointer;
+    dcl items(1) pointer based(dp);
 
-    if VECTOR = null() | POS < 0 | POS > VEC.COUNT | LEN < 0 then do;
-      call uerror_set(-3);
+    if vector = null() | pos < 0 | pos > vec.count | len < 0
+      then do;
+      call UError_Set(-3);
       return(null());
     end;
-    if LEN > VEC.COUNT - POS then LEN = VEC.COUNT - POS;
-    M = UVector_New();
-    if M = null() then return(null());
-    DP = VEC.DATA;
-    do I = POS + 1 to POS + LEN;
-      if UVector_Append(M, ITEMS(I)) ^= 0 then do;
-        call UVector_Delete(M);
-        call uerror_set(-1);
+    if len > vec.count - pos then len = vec.count - pos;
+    m = UVector_New();
+    if m = null() then return(null());
+    dp = vec.data;
+    do i = pos + 1 to pos + len;
+      if UVector_Append(m, items(i)) ^= 0 then do;
+        call UVector_Delete(m);
+        call UError_Set(-1);
         return(null());
       end;
     end;
-    return(M);
+    return(m);
   end UVector_Mid;
 
-end UVECTOR;
+ end UVector;

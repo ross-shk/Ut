@@ -1,57 +1,62 @@
-/* t_utcore_emit_selfdisconnect.pli — self-disconnect during emit. */
-TCB: package exports(TCB_RESET, TCB_ADD, TCB_GET);
-  dcl TCB_COUNT fixed bin(31) static initial(0);
-  TCB_RESET: procedure(); TCB_COUNT = 0; end TCB_RESET;
-  TCB_ADD: procedure(); TCB_COUNT = TCB_COUNT + 1; end TCB_ADD;
-  TCB_GET: procedure() returns(fixed bin(31)); return(TCB_COUNT); end TCB_GET;
-end TCB;
+ /* t_utcore_emit_selfdisconnect.pli — self-disconnect during emit. */
+ tcb: package exports(tcb_reset, tcb_add, tcb_get);
+  dcl tcb_count fixed bin(31) static initial(0);
+  tcb_reset: procedure(); tcb_count = 0; end tcb_reset;
+  tcb_add: procedure(); tcb_count = tcb_count + 1; end tcb_add;
+  tcb_get: procedure() returns(fixed bin(31)); return(tcb_count);
+    end tcb_get;
+ end tcb;
 
-ON_CB: procedure(RECEIVER, SENDER, ARGS);
-  dcl RECEIVER pointer;
-  dcl SENDER pointer;
-  dcl ARGS pointer;
-  dcl TCB_ADD entry() external;
-  dcl UObject_Disconnect entry(pointer, fixed bin(31), pointer) returns(fixed bin(31)) external;
-  call TCB_ADD();
-  call UObject_Disconnect(SENDER, 1, RECEIVER);
-end ON_CB;
+ on_cb: procedure(receiver, sender, args);
+  dcl receiver pointer;
+  dcl sender pointer;
+  dcl args pointer;
+  dcl tcb_add entry() external;
+  dcl UObject_Disconnect entry(pointer, fixed bin(31), pointer)
+    returns(fixed bin(31)) external;
+  call tcb_add();
+  call UObject_Disconnect(sender, 1, receiver);
+ end on_cb;
 
-T_UTCORE_EMIT_SELF_DISCONNECT: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ t_utcore_emit_self_disconnect: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl TCB_RESET entry() external;
-  dcl TCB_GET entry() returns(fixed bin(31)) external;
-  dcl SENDER pointer;
-  dcl RECEIVER pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl tcb_reset entry() external;
+  dcl tcb_get entry() returns(fixed bin(31)) external;
+  dcl sender pointer;
+  dcl receiver pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utcore_emit_selfdisconnect: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_emit_selfdisconnect: unexpected condition');
     stop;
   end;
 
-  SENDER = UObject_New(null());
-  RECEIVER = UObject_New(null());
-  CB = ON_CB;
-  if UObject_Connect(SENDER, 1, RECEIVER, CB) ^= 0 then do;
+  sender = UObject_New(null());
+  receiver = UObject_New(null());
+  cb = on_cb;
+  if UObject_Connect(sender, 1, receiver, cb) ^= 0 then do;
     put skip list('FAIL t_utcore_emit_selfdisconnect: connect');
     stop;
   end;
 
-  call TCB_RESET();
-  call UObject_Emit(SENDER, 1, null());
-  if TCB_GET() ^= 1 then do;
-    put skip list('FAIL t_utcore_emit_selfdisconnect: first emit');
+  call tcb_reset();
+  call UObject_Emit(sender, 1, null());
+  if tcb_get() ^= 1 then do;
+    put skip list(
+      'FAIL t_utcore_emit_selfdisconnect: first emit');
     stop;
   end;
-  call UObject_Emit(SENDER, 1, null());
-  if TCB_GET() ^= 1 then do;
-    put skip list('FAIL t_utcore_emit_selfdisconnect: second emit');
+  call UObject_Emit(sender, 1, null());
+  if tcb_get() ^= 1 then do;
+    put skip list(
+      'FAIL t_utcore_emit_selfdisconnect: second emit');
     stop;
   end;
 
-  call UObject_Delete(RECEIVER);
-  call UObject_Delete(SENDER);
+  call UObject_Delete(receiver);
+  call UObject_Delete(sender);
   put skip list('PASS t_utcore_emit_selfdisconnect');
-end T_UTCORE_EMIT_SELF_DISCONNECT;
+ end t_utcore_emit_self_disconnect;

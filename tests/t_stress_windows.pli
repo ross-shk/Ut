@@ -1,30 +1,36 @@
-/* t_stress_windows.pli — headless window create/show/hide/destroy stress. */
-T_STRESS_WINDOWS: procedure options(MAIN);
-  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31), fixed bin(31)) returns(pointer) external;
+ /* t_stress_windows.pli — headless window create/show/hide/destroy
+    stress. */
+
+
+ t_stress_windows: procedure options(main);
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31),
+    fixed bin(31), fixed bin(31)) returns(pointer) external;
   dcl PAL_SHOW_WINDOW entry(pointer) external;
   dcl PAL_HIDE_WINDOW entry(pointer) external;
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
-  dcl I fixed bin(31);
-  dcl W pointer;
+  dcl i fixed bin(31);
+  dcl w pointer;
   dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
-  dcl START fixed bin(63);
-  dcl ELAPSED fixed bin(63);
+  dcl start fixed bin(63);
+  dcl elapsed fixed bin(63);
 
   on error begin;
     put skip list('FAIL t_stress_windows: unexpected condition');
     stop;
   end;
 
-  START = PAL_NOW_MS();
-  do I = 1 to 1000;
-    W = PAL_CREATE_WINDOW('stress', 64, 64, 0);
-    if W = null() then do; put skip list('FAIL t_stress_windows: create'); stop; end;
-    call PAL_SHOW_WINDOW(W);
-    call PAL_HIDE_WINDOW(W);
-    call PAL_DESTROY_WINDOW(W);
+  start = PAL_NOW_MS();
+  do i = 1 to 1000;
+    w = PAL_CREATE_WINDOW('stress', 64, 64, 0);
+    if w = null() then do; put skip list(
+      'FAIL t_stress_windows: create'); stop; end;
+    call PAL_SHOW_WINDOW(w);
+    call PAL_HIDE_WINDOW(w);
+    call PAL_DESTROY_WINDOW(w);
   end;
 
-  ELAPSED = PAL_NOW_MS() - START;
-  if ELAPSED > 30000 then do; put skip list('FAIL t_stress_windows: elapsed', ELAPSED); stop; end;
+  elapsed = PAL_NOW_MS() - start;
+  if elapsed > 30000 then do; put skip list(
+    'FAIL t_stress_windows: elapsed', elapsed); stop; end;
   put skip list('PASS t_stress_windows');
-end T_STRESS_WINDOWS;
+ end t_stress_windows;

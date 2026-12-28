@@ -1,168 +1,185 @@
-/* t_utcore_timer_singleshot.pli — single-shot firing, receiver cleanup, slots.
+ /* t_utcore_timer_singleshot.pli — single-shot firing, receiver
+    cleanup, slots.
    Prints PASS t_utcore_timer_singleshot on success. */
-TSS: package exports(TSS_RESET, TSS_BUMP, TSS_COUNT);
-  dcl TSS_CNT fixed bin(31) static initial(0);
 
-  TSS_RESET: procedure();
-    TSS_CNT = 0;
-  end TSS_RESET;
 
-  TSS_BUMP: procedure();
-    TSS_CNT = TSS_CNT + 1;
-  end TSS_BUMP;
 
-  TSS_COUNT: procedure() returns(fixed bin(31));
-    return(TSS_CNT);
-  end TSS_COUNT;
-end TSS;
+ tss: package exports(tss_reset, tss_bump, tss_count);
+  dcl tss_cnt fixed bin(31) static initial(0);
 
-SS_TIMEOUT: procedure(RECEIVER, SENDER, ARGS);
-  dcl RECEIVER pointer;
-  dcl SENDER pointer;
-  dcl ARGS pointer;
-  dcl TSS_BUMP entry() external;
-  call TSS_BUMP();
-end SS_TIMEOUT;
+  tss_reset: procedure();
+    tss_cnt = 0;
+  end tss_reset;
 
-T_UTCORE_TIMER_SINGLESHOT: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
-  dcl APP pointer;
-  dcl T pointer;
-  dcl T2 pointer;
-  dcl TF pointer;
-  dcl T3 pointer;
-  dcl R1 pointer;
-  dcl EVBUF char(64);
-  dcl K fixed bin(31);
-  dcl RC fixed bin(31);
-  dcl FAILED fixed bin(31);
-  dcl TSS_RESET entry() external;
-  dcl TSS_COUNT entry() returns(fixed bin(31)) external;
-  dcl SS_TIMEOUT entry(pointer, pointer, pointer);
+  tss_bump: procedure();
+    tss_cnt = tss_cnt + 1;
+  end tss_bump;
+
+  tss_count: procedure() returns(fixed bin(31));
+    return(tss_cnt);
+  end tss_count;
+ end tss;
+
+ ss_timeout: procedure(receiver, sender, args);
+  dcl receiver pointer;
+  dcl sender pointer;
+  dcl args pointer;
+  dcl tss_bump entry() external;
+  call tss_bump();
+ end ss_timeout;
+
+ t_utcore_timer_singleshot: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed
+    bin(31)) external;
+  dcl app pointer;
+  dcl t pointer;
+  dcl t2 pointer;
+  dcl tf pointer;
+  dcl t3 pointer;
+  dcl r1 pointer;
+  dcl evbuf char(64);
+  dcl k fixed bin(31);
+  dcl rc fixed bin(31);
+  dcl failed fixed bin(31);
+  dcl tss_reset entry() external;
+  dcl tss_count entry() returns(fixed bin(31)) external;
+  dcl ss_timeout entry(pointer, pointer, pointer);
 
   on error begin;
     call UCore_Set_Alloc_Fail(0);
-    put skip list('FAIL t_utcore_timer_singleshot: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_timer_singleshot: unexpected condition');
     stop;
   end;
 
-  APP = UApplication_New();
-  T = UTimer_New(50, 1);
-  if APP = null() | T = null() then do;
+  app = UApplication_New();
+  t = UTimer_New(50, 1);
+  if app = null() | t = null() then do;
     put skip list('FAIL t_utcore_timer_singleshot: ctor');
     stop;
   end;
-  if UTimer_Single_Shot(T) ^= 1 then do;
+  if UTimer_Single_Shot(t) ^= 1 then do;
     put skip list('FAIL t_utcore_timer_singleshot: ss flag');
     stop;
   end;
-  call TSS_RESET();
-  if UTimer_Timeout_Connect(T, null(), SS_TIMEOUT) ^= UErr_None then do;
+  call tss_reset();
+  if UTimer_Timeout_Connect(t, null(), ss_timeout) ^= UErr_None
+    then do;
     put skip list('FAIL t_utcore_timer_singleshot: connect');
     stop;
   end;
-  call UTimer_Start(T);
-  call pal_wait_event(addr(EVBUF), 50);
-  call UApplication_Process_Events(APP, 0);
-  if TSS_COUNT() ^= 1 then do;
+  call UTimer_Start(t);
+  call PAL_WAIT_EVENT(addr(evbuf), 50);
+  call UApplication_Process_Events(app, 0);
+  if tss_count() ^= 1 then do;
     put skip list('FAIL t_utcore_timer_singleshot: fired 1');
     stop;
   end;
-  if UTimer_Active(T) ^= 0 | UTimer_Remaining(T) ^= -1 then do;
+  if UTimer_Active(t) ^= 0 | UTimer_Remaining(t) ^= -1 then do;
     put skip list('FAIL t_utcore_timer_singleshot: deactivated');
     stop;
   end;
-  call pal_wait_event(addr(EVBUF), 500);
-  call UApplication_Process_Events(APP, 0);
-  if TSS_COUNT() ^= 1 then do;
+  call PAL_WAIT_EVENT(addr(evbuf), 500);
+  call UApplication_Process_Events(app, 0);
+  if tss_count() ^= 1 then do;
     put skip list('FAIL t_utcore_timer_singleshot: refired');
     stop;
   end;
 
-  /* Restart single-shot arms it again. */
-  if UTimer_Restart(T) ^= UErr_None | UTimer_Active(T) ^= 1 then do;
+ /* Restart single-shot arms it again. */
+  if UTimer_Restart(t) ^= UErr_None | UTimer_Active(t) ^= 1 then
+    do;
     put skip list('FAIL t_utcore_timer_singleshot: restart');
     stop;
   end;
-  call pal_wait_event(addr(EVBUF), 50);
-  call UApplication_Process_Events(APP, 0);
-  if TSS_COUNT() ^= 2 | UTimer_Active(T) ^= 0 then do;
+  call PAL_WAIT_EVENT(addr(evbuf), 50);
+  call UApplication_Process_Events(app, 0);
+  if tss_count() ^= 2 | UTimer_Active(t) ^= 0 then do;
     put skip list('FAIL t_utcore_timer_singleshot: fired 2');
     stop;
   end;
-  call UTimer_Delete(T);
+  call UTimer_Delete(t);
 
-  /* Receiver deletion disconnects timer callbacks. */
-  R1 = UObject_New(null());
-  T2 = UTimer_New(30, 1);
-  if R1 = null() | T2 = null() then do;
+ /* Receiver deletion disconnects timer callbacks. */
+  r1 = UObject_New(null());
+  t2 = UTimer_New(30, 1);
+  if r1 = null() | t2 = null() then do;
     put skip list('FAIL t_utcore_timer_singleshot: ctor 2');
     stop;
   end;
-  call TSS_RESET();
-  if UTimer_Timeout_Connect(T2, R1, SS_TIMEOUT) ^= UErr_None then do;
+  call tss_reset();
+  if UTimer_Timeout_Connect(t2, r1, ss_timeout) ^= UErr_None
+    then do;
     put skip list('FAIL t_utcore_timer_singleshot: connect 2');
     stop;
   end;
-  call UTimer_Start(T2);
-  call UObject_Delete(R1);
-  call pal_wait_event(addr(EVBUF), 60);
-  call UApplication_Process_Events(APP, 0);
-  if TSS_COUNT() ^= 0 then do;
-    put skip list('FAIL t_utcore_timer_singleshot: dead recv fired');
+  call UTimer_Start(t2);
+  call UObject_Delete(r1);
+  call PAL_WAIT_EVENT(addr(evbuf), 60);
+  call UApplication_Process_Events(app, 0);
+  if tss_count() ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_timer_singleshot: dead recv fired');
     stop;
   end;
-  call UTimer_Delete(T2);
+  call UTimer_Delete(t2);
 
-  /* OOM allocating connection node returns -1 and leaks no slot. */
-  TF = UTimer_New(40, 0);
+ /* OOM allocating connection node returns -1 and leaks no slot. */
+  tf = UTimer_New(40, 0);
   call UCore_Set_Alloc_Fail(1);
-  RC = UTimer_Timeout_Connect(TF, null(), SS_TIMEOUT);
+  rc = UTimer_Timeout_Connect(tf, null(), ss_timeout);
   call UCore_Set_Alloc_Fail(0);
-  if RC ^= UErr_Out_Of_Memory then do;
+  if rc ^= UErr_Out_Of_Memory then do;
     put skip list('FAIL t_utcore_timer_singleshot: oom rc');
     stop;
   end;
-  if UTimer_Timeout_Connect(TF, null(), SS_TIMEOUT) ^= UErr_None then do;
-    put skip list('FAIL t_utcore_timer_singleshot: slot leaked after oom');
+  if UTimer_Timeout_Connect(tf, null(), ss_timeout) ^= UErr_None
+    then do;
+    put skip list(
+      'FAIL t_utcore_timer_singleshot: slot leaked after oom');
     stop;
   end;
-  call UTimer_Delete(TF);
+  call UTimer_Delete(tf);
 
-  /* Slot exhaustion propagates UErr_No_Slot and never arms the timer. */
-  TF = UTimer_New(40, 0);
-  FAILED = 0;
-  do K = 1 to 512;
-    RC = UTimer_Timeout_Connect(TF, null(), SS_TIMEOUT);
-    if RC = UErr_No_Slot then do;
-      FAILED = 1;
+ /* Slot exhaustion propagates UErr_No_Slot and never arms the timer. */
+  tf = UTimer_New(40, 0);
+  failed = 0;
+  do k = 1 to 512;
+    rc = UTimer_Timeout_Connect(tf, null(), ss_timeout);
+    if rc = UErr_No_Slot then do;
+      failed = 1;
       leave;
     end;
-    if RC ^= UErr_None then do;
-      put skip list('FAIL t_utcore_timer_singleshot: unexpected rc in loop');
+    if rc ^= UErr_None then do;
+      put skip list(
+        'FAIL t_utcore_timer_singleshot: unexpected rc in loop');
       stop;
     end;
   end;
-  if FAILED ^= 1 then do;
-    put skip list('FAIL t_utcore_timer_singleshot: pool not exhausted');
+  if failed ^= 1 then do;
+    put skip list(
+      'FAIL t_utcore_timer_singleshot: pool not exhausted');
     stop;
   end;
-  if UTimer_Active(TF) ^= 0 then do;
-    put skip list('FAIL t_utcore_timer_singleshot: armed on exhaustion');
+  if UTimer_Active(tf) ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_timer_singleshot: armed on exhaustion');
     stop;
   end;
-  call UTimer_Delete(TF);
+  call UTimer_Delete(tf);
 
-  /* Slots released by UTimer_Delete must be reusable. */
-  T3 = UTimer_New(10, 1);
-  if UTimer_Timeout_Connect(T3, null(), SS_TIMEOUT) ^= UErr_None then do;
-    put skip list('FAIL t_utcore_timer_singleshot: slot not freed');
+ /* Slots released by UTimer_Delete must be reusable. */
+  t3 = UTimer_New(10, 1);
+  if UTimer_Timeout_Connect(t3, null(), ss_timeout) ^= UErr_None
+    then do;
+    put skip list(
+      'FAIL t_utcore_timer_singleshot: slot not freed');
     stop;
   end;
-  call UTimer_Delete(T3);
+  call UTimer_Delete(t3);
 
-  call UApplication_Delete(APP);
+  call UApplication_Delete(app);
   put skip list('PASS t_utcore_timer_singleshot');
-end T_UTCORE_TIMER_SINGLESHOT;
+ end t_utcore_timer_singleshot;

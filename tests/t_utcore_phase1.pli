@@ -1,106 +1,121 @@
-/* t_utcore_phase1.pli — Phase 1 smoke: parent/child, reparent, connect/disconnect,
+ /* t_utcore_phase1.pli — Phase 1 smoke: parent/child, reparent,
+    connect/disconnect,
    error reporting, variant. */
-TCB: package exports(TCB_RESET, TCB_ADD, TCB_GET);
-  dcl TCB_COUNT fixed bin(31) static initial(0);
-  TCB_RESET: procedure(); TCB_COUNT = 0; end TCB_RESET;
-  TCB_ADD: procedure(); TCB_COUNT = TCB_COUNT + 1; end TCB_ADD;
-  TCB_GET: procedure() returns(fixed bin(31)); return(TCB_COUNT); end TCB_GET;
-end TCB;
 
-ON_CB: procedure(RECEIVER, SENDER, ARGS);
-  dcl RECEIVER pointer; dcl SENDER pointer; dcl ARGS pointer;
-  dcl TCB_ADD entry() external;
-  call TCB_ADD();
-end ON_CB;
 
-T_UTCORE_PHASE1: procedure options(MAIN);
+
+ tcb: package exports(tcb_reset, tcb_add, tcb_get);
+  dcl tcb_count fixed bin(31) static initial(0);
+  tcb_reset: procedure(); tcb_count = 0; end tcb_reset;
+  tcb_add: procedure(); tcb_count = tcb_count + 1; end tcb_add;
+  tcb_get: procedure() returns(fixed bin(31)); return(tcb_count);
+    end tcb_get;
+ end tcb;
+
+ on_cb: procedure(receiver, sender, args);
+  dcl receiver pointer; dcl sender pointer; dcl args pointer;
+  dcl tcb_add entry() external;
+  call tcb_add();
+ end on_cb;
+
+ t_utcore_phase1: procedure options(main);
   dcl UObject_New entry(pointer) returns(pointer) external;
   dcl UObject_Delete entry(pointer) external;
   dcl UObject_Parent entry(pointer) returns(pointer) external;
-  dcl UObject_Set_Parent entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UObject_Set_Parent entry(pointer, pointer) returns(fixed
+    bin(31)) external;
   dcl UObject_Connect entry(pointer, fixed bin(31), pointer,
-      entry(pointer, pointer, pointer) variable) returns(fixed bin(31)) external;
-  dcl UObject_Emit entry(pointer, fixed bin(31), pointer) external;
-  dcl UObject_Disconnect entry(pointer, fixed bin(31), pointer) returns(fixed bin(31)) external;
+      entry(pointer, pointer, pointer) variable) returns(fixed
+        bin(31)) external;
+  dcl UObject_Emit entry(pointer, fixed bin(31), pointer)
+    external;
+  dcl UObject_Disconnect entry(pointer, fixed bin(31), pointer)
+    returns(fixed bin(31)) external;
   dcl UObject_Disconnect_All entry(pointer) external;
   dcl UError_Set entry(fixed bin(31)) external;
   dcl UError_Last entry() returns(fixed bin(31)) external;
-  dcl UError_Text entry(fixed bin(31)) returns(char(*) varying) external;
-  dcl UVariant_New_Int entry(fixed bin(31)) returns(pointer) external;
-  dcl UVariant_Type entry(pointer) returns(fixed bin(31)) external;
-  dcl UVariant_Int entry(pointer) returns(fixed bin(31)) external;
+  dcl UError_Text entry(fixed bin(31)) returns(char(*) varying)
+    external;
+  dcl UVariant_New_Int entry(fixed bin(31)) returns(pointer)
+    external;
+  dcl UVariant_Type entry(pointer) returns(fixed bin(31))
+    external;
+  dcl UVariant_Int entry(pointer) returns(fixed bin(31))
+    external;
   dcl UVariant_Delete entry(pointer) external;
-  dcl TCB_RESET entry() external;
-  dcl TCB_GET entry() returns(fixed bin(31)) external;
+  dcl tcb_reset entry() external;
+  dcl tcb_get entry() returns(fixed bin(31)) external;
   dcl UObj_Tag_Object fixed bin(31) initial(1);
   dcl UErr_None fixed bin(31) initial(0);
   dcl UObject_Sig_Destroyed fixed bin(31) initial(1);
-  dcl H pointer; dcl C pointer; dcl P pointer;
-  dcl V pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl h pointer; dcl c pointer; dcl p pointer;
+  dcl v pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
     put skip list('FAIL t_utcore_phase1: unexpected condition');
     stop;
   end;
 
-  H = UObject_New(null());
-  C = UObject_New(H);
-  if UObject_Parent(C) ^= H then do;
+  h = UObject_New(null());
+  c = UObject_New(h);
+  if UObject_Parent(c) ^= h then do;
     put skip list('FAIL t_utcore_phase1: parent');
     stop;
   end;
-  P = UObject_New(null());
-  if UObject_Set_Parent(C, P) ^= UErr_None then do;
+  p = UObject_New(null());
+  if UObject_Set_Parent(c, p) ^= UErr_None then do;
     put skip list('FAIL t_utcore_phase1: setparent rc');
     stop;
   end;
-  if UObject_Parent(C) ^= P then do;
+  if UObject_Parent(c) ^= p then do;
     put skip list('FAIL t_utcore_phase1: setparent');
     stop;
   end;
-  if UObject_Set_Parent(C, null()) ^= UErr_None then do;
+  if UObject_Set_Parent(c, null()) ^= UErr_None then do;
     put skip list('FAIL t_utcore_phase1: setparent root rc');
     stop;
   end;
-  if UObject_Parent(C) ^= null() then do;
+  if UObject_Parent(c) ^= null() then do;
     put skip list('FAIL t_utcore_phase1: setparent root');
     stop;
   end;
 
-  CB = ON_CB;
-  if UObject_Connect(H, UObject_Sig_Destroyed, C, CB) ^= UErr_None then do;
+  cb = on_cb;
+  if UObject_Connect(h, UObject_Sig_Destroyed, c, cb) ^=
+    UErr_None then do;
     put skip list('FAIL t_utcore_phase1: connect');
     stop;
   end;
-  call TCB_RESET();
-  call UObject_Emit(H, UObject_Sig_Destroyed, null());
-  if TCB_GET() ^= 1 then do;
+  call tcb_reset();
+  call UObject_Emit(h, UObject_Sig_Destroyed, null());
+  if tcb_get() ^= 1 then do;
     put skip list('FAIL t_utcore_phase1: emit');
     stop;
   end;
-  if UObject_Disconnect(H, UObject_Sig_Destroyed, C) ^= UErr_None then do;
+  if UObject_Disconnect(h, UObject_Sig_Destroyed, c) ^=
+    UErr_None then do;
     put skip list('FAIL t_utcore_phase1: disconnect rc');
     stop;
   end;
-  call TCB_RESET();
-  call UObject_Emit(H, UObject_Sig_Destroyed, null());
-  if TCB_GET() ^= 0 then do;
+  call tcb_reset();
+  call UObject_Emit(h, UObject_Sig_Destroyed, null());
+  if tcb_get() ^= 0 then do;
     put skip list('FAIL t_utcore_phase1: emit after disconnect');
     stop;
   end;
-  call UObject_Disconnect_All(C);
+  call UObject_Disconnect_All(c);
 
-  V = UVariant_New_Int(42);
-  if UVariant_Type(V) ^= 1 then do;
+  v = UVariant_New_Int(42);
+  if UVariant_Type(v) ^= 1 then do;
     put skip list('FAIL t_utcore_phase1: vtype');
     stop;
   end;
-  if UVariant_Int(V) ^= 42 then do;
+  if UVariant_Int(v) ^= 42 then do;
     put skip list('FAIL t_utcore_phase1: vint');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
   call UError_Set(-3);
   if UError_Last() ^= -3 then do;
@@ -112,8 +127,8 @@ T_UTCORE_PHASE1: procedure options(MAIN);
     stop;
   end;
 
-  call UObject_Delete(P);
-  call UObject_Delete(C);
-  call UObject_Delete(H);
+  call UObject_Delete(p);
+  call UObject_Delete(c);
+  call UObject_Delete(h);
   put skip list('PASS t_utcore_phase1');
-end T_UTCORE_PHASE1;
+ end t_utcore_phase1;

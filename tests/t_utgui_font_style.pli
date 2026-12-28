@@ -1,30 +1,38 @@
-/* t_utgui_font_style.pli — utgui font underline/strikeout test. */
-T_UTGUI_FONT_STYLE: procedure options(MAIN);
-  %xinclude gen_utgui_ids;
-  %xinclude gen_utgui_api;
-  %xinclude gen_utcore_ids;
-  dcl F pointer;
+ /* t_utgui_font_style.pli — utgui font underline/strikeout test. */
+ t_utgui_font_style: procedure options(main);
+ %xinclude gen_utgui_ids;
+ %xinclude gen_utgui_api;
+ %xinclude gen_utcore_ids;
+  dcl f pointer;
 
   on error begin;
-    put skip list('FAIL t_utgui_font_style: unexpected condition');
+    put skip list(
+      'FAIL t_utgui_font_style: unexpected condition');
     stop;
   end;
 
-  F = UFont_New('Sans', 12);
-  if F = null() then do; put skip list('FAIL font new'); stop; end;
+  f = UFont_New('Sans', 12);
+  if f = null() then do; put skip list('FAIL font new'); stop;
+    end;
 
-  if UFont_Underline(F) ^= 0 then do; put skip list('FAIL underline default'); stop; end;
-  call UFont_Set_Underline(F, 1);
-  if UFont_Underline(F) ^= 1 then do; put skip list('FAIL underline set'); stop; end;
-  call UFont_Set_Underline(F, 0);
-  if UFont_Underline(F) ^= 0 then do; put skip list('FAIL underline clear'); stop; end;
+  if UFont_Underline(f) ^= 0 then do; put skip list(
+    'FAIL underline default'); stop; end;
+  call UFont_Set_Underline(f, 1);
+  if UFont_Underline(f) ^= 1 then do; put skip list(
+    'FAIL underline set'); stop; end;
+  call UFont_Set_Underline(f, 0);
+  if UFont_Underline(f) ^= 0 then do; put skip list(
+    'FAIL underline clear'); stop; end;
 
-  if UFont_Strikeout(F) ^= 0 then do; put skip list('FAIL strikeout default'); stop; end;
-  call UFont_Set_Strikeout(F, 1);
-  if UFont_Strikeout(F) ^= 1 then do; put skip list('FAIL strikeout set'); stop; end;
-  call UFont_Set_Strikeout(F, 0);
-  if UFont_Strikeout(F) ^= 0 then do; put skip list('FAIL strikeout clear'); stop; end;
+  if UFont_Strikeout(f) ^= 0 then do; put skip list(
+    'FAIL strikeout default'); stop; end;
+  call UFont_Set_Strikeout(f, 1);
+  if UFont_Strikeout(f) ^= 1 then do; put skip list(
+    'FAIL strikeout set'); stop; end;
+  call UFont_Set_Strikeout(f, 0);
+  if UFont_Strikeout(f) ^= 0 then do; put skip list(
+    'FAIL strikeout clear'); stop; end;
 
-  call UFont_Delete(F);
+  call UFont_Delete(f);
   put skip list('PASS t_utgui_font_style');
-end T_UTGUI_FONT_STYLE;
+ end t_utgui_font_style;

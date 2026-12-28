@@ -1,101 +1,125 @@
-/* t_utmodelview_sort.pli — sort test for utmodelview v1.6.0. */
-T_UTMODELVIEW_SORT: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_sort.pli — sort test for utmodelview v1.6.0. */
+ t_utmodelview_sort: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl SL pointer;
-  dcl SM pointer;
-  dcl I fixed bin(31);
-  dcl ROWS fixed bin(31);
-  dcl DATA char(256) varying;
+  dcl sl pointer;
+  dcl sm pointer;
+  dcl i fixed bin(31);
+  dcl rows fixed bin(31);
+  dcl data char(256) varying;
 
-  on error begin; put skip list('FAIL t_utmodelview_sort'); stop; end;
+  on error begin; put skip list('FAIL t_utmodelview_sort'); stop;
+    end;
 
-  /* ---------- UStringListModel sort ---------- */
-  SL = UStringListModel_New();
-  if SL = null() then do; put skip list('FAIL sl new'); stop; end;
+ /* ---------- UStringListModel sort ---------- */
+  sl = UStringListModel_New();
+  if sl = null() then do; put skip list('FAIL sl new'); stop;
+    end;
 
-  /* empty model: sort is a no-op */
-  call UStringListModel_Sort(SL);
+ /* empty model: sort is a no-op */
+  call UStringListModel_Sort(sl);
 
-  /* single row: sort is a no-op */
-  call UStringListModel_Append(SL, 'banana');
-  call UStringListModel_Sort(SL);
-  ROWS = UStringListModel_Row_Count(SL);
-  if ROWS ^= 1 then do; put skip list('FAIL sl row count'); stop; end;
-  DATA = UStringListModel_Data(SL, 0);
-  if DATA ^= 'banana' then do; put skip list('FAIL sl data'); stop; end;
+ /* single row: sort is a no-op */
+  call UStringListModel_Append(sl, 'banana');
+  call UStringListModel_Sort(sl);
+  rows = UStringListModel_Row_Count(sl);
+  if rows ^= 1 then do; put skip list('FAIL sl row count'); stop;
+    end;
+  data = UStringListModel_Data(sl, 0);
+  if data ^= 'banana' then do; put skip list('FAIL sl data');
+    stop; end;
 
-  /* multiple rows: sort ascending */
-  call UStringListModel_Append(SL, 'cherry');
-  call UStringListModel_Append(SL, 'apple');
-  call UStringListModel_Append(SL, 'banana');
-  call UStringListModel_Sort(SL);
-  ROWS = UStringListModel_Row_Count(SL);
-  if ROWS ^= 4 then do; put skip list('FAIL sl row count after sort'); stop; end;
-  DATA = UStringListModel_Data(SL, 0);
-  if DATA ^= 'apple' then do; put skip list('FAIL sl sort 0'); stop; end;
-  DATA = UStringListModel_Data(SL, 1);
-  if DATA ^= 'banana' then do; put skip list('FAIL sl sort 1'); stop; end;
-  DATA = UStringListModel_Data(SL, 2);
-  if DATA ^= 'banana' then do; put skip list('FAIL sl sort 2'); stop; end;
-  DATA = UStringListModel_Data(SL, 3);
-  if DATA ^= 'cherry' then do; put skip list('FAIL sl sort 3'); stop; end;
+ /* multiple rows: sort ascending */
+  call UStringListModel_Append(sl, 'cherry');
+  call UStringListModel_Append(sl, 'apple');
+  call UStringListModel_Append(sl, 'banana');
+  call UStringListModel_Sort(sl);
+  rows = UStringListModel_Row_Count(sl);
+  if rows ^= 4 then do; put skip list(
+    'FAIL sl row count after sort'); stop; end;
+  data = UStringListModel_Data(sl, 0);
+  if data ^= 'apple' then do; put skip list('FAIL sl sort 0');
+    stop; end;
+  data = UStringListModel_Data(sl, 1);
+  if data ^= 'banana' then do; put skip list('FAIL sl sort 1');
+    stop; end;
+  data = UStringListModel_Data(sl, 2);
+  if data ^= 'banana' then do; put skip list('FAIL sl sort 2');
+    stop; end;
+  data = UStringListModel_Data(sl, 3);
+  if data ^= 'cherry' then do; put skip list('FAIL sl sort 3');
+    stop; end;
 
-  call UStringListModel_Delete(SL);
+  call UStringListModel_Delete(sl);
 
-  /* ---------- UStandardItemModel sort ---------- */
-  SM = UStandardItemModel_New(3, 2);
-  if SM = null() then do; put skip list('FAIL sm new'); stop; end;
+ /* ---------- UStandardItemModel sort ---------- */
+  sm = UStandardItemModel_New(3, 2);
+  if sm = null() then do; put skip list('FAIL sm new'); stop;
+    end;
 
-  call UStandardItemModel_Set_Data(SM, 0, 0, 'b');
-  call UStandardItemModel_Set_Data(SM, 0, 1, 'y');
-  call UStandardItemModel_Set_Data(SM, 1, 0, 'a');
-  call UStandardItemModel_Set_Data(SM, 1, 1, 'x');
-  call UStandardItemModel_Set_Data(SM, 2, 0, 'c');
-  call UStandardItemModel_Set_Data(SM, 2, 1, 'z');
+  call UStandardItemModel_Set_Data(sm, 0, 0, 'b');
+  call UStandardItemModel_Set_Data(sm, 0, 1, 'y');
+  call UStandardItemModel_Set_Data(sm, 1, 0, 'a');
+  call UStandardItemModel_Set_Data(sm, 1, 1, 'x');
+  call UStandardItemModel_Set_Data(sm, 2, 0, 'c');
+  call UStandardItemModel_Set_Data(sm, 2, 1, 'z');
 
-  /* sort by column 0: rows should become a,b,c */
-  call UStandardItemModel_Sort(SM, 0);
-  ROWS = UStandardItemModel_Row_Count(SM);
-  if ROWS ^= 3 then do; put skip list('FAIL sm row count'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 0, 0);
-  if DATA ^= 'a' then do; put skip list('FAIL sm sort col0 row0'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 1, 0);
-  if DATA ^= 'b' then do; put skip list('FAIL sm sort col0 row1'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 2, 0);
-  if DATA ^= 'c' then do; put skip list('FAIL sm sort col0 row2'); stop; end;
+ /* sort by column 0: rows should become a,b,c */
+  call UStandardItemModel_Sort(sm, 0);
+  rows = UStandardItemModel_Row_Count(sm);
+  if rows ^= 3 then do; put skip list('FAIL sm row count'); stop;
+    end;
+  data = UStandardItemModel_Data(sm, 0, 0);
+  if data ^= 'a' then do; put skip list('FAIL sm sort col0 row0');
+    stop; end;
+  data = UStandardItemModel_Data(sm, 1, 0);
+  if data ^= 'b' then do; put skip list('FAIL sm sort col0 row1');
+    stop; end;
+  data = UStandardItemModel_Data(sm, 2, 0);
+  if data ^= 'c' then do; put skip list('FAIL sm sort col0 row2');
+    stop; end;
 
-  /* sort by column 1: original column 1 values are y,x,z -> sorted x,y,z */
-  call UStandardItemModel_Set_Data(SM, 0, 0, 'b');
-  call UStandardItemModel_Set_Data(SM, 0, 1, 'y');
-  call UStandardItemModel_Set_Data(SM, 1, 0, 'a');
-  call UStandardItemModel_Set_Data(SM, 1, 1, 'x');
-  call UStandardItemModel_Set_Data(SM, 2, 0, 'c');
-  call UStandardItemModel_Set_Data(SM, 2, 1, 'z');
-  call UStandardItemModel_Sort(SM, 1);
-  DATA = UStandardItemModel_Data(SM, 0, 0);
-  if DATA ^= 'a' then do; put skip list('FAIL sm sort col1 row0 col0'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 0, 1);
-  if DATA ^= 'x' then do; put skip list('FAIL sm sort col1 row0 col1'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 1, 0);
-  if DATA ^= 'b' then do; put skip list('FAIL sm sort col1 row1 col0'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 1, 1);
-  if DATA ^= 'y' then do; put skip list('FAIL sm sort col1 row1 col1'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 2, 0);
-  if DATA ^= 'c' then do; put skip list('FAIL sm sort col1 row2 col0'); stop; end;
-  DATA = UStandardItemModel_Data(SM, 2, 1);
-  if DATA ^= 'z' then do; put skip list('FAIL sm sort col1 row2 col1'); stop; end;
+ /* sort by column 1: original column 1 values are y,x,z -> sorted x,y,z
+  */
 
-  /* out-of-range column: no-op */
-  call UStandardItemModel_Sort(SM, 5);
-  DATA = UStandardItemModel_Data(SM, 0, 0);
-  if DATA ^= 'a' then do; put skip list('FAIL sm sort oob row0'); stop; end;
 
-  call UStandardItemModel_Delete(SM);
+  call UStandardItemModel_Set_Data(sm, 0, 0, 'b');
+  call UStandardItemModel_Set_Data(sm, 0, 1, 'y');
+  call UStandardItemModel_Set_Data(sm, 1, 0, 'a');
+  call UStandardItemModel_Set_Data(sm, 1, 1, 'x');
+  call UStandardItemModel_Set_Data(sm, 2, 0, 'c');
+  call UStandardItemModel_Set_Data(sm, 2, 1, 'z');
+  call UStandardItemModel_Sort(sm, 1);
+  data = UStandardItemModel_Data(sm, 0, 0);
+  if data ^= 'a' then do; put skip list(
+    'FAIL sm sort col1 row0 col0'); stop; end;
+  data = UStandardItemModel_Data(sm, 0, 1);
+  if data ^= 'x' then do; put skip list(
+    'FAIL sm sort col1 row0 col1'); stop; end;
+  data = UStandardItemModel_Data(sm, 1, 0);
+  if data ^= 'b' then do; put skip list(
+    'FAIL sm sort col1 row1 col0'); stop; end;
+  data = UStandardItemModel_Data(sm, 1, 1);
+  if data ^= 'y' then do; put skip list(
+    'FAIL sm sort col1 row1 col1'); stop; end;
+  data = UStandardItemModel_Data(sm, 2, 0);
+  if data ^= 'c' then do; put skip list(
+    'FAIL sm sort col1 row2 col0'); stop; end;
+  data = UStandardItemModel_Data(sm, 2, 1);
+  if data ^= 'z' then do; put skip list(
+    'FAIL sm sort col1 row2 col1'); stop; end;
+
+ /* out-of-range column: no-op */
+  call UStandardItemModel_Sort(sm, 5);
+  data = UStandardItemModel_Data(sm, 0, 0);
+  if data ^= 'a' then do; put skip list('FAIL sm sort oob row0');
+    stop; end;
+
+  call UStandardItemModel_Delete(sm);
 
   put skip list('PASS t_utmodelview_sort');
   return;
-end T_UTMODELVIEW_SORT;
+ end t_utmodelview_sort;

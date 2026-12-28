@@ -45,7 +45,7 @@ echo "== package manager install =="
 rm -rf build/utpkg_install
 "$PYTHON" tools/utpkg.py install ut-all build/utpkg_install > /dev/null
 
-echo "== lowercase keywords =="
+echo "== PL/I margin and case style =="
 "$PYTHON" tools/check_lowercase.py
 
 if [ "${RUNNER_OS:-}" != "Windows" ]; then

@@ -1,30 +1,40 @@
-/* t_pal_basic.pli — headless PAL contract smoke test.
+ /* t_pal_basic.pli — headless PAL contract smoke test.
    Spec: specs/pal.json. Prints PASS t_pal_basic on success. */
-T_PAL_BASIC: procedure options(MAIN);
+
+
+
+ t_pal_basic: procedure options(main);
   dcl PAL_INIT entry() returns(fixed bin(31)) external;
-  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31), fixed bin(31),
+  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31),
+    fixed bin(31),
       fixed bin(31)) returns(pointer) external;
   dcl PAL_SHOW_WINDOW entry(pointer) external;
   dcl PAL_HIDE_WINDOW entry(pointer) external;
   dcl PAL_SET_TITLE entry(pointer, char(*) varying) external;
-  dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+  dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31),
+    fixed bin(31),
       pointer) external;
-  dcl PAL_POLL_EVENT entry(pointer) returns(fixed bin(31)) external;
-  dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl PAL_POLL_EVENT entry(pointer) returns(fixed bin(31))
+    external;
+  dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed
+    bin(31)) external;
   dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
   dcl PAL_QUIT entry() external;
   dcl PAL_DESTROY_WINDOW entry(pointer) external;
   dcl PAL_TEXT_MEASURE entry(char(*) varying, fixed bin(31))
       returns(fixed bin(31)) external;
-  dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31),
+  dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31),
+    fixed bin(31),
       char(*) varying, fixed bin(31), fixed bin(31)) external;
-  dcl PAL_THEME_COLOR entry(fixed bin(31)) returns(fixed bin(31)) external;
-  dcl PAL_THEME_METRIC entry(fixed bin(31)) returns(fixed bin(31)) external;
-  dcl W pointer;
-  dcl EV pointer;
-  dcl RC fixed bin(31);
-  dcl I fixed bin(31);
-  dcl PIXELS char(16);
+  dcl PAL_THEME_COLOR entry(fixed bin(31)) returns(fixed bin(31))
+    external;
+  dcl PAL_THEME_METRIC entry(fixed bin(31)) returns(fixed bin(31))
+    external;
+  dcl w pointer;
+  dcl ev pointer;
+  dcl rc fixed bin(31);
+  dcl i fixed bin(31);
+  dcl pixels char(16);
 
   on error begin;
     put skip list('FAIL t_pal_basic: unexpected condition');
@@ -35,19 +45,19 @@ T_PAL_BASIC: procedure options(MAIN);
     put skip list('FAIL t_pal_basic: init');
     stop;
   end;
-  W = PAL_CREATE_WINDOW('hello', 64, 32, 1);
-  if W = null() then do;
+  w = PAL_CREATE_WINDOW('hello', 64, 32, 1);
+  if w = null() then do;
     put skip list('FAIL t_pal_basic: create window');
     stop;
   end;
-  call PAL_SHOW_WINDOW(W);
-  call PAL_SET_TITLE(W, 'ut');
-  call PAL_PRESENT(addr(PIXELS), 2, 2, 2, W);
-  if PAL_POLL_EVENT(EV) ^= 0 then do;
+  call PAL_SHOW_WINDOW(w);
+  call PAL_SET_TITLE(w, 'ut');
+  call PAL_PRESENT(addr(pixels), 2, 2, 2, w);
+  if PAL_POLL_EVENT(ev) ^= 0 then do;
     put skip list('FAIL t_pal_basic: poll');
     stop;
   end;
-  if PAL_WAIT_EVENT(EV, 0) ^= 0 then do;
+  if PAL_WAIT_EVENT(ev, 0) ^= 0 then do;
     put skip list('FAIL t_pal_basic: wait');
     stop;
   end;
@@ -59,9 +69,9 @@ T_PAL_BASIC: procedure options(MAIN);
     put skip list('FAIL t_pal_basic: measure');
     stop;
   end;
-  call PAL_TEXT_DRAW(addr(PIXELS), 2, 2, 2, 'a', 0, 0);
-  do I = 0 to 8;
-    if PAL_THEME_COLOR(I) < 0 then do;
+  call PAL_TEXT_DRAW(addr(pixels), 2, 2, 2, 'a', 0, 0);
+  do i = 0 to 8;
+    if PAL_THEME_COLOR(i) < 0 then do;
       put skip list('FAIL t_pal_basic: theme color');
       stop;
     end;
@@ -70,14 +80,14 @@ T_PAL_BASIC: procedure options(MAIN);
     put skip list('FAIL t_pal_basic: unknown theme color');
     stop;
   end;
-  do I = 1 to 3;
-    if PAL_THEME_METRIC(I) < 0 then do;
+  do i = 1 to 3;
+    if PAL_THEME_METRIC(i) < 0 then do;
       put skip list('FAIL t_pal_basic: theme metric');
       stop;
     end;
   end;
-  call PAL_HIDE_WINDOW(W);
-  call PAL_DESTROY_WINDOW(W);
+  call PAL_HIDE_WINDOW(w);
+  call PAL_DESTROY_WINDOW(w);
   call PAL_QUIT();
   put skip list('PASS t_pal_basic');
-end T_PAL_BASIC;
+ end t_pal_basic;

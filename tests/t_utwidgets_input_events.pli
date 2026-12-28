@@ -1,181 +1,196 @@
-/* t_utwidgets_input_events.pli — mouse/keyboard routing to widgets.
+ /* t_utwidgets_input_events.pli — mouse/keyboard routing to widgets.
    Prints PASS t_utwidgets_input_events on success. */
-T_WINPUT_STATE: package exports(INP_RESET, INP_CLICKS, INP_TOGGLES,
-    INP_RETURNS, INP_CLICK, INP_TOGGLE, INP_RETURNED);
 
-  dcl CLICKS fixed bin(31) static initial(0);
-  dcl TOGGLES fixed bin(31) static initial(0);
-  dcl RETURNS fixed bin(31) static initial(0);
 
-  INP_RESET: procedure();
-    CLICKS = 0;
-    TOGGLES = 0;
-    RETURNS = 0;
-  end INP_RESET;
 
-  INP_CLICKS: procedure() returns(fixed bin(31));
-    return(CLICKS);
-  end INP_CLICKS;
+ t_winput_state: package exports(inp_reset, inp_clicks,
+   inp_toggles,
+    inp_returns, inp_click, inp_toggle, inp_returned);
 
-  INP_TOGGLES: procedure() returns(fixed bin(31));
-    return(TOGGLES);
-  end INP_TOGGLES;
+  dcl clicks fixed bin(31) static initial(0);
+  dcl toggles fixed bin(31) static initial(0);
+  dcl returns fixed bin(31) static initial(0);
 
-  INP_RETURNS: procedure() returns(fixed bin(31));
-    return(RETURNS);
-  end INP_RETURNS;
+  inp_reset: procedure();
+    clicks = 0;
+    toggles = 0;
+    returns = 0;
+  end inp_reset;
 
-  INP_CLICK: procedure(R, S, A);
-    dcl R pointer; dcl S pointer; dcl A pointer;
-    CLICKS = CLICKS + 1;
-  end INP_CLICK;
+  inp_clicks: procedure() returns(fixed bin(31));
+    return(clicks);
+  end inp_clicks;
 
-  INP_TOGGLE: procedure(R, S, A);
-    dcl R pointer; dcl S pointer; dcl A pointer;
-    TOGGLES = TOGGLES + 1;
-  end INP_TOGGLE;
+  inp_toggles: procedure() returns(fixed bin(31));
+    return(toggles);
+  end inp_toggles;
 
-  INP_RETURNED: procedure(R, S, A);
-    dcl R pointer; dcl S pointer; dcl A pointer;
-    RETURNS = RETURNS + 1;
-  end INP_RETURNED;
+  inp_returns: procedure() returns(fixed bin(31));
+    return(returns);
+  end inp_returns;
 
-end T_WINPUT_STATE;
+  inp_click: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    clicks = clicks + 1;
+  end inp_click;
 
-T_UTWIDGETS_INPUT_EVENTS: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+  inp_toggle: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    toggles = toggles + 1;
+  end inp_toggle;
+
+  inp_returned: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    returns = returns + 1;
+  end inp_returned;
+
+ end t_winput_state;
+
+ t_utwidgets_input_events: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
+    31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl INP_CLICK entry(pointer, pointer, pointer) external;
-  dcl INP_TOGGLE entry(pointer, pointer, pointer) external;
-  dcl INP_RETURNED entry(pointer, pointer, pointer) external;
-  dcl INP_CLICKS entry() returns(fixed bin(31)) external;
-  dcl INP_TOGGLES entry() returns(fixed bin(31)) external;
-  dcl INP_RETURNS entry() returns(fixed bin(31)) external;
-  dcl INP_RESET entry() external;
-  dcl APP pointer;
-  dcl W pointer;
-  dcl B pointer;
-  dcl C pointer;
-  dcl S pointer;
-  dcl E pointer;
-  dcl PW pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
-  dcl C1 entry(pointer, pointer, pointer) variable;
-  dcl C2 entry(pointer, pointer, pointer) variable;
-  dcl C3 entry(pointer, pointer, pointer) variable;
-  dcl N fixed bin(31);
-  dcl 1 UW based(W),
-      2 TAG fixed bin(31),
-      2 PARENT2 pointer,
-      2 FIRST_CHILD pointer,
-      2 CHILD_NEXT pointer,
-      2 FIRST_CONN pointer,
-      2 NAME char(64) varying,
-      2 VISIBLE fixed bin(31),
-      2 X2 fixed bin(31),
-      2 Y2 fixed bin(31),
-      2 WIDTH2 fixed bin(31),
-      2 HEIGHT2 fixed bin(31),
-      2 TEXT char(256) varying,
-      2 PALWIN pointer,
-      2 DIRTY fixed bin(31);
+  dcl inp_click entry(pointer, pointer, pointer) external;
+  dcl inp_toggle entry(pointer, pointer, pointer) external;
+  dcl inp_returned entry(pointer, pointer, pointer) external;
+  dcl inp_clicks entry() returns(fixed bin(31)) external;
+  dcl inp_toggles entry() returns(fixed bin(31)) external;
+  dcl inp_returns entry() returns(fixed bin(31)) external;
+  dcl inp_reset entry() external;
+  dcl app pointer;
+  dcl w pointer;
+  dcl b pointer;
+  dcl c pointer;
+  dcl s pointer;
+  dcl e pointer;
+  dcl pw pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl c1 entry(pointer, pointer, pointer) variable;
+  dcl c2 entry(pointer, pointer, pointer) variable;
+  dcl c3 entry(pointer, pointer, pointer) variable;
+  dcl n fixed bin(31);
+  dcl 1 uw based(w),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x2 fixed bin(31),
+      2 y2 fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text char(256) varying,
+      2 palwin pointer,
+      2 dirty fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_utwidgets_input_events: condition');
     stop;
   end;
 
-  call INP_RESET();
-  APP = UApplication_New();
-  W = UMainWindow_New();
-  if APP = null() | W = null() then do; put skip list('FAIL new'); stop; end;
-  call UWidget_Set_Geometry(W, 0, 0, 400, 300);
+  call inp_reset();
+  app = UApplication_New();
+  w = UMainWindow_New();
+  if app = null() | w = null() then do; put skip list('FAIL new');
+    stop; end;
+  call UWidget_Set_Geometry(w, 0, 0, 400, 300);
 
-  B = UPushButton_New(W);
-  C = UCheckbox_New(W);
-  S = USlider_New(W);
-  E = ULineEdit_New(W);
-  if B = null() | C = null() | S = null() | E = null() then do;
+  b = UPushButton_New(w);
+  c = UCheckbox_New(w);
+  s = USlider_New(w);
+  e = ULineEdit_New(w);
+  if b = null() | c = null() | s = null() | e = null() then do;
     put skip list('FAIL child new'); stop;
   end;
-  call UPushButton_Set_Text(B, 'Go');
-  call UWidget_Set_Geometry(B, 10, 10, 100, 30);
-  call UWidget_Set_Geometry(C, 10, 50, 120, 24);
-  call USlider_Set_Range(S, 0, 10);
-  call USlider_Set_Value(S, 0);
-  call UWidget_Set_Geometry(S, 10, 90, 116, 30);
-  call ULineEdit_Set_Text(E, 'ab');
-  call UWidget_Set_Geometry(E, 10, 130, 150, 28);
+  call UPushButton_Set_Text(b, 'Go');
+  call UWidget_Set_Geometry(b, 10, 10, 100, 30);
+  call UWidget_Set_Geometry(c, 10, 50, 120, 24);
+  call USlider_Set_Range(s, 0, 10);
+  call USlider_Set_Value(s, 0);
+  call UWidget_Set_Geometry(s, 10, 90, 116, 30);
+  call ULineEdit_Set_Text(e, 'ab');
+  call UWidget_Set_Geometry(e, 10, 130, 150, 28);
 
-  C1 = INP_CLICK;
-  C2 = INP_TOGGLE;
-  C3 = INP_RETURNED;
-  if UObject_Connect(B, UPushButton_Sig_Clicked, W, C1) ^= 0 then do;
+  c1 = inp_click;
+  c2 = inp_toggle;
+  c3 = inp_returned;
+  if UObject_Connect(b, UPushButton_Sig_Clicked, w, c1) ^= 0
+    then do;
     put skip list('FAIL connect click'); stop;
   end;
-  if UObject_Connect(C, UCheckbox_Sig_Toggled, W, C2) ^= 0 then do;
+  if UObject_Connect(c, UCheckbox_Sig_Toggled, w, c2) ^= 0 then
+    do;
     put skip list('FAIL connect toggle'); stop;
   end;
-  if UObject_Connect(E, ULineEdit_Sig_Return_Pressed, W, C3) ^= 0 then do;
+  if UObject_Connect(e, ULineEdit_Sig_Return_Pressed, w, c3) ^=
+    0 then do;
     put skip list('FAIL connect return'); stop;
   end;
 
-  call UMainWindow_Show(W);
-  PW = UW.PALWIN;
-  if PW = null() then do; put skip list('FAIL pal window'); stop; end;
+  call UMainWindow_Show(w);
+  pw = uw.palwin;
+  if pw = null() then do; put skip list('FAIL pal window'); stop;
+    end;
 
-  /* Initial paint renders cleanly through the event loop. */
-  call PAL_INJECT_EVENT(1, PW, 0, 0, 0, 0);
-  N = UApplication_Process_Events(APP, 0);
-  if N < 1 then do; put skip list('FAIL paint processed'); stop; end;
+ /* Initial paint renders cleanly through the event loop. */
+  call PAL_INJECT_EVENT(1, pw, 0, 0, 0, 0);
+  n = UApplication_Process_Events(app, 0);
+  if n < 1 then do; put skip list('FAIL paint processed'); stop;
+    end;
 
-  /* Button click (left button down at 20, 20). */
-  call PAL_INJECT_EVENT(5, PW, 20, 20, 1, 1);
-  call PAL_INJECT_EVENT(5, PW, 20, 20, 0, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if INP_CLICKS() ^= 1 then do; put skip list('FAIL button click'); stop; end;
+ /* Button click (left button down at 20, 20). */
+  call PAL_INJECT_EVENT(5, pw, 20, 20, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, 20, 20, 0, 1);
+  n = UApplication_Process_Events(app, 0);
+  if inp_clicks() ^= 1 then do; put skip list(
+    'FAIL button click'); stop; end;
 
-  /* Checkbox toggle. */
-  call PAL_INJECT_EVENT(5, PW, 20, 60, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if UCheckbox_Is_Checked(C) ^= 1 then do; put skip list('FAIL check'); stop; end;
-  if INP_TOGGLES() ^= 1 then do; put skip list('FAIL toggle sig'); stop; end;
+ /* Checkbox toggle. */
+  call PAL_INJECT_EVENT(5, pw, 20, 60, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if UCheckbox_Is_Checked(c) ^= 1 then do; put skip list(
+    'FAIL check'); stop; end;
+  if inp_toggles() ^= 1 then do; put skip list('FAIL toggle sig');
+    stop; end;
 
-  /* Slider jump near right end (press and release). */
-  call PAL_INJECT_EVENT(5, PW, 110, 100, 1, 1);
-  call PAL_INJECT_EVENT(5, PW, 110, 100, 0, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if USlider_Value(S) < 8 then do; put skip list('FAIL slider'); stop; end;
+ /* Slider jump near right end (press and release). */
+  call PAL_INJECT_EVENT(5, pw, 110, 100, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, 110, 100, 0, 1);
+  n = UApplication_Process_Events(app, 0);
+  if USlider_Value(s) < 8 then do; put skip list('FAIL slider');
+    stop; end;
 
-  /* Focus line edit, type 'c', backspace, return. */
-  call PAL_INJECT_EVENT(5, PW, 40, 140, 1, 1);
-  call PAL_INJECT_EVENT(4, PW, 2, 0, 99, 0);
-  N = UApplication_Process_Events(APP, 0);
-  if ULineEdit_Text(E) ^= 'abc' then do;
+ /* Focus line edit, type 'c', backspace, return. */
+  call PAL_INJECT_EVENT(5, pw, 40, 140, 1, 1);
+  call PAL_INJECT_EVENT(4, pw, 2, 0, 99, 0);
+  n = UApplication_Process_Events(app, 0);
+  if ULineEdit_Text(e) ^= 'abc' then do;
     put skip list('FAIL type char'); stop;
   end;
-  call PAL_INJECT_EVENT(4, PW, 2, 0, 8, 0);
-  call PAL_INJECT_EVENT(4, PW, 2, 0, 13, 0);
-  N = UApplication_Process_Events(APP, 0);
-  if ULineEdit_Text(E) ^= 'ab' then do;
+  call PAL_INJECT_EVENT(4, pw, 2, 0, 8, 0);
+  call PAL_INJECT_EVENT(4, pw, 2, 0, 13, 0);
+  n = UApplication_Process_Events(app, 0);
+  if ULineEdit_Text(e) ^= 'ab' then do;
     put skip list('FAIL backspace'); stop;
   end;
-  if INP_RETURNS() ^= 1 then do;
+  if inp_returns() ^= 1 then do;
     put skip list('FAIL return pressed'); stop;
   end;
 
-  call UWidget_Update(B);
+  call UWidget_Update(b);
 
-  /* Close event exits the application event loop. */
-  call PAL_INJECT_EVENT(7, PW, 0, 0, 0, 0);
-  N = UApplication_Exec(APP);
-  if N ^= 0 then do; put skip list('FAIL exec close'); stop; end;
+ /* Close event exits the application event loop. */
+  call PAL_INJECT_EVENT(7, pw, 0, 0, 0, 0);
+  n = UApplication_Exec(app);
+  if n ^= 0 then do; put skip list('FAIL exec close'); stop; end;
 
-  call UMainWindow_Delete(W);
-  call UApplication_Delete(APP);
+  call UMainWindow_Delete(w);
+  call UApplication_Delete(app);
   put skip list('PASS t_utwidgets_input_events');
-end T_UTWIDGETS_INPUT_EVENTS;
+ end t_utwidgets_input_events;

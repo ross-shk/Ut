@@ -1,1254 +1,1394 @@
- /* utpligen.pli — self-hosting PL/I spec-driven generator (parser + emitter). */
- /* Reads specs/*.json with a hand-written recursive-descent JSON parser and   */
- /* writes generated output to stdout with ===FILE:...=== / ===END===          */
- /* delimiters. A test script splits stdout into files and compares with the   */
- /* Python generator output. PL/I OPEN TITLE requires a string literal, so     */
- /* direct per-module file writing from PL/I is not possible; stdout output    */
- /* avoids FILE-variable parameter and enclosing-scope limitations.            */
-UTPLIGEN: procedure options(MAIN);
-   dcl F file;
-   dcl CHUNK char(4000);
-   dcl DONE fixed bin(31);
-   dcl NUL char(1) initial('00'x);
-   dcl LINE char(2000) varying;
-   dcl 1 STATE based(STATE_PTR),
-       2 SRC char(600000) varying,
-       2 POS fixed bin(31),
-       2 LEN fixed bin(31);
-   dcl STATE_PTR pointer;
-   dcl MOD_ROOT(10) pointer;
-   dcl ROOT pointer;
-   dcl NP fixed bin(31);
-   dcl PN char(200) varying;
-   on endfile(F) DONE = 1;
+ /* utpligen.pli — self-hosting PL/I spec-driven generator (parser +
+    emitter). */
+ /* Reads specs/*.json with a hand-written recursive-descent JSON parser
+    and */
+ /* writes generated output to stdout with ===FILE:...=== / ===END=== */
+ /* delimiters. A test script splits stdout into files and compares with
+    the */
+ /* Python generator output. PL/I OPEN TITLE requires a string literal,
+    so */
+ /* direct per-module file writing from PL/I is not possible; stdout
+    output */
+ /* avoids FILE-variable parameter and enclosing-scope limitations. */
+ utpligen: procedure options(main);
+   dcl f file;
+   dcl chunk char(4000);
+   dcl done fixed bin(31);
+   dcl nul char(1) initial('00'x);
+   dcl line char(2000) varying;
+   dcl 1 state based(state_ptr),
+       2 src char(600000) varying,
+       2 pos fixed bin(31),
+       2 len fixed bin(31);
+   dcl state_ptr pointer;
+   dcl mod_root(10) pointer;
+   dcl root pointer;
+   dcl np fixed bin(31);
+   dcl pn char(200) varying;
+   on endfile(f) done = 1;
    on error begin;
       put skip list('FAIL utpligen: unexpected condition');
       stop;
    end;
-   allocate STATE set(STATE_PTR);
-   /* ---- module: pal ---- */
-   open file(F) title('specs/pal.json') input record;
+   allocate state set(state_ptr);
+ /* ---- module: pal ---- */
+   open file(f) title('specs/pal.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(1) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(1) = root;
    put list('===FILE:include/gen_pal_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/pal.json');
+   call emit_ids(root, 'specs/pal.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_pal_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/pal.json');
+   call emit_api(root, 'specs/pal.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_pal_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/pal.json');
+   call emit_types(root, 'specs/pal.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/pal/gen_pal_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'pal', 'specs/pal.json');
+   call emit_meta(root, 'pal', 'specs/pal.json');
    put list('===END===');
    put skip;
-   /* ---- module: utcore ---- */
-   open file(F) title('specs/utcore.json') input record;
+ /* ---- module: utcore ---- */
+   open file(f) title('specs/utcore.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(2) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(2) = root;
    put list('===FILE:include/gen_utcore_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utcore.json');
+   call emit_ids(root, 'specs/utcore.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utcore_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utcore.json');
+   call emit_api(root, 'specs/utcore.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utcore_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utcore.json');
+   call emit_types(root, 'specs/utcore.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utcore/gen_utcore_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utcore', 'specs/utcore.json');
+   call emit_meta(root, 'utcore', 'specs/utcore.json');
    put list('===END===');
    put skip;
-   /* ---- module: utgui ---- */
-   open file(F) title('specs/utgui.json') input record;
+ /* ---- module: utgui ---- */
+   open file(f) title('specs/utgui.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(3) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(3) = root;
    put list('===FILE:include/gen_utgui_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utgui.json');
+   call emit_ids(root, 'specs/utgui.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utgui_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utgui.json');
+   call emit_api(root, 'specs/utgui.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utgui_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utgui.json');
+   call emit_types(root, 'specs/utgui.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utgui/gen_utgui_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utgui', 'specs/utgui.json');
+   call emit_meta(root, 'utgui', 'specs/utgui.json');
    put list('===END===');
    put skip;
-   /* ---- module: utmodelview ---- */
-   open file(F) title('specs/utmodelview.json') input record;
+ /* ---- module: utmodelview ---- */
+   open file(f) title('specs/utmodelview.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(4) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(4) = root;
    put list('===FILE:include/gen_utmodelview_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utmodelview.json');
+   call emit_ids(root, 'specs/utmodelview.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utmodelview_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utmodelview.json');
+   call emit_api(root, 'specs/utmodelview.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utmodelview_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utmodelview.json');
+   call emit_types(root, 'specs/utmodelview.json');
    put list('===END===');
    put skip;
-   put list('===FILE:src/utmodelview/gen_utmodelview_meta.pli===');
+   put list(
+     '===FILE:src/utmodelview/gen_utmodelview_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utmodelview', 'specs/utmodelview.json');
+   call emit_meta(root, 'utmodelview', 'specs/utmodelview.json');
    put list('===END===');
    put skip;
-   /* ---- module: utnetwork ---- */
-   open file(F) title('specs/utnetwork.json') input record;
+ /* ---- module: utnetwork ---- */
+   open file(f) title('specs/utnetwork.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(5) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(5) = root;
    put list('===FILE:include/gen_utnetwork_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utnetwork.json');
+   call emit_ids(root, 'specs/utnetwork.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utnetwork_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utnetwork.json');
+   call emit_api(root, 'specs/utnetwork.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utnetwork_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utnetwork.json');
+   call emit_types(root, 'specs/utnetwork.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utnetwork/gen_utnetwork_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utnetwork', 'specs/utnetwork.json');
+   call emit_meta(root, 'utnetwork', 'specs/utnetwork.json');
    put list('===END===');
    put skip;
-   /* ---- module: utopengl ---- */
-   open file(F) title('specs/utopengl.json') input record;
+ /* ---- module: utopengl ---- */
+   open file(f) title('specs/utopengl.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(6) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(6) = root;
    put list('===FILE:include/gen_utopengl_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utopengl.json');
+   call emit_ids(root, 'specs/utopengl.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utopengl_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utopengl.json');
+   call emit_api(root, 'specs/utopengl.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utopengl_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utopengl.json');
+   call emit_types(root, 'specs/utopengl.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utopengl/gen_utopengl_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utopengl', 'specs/utopengl.json');
+   call emit_meta(root, 'utopengl', 'specs/utopengl.json');
    put list('===END===');
    put skip;
-   /* ---- module: utprint ---- */
-   open file(F) title('specs/utprint.json') input record;
+ /* ---- module: utprint ---- */
+   open file(f) title('specs/utprint.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(7) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(7) = root;
    put list('===FILE:include/gen_utprint_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utprint.json');
+   call emit_ids(root, 'specs/utprint.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utprint_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utprint.json');
+   call emit_api(root, 'specs/utprint.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utprint_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utprint.json');
+   call emit_types(root, 'specs/utprint.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utprint/gen_utprint_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utprint', 'specs/utprint.json');
+   call emit_meta(root, 'utprint', 'specs/utprint.json');
    put list('===END===');
    put skip;
-   /* ---- module: utsq ---- */
-   open file(F) title('specs/utsq.json') input record;
+ /* ---- module: utsq ---- */
+   open file(f) title('specs/utsq.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(8) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(8) = root;
    put list('===FILE:include/gen_utsq_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utsq.json');
+   call emit_ids(root, 'specs/utsq.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utsq_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utsq.json');
+   call emit_api(root, 'specs/utsq.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utsq_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utsq.json');
+   call emit_types(root, 'specs/utsq.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utsq/gen_utsq_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utsq', 'specs/utsq.json');
+   call emit_meta(root, 'utsq', 'specs/utsq.json');
    put list('===END===');
    put skip;
-   /* ---- module: utwidgets ---- */
-   open file(F) title('specs/utwidgets.json') input record;
+ /* ---- module: utwidgets ---- */
+   open file(f) title('specs/utwidgets.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(9) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(9) = root;
    put list('===FILE:include/gen_utwidgets_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utwidgets.json');
+   call emit_ids(root, 'specs/utwidgets.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utwidgets_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utwidgets.json');
+   call emit_api(root, 'specs/utwidgets.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utwidgets_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utwidgets.json');
+   call emit_types(root, 'specs/utwidgets.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utwidgets/gen_utwidgets_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utwidgets', 'specs/utwidgets.json');
+   call emit_meta(root, 'utwidgets', 'specs/utwidgets.json');
    put list('===END===');
    put skip;
-   /* ---- module: utxml ---- */
-   open file(F) title('specs/utxml.json') input record;
+ /* ---- module: utxml ---- */
+   open file(f) title('specs/utxml.json') input record;
    call read_loop();
-   close file(F);
-   STATE_PTR->STATE.LEN = length(STATE_PTR->STATE.SRC);
-   NP = index(STATE_PTR->STATE.SRC, NUL);
-   if NP > 0 then STATE_PTR->STATE.SRC = substr(STATE_PTR->STATE.SRC, 1, NP - 1);
-   STATE_PTR->STATE.POS = 1;
-   call json_skip_ws(STATE_PTR);
-   ROOT = parse_value(STATE_PTR);
-   MOD_ROOT(10) = ROOT;
+   close file(f);
+   state_ptr -> state.len = length(state_ptr -> state.src);
+   np = index(state_ptr -> state.src, nul);
+   if np > 0 then state_ptr -> state.src = substr(state_ptr ->
+     state.src, 1, np - 1);
+   state_ptr -> state.pos = 1;
+   call json_skip_ws(state_ptr);
+   root = parse_value(state_ptr);
+   mod_root(10) = root;
    put list('===FILE:include/gen_utxml_ids.inc===');
    put skip;
-   call emit_ids(ROOT, 'specs/utxml.json');
+   call emit_ids(root, 'specs/utxml.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utxml_api.inc===');
    put skip;
-   call emit_line(' /* Callers only: do not include in the module that defines these procedures. */');
+   call emit_line(
+     ' /* Callers only: do not include in the module t' ||
+     'hat defines these procedures. */');
    call emit_line('');
-   call emit_api(ROOT, 'specs/utxml.json');
+   call emit_api(root, 'specs/utxml.json');
    put list('===END===');
    put skip;
    put list('===FILE:include/gen_utxml_types.inc===');
    put skip;
-   call emit_line(' /* Templates only. Overlay locally: DCL 1 A BASED(P) LIKE <TEMPLATE>; */');
+   call emit_line(
+     ' /* Templates only: dcl 1 a based(p) like <template>; */');
    call emit_line('');
-   call emit_types(ROOT, 'specs/utxml.json');
+   call emit_types(root, 'specs/utxml.json');
    put list('===END===');
    put skip;
    put list('===FILE:src/utxml/gen_utxml_meta.pli===');
    put skip;
-   call emit_meta(ROOT, 'utxml', 'specs/utxml.json');
+   call emit_meta(root, 'utxml', 'specs/utxml.json');
    put list('===END===');
    put skip;
-   /* ---- gen_utslots.pli ---- */
+ /* ---- gen_utslots.pli ---- */
    call emit_slots('specs/utcore.json');
    put skip list('PASS utpligen: generated all output files');
    return;
    read_loop: procedure();
-      STATE_PTR->STATE.SRC = '';
-      DONE = 0;
-      do while (DONE = 0);
-         read file(F) into(CHUNK);
-         STATE_PTR->STATE.SRC = STATE_PTR->STATE.SRC || CHUNK;
+      state_ptr -> state.src = '';
+      done = 0;
+      do while (done = 0);
+         read file(f) into(chunk);
+         state_ptr -> state.src = state_ptr -> state.src ||
+           chunk;
       end;
    end read_loop;
-   node_alloc: procedure(TAGVAL) returns(pointer);
-      dcl TAGVAL fixed bin(31);
-      dcl NP2 pointer;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      allocate JSON_NODE set(NP2);
-         NP2->JSON_NODE.TAG = TAGVAL;
-         NP2->JSON_NODE.TEXT = '';
-         NP2->JSON_NODE.FIRST = null();
-         NP2->JSON_NODE.NEXT = null();
-         NP2->JSON_NODE.KEY = '';
-      return(NP2);
+   node_alloc: procedure(tagval) returns(pointer);
+      dcl tagval fixed bin(31);
+      dcl np2 pointer;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      allocate json_node set(np2);
+         np2 -> json_node.tag = tagval;
+         np2 -> json_node.text = '';
+         np2 -> json_node.first = null();
+         np2 -> json_node.next = null();
+         np2 -> json_node.key = '';
+      return(np2);
    end node_alloc;
-   node_add_child: procedure(PAR, CHILD);
-      dcl PAR pointer;
-      dcl CHILD pointer;
-      dcl LAST pointer;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      if PAR->JSON_NODE.FIRST = null() then do;
-            PAR->JSON_NODE.FIRST = CHILD;
+   node_add_child: procedure(par, child);
+      dcl par pointer;
+      dcl child pointer;
+      dcl last pointer;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      if par -> json_node.first = null() then do;
+            par -> json_node.first = child;
          end;
          else do;
-            LAST = PAR->JSON_NODE.FIRST;
-            do while (LAST->JSON_NODE.NEXT ^= null());
-               LAST = LAST->JSON_NODE.NEXT;
+            last = par -> json_node.first;
+            do while (last -> json_node.next ^= null());
+               last = last -> json_node.next;
             end;
-            LAST->JSON_NODE.NEXT = CHILD;
+            last -> json_node.next = child;
          end;
       end node_add_child;
-   node_set_text: procedure(N, T);
-      dcl N pointer;
-      dcl T char(*) varying;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      N->JSON_NODE.TEXT = T;
+   node_set_text: procedure(n, t);
+      dcl n pointer;
+      dcl t char(*) varying;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      n -> json_node.text = t;
    end node_set_text;
-   node_set_key: procedure(N, K);
-      dcl N pointer;
-      dcl K char(*) varying;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      N->JSON_NODE.KEY = K;
+   node_set_key: procedure(n, k);
+      dcl n pointer;
+      dcl k char(*) varying;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      n -> json_node.key = k;
    end node_set_key;
-   obj_member: procedure(N, KEYNAME) returns(pointer);
-      dcl N pointer;
-      dcl KEYNAME char(*) varying;
-      dcl CH pointer;
-      dcl FOUND pointer;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      FOUND = null();
-      CH = N->JSON_NODE.FIRST;
-      do while (CH ^= null());
-         if CH->JSON_NODE.KEY = KEYNAME then do;
-            FOUND = CH;
+   obj_member: procedure(n, keyname) returns(pointer);
+      dcl n pointer;
+      dcl keyname char(*) varying;
+      dcl ch pointer;
+      dcl found pointer;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      found = null();
+      ch = n -> json_node.first;
+      do while (ch ^= null());
+         if ch -> json_node.key = keyname then do;
+            found = ch;
             leave;
          end;
-         CH = CH->JSON_NODE.NEXT;
+         ch = ch -> json_node.next;
       end;
-      return(FOUND);
+      return(found);
    end obj_member;
-   json_skip_ws: procedure(SP);
-      dcl SP pointer;
-      dcl CH char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      do while (ST.POS <= ST.LEN);
-         CH = substr(ST.SRC, ST.POS, 1);
-         if (CH = ' ') | (CH = '09'x) | (CH = '0a'x) | (CH = '0d'x) then
-            ST.POS = ST.POS + 1;
+   json_skip_ws: procedure(sp);
+      dcl sp pointer;
+      dcl ch char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      do while (st.pos <= st.len);
+         ch = substr(st.src, st.pos, 1);
+         if (ch = ' ') | (ch = '09'x) | (ch = '0a'x) | (ch =
+           '0d'x) then
+            st.pos = st.pos + 1;
          else leave;
       end;
    end json_skip_ws;
-   json_peek: procedure(SP) returns(char(1));
-      dcl SP pointer;
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      if ST.POS > ST.LEN then return('');
-      return(substr(ST.SRC, ST.POS, 1));
+   json_peek: procedure(sp) returns(char(1));
+      dcl sp pointer;
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      if st.pos > st.len then return('');
+      return(substr(st.src, st.pos, 1));
    end json_peek;
-   json_next: procedure(SP) returns(char(1));
-      dcl SP pointer;
-      dcl CH char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      if ST.POS > ST.LEN then return('');
-      CH = substr(ST.SRC, ST.POS, 1);
-      ST.POS = ST.POS + 1;
-      return(CH);
+   json_next: procedure(sp) returns(char(1));
+      dcl sp pointer;
+      dcl ch char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      if st.pos > st.len then return('');
+      ch = substr(st.src, st.pos, 1);
+      st.pos = st.pos + 1;
+      return(ch);
    end json_next;
-   json_expect: procedure(SP, EXPECTED);
-      dcl SP pointer;
-      dcl EXPECTED char(1);
-      dcl CH char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      call json_skip_ws(SP);
-      CH = json_next(SP);
-      if CH ^= EXPECTED then do;
-         put skip list('FAIL json: expected', EXPECTED, 'found', CH, 'at', ST.POS - 1);
+   json_expect: procedure(sp, expected);
+      dcl sp pointer;
+      dcl expected char(1);
+      dcl ch char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      call json_skip_ws(sp);
+      ch = json_next(sp);
+      if ch ^= expected then do;
+         put skip list('FAIL json: expected', expected, 'found',
+           ch, 'at', st.pos - 1);
          stop;
       end;
    end json_expect;
-   parse_string: procedure(SP) recursive returns(pointer);
-      dcl SP pointer;
-      dcl NP2 pointer;
-      dcl S char(4000) varying;
-      dcl CH char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      call json_expect(SP, '"');
-      S = '';
-      do while (ST.POS <= ST.LEN);
-         CH = json_next(SP);
-         if CH = '"' then leave;
-         if CH = '\' then do;
-            CH = json_next(SP);
-            if CH = '"' then S = S || '"';
-            else if CH = '\' then S = S || '\';
-            else if CH = '/' then S = S || '/';
-            else if CH = 'b' then S = S || '08'x;
-            else if CH = 'f' then S = S || '0c'x;
-            else if CH = 'n' then S = S || '0a'x;
-            else if CH = 'r' then S = S || '0d'x;
-            else if CH = 't' then S = S || '09'x;
-            else S = S || CH;
+   parse_string: procedure(sp) recursive returns(pointer);
+      dcl sp pointer;
+      dcl np2 pointer;
+      dcl s char(4000) varying;
+      dcl ch char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      call json_expect(sp, '"');
+      s = '';
+      do while (st.pos <= st.len);
+         ch = json_next(sp);
+         if ch = '"' then leave;
+         if ch = '\' then do;
+            ch = json_next(sp);
+            if ch = '"' then s = s || '"';
+            else if ch = '\' then s = s || '\';
+            else if ch = '/' then s = s || '/';
+            else if ch = 'b' then s = s || '08'x;
+            else if ch = 'f' then s = s || '0c'x;
+            else if ch = 'n' then s = s || '0a'x;
+            else if ch = 'r' then s = s || '0d'x;
+            else if ch = 't' then s = s || '09'x;
+            else s = s || ch;
          end;
-         if CH ^= '\' then S = S || CH;
+         if ch ^= '\' then s = s || ch;
       end;
-      NP2 = node_alloc(3);
-      call node_set_text(NP2, S);
-      return(NP2);
+      np2 = node_alloc(3);
+      call node_set_text(np2, s);
+      return(np2);
    end parse_string;
-   parse_number: procedure(SP) recursive returns(pointer);
-      dcl SP pointer;
-      dcl NP2 pointer;
-      dcl S char(200) varying;
-      dcl CH char(1);
-      dcl CH2 char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      NP2 = node_alloc(4);
-      S = '';
-      call json_skip_ws(SP);
-      do while (ST.POS <= ST.LEN);
-         CH = json_peek(SP);
-         if ((CH >= '0') & (CH <= '9')) | CH = '-' | CH = '+' | CH = '.' |
-            CH = 'e' | CH = 'E' then do;
-            CH2 = json_next(SP);
-            S = S || CH2;
+   parse_number: procedure(sp) recursive returns(pointer);
+      dcl sp pointer;
+      dcl np2 pointer;
+      dcl s char(200) varying;
+      dcl ch char(1);
+      dcl ch2 char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      np2 = node_alloc(4);
+      s = '';
+      call json_skip_ws(sp);
+      do while (st.pos <= st.len);
+         ch = json_peek(sp);
+         if ((ch >= '0') & (ch <= '9')) | ch = '-' | ch = '+' |
+           ch = '.' |
+            ch = 'e' | ch = 'E' then do;
+            ch2 = json_next(sp);
+            s = s || ch2;
          end;
          else leave;
       end;
-      call node_set_text(NP2, S);
-      return(NP2);
+      call node_set_text(np2, s);
+      return(np2);
    end parse_number;
-   parse_literal: procedure(SP) recursive returns(pointer);
-      dcl SP pointer;
-      dcl NP2 pointer;
-      dcl WORD char(10) varying;
-      dcl CH char(1);
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      NP2 = node_alloc(0);
-      WORD = '';
-      do while (ST.POS <= ST.LEN);
-         CH = json_peek(SP);
-         if ((CH >= 'a') & (CH <= 'z')) then do;
-            CH = json_next(SP);
-            WORD = WORD || CH;
+   parse_literal: procedure(sp) recursive returns(pointer);
+      dcl sp pointer;
+      dcl np2 pointer;
+      dcl word char(10) varying;
+      dcl ch char(1);
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      np2 = node_alloc(0);
+      word = '';
+      do while (st.pos <= st.len);
+         ch = json_peek(sp);
+         if ((ch >= 'a') & (ch <= 'z')) then do;
+            ch = json_next(sp);
+            word = word || ch;
          end;
          else leave;
       end;
-      if WORD = 'true' then do;
-         NP2->JSON_NODE.TAG = 5;
-         NP2->JSON_NODE.TEXT = '1';
+      if word = 'true' then do;
+         np2 -> json_node.tag = 5;
+         np2 -> json_node.text = '1';
       end;
-      else if WORD = 'false' then do;
-         NP2->JSON_NODE.TAG = 5;
-         NP2->JSON_NODE.TEXT = '0';
+      else if word = 'false' then do;
+         np2 -> json_node.tag = 5;
+         np2 -> json_node.text = '0';
       end;
-      else if WORD = 'null' then do;
-         NP2->JSON_NODE.TAG = 6;
-         NP2->JSON_NODE.TEXT = '';
+      else if word = 'null' then do;
+         np2 -> json_node.tag = 6;
+         np2 -> json_node.text = '';
       end;
       else do;
-         put skip list('FAIL json: unknown literal', WORD);
+         put skip list('FAIL json: unknown literal', word);
          stop;
       end;
-      return(NP2);
+      return(np2);
    end parse_literal;
-   parse_array: procedure(SP) recursive returns(pointer);
-      dcl SP pointer;
-      dcl NP2 pointer;
-      dcl CHILD pointer;
-      dcl CH char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      call json_expect(SP, '[');
-      NP2 = node_alloc(2);
-      call json_skip_ws(SP);
-      CH = json_peek(SP);
-      if CH = ']' then do;
-         CH = json_next(SP);
-         return(NP2);
+   parse_array: procedure(sp) recursive returns(pointer);
+      dcl sp pointer;
+      dcl np2 pointer;
+      dcl child pointer;
+      dcl ch char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      call json_expect(sp, '[');
+      np2 = node_alloc(2);
+      call json_skip_ws(sp);
+      ch = json_peek(sp);
+      if ch = ']' then do;
+         ch = json_next(sp);
+         return(np2);
       end;
       do while (1 = 1);
-         call json_skip_ws(SP);
-         CHILD = parse_value(SP);
-         call node_add_child(NP2, CHILD);
-         call json_skip_ws(SP);
-         CH = json_next(SP);
-         if CH = ']' then leave;
-         if CH ^= ',' then do;
+         call json_skip_ws(sp);
+         child = parse_value(sp);
+         call node_add_child(np2, child);
+         call json_skip_ws(sp);
+         ch = json_next(sp);
+         if ch = ']' then leave;
+         if ch ^= ',' then do;
             put skip list('FAIL json: array expected comma');
             stop;
          end;
       end;
-      return(NP2);
+      return(np2);
    end parse_array;
-   parse_object: procedure(SP) recursive returns(pointer);
-      dcl SP pointer;
-      dcl NP2 pointer;
-      dcl KEYNP pointer;
-      dcl VALNP pointer;
-      dcl CH char(1);
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      call json_expect(SP, '{');
-      NP2 = node_alloc(1);
-      call json_skip_ws(SP);
-      CH = json_peek(SP);
-      if CH = '}' then do;
-         CH = json_next(SP);
-         return(NP2);
+   parse_object: procedure(sp) recursive returns(pointer);
+      dcl sp pointer;
+      dcl np2 pointer;
+      dcl keynp pointer;
+      dcl valnp pointer;
+      dcl ch char(1);
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      call json_expect(sp, '{');
+      np2 = node_alloc(1);
+      call json_skip_ws(sp);
+      ch = json_peek(sp);
+      if ch = '}' then do;
+         ch = json_next(sp);
+         return(np2);
       end;
       do while (1 = 1);
-         call json_skip_ws(SP);
-         KEYNP = parse_string(SP);
-         call json_skip_ws(SP);
-         call json_expect(SP, ':');
-         call json_skip_ws(SP);
-         VALNP = parse_value(SP);
-         call node_set_key(VALNP, KEYNP->JSON_NODE.TEXT);
-         call node_add_child(NP2, VALNP);
-         call json_skip_ws(SP);
-         CH = json_next(SP);
-         if CH = '}' then leave;
-         if CH ^= ',' then do;
+         call json_skip_ws(sp);
+         keynp = parse_string(sp);
+         call json_skip_ws(sp);
+         call json_expect(sp, ':');
+         call json_skip_ws(sp);
+         valnp = parse_value(sp);
+         call node_set_key(valnp, keynp -> json_node.text);
+         call node_add_child(np2, valnp);
+         call json_skip_ws(sp);
+         ch = json_next(sp);
+         if ch = '}' then leave;
+         if ch ^= ',' then do;
             put skip list('FAIL json: object expected comma');
             stop;
          end;
       end;
-      return(NP2);
+      return(np2);
    end parse_object;
-   parse_value: procedure(SP) recursive returns(pointer);
-      dcl SP pointer;
-      dcl CH char(1);
-      dcl 1 ST based(SP),
-          2 SRC char(600000) varying,
-          2 POS fixed bin(31),
-          2 LEN fixed bin(31);
-      call json_skip_ws(SP);
-      CH = json_peek(SP);
-      if CH = '{' then return(parse_object(SP));
-      if CH = '[' then return(parse_array(SP));
-      if CH = '"' then return(parse_string(SP));
-      if (CH = 't') | (CH = 'f') | (CH = 'n') then return(parse_literal(SP));
-      return(parse_number(SP));
+   parse_value: procedure(sp) recursive returns(pointer);
+      dcl sp pointer;
+      dcl ch char(1);
+      dcl 1 st based(sp),
+          2 src char(600000) varying,
+          2 pos fixed bin(31),
+          2 len fixed bin(31);
+      call json_skip_ws(sp);
+      ch = json_peek(sp);
+      if ch = '{' then return(parse_object(sp));
+      if ch = '[' then return(parse_array(sp));
+      if ch = '"' then return(parse_string(sp));
+      if (ch = 't') | (ch = 'f') | (ch = 'n') then return(
+        parse_literal(sp));
+      return(parse_number(sp));
    end parse_value;
-   obj_member_text: procedure(N, KEYNAME, OUT_TXT);
-      dcl N pointer;
-      dcl KEYNAME char(*) varying;
-      dcl OUT_TXT char(*) varying;
-      dcl CH pointer;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      CH = obj_member(N, KEYNAME);
-      if CH ^= null() then OUT_TXT = CH->JSON_NODE.TEXT;
-      else OUT_TXT = '';
+   obj_member_text: procedure(n, keyname, out_txt);
+      dcl n pointer;
+      dcl keyname char(*) varying;
+      dcl out_txt char(*) varying;
+      dcl ch pointer;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      ch = obj_member(n, keyname);
+      if ch ^= null() then out_txt = ch -> json_node.text;
+      else out_txt = '';
    end obj_member_text;
-   obj_member_int: procedure(N, KEYNAME, OUT_VAL);
-      dcl N pointer;
-      dcl KEYNAME char(*) varying;
-      dcl OUT_VAL fixed bin(31);
-      dcl CH pointer;
-      dcl TXT char(200) varying;
-      dcl NP2 fixed bin(31);
-      dcl NEG fixed bin(31);
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      CH = obj_member(N, KEYNAME);
-      OUT_VAL = 0;
-      if CH ^= null() then do;
-         TXT = CH->JSON_NODE.TEXT;
-         NEG = 0;
-         NP2 = 1;
-         if substr(TXT, 1, 1) = '-' then do;
-            NEG = 1;
-            NP2 = 2;
+   obj_member_int: procedure(n, keyname, out_val);
+      dcl n pointer;
+      dcl keyname char(*) varying;
+      dcl out_val fixed bin(31);
+      dcl ch pointer;
+      dcl txt char(200) varying;
+      dcl np2 fixed bin(31);
+      dcl neg fixed bin(31);
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      ch = obj_member(n, keyname);
+      out_val = 0;
+      if ch ^= null() then do;
+         txt = ch -> json_node.text;
+         neg = 0;
+         np2 = 1;
+         if substr(txt, 1, 1) = '-' then do;
+            neg = 1;
+            np2 = 2;
          end;
-         do while (NP2 <= length(TXT));
-            if (substr(TXT, NP2, 1) >= '0') & (substr(TXT, NP2, 1) <= '9') then
-               OUT_VAL = OUT_VAL * 10 + (index('0123456789', substr(TXT, NP2, 1)) - 1);
-            NP2 = NP2 + 1;
+         do while (np2 <= length(txt));
+            if (substr(txt, np2, 1) >= '0') & (substr(txt, np2,
+            1) <= '9') then
+               out_val = out_val * 10 + (index('0123456789',
+            substr(txt, np2, 1)) - 1);
+            np2 = np2 + 1;
          end;
-         if NEG = 1 then OUT_VAL = -OUT_VAL;
+         if neg = 1 then out_val = -out_val;
       end;
    end obj_member_int;
-   fixed_to_char: procedure(N) returns(char(20) varying);
-      dcl N fixed bin(31);
-      dcl R char(20) varying;
-      dcl D char(1);
-      dcl N2 fixed bin(31);
-      dcl I fixed bin(31);
-      R = '';
-      N2 = N;
-      if N2 < 0 then N2 = -N2;
-      if N2 = 0 then return('0');
-      do I = 1 to 20;
-         if N2 = 0 then leave;
-         D = substr('0123456789', mod(N2, 10) + 1, 1);
-         R = D || R;
-         N2 = N2 / 10;
+   fixed_to_char: procedure(n) returns(char(20) varying);
+      dcl n fixed bin(31);
+      dcl r char(20) varying;
+      dcl d char(1);
+      dcl n2 fixed bin(31);
+      dcl i fixed bin(31);
+      r = '';
+      n2 = n;
+      if n2 < 0 then n2 = -n2;
+      if n2 = 0 then return('0');
+      do i = 1 to 20;
+         if n2 = 0 then leave;
+         d = substr('0123456789', mod(n2, 10) + 1, 1);
+         r = d || r;
+         n2 = n2 / 10;
       end;
-      if N < 0 then R = '-' || R;
-      return(R);
+      if n < 0 then r = '-' || r;
+      return(r);
    end fixed_to_char;
-   emit_line: procedure(TEXT);
-      dcl TEXT char(*) varying;
-      put list(TEXT);
-      put skip;
+   emit_line: procedure(text);
+      dcl text char(*) varying;
+      dcl s char(4000) varying;
+      dcl n, i, j, p fixed bin(31);
+      s = text;
+      do while (length(s) > 0);
+         if substr(s, 1, 1) ^= ' ' then leave;
+         s = substr(s, 2, length(s) - 1);
+      end;
+      do while (length(s) > 68);
+         p = 0;
+         do i = 1 to 68;
+            if substr(s, i, 1) = ' ' then p = i;
+         end;
+         if p = 0 then do;
+            j = 69;
+            do while (j <= length(s));
+               if substr(s, j, 1) = ' ' then leave;
+               j = j + 1;
+            end;
+            if j > length(s) then leave;
+            p = j;
+         end;
+         put list(substr(s, 1, p - 1));
+         put skip;
+         j = p + 1;
+         do while (j <= length(s));
+            if substr(s, j, 1) ^= ' ' then leave;
+            j = j + 1;
+         end;
+         if j > length(s) then s = '';
+         else s = substr(s, j, length(s) - j + 1);
+      end;
+      if length(s) > 0 then do;
+         put list(s);
+         put skip;
+      end;
    end emit_line;
-   emit_header: procedure(SPEC_REL);
-      dcl SPEC_REL char(*) varying;
-      dcl GEN_VER char(5) varying initial('0.1.0');
-      dcl SHAD char(64) initial('0000000000000000000000000000000000000000000000000000000000000000');
-      call emit_line(' /* GENERATED by utpligen ' || GEN_VER || ' from ' || SPEC_REL);
-      call emit_line('    spec-sha256: ' || SHAD || '  generator-sha256: ' || SHAD);
-      call emit_line('    do NOT EDIT. Run: python3 tools/utpligen.py generate --specs specs --out . */');
+   emit_header: procedure(spec_rel);
+      dcl spec_rel char(*) varying;
+      dcl gen_ver char(5) varying initial('0.1.0');
+      dcl shad char(64) initial(
+      '0000000000000000000000000000000000000000000000000000000000000000'
+        );
+      call emit_line(' /* GENERATED by utpligen ' || gen_ver ||
+        ' from ' || spec_rel);
+      call emit_line('   spec-sha256:');
+      call emit_line('     ' || shad);
+      call emit_line('   generator-sha256:');
+      call emit_line('     ' || shad);
+      call emit_line(
+        '   do not edit. Regenerate: python3 tools/utplig' ||
+        'en.py generate */');
       call emit_line('');
    end emit_header;
-   pli_type_of: procedure(REF) returns(char(200) varying);
-      dcl REF char(*) varying;
-      dcl R char(200) varying;
-      dcl NAME char(200) varying;
-      R = '';
-      if REF = 'void' then R = '';
-      else if REF = 'int32' then R = 'fixed bin(31)';
-      else if REF = 'int64' then R = 'fixed bin(63)';
-      else if REF = 'bool' then R = 'fixed bin(31)';
-      else if REF = 'float64' then R = 'float bin(53)';
-      else if REF = 'pointer' then R = 'pointer';
-      else if REF = 'string' then R = 'char(*) varying';
-      else if REF = 'callback:USLOT' then R = 'entry(pointer, pointer, pointer) variable';
-      else if REF = 'callback:UEVENT' then R = 'entry(pointer, pointer, pointer) variable';
+   pli_type_of: procedure(ref) returns(char(200) varying);
+      dcl ref char(*) varying;
+      dcl r char(200) varying;
+      dcl name char(200) varying;
+      r = '';
+      if ref = 'void' then r = '';
+      else if ref = 'int32' then r = 'fixed bin(31)';
+      else if ref = 'int64' then r = 'fixed bin(63)';
+      else if ref = 'bool' then r = 'fixed bin(31)';
+      else if ref = 'float64' then r = 'float bin(53)';
+      else if ref = 'pointer' then r = 'pointer';
+      else if ref = 'string' then r = 'char(*) varying';
+      else if ref = 'callback:USLOT' then r =
+        'entry(pointer, pointer, pointer) variable';
+      else if ref = 'callback:UEVENT' then r =
+        'entry(pointer, pointer, pointer) variable';
       else do;
-         NAME = REF;
-         if substr(REF, length(REF), 1) = '*' then do;
-            NAME = substr(REF, 1, length(REF) - 1);
-            R = 'pointer';
+         name = ref;
+         if substr(ref, length(ref), 1) = '*' then do;
+            name = substr(ref, 1, length(ref) - 1);
+            r = 'pointer';
          end;
-         else if substr(REF, 1, 5) = 'enum:' then do;
-            NAME = substr(REF, 6, length(REF) - 5);
-            R = 'fixed bin(31)';
+         else if substr(ref, 1, 5) = 'enum:' then do;
+            name = substr(ref, 6, length(ref) - 5);
+            r = 'fixed bin(31)';
          end;
-         else R = 'pointer';
+         else r = 'pointer';
       end;
-      return(R);
+      return(r);
    end pli_type_of;
-   capitals: procedure(CH) returns(char(1));
-      dcl CH char(1);
-      if CH = 'a' then return('A');
-      else if CH = 'b' then return('B');
-      else if CH = 'c' then return('C');
-      else if CH = 'd' then return('D');
-      else if CH = 'e' then return('E');
-      else if CH = 'f' then return('F');
-      else if CH = 'g' then return('G');
-      else if CH = 'h' then return('H');
-      else if CH = 'i' then return('I');
-      else if CH = 'j' then return('J');
-      else if CH = 'k' then return('K');
-      else if CH = 'l' then return('L');
-      else if CH = 'm' then return('M');
-      else if CH = 'n' then return('N');
-      else if CH = 'o' then return('O');
-      else if CH = 'p' then return('P');
-      else if CH = 'q' then return('Q');
-      else if CH = 'r' then return('R');
-      else if CH = 's' then return('S');
-      else if CH = 't' then return('T');
-      else if CH = 'u' then return('U');
-      else if CH = 'v' then return('V');
-      else if CH = 'w' then return('W');
-      else if CH = 'x' then return('X');
-      else if CH = 'y' then return('Y');
-      else if CH = 'z' then return('Z');
-      return(CH);
+   capitals: procedure(ch) returns(char(1));
+      dcl ch char(1);
+      if ch = 'a' then return('A');
+      else if ch = 'b' then return('B');
+      else if ch = 'c' then return('C');
+      else if ch = 'd' then return('D');
+      else if ch = 'e' then return('E');
+      else if ch = 'f' then return('F');
+      else if ch = 'g' then return('G');
+      else if ch = 'h' then return('H');
+      else if ch = 'i' then return('I');
+      else if ch = 'j' then return('J');
+      else if ch = 'k' then return('K');
+      else if ch = 'l' then return('L');
+      else if ch = 'm' then return('M');
+      else if ch = 'n' then return('N');
+      else if ch = 'o' then return('O');
+      else if ch = 'p' then return('P');
+      else if ch = 'q' then return('Q');
+      else if ch = 'r' then return('R');
+      else if ch = 's' then return('S');
+      else if ch = 't' then return('T');
+      else if ch = 'u' then return('U');
+      else if ch = 'v' then return('V');
+      else if ch = 'w' then return('W');
+      else if ch = 'x' then return('X');
+      else if ch = 'y' then return('Y');
+      else if ch = 'z' then return('Z');
+      return(ch);
    end capitals;
-   upper_case: procedure(S) returns(char(200) varying);
-      dcl S char(*) varying;
-      dcl R char(200) varying;
-      dcl I fixed bin(31);
-      dcl CH char(1);
-      R = '';
-      do I = 1 to length(S);
-         CH = substr(S, I, 1);
-         if (CH >= 'a') & (CH <= 'z') then R = R || capitals(CH);
-         else R = R || CH;
+   upper_case: procedure(s) returns(char(200) varying);
+      dcl s char(*) varying;
+      dcl r char(200) varying;
+      dcl i fixed bin(31);
+      dcl ch char(1);
+      r = '';
+      do i = 1 to length(s);
+         ch = substr(s, i, 1);
+         if (ch >= 'a') & (ch <= 'z') then r = r || capitals(ch);
+         else r = r || ch;
       end;
-      return(R);
+      return(r);
    end upper_case;
-   to_upper_snake: procedure(NAME) returns(char(200) varying);
-      dcl NAME char(*) varying;
-      dcl R char(200) varying;
-      dcl J2 fixed bin(31);
-      dcl CH char(1);
-      dcl PREV char(1);
-      R = '';
-      PREV = '';
-      do J2 = 1 to length(NAME);
-         CH = substr(NAME, J2, 1);
-         if (CH >= 'A') & (CH <= 'Z') then do;
-            if (J2 > 1) & ((PREV >= 'a') & (PREV <= 'z') | (PREV >= '0') & (PREV <= '9')) then
-               R = R || '_';
-            R = R || CH;
+   lower_case: procedure(s) returns(char(200) varying);
+      dcl s char(*) varying;
+      dcl r char(200) varying;
+      dcl i, p fixed bin(31);
+      r = '';
+      do i = 1 to length(s);
+         p = index('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substr(s, i, 1));
+         if p > 0 then r = r || substr(
+           'abcdefghijklmnopqrstuvwxyz', p, 1);
+         else r = r || substr(s, i, 1);
+      end;
+      return(r);
+   end lower_case;
+   to_upper_snake: procedure(name) returns(char(200) varying);
+      dcl name char(*) varying;
+      dcl r char(200) varying;
+      dcl j2 fixed bin(31);
+      dcl ch char(1);
+      dcl prev char(1);
+      r = '';
+      prev = '';
+      do j2 = 1 to length(name);
+         ch = substr(name, j2, 1);
+         if (ch >= 'A') & (ch <= 'Z') then do;
+            if (j2 > 1) & ((prev >= 'a') & (prev <= 'z') | (prev
+            >= '0') & (prev <= '9')) then
+               r = r || '_';
+            r = r || ch;
          end;
          else do;
-            if (CH >= 'a') & (CH <= 'z') then R = R || capitals(CH);
-            else R = R || CH;
+            if (ch >= 'a') & (ch <= 'z') then r = r || capitals(
+            ch);
+            else r = r || ch;
          end;
-         PREV = CH;
+         prev = ch;
       end;
-      return(R);
+      return(r);
    end to_upper_snake;
-   to_pascal: procedure(NAME) returns(char(200) varying);
-      dcl NAME char(*) varying;
-      dcl R char(200) varying;
-      dcl CH char(1);
-      dcl PREV char(1);
-      dcl J2 fixed bin(31);
-      R = '';
-      PREV = '';
-      do J2 = 1 to length(NAME);
-         CH = substr(NAME, J2, 1);
-         if (CH >= 'A') & (CH <= 'Z') then do;
-            if (J2 > 1) & ((PREV >= 'a') & (PREV <= 'z') | (PREV >= '0') & (PREV <= '9')) then
-               R = R || '_';
-            R = R || CH;
+   to_pascal: procedure(name) returns(char(200) varying);
+      dcl name char(*) varying;
+      dcl r char(200) varying;
+      dcl ch char(1);
+      dcl prev char(1);
+      dcl j2 fixed bin(31);
+      r = '';
+      prev = '';
+      do j2 = 1 to length(name);
+         ch = substr(name, j2, 1);
+         if (ch >= 'A') & (ch <= 'Z') then do;
+            if (j2 > 1) & ((prev >= 'a') & (prev <= 'z') | (prev
+            >= '0') & (prev <= '9')) then
+               r = r || '_';
+            r = r || ch;
          end;
-         else if (CH >= 'a') & (CH <= 'z') then do;
-            if (PREV = '') | (PREV = '_') then
-               R = R || capitals(CH);
-            else R = R || CH;
+         else if (ch >= 'a') & (ch <= 'z') then do;
+            if (prev = '') | (prev = '_') then
+               r = r || capitals(ch);
+            else r = r || ch;
          end;
-         else R = R || CH;
-         PREV = CH;
+         else r = r || ch;
+         prev = ch;
       end;
-      return(R);
+      return(r);
    end to_pascal;
-   emit_ids: procedure(SPEC, SPEC_REL);
-      dcl SPEC pointer;
-      dcl SPEC_REL char(*) varying;
-      dcl TYPES pointer;
-      dcl T pointer;
-      dcl SIGNALS pointer;
-      dcl S pointer;
-      dcl ENUMS pointer;
-      dcl E pointer;
-      dcl CONSTS pointer;
-      dcl C pointer;
-      dcl EVENTS pointer;
-      dcl EV2 pointer;
-      dcl NAME char(200) varying;
-      dcl TAGVAL fixed bin(31);
-      dcl IDVAL fixed bin(31);
-      dcl VALVAL fixed bin(31);
-      dcl PCHAR char(200) varying;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      call emit_header(SPEC_REL);
+   emit_ids: procedure(spec, spec_rel);
+      dcl spec pointer;
+      dcl spec_rel char(*) varying;
+      dcl types pointer;
+      dcl t pointer;
+      dcl signals pointer;
+      dcl s pointer;
+      dcl enums pointer;
+      dcl e pointer;
+      dcl consts pointer;
+      dcl c pointer;
+      dcl events pointer;
+      dcl ev2 pointer;
+      dcl name char(200) varying;
+      dcl tagval fixed bin(31);
+      dcl idval fixed bin(31);
+      dcl valval fixed bin(31);
+      dcl pchar char(200) varying;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      call emit_header(spec_rel);
       call emit_line(' /* Type tags */');
-      TYPES = obj_member(SPEC, 'types');
-      if TYPES ^= null() then do;
-         T = TYPES->JSON_NODE.FIRST;
-         do while (T ^= null());
-            call obj_member_text(T, 'kind', PCHAR);
-            if PCHAR = 'handle' then do;
-               call obj_member_text(T, 'name', NAME);
-               call obj_member_int(T, 'tag', TAGVAL);
-                NAME = 'UObj_Tag_' || substr(NAME, 2, length(NAME) - 1);
-               call emit_line(' dcl ' || NAME || ' fixed bin(31) initial(' || fixed_to_char(TAGVAL) || ');');
+      types = obj_member(spec, 'types');
+      if types ^= null() then do;
+         t = types -> json_node.first;
+         do while (t ^= null());
+            call obj_member_text(t, 'kind', pchar);
+            if pchar = 'handle' then do;
+               call obj_member_text(t, 'name', name);
+               call obj_member_int(t, 'tag', tagval);
+                name = 'UObj_Tag_' || substr(name, 2, length(
+            name) - 1);
+               call emit_line(' dcl ' || name ||
+            ' fixed bin(31) initial(' || fixed_to_char(tagval)
+            || ');');
             end;
-            T = T->JSON_NODE.NEXT;
+            t = t -> json_node.next;
          end;
       end;
       call emit_line('');
       call emit_line(' /* Signal IDs */');
-      SIGNALS = obj_member(SPEC, 'signals');
-      if SIGNALS ^= null() then do;
-         S = SIGNALS->JSON_NODE.FIRST;
-         do while (S ^= null());
-             call obj_member_text(S, 'owner', PCHAR);
-             call obj_member_text(S, 'name', NAME);
-             NAME = PCHAR || '_Sig_' || to_pascal(NAME);
-            call obj_member_int(S, 'id', IDVAL);
-            call emit_line(' dcl ' || NAME || ' fixed bin(31) initial(' || fixed_to_char(IDVAL) || ');');
-            S = S->JSON_NODE.NEXT;
+      signals = obj_member(spec, 'signals');
+      if signals ^= null() then do;
+         s = signals -> json_node.first;
+         do while (s ^= null());
+             call obj_member_text(s, 'owner', pchar);
+             call obj_member_text(s, 'name', name);
+             name = pchar || '_Sig_' || to_pascal(name);
+            call obj_member_int(s, 'id', idval);
+            call emit_line(' dcl ' || name ||
+            ' fixed bin(31) initial(' || fixed_to_char(idval) ||
+            ');');
+            s = s -> json_node.next;
          end;
       end;
       call emit_line('');
       call emit_line(' /* Enum values */');
-      if TYPES ^= null() then do;
-         T = TYPES->JSON_NODE.FIRST;
-         do while (T ^= null());
-            call obj_member_text(T, 'kind', PCHAR);
-            if PCHAR = 'enum' then do;
-               ENUMS = obj_member(T, 'values');
-               if ENUMS ^= null() then do;
-                  E = ENUMS->JSON_NODE.FIRST;
-                  do while (E ^= null());
-                     call obj_member_text(E, 'name', NAME);
-                     call obj_member_int(E, 'value', VALVAL);
-                     call emit_line(' dcl ' || NAME || ' fixed bin(31) initial(' || fixed_to_char(VALVAL) || ');');
-                     E = E->JSON_NODE.NEXT;
+      if types ^= null() then do;
+         t = types -> json_node.first;
+         do while (t ^= null());
+            call obj_member_text(t, 'kind', pchar);
+            if pchar = 'enum' then do;
+               enums = obj_member(t, 'values');
+               if enums ^= null() then do;
+                  e = enums -> json_node.first;
+                  do while (e ^= null());
+                     call obj_member_text(e, 'name', name);
+                     call obj_member_int(e, 'value', valval);
+                     call emit_line(' dcl ' || name ||
+            ' fixed bin(31) initial(' || fixed_to_char(valval)
+            || ');');
+                     e = e -> json_node.next;
                   end;
                end;
             end;
-            T = T->JSON_NODE.NEXT;
+            t = t -> json_node.next;
          end;
       end;
       call emit_line('');
       call emit_line(' /* Constants */');
-      CONSTS = obj_member(SPEC, 'constants');
-      if CONSTS ^= null() then do;
-         C = CONSTS->JSON_NODE.FIRST;
-         do while (C ^= null());
-            call obj_member_text(C, 'name', NAME);
-            call obj_member_text(C, 'type', PCHAR);
-            PCHAR = pli_type_of(PCHAR);
-            call obj_member_int(C, 'value', VALVAL);
-            call emit_line(' dcl ' || NAME || ' ' || PCHAR || ' initial(' || fixed_to_char(VALVAL) || ');');
-            C = C->JSON_NODE.NEXT;
+      consts = obj_member(spec, 'constants');
+      if consts ^= null() then do;
+         c = consts -> json_node.first;
+         do while (c ^= null());
+            call obj_member_text(c, 'name', name);
+            call obj_member_text(c, 'type', pchar);
+            pchar = pli_type_of(pchar);
+            call obj_member_int(c, 'value', valval);
+            call emit_line(' dcl ' || name || ' ' || pchar ||
+            ' initial(' || fixed_to_char(valval) || ');');
+            c = c -> json_node.next;
          end;
       end;
       call emit_line('');
       call emit_line(' /* PAL event IDs */');
-      EVENTS = obj_member(SPEC, 'events');
-      if EVENTS ^= null() then do;
-         EV2 = EVENTS->JSON_NODE.FIRST;
-         do while (EV2 ^= null());
-            call obj_member_text(EV2, 'name', NAME);
-            call obj_member_int(EV2, 'id', IDVAL);
-            call emit_line(' dcl ' || NAME || ' fixed bin(31) initial(' || fixed_to_char(IDVAL) || ');');
-            EV2 = EV2->JSON_NODE.NEXT;
+      events = obj_member(spec, 'events');
+      if events ^= null() then do;
+         ev2 = events -> json_node.first;
+         do while (ev2 ^= null());
+            call obj_member_text(ev2, 'name', name);
+            call obj_member_int(ev2, 'id', idval);
+            call emit_line(' dcl ' || name ||
+            ' fixed bin(31) initial(' || fixed_to_char(idval) ||
+            ');');
+            ev2 = ev2 -> json_node.next;
          end;
       end;
    end emit_ids;
-   emit_api: procedure(SPEC, SPEC_REL);
-      dcl SPEC pointer;
-      dcl SPEC_REL char(*) varying;
-      dcl PROCS pointer;
-      dcl P pointer;
-      dcl PARAMS pointer;
-      dcl PRM pointer;
-      dcl NAME char(200) varying;
-      dcl RET char(200) varying;
-      dcl RET_OBJ pointer;
-      dcl PCHAR char(200) varying;
-      dcl CNT fixed bin(31);
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      call emit_header(SPEC_REL);
-      PROCS = obj_member(SPEC, 'procedures');
-      if PROCS ^= null() then do;
-         P = PROCS->JSON_NODE.FIRST;
-         do while (P ^= null());
-            call obj_member_text(P, 'name', NAME);
-            LINE = ' dcl ' || NAME || ' entry(';
-            PARAMS = obj_member(P, 'params');
-            CNT = 0;
-            if PARAMS ^= null() then do;
-               PRM = PARAMS->JSON_NODE.FIRST;
-               do while (PRM ^= null());
-                  CNT = CNT + 1;
-                  call obj_member_text(PRM, 'type', PCHAR);
-                  PCHAR = pli_type_of(PCHAR);
-                  if PRM ^= PARAMS->JSON_NODE.FIRST then LINE = LINE || ', ';
-                  LINE = LINE || PCHAR;
-                  PRM = PRM->JSON_NODE.NEXT;
+   emit_api: procedure(spec, spec_rel);
+      dcl spec pointer;
+      dcl spec_rel char(*) varying;
+      dcl procs pointer;
+      dcl p pointer;
+      dcl params pointer;
+      dcl prm pointer;
+      dcl name char(200) varying;
+      dcl ret char(200) varying;
+      dcl ret_obj pointer;
+      dcl pchar char(200) varying;
+      dcl cnt fixed bin(31);
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      call emit_header(spec_rel);
+      procs = obj_member(spec, 'procedures');
+      if procs ^= null() then do;
+         p = procs -> json_node.first;
+         do while (p ^= null());
+            call obj_member_text(p, 'name', name);
+            line = ' dcl ' || name || ' entry(';
+            params = obj_member(p, 'params');
+            cnt = 0;
+            if params ^= null() then do;
+               prm = params -> json_node.first;
+               do while (prm ^= null());
+                  cnt = cnt + 1;
+                  call obj_member_text(prm, 'type', pchar);
+                  pchar = pli_type_of(pchar);
+                  if prm ^= params -> json_node.first then line
+            = line || ', ';
+                  line = line || pchar;
+                  prm = prm -> json_node.next;
                end;
             end;
-            LINE = LINE || ')';
-            RET_OBJ = obj_member(P, 'returns');
-            RET = '';
-            if RET_OBJ ^= null() then
-               call obj_member_text(RET_OBJ, 'type', RET);
-            if RET = '' then
-               LINE = LINE || ' external;';
+            line = line || ')';
+            ret_obj = obj_member(p, 'returns');
+            ret = '';
+            if ret_obj ^= null() then
+               call obj_member_text(ret_obj, 'type', ret);
+            if ret = '' then
+               line = line || ' external;';
             else do;
-               RET = pli_type_of(RET);
-               if RET = '' then
-                  LINE = LINE || ' external;';
+               ret = pli_type_of(ret);
+               if ret = '' then
+                  line = line || ' external;';
                else
-                  LINE = LINE || ' returns(' || RET || ') external;';
+                  line = line || ' returns(' || ret ||
+            ') external;';
             end;
-            call emit_line(LINE);
-            P = P->JSON_NODE.NEXT;
+            call emit_line(line);
+            p = p -> json_node.next;
          end;
       end;
    end emit_api;
-   emit_types: procedure(SPEC, SPEC_REL);
-      dcl SPEC pointer;
-      dcl SPEC_REL char(*) varying;
-      dcl TYPES pointer;
-      dcl T pointer;
-      dcl SIGNALS pointer;
-      dcl S pointer;
-      dcl PARAMS pointer;
-      dcl PRM pointer;
-      dcl NAME char(200) varying;
-      dcl KIND char(200) varying;
-      dcl FIELDS pointer;
-      dcl FLDR pointer;
-      dcl FNAME char(200) varying;
-      dcl FTYPE char(200) varying;
-      dcl LINE_OUT char(2000) varying;
-      dcl CNT fixed bin(31);
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      call emit_header(SPEC_REL);
-      TYPES = obj_member(SPEC, 'types');
-      if TYPES ^= null() then do;
-         T = TYPES->JSON_NODE.FIRST;
-         do while (T ^= null());
-            call obj_member_text(T, 'kind', KIND);
-            if KIND = 'value' then do;
-               call obj_member_text(T, 'name', NAME);
-               NAME = upper_case(NAME);
-               FIELDS = obj_member(T, 'fields');
-               if FIELDS ^= null() then do;
-                  LINE_OUT = ' dcl 1 ' || NAME || ',';
-                  call emit_line(LINE_OUT);
-                  FLDR = FIELDS->JSON_NODE.FIRST;
-                  do while (FLDR ^= null());
-                     call obj_member_text(FLDR, 'name', FNAME);
-                     call obj_member_text(FLDR, 'type', FTYPE);
-                     FTYPE = pli_type_of(FTYPE);
-                     FNAME = upper_case(FNAME);
-                     if FLDR->JSON_NODE.NEXT = null() then
-                        LINE_OUT = '    2 ' || FNAME || ' ' || FTYPE || ';';
+   emit_types: procedure(spec, spec_rel);
+      dcl spec pointer;
+      dcl spec_rel char(*) varying;
+      dcl types pointer;
+      dcl t pointer;
+      dcl signals pointer;
+      dcl s pointer;
+      dcl params pointer;
+      dcl prm pointer;
+      dcl name char(200) varying;
+      dcl kind char(200) varying;
+      dcl fields pointer;
+      dcl fldr pointer;
+      dcl fname char(200) varying;
+      dcl ftype char(200) varying;
+      dcl line_out char(2000) varying;
+      dcl cnt fixed bin(31);
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      call emit_header(spec_rel);
+      types = obj_member(spec, 'types');
+      if types ^= null() then do;
+         t = types -> json_node.first;
+         do while (t ^= null());
+            call obj_member_text(t, 'kind', kind);
+            if kind = 'value' then do;
+               call obj_member_text(t, 'name', name);
+               fields = obj_member(t, 'fields');
+               if fields ^= null() then do;
+                  line_out = ' dcl 1 ' || name || ',';
+                  call emit_line(line_out);
+                  fldr = fields -> json_node.first;
+                  do while (fldr ^= null());
+                     call obj_member_text(fldr, 'name', fname);
+                     call obj_member_text(fldr, 'type', ftype);
+                     ftype = pli_type_of(ftype);
+                     fname = lower_case(fname);
+                     if fldr -> json_node.next = null() then
+                        line_out = '    2 ' || fname || ' ' ||
+            ftype || ';';
                      else
-                        LINE_OUT = '    2 ' || FNAME || ' ' || FTYPE || ',';
-                     call emit_line(LINE_OUT);
-                     FLDR = FLDR->JSON_NODE.NEXT;
+                        line_out = '    2 ' || fname || ' ' ||
+            ftype || ',';
+                     call emit_line(line_out);
+                     fldr = fldr -> json_node.next;
                   end;
                end;
                else do;
-                  LINE_OUT = ' dcl 1 ' || NAME || ';';
-                  call emit_line(LINE_OUT);
+                  line_out = ' dcl 1 ' || name || ';';
+                  call emit_line(line_out);
                end;
                call emit_line('');
             end;
-            T = T->JSON_NODE.NEXT;
+            t = t -> json_node.next;
          end;
       end;
-      SIGNALS = obj_member(SPEC, 'signals');
-      if SIGNALS ^= null() then do;
-         S = SIGNALS->JSON_NODE.FIRST;
-         do while (S ^= null());
-            call obj_member_text(S, 'argsStruct', NAME);
-            if NAME ^= '' then do;
-               NAME = upper_case(NAME);
-               PARAMS = obj_member(S, 'params');
-               PRM = PARAMS->JSON_NODE.FIRST;
-               if PRM ^= null() then do;
-                  LINE_OUT = ' dcl 1 ' || NAME || ',';
-                  call emit_line(LINE_OUT);
-                  do while (PRM ^= null());
-                     call obj_member_text(PRM, 'name', FNAME);
-                     call obj_member_text(PRM, 'type', FTYPE);
-                     FTYPE = pli_type_of(FTYPE);
-                     FNAME = upper_case(FNAME);
-                     if PRM->JSON_NODE.NEXT = null() then
-                        LINE_OUT = '    2 ' || FNAME || ' ' || FTYPE || ';';
+      signals = obj_member(spec, 'signals');
+      if signals ^= null() then do;
+         s = signals -> json_node.first;
+         do while (s ^= null());
+            call obj_member_text(s, 'argsStruct', name);
+            if name ^= '' then do;
+               name = upper_case(name);
+               params = obj_member(s, 'params');
+               prm = params -> json_node.first;
+               if prm ^= null() then do;
+                  line_out = ' dcl 1 ' || name || ',';
+                  call emit_line(line_out);
+                  do while (prm ^= null());
+                     call obj_member_text(prm, 'name', fname);
+                     call obj_member_text(prm, 'type', ftype);
+                     ftype = pli_type_of(ftype);
+                     fname = lower_case(fname);
+                     if prm -> json_node.next = null() then
+                        line_out = '    2 ' || fname || ' ' ||
+            ftype || ';';
                      else
-                        LINE_OUT = '    2 ' || FNAME || ' ' || FTYPE || ',';
-                     call emit_line(LINE_OUT);
-                     PRM = PRM->JSON_NODE.NEXT;
+                        line_out = '    2 ' || fname || ' ' ||
+            ftype || ',';
+                     call emit_line(line_out);
+                     prm = prm -> json_node.next;
                   end;
                end;
                else do;
-                  LINE_OUT = ' dcl 1 ' || NAME || ';';
-                  call emit_line(LINE_OUT);
+                  line_out = ' dcl 1 ' || name || ';';
+                  call emit_line(line_out);
                end;
                call emit_line('');
             end;
-            S = S->JSON_NODE.NEXT;
+            s = s -> json_node.next;
          end;
       end;
    end emit_types;
-   emit_meta: procedure(SPEC, M, SPEC_REL);
-      dcl SPEC pointer;
-      dcl M char(*) varying;
-      dcl SPEC_REL char(*) varying;
-      dcl PREFIX char(200) varying;
-      dcl PROCS pointer;
-      dcl P pointer;
-      dcl SIGNALS pointer;
-      dcl S pointer;
-      dcl PROPS pointer;
-      dcl PR pointer;
-      dcl CONSTS pointer;
-      dcl C pointer;
-      dcl EVENTS pointer;
-      dcl EV pointer;
-      dcl NAME char(200) varying;
-      dcl CNT fixed bin(31);
-      dcl MII fixed bin(31);
-      dcl MPREFIX char(200) varying;
-      dcl 1 JSON_NODE based,
-          2 TAG fixed bin(31),
-          2 TEXT char(4000) varying,
-          2 FIRST pointer,
-          2 NEXT pointer,
-          2 KEY char(600) varying;
-      call emit_header(SPEC_REL);
-      if substr(M, 1, 1) = 'u' then PREFIX = 'U' || upper_case(substr(M, 2, length(M) - 1)) || '_META';
-      else PREFIX = 'U' || upper_case(M) || '_META';
-      MPREFIX = substr(PREFIX, 1, length(PREFIX) - 5);
-      call emit_line(PREFIX || ': package exports(' || MPREFIX || '_PROC_COUNT, ' || MPREFIX || '_PROC_NAME, ' || MPREFIX || '_SIG_COUNT, ' || MPREFIX || '_SIG_NAME, ' || MPREFIX || '_PROP_COUNT, ' || MPREFIX || '_PROP_NAME, ' || MPREFIX || '_CONST_COUNT, ' || MPREFIX || '_CONST_NAME, ' || MPREFIX || '_EVENT_COUNT, ' || MPREFIX || '_EVENT_NAME);');
+   emit_meta: procedure(spec, m, spec_rel);
+      dcl spec pointer;
+      dcl m char(*) varying;
+      dcl spec_rel char(*) varying;
+      dcl prefix char(200) varying;
+      dcl procs pointer;
+      dcl p pointer;
+      dcl signals pointer;
+      dcl s pointer;
+      dcl props pointer;
+      dcl pr pointer;
+      dcl consts pointer;
+      dcl c pointer;
+      dcl events pointer;
+      dcl ev pointer;
+      dcl name char(200) varying;
+      dcl cnt fixed bin(31);
+      dcl mii fixed bin(31);
+      dcl mprefix char(200) varying;
+      dcl 1 json_node based,
+          2 tag fixed bin(31),
+          2 text char(4000) varying,
+          2 first pointer,
+          2 next pointer,
+          2 key char(600) varying;
+      call emit_header(spec_rel);
+      if substr(m, 1, 1) = 'u' then prefix = 'U' || upper_case(
+        substr(m, 2, length(m) - 1)) || '_META';
+      else prefix = 'U' || upper_case(m) || '_META';
+      mprefix = substr(prefix, 1, length(prefix) - 5);
+      call emit_line(prefix || ': package exports(' || mprefix
+        || '_PROC_COUNT, ' || mprefix || '_PROC_NAME, ' ||
+        mprefix || '_SIG_COUNT, ' || mprefix || '_SIG_NAME, ' ||
+        mprefix || '_PROP_COUNT, ' || mprefix || '_PROP_NAME, '
+        || mprefix || '_CONST_COUNT, ' || mprefix ||
+        '_CONST_NAME, ' || mprefix || '_EVENT_COUNT, ' ||
+        mprefix || '_EVENT_NAME);');
       call emit_line('');
-      CNT = 0;
-      PROCS = obj_member(SPEC, 'procedures');
-      if PROCS ^= null() then do;
-         P = PROCS->JSON_NODE.FIRST;
-         do while (P ^= null());
-            CNT = CNT + 1;
-            P = P->JSON_NODE.NEXT;
+      cnt = 0;
+      procs = obj_member(spec, 'procedures');
+      if procs ^= null() then do;
+         p = procs -> json_node.first;
+         do while (p ^= null());
+            cnt = cnt + 1;
+            p = p -> json_node.next;
          end;
       end;
-      call emit_line(MPREFIX || '_PROC_COUNT: procedure() returns(fixed bin(31));');
-      call emit_line('  return(' || fixed_to_char(CNT) || ');');
-      call emit_line('end ' || MPREFIX || '_PROC_COUNT;');
+      call emit_line(mprefix ||
+        '_PROC_COUNT: procedure() returns(fixed bin(31));');
+      call emit_line('  return(' || fixed_to_char(cnt) || ');');
+      call emit_line('end ' || mprefix || '_PROC_COUNT;');
       call emit_line('');
-      call emit_line(MPREFIX || '_PROC_NAME: procedure(I) returns(char(*) varying);');
-      call emit_line('  dcl I fixed bin(31);');
-      call emit_line('  select(I);');
-      MII = 0;
-      if PROCS ^= null() then do;
-         P = PROCS->JSON_NODE.FIRST;
-         do while (P ^= null());
-            MII = MII + 1;
-            call obj_member_text(P, 'name', NAME);
-            call emit_line('    when(' || fixed_to_char(MII) || ') return(' || '''' || NAME || '''' || ');');
-            P = P->JSON_NODE.NEXT;
+      call emit_line(mprefix ||
+        '_PROC_NAME: procedure(i) returns(char(*) varying);');
+      call emit_line('  dcl i fixed bin(31);');
+      call emit_line('  select(i);');
+      mii = 0;
+      if procs ^= null() then do;
+         p = procs -> json_node.first;
+         do while (p ^= null());
+            mii = mii + 1;
+            call obj_member_text(p, 'name', name);
+            call emit_line('    when(' || fixed_to_char(mii) ||
+            ') return(' || '''' || name || '''' || ');');
+            p = p -> json_node.next;
          end;
       end;
       call emit_line('    otherwise return(''' || ''');');
       call emit_line('  end;');
-      call emit_line('end ' || MPREFIX || '_PROC_NAME;');
+      call emit_line('end ' || mprefix || '_PROC_NAME;');
       call emit_line('');
-      CNT = 0;
-      SIGNALS = obj_member(SPEC, 'signals');
-      if SIGNALS ^= null() then do;
-         S = SIGNALS->JSON_NODE.FIRST;
-         do while (S ^= null());
-            CNT = CNT + 1;
-            S = S->JSON_NODE.NEXT;
+      cnt = 0;
+      signals = obj_member(spec, 'signals');
+      if signals ^= null() then do;
+         s = signals -> json_node.first;
+         do while (s ^= null());
+            cnt = cnt + 1;
+            s = s -> json_node.next;
          end;
       end;
-      call emit_line(MPREFIX || '_SIG_COUNT: procedure() returns(fixed bin(31));');
-      call emit_line('  return(' || fixed_to_char(CNT) || ');');
-      call emit_line('end ' || MPREFIX || '_SIG_COUNT;');
+      call emit_line(mprefix ||
+        '_SIG_COUNT: procedure() returns(fixed bin(31));');
+      call emit_line('  return(' || fixed_to_char(cnt) || ');');
+      call emit_line('end ' || mprefix || '_SIG_COUNT;');
       call emit_line('');
-      call emit_line(MPREFIX || '_SIG_NAME: procedure(I) returns(char(*) varying);');
-      call emit_line('  dcl I fixed bin(31);');
-      if SIGNALS ^= null() then do;
-         if SIGNALS->JSON_NODE.FIRST ^= null() then do;
-            call emit_line('  select(I);');
-            MII = 0;
-            S = SIGNALS->JSON_NODE.FIRST;
-            do while (S ^= null());
-               MII = MII + 1;
-                call obj_member_text(S, 'owner', NAME);
-                call obj_member_text(S, 'name', PN);
-                NAME = NAME || '_Sig_' || to_pascal(PN);
-               call emit_line('    when(' || fixed_to_char(MII) || ') return(' || '''' || NAME || '''' || ');');
-               S = S->JSON_NODE.NEXT;
+      call emit_line(mprefix ||
+        '_SIG_NAME: procedure(i) returns(char(*) varying);');
+      call emit_line('  dcl i fixed bin(31);');
+      if signals ^= null() then do;
+         if signals -> json_node.first ^= null() then do;
+            call emit_line('  select(i);');
+            mii = 0;
+            s = signals -> json_node.first;
+            do while (s ^= null());
+               mii = mii + 1;
+                call obj_member_text(s, 'owner', name);
+                call obj_member_text(s, 'name', pn);
+                name = name || '_Sig_' || to_pascal(pn);
+               call emit_line('    when(' || fixed_to_char(mii)
+            || ') return(' || '''' || name || '''' || ');');
+               s = s -> json_node.next;
             end;
             call emit_line('    otherwise return(''' || ''');');
             call emit_line('  end;');
@@ -1256,35 +1396,38 @@ UTPLIGEN: procedure options(MAIN);
          else call emit_line('  return(''' || ''');');
       end;
       else call emit_line('  return(''' || ''');');
-      call emit_line('end ' || MPREFIX || '_SIG_NAME;');
+      call emit_line('end ' || mprefix || '_SIG_NAME;');
       call emit_line('');
-      CNT = 0;
-      PROPS = obj_member(SPEC, 'properties');
-      if PROPS ^= null() then do;
-         PR = PROPS->JSON_NODE.FIRST;
-         do while (PR ^= null());
-            CNT = CNT + 1;
-            PR = PR->JSON_NODE.NEXT;
+      cnt = 0;
+      props = obj_member(spec, 'properties');
+      if props ^= null() then do;
+         pr = props -> json_node.first;
+         do while (pr ^= null());
+            cnt = cnt + 1;
+            pr = pr -> json_node.next;
          end;
       end;
-      call emit_line(MPREFIX || '_PROP_COUNT: procedure() returns(fixed bin(31));');
-      call emit_line('  return(' || fixed_to_char(CNT) || ');');
-      call emit_line('end ' || MPREFIX || '_PROP_COUNT;');
+      call emit_line(mprefix ||
+        '_PROP_COUNT: procedure() returns(fixed bin(31));');
+      call emit_line('  return(' || fixed_to_char(cnt) || ');');
+      call emit_line('end ' || mprefix || '_PROP_COUNT;');
       call emit_line('');
-      call emit_line(MPREFIX || '_PROP_NAME: procedure(I) returns(char(*) varying);');
-      call emit_line('  dcl I fixed bin(31);');
-      if PROPS ^= null() then do;
-         if PROPS->JSON_NODE.FIRST ^= null() then do;
-            call emit_line('  select(I);');
-            MII = 0;
-            PR = PROPS->JSON_NODE.FIRST;
-            do while (PR ^= null());
-               MII = MII + 1;
-               call obj_member_text(PR, 'owner', NAME);
-               call obj_member_text(PR, 'name', PN);
-               NAME = NAME || '.' || PN;
-               call emit_line('    when(' || fixed_to_char(MII) || ') return(' || '''' || NAME || '''' || ');');
-               PR = PR->JSON_NODE.NEXT;
+      call emit_line(mprefix ||
+        '_PROP_NAME: procedure(i) returns(char(*) varying);');
+      call emit_line('  dcl i fixed bin(31);');
+      if props ^= null() then do;
+         if props -> json_node.first ^= null() then do;
+            call emit_line('  select(i);');
+            mii = 0;
+            pr = props -> json_node.first;
+            do while (pr ^= null());
+               mii = mii + 1;
+               call obj_member_text(pr, 'owner', name);
+               call obj_member_text(pr, 'name', pn);
+               name = name || '.' || pn;
+               call emit_line('    when(' || fixed_to_char(mii)
+            || ') return(' || '''' || name || '''' || ');');
+               pr = pr -> json_node.next;
             end;
             call emit_line('    otherwise return(''' || ''');');
             call emit_line('  end;');
@@ -1292,33 +1435,36 @@ UTPLIGEN: procedure options(MAIN);
          else call emit_line('  return(''' || ''');');
       end;
       else call emit_line('  return(''' || ''');');
-      call emit_line('end ' || MPREFIX || '_PROP_NAME;');
+      call emit_line('end ' || mprefix || '_PROP_NAME;');
       call emit_line('');
-      CNT = 0;
-      CONSTS = obj_member(SPEC, 'constants');
-      if CONSTS ^= null() then do;
-         C = CONSTS->JSON_NODE.FIRST;
-         do while (C ^= null());
-            CNT = CNT + 1;
-            C = C->JSON_NODE.NEXT;
+      cnt = 0;
+      consts = obj_member(spec, 'constants');
+      if consts ^= null() then do;
+         c = consts -> json_node.first;
+         do while (c ^= null());
+            cnt = cnt + 1;
+            c = c -> json_node.next;
          end;
       end;
-      call emit_line(MPREFIX || '_CONST_COUNT: procedure() returns(fixed bin(31));');
-      call emit_line('  return(' || fixed_to_char(CNT) || ');');
-      call emit_line('end ' || MPREFIX || '_CONST_COUNT;');
+      call emit_line(mprefix ||
+        '_CONST_COUNT: procedure() returns(fixed bin(31));');
+      call emit_line('  return(' || fixed_to_char(cnt) || ');');
+      call emit_line('end ' || mprefix || '_CONST_COUNT;');
       call emit_line('');
-      call emit_line(MPREFIX || '_CONST_NAME: procedure(I) returns(char(*) varying);');
-      call emit_line('  dcl I fixed bin(31);');
-      if CONSTS ^= null() then do;
-         if CONSTS->JSON_NODE.FIRST ^= null() then do;
-            call emit_line('  select(I);');
-            MII = 0;
-            C = CONSTS->JSON_NODE.FIRST;
-            do while (C ^= null());
-               MII = MII + 1;
-               call obj_member_text(C, 'name', NAME);
-               call emit_line('    when(' || fixed_to_char(MII) || ') return(' || '''' || NAME || '''' || ');');
-               C = C->JSON_NODE.NEXT;
+      call emit_line(mprefix ||
+        '_CONST_NAME: procedure(i) returns(char(*) varying);');
+      call emit_line('  dcl i fixed bin(31);');
+      if consts ^= null() then do;
+         if consts -> json_node.first ^= null() then do;
+            call emit_line('  select(i);');
+            mii = 0;
+            c = consts -> json_node.first;
+            do while (c ^= null());
+               mii = mii + 1;
+               call obj_member_text(c, 'name', name);
+               call emit_line('    when(' || fixed_to_char(mii)
+            || ') return(' || '''' || name || '''' || ');');
+               c = c -> json_node.next;
             end;
             call emit_line('    otherwise return(''' || ''');');
             call emit_line('  end;');
@@ -1326,33 +1472,36 @@ UTPLIGEN: procedure options(MAIN);
          else call emit_line('  return(''' || ''');');
       end;
       else call emit_line('  return(''' || ''');');
-      call emit_line('end ' || MPREFIX || '_CONST_NAME;');
+      call emit_line('end ' || mprefix || '_CONST_NAME;');
       call emit_line('');
-      CNT = 0;
-      EVENTS = obj_member(SPEC, 'events');
-      if EVENTS ^= null() then do;
-         EV = EVENTS->JSON_NODE.FIRST;
-         do while (EV ^= null());
-            CNT = CNT + 1;
-            EV = EV->JSON_NODE.NEXT;
+      cnt = 0;
+      events = obj_member(spec, 'events');
+      if events ^= null() then do;
+         ev = events -> json_node.first;
+         do while (ev ^= null());
+            cnt = cnt + 1;
+            ev = ev -> json_node.next;
          end;
       end;
-      call emit_line(MPREFIX || '_EVENT_COUNT: procedure() returns(fixed bin(31));');
-      call emit_line('  return(' || fixed_to_char(CNT) || ');');
-      call emit_line('end ' || MPREFIX || '_EVENT_COUNT;');
+      call emit_line(mprefix ||
+        '_EVENT_COUNT: procedure() returns(fixed bin(31));');
+      call emit_line('  return(' || fixed_to_char(cnt) || ');');
+      call emit_line('end ' || mprefix || '_EVENT_COUNT;');
       call emit_line('');
-      call emit_line(MPREFIX || '_EVENT_NAME: procedure(I) returns(char(*) varying);');
-      call emit_line('  dcl I fixed bin(31);');
-      if EVENTS ^= null() then do;
-         if EVENTS->JSON_NODE.FIRST ^= null() then do;
-            call emit_line('  select(I);');
-            MII = 0;
-            EV = EVENTS->JSON_NODE.FIRST;
-            do while (EV ^= null());
-               MII = MII + 1;
-               call obj_member_text(EV, 'name', NAME);
-               call emit_line('    when(' || fixed_to_char(MII) || ') return(' || '''' || NAME || '''' || ');');
-               EV = EV->JSON_NODE.NEXT;
+      call emit_line(mprefix ||
+        '_EVENT_NAME: procedure(i) returns(char(*) varying);');
+      call emit_line('  dcl i fixed bin(31);');
+      if events ^= null() then do;
+         if events -> json_node.first ^= null() then do;
+            call emit_line('  select(i);');
+            mii = 0;
+            ev = events -> json_node.first;
+            do while (ev ^= null());
+               mii = mii + 1;
+               call obj_member_text(ev, 'name', name);
+               call emit_line('    when(' || fixed_to_char(mii)
+            || ') return(' || '''' || name || '''' || ');');
+               ev = ev -> json_node.next;
             end;
             call emit_line('    otherwise return(''' || ''');');
             call emit_line('  end;');
@@ -1360,67 +1509,80 @@ UTPLIGEN: procedure options(MAIN);
          else call emit_line('  return(''' || ''');');
       end;
       else call emit_line('  return(''' || ''');');
-      call emit_line('end ' || MPREFIX || '_EVENT_NAME;');
+      call emit_line('end ' || mprefix || '_EVENT_NAME;');
       call emit_line('');
-      call emit_line('end ' || PREFIX || ';');
+      call emit_line('end ' || prefix || ';');
    end emit_meta;
-   emit_slots: procedure(SPEC_REL);
-      dcl SPEC_REL char(*) varying;
-      dcl I2 fixed bin(31);
+   emit_slots: procedure(spec_rel);
+      dcl spec_rel char(*) varying;
+      dcl i2 fixed bin(31);
       put list('===FILE:src/utcore/gen_utslots.pli===');
       put skip;
-      call emit_header(SPEC_REL);
-      call emit_line('  UTSLOTS: package exports(USLOT_ALLOC, USLOT_FREE, USLOT_SET,');
+      call emit_header(spec_rel);
+      call emit_line(
+        '  UTSLOTS: package exports(USLOT_ALLOC, USLOT_FREE, USLOT_SET,'
+        );
       call emit_line('      USLOT_INVOKE, USLOT_MAX_GET);');
       call emit_line('');
-      call emit_line('  dcl USLOT_MAX fixed bin(31) initial(256);');
-      call emit_line('  dcl USLOT_USED(256) fixed bin(31) static initial((256)0);');
+      call emit_line(
+        '  dcl USLOT_MAX fixed bin(31) initial(256);');
+      call emit_line(
+        '  dcl USLOT_USED(256) fixed bin(31) static initial((256)0);');
       call emit_line('');
-      do I2 = 1 to 256;
-         LINE = '  dcl USLOT_' || zero3(I2) || ' entry(pointer, pointer, pointer) variable;';
-         call emit_line(LINE);
+      do i2 = 1 to 256;
+         line = '  dcl USLOT_' || zero3(i2) ||
+           ' entry(pointer, pointer, pointer) variable;';
+         call emit_line(line);
       end;
       call emit_line('');
-      call emit_line('  USLOT_MAX_GET: procedure() returns(fixed bin(31));');
+      call emit_line(
+        '  USLOT_MAX_GET: procedure() returns(fixed bin(31));');
       call emit_line('    return(USLOT_MAX);');
       call emit_line('  end USLOT_MAX_GET;');
       call emit_line('');
-      call emit_line('  USLOT_ALLOC: procedure() returns(fixed bin(31));');
-      call emit_line('    dcl I fixed bin(31);');
-      call emit_line('    do I = 1 to 256;');
-      call emit_line('      if USLOT_USED(I) = 0 then do;');
-      call emit_line('        USLOT_USED(I) = 1;');
-      call emit_line('        return(I);');
+      call emit_line(
+        '  USLOT_ALLOC: procedure() returns(fixed bin(31));');
+      call emit_line('    dcl i fixed bin(31);');
+      call emit_line('    do i = 1 to 256;');
+      call emit_line('      if USLOT_USED(i) = 0 then do;');
+      call emit_line('        USLOT_USED(i) = 1;');
+      call emit_line('        return(i);');
       call emit_line('      end;');
       call emit_line('    end;');
       call emit_line('    return(0);');
       call emit_line('  end USLOT_ALLOC;');
       call emit_line('');
-      call emit_line('  USLOT_FREE: procedure(N);');
-      call emit_line('    dcl N fixed bin(31);');
-      call emit_line('    if N >= 1 & N <= 256 then USLOT_USED(N) = 0;');
+      call emit_line('  USLOT_FREE: procedure(n);');
+      call emit_line('    dcl n fixed bin(31);');
+      call emit_line(
+        '    if n >= 1 & n <= 256 then USLOT_USED(n) = 0;');
       call emit_line('  end USLOT_FREE;');
       call emit_line('');
-      call emit_line('  USLOT_SET: procedure(N, CB);');
-      call emit_line('    dcl N fixed bin(31);');
-      call emit_line('    dcl CB entry(pointer, pointer, pointer) variable;');
-      call emit_line('    select(N);');
-      do I2 = 1 to 256;
-         LINE = '      when(' || fixed_to_char(I2) || ') USLOT_' || zero3(I2) || ' = CB;';
-         call emit_line(LINE);
+      call emit_line('  USLOT_SET: procedure(n, cb);');
+      call emit_line('    dcl n fixed bin(31);');
+      call emit_line(
+        '    dcl cb entry(pointer, pointer, pointer) variable;');
+      call emit_line('    select(n);');
+      do i2 = 1 to 256;
+         line = '      when(' || fixed_to_char(i2) || ') USLOT_'
+           || zero3(i2) || ' = cb;';
+         call emit_line(line);
       end;
       call emit_line('    end;');
       call emit_line('  end USLOT_SET;');
       call emit_line('');
-      call emit_line('  USLOT_INVOKE: procedure(N, RECEIVER, SENDER, ARGS);');
-      call emit_line('    dcl N fixed bin(31);');
-      call emit_line('    dcl RECEIVER pointer;');
-      call emit_line('    dcl SENDER pointer;');
-      call emit_line('    dcl ARGS pointer;');
-      call emit_line('    select(N);');
-      do I2 = 1 to 256;
-         LINE = '      when(' || fixed_to_char(I2) || ') call USLOT_' || zero3(I2) || '(RECEIVER, SENDER, ARGS);';
-         call emit_line(LINE);
+      call emit_line(
+        '  USLOT_INVOKE: procedure(n, receiver, sender, args);');
+      call emit_line('    dcl n fixed bin(31);');
+      call emit_line('    dcl receiver pointer;');
+      call emit_line('    dcl sender pointer;');
+      call emit_line('    dcl args pointer;');
+      call emit_line('    select(n);');
+      do i2 = 1 to 256;
+         line = '      when(' || fixed_to_char(i2) ||
+           ') call USLOT_' || zero3(i2) ||
+           '(receiver, sender, args);';
+         call emit_line(line);
       end;
       call emit_line('    otherwise return;');
       call emit_line('    end;');
@@ -1430,21 +1592,21 @@ UTPLIGEN: procedure options(MAIN);
       put list('===END===');
       put skip;
    end emit_slots;
-   zero3: procedure(N) returns(char(3) varying);
-      dcl N fixed bin(31);
-      dcl R char(3) varying;
-      dcl D char(1);
-      dcl N2 fixed bin(31);
-      R = '';
-      N2 = N;
-      do while (N2 > 0);
-         D = substr('0123456789', mod(N2, 10) + 1, 1);
-         R = D || R;
-         N2 = N2 / 10;
+   zero3: procedure(n) returns(char(3) varying);
+      dcl n fixed bin(31);
+      dcl r char(3) varying;
+      dcl d char(1);
+      dcl n2 fixed bin(31);
+      r = '';
+      n2 = n;
+      do while (n2 > 0);
+         d = substr('0123456789', mod(n2, 10) + 1, 1);
+         r = d || r;
+         n2 = n2 / 10;
       end;
-      do while (length(R) < 3);
-         R = '0' || R;
+      do while (length(r) < 3);
+         r = '0' || r;
       end;
-      return(R);
+      return(r);
    end zero3;
-end UTPLIGEN;
+ end utpligen;

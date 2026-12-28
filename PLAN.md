@@ -232,7 +232,7 @@ reproduction commands and affected tests.
 4. Keep a `docs/compiler-issues.md` log: issue link, minimal repro, affected modules/phases,
    status, and the exact test that will unblock it.
 5. Pin the compiler version/commit used by CI; record it in `docs/compiler-baseline.md`.
-6. PL/I keywords, types, and builtins are written in lowercase in all source and generated code; identifiers and quoted strings keep their case. CI enforces this with `python3 tools/check_lowercase.py` (part of `ci/check.sh`).
+6. PL/I source and generated code stays within columns 2–72. Keywords, types, and builtins are lowercase; public types/procedures use StartWithCapitals; locals/fields/labels are lowercase; constants keep canonical case. CI enforces this with `python3 tools/check_lowercase.py` (part of `ci/check.sh`).
 
 ### 2.5 Platform ABI reality: the shim is required
 
@@ -470,26 +470,27 @@ to C.
 ### 4.1 Package skeleton
 
 ```pli
-UTWIDGETS: PACKAGE EXPORTS(UWidget_Show, ULabel_New, ULabel_Set_Text);
+ utwidgets: package exports(UWidget_Show, ULabel_New,
+   ULabel_Set_Text);
 
-  UWidget_Show: PROCEDURE(W);
-    DCL W POINTER;
-    /* body */
-  END UWidget_Show;
+  UWidget_Show: procedure(w);
+    dcl w pointer;
+ /* body */
+  end UWidget_Show;
 
-  ULabel_New: PROCEDURE(TEXT) RETURNS(POINTER);
-    DCL TEXT CHAR(*) VARYING;
-    /* allocate and return a handle */
-    RETURN(NULL());
-  END ULabel_New;
+  ULabel_New: procedure(text) returns(pointer);
+    dcl text char(*) varying;
+ /* allocate and return a handle */
+    return(null());
+  end ULabel_New;
 
-  ULabel_Set_Text: PROCEDURE(W, TEXT);
-    DCL W POINTER;
-    DCL TEXT CHAR(*) VARYING;
-    /* body */
-  END ULabel_Set_Text;
+  ULabel_Set_Text: procedure(w, text);
+    dcl w pointer;
+    dcl text char(*) varying;
+ /* body */
+  end ULabel_Set_Text;
 
-END UTWIDGETS;
+ end utwidgets;
 ```
 
 Rules:
@@ -505,20 +506,20 @@ A `BASED` declaration must be in the same scope as its locator. The common patte
 declare a small view inside each procedure:
 
 ```pli
-UObject_Tag: PROCEDURE(H) RETURNS(FIXED BIN(31));
-  DCL H POINTER;
-  DCL 1 UOBJECT BASED(H),
-      2 TAG FIXED BIN(31),
-      2 FLAGS FIXED BIN(31);
-  RETURN(UOBJECT.TAG);
-END UObject_Tag;
+ UObject_Tag: procedure(h) returns(fixed bin(31));
+  dcl h pointer;
+  dcl 1 UObject based(h),
+      2 tag fixed bin(31),
+      2 flags fixed bin(31);
+  return(UObject.tag);
+ end UObject_Tag;
 ```
 
 Both forms below are valid and equivalent:
 
 ```pli
-UOBJECT.TAG = 1;          /* based reference */
-H -> UOBJECT.TAG = 1;     /* locator-qualified; spaces required */
+ UObject.tag = 1; /* based reference */
+ h -> UObject.tag = 1; /* locator-qualified; spaces required */
 ```
 
 **Do not** write `H->UOBJECT.TAG` (no spaces) or `H.TAG` (the locator is not a structure).
@@ -528,15 +529,16 @@ compiler rejects it.
 ### 4.3 PAL binding (PL/I → C)
 
 ```pli
-/* platform/x11/pal_x11.pli — declarations of the C shim */
-DCL PALX_INIT ENTRY() RETURNS(FIXED BIN(31))
-    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palx_init');
+ /* platform/x11/pal_x11.pli — declarations of the C shim */
+ dcl palx_init entry() returns(fixed bin(31))
+    options(linkage(system)) external('palx_init');
 
-DCL PALX_POLL_EVENT ENTRY(POINTER) RETURNS(FIXED BIN(31))
-    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palx_poll_event');
+ dcl palx_poll_event entry(pointer) returns(fixed bin(31))
+    options(linkage(system)) external('palx_poll_event');
 
-DCL PALX_PRESENT ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31), POINTER)
-    OPTIONS(LINKAGE(SYSTEM)) EXTERNAL('palx_present');
+ dcl palx_present entry(pointer, fixed bin(31), fixed bin(31),
+   fixed bin(31), pointer)
+    options(linkage(system)) external('palx_present');
 ```
 
 Matching C functions in `platform/x11/pal_x11_shim.c`:
@@ -575,14 +577,14 @@ declarations and the signal argument templates described in §3.4.
 Callback:
 
 ```pli
-ON_CLICK: PROCEDURE(RECEIVER, SENDER, ARGS);
-  DCL RECEIVER POINTER;
-  DCL SENDER POINTER;
-  DCL ARGS POINTER;
-  DCL 1 A BASED(ARGS),
-      2 CHECKED FIXED BIN(31);
-  /* use CHECKED */
-END ON_CLICK;
+ on_click: procedure(receiver, sender, args);
+  dcl receiver pointer;
+  dcl sender pointer;
+  dcl args pointer;
+  dcl 1 a based(args),
+      2 checked fixed bin(31);
+ /* use CHECKED */
+ end on_click;
 ```
 
 The callback must be a package-level or external procedure. A nested procedure that captures
@@ -597,52 +599,52 @@ The declarations below are **templates** at package scope. A based view is decla
 procedure where its locator is in scope; this is the verified pattern (P3, P32, P34).
 
 ```pli
-/* UList header template */
-DCL 1 ULIST,
-    2 COUNT FIXED BIN(31),
-    2 HEAD POINTER,
-    2 TAIL POINTER;
+ /* UList header template */
+ dcl 1 UList,
+    2 count fixed bin(31),
+    2 head pointer,
+    2 tail pointer;
 
-/* node template */
-DCL 1 ULIST_NODE,
-    2 NEXT POINTER,
-    2 PREV POINTER,
-    2 ITEM POINTER;
+ /* node template */
+ dcl 1 ulist_node,
+    2 next pointer,
+    2 prev pointer,
+    2 item pointer;
 ```
 
 ```pli
-UList_New: PROCEDURE() RETURNS(POINTER);
-  DCL UL POINTER;
-  DCL 1 L BASED(UL) LIKE ULIST;
+ UList_New: procedure() returns(pointer);
+  dcl ul pointer;
+  dcl 1 l based(ul) like UList;
 
-  ALLOCATE L SET(UL);
-  L.COUNT = 0;
-  L.HEAD = NULL();
-  L.TAIL = NULL();
-  RETURN(UL);
-END UList_New;
+  allocate l set(ul);
+  l.count = 0;
+  l.head = null();
+  l.tail = null();
+  return(ul);
+ end UList_New;
 
-UList_Append: PROCEDURE(UL, ITEM);
-  DCL UL POINTER;
-  DCL ITEM POINTER;
-  DCL NP POINTER;
-  DCL TP POINTER;
-  DCL 1 L BASED(UL) LIKE ULIST;
-  DCL 1 N BASED(NP) LIKE ULIST_NODE;
-  DCL 1 P BASED(TP) LIKE ULIST_NODE;
+ UList_Append: procedure(ul, item);
+  dcl ul pointer;
+  dcl item pointer;
+  dcl np pointer;
+  dcl tp pointer;
+  dcl 1 l based(ul) like UList;
+  dcl 1 n based(np) like ulist_node;
+  dcl 1 p based(tp) like ulist_node;
 
-  ALLOCATE N SET(NP);
-  N.NEXT = NULL();
-  N.PREV = L.TAIL;
-  N.ITEM = ITEM;
-  IF L.TAIL = NULL() THEN L.HEAD = NP;
-  ELSE DO;
-    TP = L.TAIL;
-    P.NEXT = NP;
-  END;
-  L.TAIL = NP;
-  L.COUNT = L.COUNT + 1;
-END UList_Append;
+  allocate n set(np);
+  n.next = null();
+  n.prev = l.tail;
+  n.item = item;
+  if l.tail = null() then l.head = np;
+  else do;
+    tp = l.tail;
+    p.next = np;
+  end;
+  l.tail = np;
+  l.count = l.count + 1;
+ end UList_Append;
 ```
 
 `UList_Append` links the new node after the old tail. `P` is a second view for `TP`, so the
@@ -652,30 +654,30 @@ old tail's `NEXT` pointer is updated without duplicating declarations. `UList_De
 A growable `UVector` uses a based array:
 
 ```pli
-DCL 1 UVECTOR,
-    2 COUNT FIXED BIN(31),
-    2 CAP FIXED BIN(31),
-    2 DATA POINTER;
+ dcl 1 UVector,
+    2 count fixed bin(31),
+    2 cap fixed bin(31),
+    2 data pointer;
 
-UVECTOR_GROW: PROCEDURE(UV, NEW_CAP);
-  DCL UV POINTER;
-  DCL NEW_CAP FIXED BIN(31);
-  DCL DP POINTER;
-  DCL OLD_DP POINTER;
-  DCL I FIXED BIN(31);
-  DCL 1 V BASED(UV) LIKE UVECTOR;
-  DCL ITEMS(1) POINTER BASED(DP);
-  DCL OLD_ITEMS(1) POINTER BASED(OLD_DP);
+ uvector_grow: procedure(uv, new_cap);
+  dcl uv pointer;
+  dcl new_cap fixed bin(31);
+  dcl dp pointer;
+  dcl old_dp pointer;
+  dcl i fixed bin(31);
+  dcl 1 v based(uv) like UVector;
+  dcl items(1) pointer based(dp);
+  dcl old_items(1) pointer based(old_dp);
 
-  ALLOCATE ITEMS(NEW_CAP) SET(DP);
-  OLD_DP = V.DATA;
-  DO I = 1 TO V.COUNT;
-    ITEMS(I) = OLD_ITEMS(I);
-  END;
-  IF OLD_DP ^= NULL() THEN FREE OLD_ITEMS;
-  V.DATA = DP;
-  V.CAP = NEW_CAP;
-END UVECTOR_GROW;
+  allocate items(new_cap) set(dp);
+  old_dp = v.data;
+  do i = 1 to v.count;
+    items(i) = old_items(i);
+  end;
+  if old_dp ^= null() then free old_items;
+  v.data = dp;
+  v.cap = new_cap;
+ end uvector_grow;
 ```
 
 `UVECTOR_GROW` is O(n); call sites double the capacity (`NEW_CAP = MAX(4, V.CAP * 2)`).
@@ -686,31 +688,31 @@ Access is O(1) after setting a local `DP = V.DATA` and declaring
 ### 4.6 Strings
 
 ```pli
-DCL 1 USTRING,
-    2 LEN FIXED BIN(31),
-    2 CAP FIXED BIN(31),
-    2 DATA POINTER;
+ dcl 1 UString,
+    2 len fixed bin(31),
+    2 cap fixed bin(31),
+    2 data pointer;
 
-UString_From_Utf8: PROCEDURE(TEXT) RETURNS(POINTER);
-  DCL TEXT CHAR(*) VARYING;
-  DCL US POINTER;
-  DCL DP POINTER;
-  DCL N FIXED BIN(31);
-  DCL I FIXED BIN(31);
-  DCL 1 S BASED(US) LIKE USTRING;
-  DCL CHARS(1) CHAR(1) BASED(DP);
+ UString_From_Utf8: procedure(text) returns(pointer);
+  dcl text char(*) varying;
+  dcl us pointer;
+  dcl dp pointer;
+  dcl n fixed bin(31);
+  dcl i fixed bin(31);
+  dcl 1 s based(us) like UString;
+  dcl chars(1) char(1) based(dp);
 
-  N = LENGTH(TEXT);
-  ALLOCATE S SET(US);
-  S.LEN = N;
-  S.CAP = MAX(N, 1);
-  ALLOCATE CHARS(S.CAP) SET(DP);
-  S.DATA = DP;
-  DO I = 1 TO N;
-    CHARS(I) = SUBSTR(TEXT, I, 1);
-  END;
-  RETURN(US);
-END UString_From_Utf8;
+  n = length(text);
+  allocate s set(us);
+  s.len = n;
+  s.cap = max(n, 1);
+  allocate chars(s.cap) set(dp);
+  s.data = dp;
+  do i = 1 to n;
+    chars(i) = substr(text, i, 1);
+  end;
+  return(us);
+ end UString_From_Utf8;
 ```
 
 `UString_From_Utf8` allocates the handle and `MAX(N,1)` bytes as a `CHAR(1)` based array, then
@@ -723,18 +725,18 @@ pattern is compile-checked and round-trips UTF-8 bytes (probe P31 in
 ### 4.7 Error handling
 
 ```pli
-UObject_New: PROCEDURE(PARENT) RETURNS(POINTER);
-  DCL PARENT POINTER;
-  DCL H POINTER;
-  ON ERROR BEGIN;
-    CALL UError_Set(UErr_Out_Of_Memory);
-    REVERT ERROR;
-    RETURN(NULL());
-  END;
-  /* allocate; on failure: */
-  CALL UError_Set(UErr_Out_Of_Memory);
-  RETURN(NULL());
-END UObject_New;
+ UObject_New: procedure(parent) returns(pointer);
+  dcl parent pointer;
+  dcl h pointer;
+  on error begin;
+    call UError_Set(UErr_Out_Of_Memory);
+    revert error;
+    return(null());
+  end;
+ /* allocate; on failure: */
+  call UError_Set(UErr_Out_Of_Memory);
+  return(null());
+ end UObject_New;
 ```
 
 `ONCODE()` is a flag in this compiler. Use explicit error codes. Always `REVERT` before
@@ -745,40 +747,41 @@ returning from an ON-unit to avoid leaking the handler into the caller.
 <!-- ut-example-source: examples/hello.pli -->
 <!-- ut-example: run -->
 ```pli
-hello: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
+ hello: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
 
-  dcl app pointer;
-  dcl w pointer;
-  dcl l pointer;
+   dcl app pointer;
+   dcl w pointer;
+   dcl l pointer;
 
-  on error begin; put skip list('fail hello'); stop; end;
+   on error begin; put skip list('fail hello'); stop; end;
 
-  app = UApplication_New();
-  if app = null() then do; put skip list('fail app'); stop; end;
+   app = UApplication_New();
+   if app = null() then do; put skip list('fail app'); stop; end;
 
-  w = UMainWindow_New();
-  if w = null() then do; put skip list('fail window'); stop; end;
-  call UMainWindow_Set_Window_Title(w, 'Hello Ut');
+   w = UMainWindow_New();
+   if w = null() then do; put skip list('fail window'); stop;
+     end;
+   call UMainWindow_Set_Window_Title(w, 'Hello Ut');
 
-  l = ULabel_New(w);
-  if l = null() then do; put skip list('fail label'); stop; end;
-  call ULabel_Set_Text(l, 'Hello, world!');
+   l = ULabel_New(w);
+   if l = null() then do; put skip list('fail label'); stop; end;
+   call ULabel_Set_Text(l, 'Hello, world!');
 
-  call UMainWindow_Set_Central_Widget(w, l);
-  call UMainWindow_Show(w);
+   call UMainWindow_Set_Central_Widget(w, l);
+   call UMainWindow_Show(w);
 
-  call UApplication_Quit(app);
-  if UApplication_Exec(app) ^= 0 then do;
-    put skip list('fail exec'); stop;
-  end;
-  call UMainWindow_Delete(w);
-  call UApplication_Delete(app);
-  put skip list('pass hello');
-end hello;
+   call UApplication_Quit(app);
+   if UApplication_Exec(app) ^= 0 then do;
+     put skip list('fail exec'); stop;
+   end;
+   call UMainWindow_Delete(w);
+   call UApplication_Delete(app);
+   put skip list('pass hello');
+ end hello;
 ```
 
 `UApplication_Exec` returns 0 on normal quit, a negative `UErr_*` on failure. The event loop is
@@ -790,15 +793,15 @@ and checks the quit flag.
 Generated API includes use package-scope `INITIAL` constants, not `%DECLARE`/`%ACTIVATE`:
 
 ```pli
-/* include/gen_pal_ids.inc — GENERATED, do not edit */
-DCL UEVENT_NONE       FIXED BIN(31) INITIAL(0);
-DCL UEVENT_PAINT      FIXED BIN(31) INITIAL(1);
-DCL UEVENT_RESIZE     FIXED BIN(31) INITIAL(2);
+ /* include/gen_pal_ids.inc — GENERATED, do not edit */
+ dcl uevent_none fixed bin(31) initial(0);
+ dcl UEVENT_PAINT fixed bin(31) initial(1);
+ dcl UEVENT_RESIZE fixed bin(31) initial(2);
 
-/* include/gen_utcore_ids.inc — GENERATED, do not edit */
-DCL UObject_Sig_Destroyed FIXED BIN(31) INITIAL(1);
-DCL UErr_None         FIXED BIN(31) INITIAL(0);
-DCL UErr_Out_Of_Memory FIXED BIN(31) INITIAL(-1);
+ /* include/gen_utcore_ids.inc — GENERATED, do not edit */
+ dcl UObject_Sig_Destroyed fixed bin(31) initial(1);
+ dcl UErr_None fixed bin(31) initial(0);
+ dcl UErr_Out_Of_Memory fixed bin(31) initial(-1);
 ```
 
 `VALUE` constants are protected, but the compiler rejects `VALUE` on static storage, which is
@@ -1016,19 +1019,19 @@ The PAL event is a fixed-layout struct shared by the backend and the shim. Only 
 implementation code uses this private layout; applications use procedural APIs.
 
 ```pli
-DCL 1 PAL_EVENT,
-    2 TYPE FIXED BIN(31),
-    2 PAD1 FIXED BIN(31),
-    2 WINDOW POINTER,
-    2 X FIXED BIN(31),
-    2 Y FIXED BIN(31),
-    2 WIDTH FIXED BIN(31),
-    2 HEIGHT FIXED BIN(31),
-    2 KEY FIXED BIN(31),
-    2 MODIFIERS FIXED BIN(31),
-    2 BUTTON FIXED BIN(31),
-    2 COMMAND FIXED BIN(31),
-    2 RESERVED(4) FIXED BIN(31);
+ dcl 1 pal_event,
+    2 type fixed bin(31),
+    2 pad1 fixed bin(31),
+    2 window pointer,
+    2 x fixed bin(31),
+    2 y fixed bin(31),
+    2 width fixed bin(31),
+    2 height fixed bin(31),
+    2 key fixed bin(31),
+    2 modifiers fixed bin(31),
+    2 button fixed bin(31),
+    2 command fixed bin(31),
+    2 reserved(4) fixed bin(31);
 ```
 
 A backend declares a local view inside the procedure that owns the locator:
@@ -1042,24 +1045,32 @@ Expected size: 64 bytes on 64-bit targets. The C shim has a matching struct and
 ### 7.3 PAL procedures (PL/I API)
 
 ```pli
-/* Declarations generated in include/gen_pal_api.inc; parameter order is contractual. */
-DCL PAL_CREATE_WINDOW ENTRY(CHAR(*) VARYING, FIXED BIN(31), FIXED BIN(31),
-                            FIXED BIN(31)) RETURNS(POINTER);
-DCL PAL_DESTROY_WINDOW ENTRY(POINTER);
-DCL PAL_HIDE_WINDOW ENTRY(POINTER);
-DCL PAL_INIT ENTRY() RETURNS(FIXED BIN(31));
-DCL PAL_INJECT_EVENT ENTRY(FIXED BIN(31), POINTER, FIXED BIN(31), FIXED BIN(31),
-                           FIXED BIN(31), FIXED BIN(31));
-DCL PAL_NOW_MS ENTRY() RETURNS(FIXED BIN(63));
-DCL PAL_POLL_EVENT ENTRY(POINTER) RETURNS(FIXED BIN(31));
-DCL PAL_PRESENT ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31), POINTER);
-DCL PAL_QUIT ENTRY();
-DCL PAL_SET_TITLE ENTRY(POINTER, CHAR(*) VARYING);
-DCL PAL_SHOW_WINDOW ENTRY(POINTER);
-DCL PAL_TEXT_DRAW ENTRY(POINTER, FIXED BIN(31), FIXED BIN(31), FIXED BIN(31),
-                        CHAR(*) VARYING, FIXED BIN(31), FIXED BIN(31));
-DCL PAL_TEXT_MEASURE ENTRY(CHAR(*) VARYING, FIXED BIN(31)) RETURNS(FIXED BIN(31));
-DCL PAL_WAIT_EVENT ENTRY(POINTER, FIXED BIN(31)) RETURNS(FIXED BIN(31));
+ /* Declarations generated in include/gen_pal_api.inc; parameter order
+    is contractual. */
+ dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31),
+   fixed bin(31),
+                            fixed bin(31)) returns(pointer);
+ dcl PAL_DESTROY_WINDOW entry(pointer);
+ dcl PAL_HIDE_WINDOW entry(pointer);
+ dcl PAL_INIT entry() returns(fixed bin(31));
+ dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+   fixed bin(31),
+                           fixed bin(31), fixed bin(31));
+ dcl PAL_NOW_MS entry() returns(fixed bin(63));
+ dcl PAL_POLL_EVENT entry(pointer) returns(fixed bin(31));
+ dcl PAL_PRESENT entry(pointer, fixed bin(31), fixed bin(31),
+   fixed bin(31), pointer);
+ dcl PAL_QUIT entry();
+ dcl PAL_SET_TITLE entry(pointer, char(*) varying);
+ dcl PAL_SHOW_WINDOW entry(pointer);
+ dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31),
+   fixed bin(31),
+                        char(*) varying, fixed bin(31), fixed
+            bin(31));
+ dcl PAL_TEXT_MEASURE entry(char(*) varying, fixed bin(31))
+   returns(fixed bin(31));
+ dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed
+   bin(31));
 ```
 
 Exact signatures are in `specs/pal.json`. The backend implements these procedures; the

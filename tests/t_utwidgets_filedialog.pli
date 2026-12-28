@@ -1,39 +1,46 @@
-/* t_utwidgets_filedialog.pli — utwidgets file dialog test. */
-T_UTWIDGETS_FILEDIALOG: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl FD pointer;
-  dcl RC fixed bin(31);
-  dcl PATH char(256) varying;
+ /* t_utwidgets_filedialog.pli — utwidgets file dialog test. */
+ t_utwidgets_filedialog: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl fd pointer;
+  dcl rc fixed bin(31);
+  dcl path char(256) varying;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_filedialog: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_filedialog: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  FD = UFileDialog_New(W);
-  if FD = null() then do; put skip list('FAIL filedialog new'); stop; end;
-  if UObject_Tag(FD) ^= UObj_Tag_FileDialog then do; put skip list('FAIL filedialog tag'); stop; end;
+  fd = UFileDialog_New(w);
+  if fd = null() then do; put skip list('FAIL filedialog new');
+    stop; end;
+  if UObject_Tag(fd) ^= UObj_Tag_FileDialog then do; put skip
+    list('FAIL filedialog tag'); stop; end;
 
-  PATH = UFileDialog_Get_Open_File_Name(W, 'Open', '', '');
-  if length(PATH) ^= 0 then do; put skip list('FAIL get open file name'); stop; end;
+  path = UFileDialog_Get_Open_File_Name(w, 'Open', '', '');
+  if length(path) ^= 0 then do; put skip list(
+    'FAIL get open file name'); stop; end;
 
-  PATH = UFileDialog_Get_Save_File_Name(W, 'Save', '', '');
-  if length(PATH) ^= 0 then do; put skip list('FAIL get save file name'); stop; end;
+  path = UFileDialog_Get_Save_File_Name(w, 'Save', '', '');
+  if length(path) ^= 0 then do; put skip list(
+    'FAIL get save file name'); stop; end;
 
-  RC = UFileDialog_Exec(FD);
-  if RC ^= 0 then do; put skip list('FAIL exec'); stop; end;
+  rc = UFileDialog_Exec(fd);
+  if rc ^= 0 then do; put skip list('FAIL exec'); stop; end;
 
-  PATH = UFileDialog_Selected_Files(FD);
-  if length(PATH) ^= 0 then do; put skip list('FAIL selected files'); stop; end;
+  path = UFileDialog_Selected_Files(fd);
+  if length(path) ^= 0 then do; put skip list(
+    'FAIL selected files'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_filedialog');
   return;
-end T_UTWIDGETS_FILEDIALOG;
+ end t_utwidgets_filedialog;

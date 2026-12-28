@@ -1,357 +1,367 @@
-/* utcore/umap.pli — UMap string-to-string map owning its key/value strings.
-   Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_umap*.pli. */
-UMAP: package exports(UMap_New, UMap_Delete, UMap_Set, UMap_Get,
+ /* utcore/umap.pli — UMap string-to-string map owning its key/value
+    strings.
+      Owner: utcore. Spec: specs/utcore.json. Tests:
+      tests/t_utcore_umap*.pli. */
+
+
+
+ UMap: package exports(UMap_New, UMap_Delete, UMap_Set, UMap_Get,
     UMap_Remove, UMap_Clear, UMap_Count,
     UMap_Contains, UMap_Value_Or, UMap_Keys, UMap_Values);
 
-  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer) external;
+  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer)
+    external;
   dcl UString_Delete entry(pointer) external;
-  dcl UString_Compare entry(pointer, pointer) returns(fixed bin(31)) external;
-  dcl ucore_alloc_bytes entry(fixed bin(31)) returns(pointer) external;
-  dcl ucore_free_bytes entry(pointer, fixed bin(31)) external;
-  dcl uerror_set entry(fixed bin(31)) external;
-  dcl ulist_new entry() returns(pointer) external;
-  dcl ulist_delete entry(pointer) external;
-  dcl ulist_append entry(pointer, pointer) returns(fixed bin(31)) external;
+  dcl UString_Compare entry(pointer, pointer) returns(fixed bin(
+    31)) external;
+  dcl UCore_Alloc_Bytes entry(fixed bin(31)) returns(pointer)
+    external;
+  dcl UCore_Free_Bytes entry(pointer, fixed bin(31)) external;
+  dcl UError_Set entry(fixed bin(31)) external;
+  dcl UList_New entry() returns(pointer) external;
+  dcl UList_Delete entry(pointer) external;
+  dcl UList_Append entry(pointer, pointer) returns(fixed bin(31))
+    external;
 
   UMap_New: procedure() returns(pointer);
-    dcl H pointer;
-    dcl 1 UM based(H),
-        2 TAG fixed bin(31),
-        2 COUNT fixed bin(31),
-        2 HEAD pointer;
-    H = ucore_alloc_bytes(16);
-    if H = null() then return(null());
-    UM.TAG = 8;
-    UM.COUNT = 0;
-    UM.HEAD = null();
-    return(H);
+    dcl h pointer;
+    dcl 1 um based(h),
+        2 tag fixed bin(31),
+        2 count fixed bin(31),
+        2 head pointer;
+    h = UCore_Alloc_Bytes(16);
+    if h = null() then return(null());
+    um.tag = 8;
+    um.count = 0;
+    um.head = null();
+    return(h);
   end UMap_New;
 
-  UMap_Delete: procedure(MAP);
-    dcl MAP pointer;
-    dcl CP pointer;
-    dcl NEXT_CP pointer;
-    dcl VP pointer;
-    dcl 1 UM based(MAP),
-        2 TAG2 fixed bin(31),
-        2 COUNT2 fixed bin(31),
-        2 HEAD2 pointer;
-    dcl 1 EN based(CP),
-        2 KEY2 pointer,
-        2 VALUE2 pointer,
-        2 NEXT2 pointer;
-    if MAP = null() then return;
-    CP = UM.HEAD2;
-    do while (CP ^= null());
-      NEXT_CP = EN.NEXT2;
-      VP = EN.VALUE2;
-      if VP ^= null() then call UString_Delete(VP);
-      VP = EN.KEY2;
-      if VP ^= null() then call UString_Delete(VP);
-      call ucore_free_bytes(CP, 24);
-      CP = NEXT_CP;
+  UMap_Delete: procedure(map);
+    dcl map pointer;
+    dcl cp pointer;
+    dcl next_cp pointer;
+    dcl vp pointer;
+    dcl 1 um based(map),
+        2 tag2 fixed bin(31),
+        2 count2 fixed bin(31),
+        2 head2 pointer;
+    dcl 1 en based(cp),
+        2 key2 pointer,
+        2 value2 pointer,
+        2 next2 pointer;
+    if map = null() then return;
+    cp = um.head2;
+    do while (cp ^= null());
+      next_cp = en.next2;
+      vp = en.value2;
+      if vp ^= null() then call UString_Delete(vp);
+      vp = en.key2;
+      if vp ^= null() then call UString_Delete(vp);
+      call UCore_Free_Bytes(cp, 24);
+      cp = next_cp;
     end;
-    call ucore_free_bytes(MAP, 16);
+    call UCore_Free_Bytes(map, 16);
   end UMap_Delete;
 
-  UMap_Set: procedure(MAP, KEY, VALUE) returns(fixed bin(31));
-    dcl MAP pointer;
-    dcl KEY char(*) varying;
-    dcl VALUE char(*) varying;
-    dcl CP pointer;
-    dcl PREV pointer;
-    dcl NP pointer;
-    dcl KP pointer;
-    dcl VP pointer;
-    dcl NPTR pointer;
-    dcl RC fixed bin(31);
-    dcl 1 UM based(MAP),
-        2 TAG3 fixed bin(31),
-        2 COUNT3 fixed bin(31),
-        2 HEAD3 pointer;
-    dcl 1 EN based(CP),
-        2 KEY3 pointer,
-        2 VALUE3 pointer,
-        2 NEXT3 pointer;
-    dcl 1 PEN based(NPTR),
-        2 NK pointer,
-        2 NV pointer,
-        2 NNEXT pointer;
-    dcl 1 PENP based(PREV),
-        2 PK pointer,
-        2 PV pointer,
-        2 PNEXT pointer;
+  UMap_Set: procedure(map, key, value) returns(fixed bin(31));
+    dcl map pointer;
+    dcl key char(*) varying;
+    dcl value char(*) varying;
+    dcl cp pointer;
+    dcl prev pointer;
+    dcl np pointer;
+    dcl kp pointer;
+    dcl vp pointer;
+    dcl nptr pointer;
+    dcl rc fixed bin(31);
+    dcl 1 um based(map),
+        2 tag3 fixed bin(31),
+        2 count3 fixed bin(31),
+        2 head3 pointer;
+    dcl 1 en based(cp),
+        2 key3 pointer,
+        2 value3 pointer,
+        2 next3 pointer;
+    dcl 1 pen based(nptr),
+        2 nk pointer,
+        2 nv pointer,
+        2 nnext pointer;
+    dcl 1 penp based(prev),
+        2 pk pointer,
+        2 pv pointer,
+        2 pnext pointer;
 
-    if MAP = null() then return(-3);
-    KP = UString_From_Utf8(KEY);
-    if KP = null() then return(-1);
-    CP = UM.HEAD3;
-    PREV = null();
-    do while (CP ^= null());
-      RC = UString_Compare(EN.KEY3, KP);
-      if RC = 0 then do;
-        /* Allocate replacement value BEFORE freeing old value. */
-        VP = UString_From_Utf8(VALUE);
-        if VP = null() then do;
-          call UString_Delete(KP);
+    if map = null() then return(-3);
+    kp = UString_From_Utf8(key);
+    if kp = null() then return(-1);
+    cp = um.head3;
+    prev = null();
+    do while (cp ^= null());
+      rc = UString_Compare(en.key3, kp);
+      if rc = 0 then do;
+ /* Allocate replacement value BEFORE freeing old value. */
+        vp = UString_From_Utf8(value);
+        if vp = null() then do;
+          call UString_Delete(kp);
           return(-1);
         end;
-        if EN.VALUE3 ^= null() then call UString_Delete(EN.VALUE3);
-        EN.VALUE3 = VP;
-        call UString_Delete(KP);
+        if en.value3 ^= null() then call UString_Delete(en.
+          value3);
+        en.value3 = vp;
+        call UString_Delete(kp);
         return(0);
       end;
-      PREV = CP;
-      CP = EN.NEXT3;
+      prev = cp;
+      cp = en.next3;
     end;
-    VP = UString_From_Utf8(VALUE);
-    if VP = null() then do;
-      call UString_Delete(KP);
+    vp = UString_From_Utf8(value);
+    if vp = null() then do;
+      call UString_Delete(kp);
       return(-1);
     end;
-    NPTR = ucore_alloc_bytes(24);
-    if NPTR = null() then do;
-      call UString_Delete(KP);
-      call UString_Delete(VP);
+    nptr = UCore_Alloc_Bytes(24);
+    if nptr = null() then do;
+      call UString_Delete(kp);
+      call UString_Delete(vp);
       return(-1);
     end;
-    PEN.NK = KP;
-    PEN.NV = VP;
-    PEN.NNEXT = null();
-    if PREV = null() then UM.HEAD3 = NPTR;
-    else PENP.PNEXT = NPTR;
-    UM.COUNT3 = UM.COUNT3 + 1;
+    pen.nk = kp;
+    pen.nv = vp;
+    pen.nnext = null();
+    if prev = null() then um.head3 = nptr;
+    else penp.pnext = nptr;
+    um.count3 = um.count3 + 1;
     return(0);
   end UMap_Set;
 
-  UMap_Get: procedure(MAP, KEY) returns(pointer);
-    dcl MAP pointer;
-    dcl KEY char(*) varying;
-    dcl CP pointer;
-    dcl KP pointer;
-    dcl RC fixed bin(31);
-    dcl 1 UM based(MAP),
-        2 TAG4 fixed bin(31),
-        2 COUNT4 fixed bin(31),
-        2 HEAD4 pointer;
-    dcl 1 EN based(CP),
-        2 KEY4 pointer,
-        2 VALUE4 pointer,
-        2 NEXT4 pointer;
-    if MAP = null() then return(null());
-    KP = UString_From_Utf8(KEY);
-    if KP = null() then return(null());
-    CP = UM.HEAD4;
-    do while (CP ^= null());
-      RC = UString_Compare(EN.KEY4, KP);
-      if RC = 0 then do;
-        call UString_Delete(KP);
-        return(EN.VALUE4);
+  UMap_Get: procedure(map, key) returns(pointer);
+    dcl map pointer;
+    dcl key char(*) varying;
+    dcl cp pointer;
+    dcl kp pointer;
+    dcl rc fixed bin(31);
+    dcl 1 um based(map),
+        2 tag4 fixed bin(31),
+        2 count4 fixed bin(31),
+        2 head4 pointer;
+    dcl 1 en based(cp),
+        2 key4 pointer,
+        2 value4 pointer,
+        2 next4 pointer;
+    if map = null() then return(null());
+    kp = UString_From_Utf8(key);
+    if kp = null() then return(null());
+    cp = um.head4;
+    do while (cp ^= null());
+      rc = UString_Compare(en.key4, kp);
+      if rc = 0 then do;
+        call UString_Delete(kp);
+        return(en.value4);
       end;
-      CP = EN.NEXT4;
+      cp = en.next4;
     end;
-    call UString_Delete(KP);
+    call UString_Delete(kp);
     return(null());
   end UMap_Get;
 
-  UMap_Remove: procedure(MAP, KEY) returns(fixed bin(31));
-    dcl MAP pointer;
-    dcl KEY char(*) varying;
-    dcl CP pointer;
-    dcl PREV pointer;
-    dcl KP pointer;
-    dcl RC fixed bin(31);
-    dcl 1 UM based(MAP),
-        2 TAG5 fixed bin(31),
-        2 COUNT5 fixed bin(31),
-        2 HEAD5 pointer;
-    dcl 1 EN based(CP),
-        2 KEY5 pointer,
-        2 VALUE5 pointer,
-        2 NEXT5 pointer;
-    dcl 1 PEN2 based(PREV),
-        2 PK2 pointer,
-        2 PV2 pointer,
-        2 PNEXT2 pointer;
-    if MAP = null() then return(-3);
-    KP = UString_From_Utf8(KEY);
-    if KP = null() then return(-3);
-    CP = UM.HEAD5;
-    PREV = null();
-    do while (CP ^= null());
-      RC = UString_Compare(EN.KEY5, KP);
-      if RC = 0 then do;
-        call UString_Delete(EN.VALUE5);
-        call UString_Delete(EN.KEY5);
-        if PREV = null() then UM.HEAD5 = EN.NEXT5;
-        else PEN2.PNEXT2 = EN.NEXT5;
-        call ucore_free_bytes(CP, 24);
-        UM.COUNT5 = UM.COUNT5 - 1;
-        call UString_Delete(KP);
+  UMap_Remove: procedure(map, key) returns(fixed bin(31));
+    dcl map pointer;
+    dcl key char(*) varying;
+    dcl cp pointer;
+    dcl prev pointer;
+    dcl kp pointer;
+    dcl rc fixed bin(31);
+    dcl 1 um based(map),
+        2 tag5 fixed bin(31),
+        2 count5 fixed bin(31),
+        2 head5 pointer;
+    dcl 1 en based(cp),
+        2 key5 pointer,
+        2 value5 pointer,
+        2 next5 pointer;
+    dcl 1 pen2 based(prev),
+        2 pk2 pointer,
+        2 pv2 pointer,
+        2 pnext2 pointer;
+    if map = null() then return(-3);
+    kp = UString_From_Utf8(key);
+    if kp = null() then return(-3);
+    cp = um.head5;
+    prev = null();
+    do while (cp ^= null());
+      rc = UString_Compare(en.key5, kp);
+      if rc = 0 then do;
+        call UString_Delete(en.value5);
+        call UString_Delete(en.key5);
+        if prev = null() then um.head5 = en.next5;
+        else pen2.pnext2 = en.next5;
+        call UCore_Free_Bytes(cp, 24);
+        um.count5 = um.count5 - 1;
+        call UString_Delete(kp);
         return(0);
       end;
-      PREV = CP;
-      CP = EN.NEXT5;
+      prev = cp;
+      cp = en.next5;
     end;
-    call UString_Delete(KP);
+    call UString_Delete(kp);
     return(-3);
   end UMap_Remove;
 
-  UMap_Clear: procedure(MAP);
-    dcl MAP pointer;
-    dcl CP pointer;
-    dcl NEXT_CP pointer;
-    dcl VP pointer;
-    dcl 1 UM based(MAP),
-        2 TAG6 fixed bin(31),
-        2 COUNT6 fixed bin(31),
-        2 HEAD6 pointer;
-    dcl 1 EN based(CP),
-        2 KEY6 pointer,
-        2 VALUE6 pointer,
-        2 NEXT6 pointer;
-    if MAP = null() then return;
-    CP = UM.HEAD6;
-    do while (CP ^= null());
-      NEXT_CP = EN.NEXT6;
-      VP = EN.VALUE6;
-      if VP ^= null() then call UString_Delete(VP);
-      VP = EN.KEY6;
-      if VP ^= null() then call UString_Delete(VP);
-      call ucore_free_bytes(CP, 24);
-      CP = NEXT_CP;
+  UMap_Clear: procedure(map);
+    dcl map pointer;
+    dcl cp pointer;
+    dcl next_cp pointer;
+    dcl vp pointer;
+    dcl 1 um based(map),
+        2 tag6 fixed bin(31),
+        2 count6 fixed bin(31),
+        2 head6 pointer;
+    dcl 1 en based(cp),
+        2 key6 pointer,
+        2 value6 pointer,
+        2 next6 pointer;
+    if map = null() then return;
+    cp = um.head6;
+    do while (cp ^= null());
+      next_cp = en.next6;
+      vp = en.value6;
+      if vp ^= null() then call UString_Delete(vp);
+      vp = en.key6;
+      if vp ^= null() then call UString_Delete(vp);
+      call UCore_Free_Bytes(cp, 24);
+      cp = next_cp;
     end;
-    UM.HEAD6 = null();
-    UM.COUNT6 = 0;
+    um.head6 = null();
+    um.count6 = 0;
   end UMap_Clear;
 
-  UMap_Count: procedure(MAP) returns(fixed bin(31));
-    dcl MAP pointer;
-    dcl 1 UM based(MAP),
-        2 TAG7 fixed bin(31),
-        2 COUNT7 fixed bin(31),
-        2 HEAD7 pointer;
-    if MAP = null() then return(0);
-    return(UM.COUNT7);
+  UMap_Count: procedure(map) returns(fixed bin(31));
+    dcl map pointer;
+    dcl 1 um based(map),
+        2 tag7 fixed bin(31),
+        2 count7 fixed bin(31),
+        2 head7 pointer;
+    if map = null() then return(0);
+    return(um.count7);
   end UMap_Count;
 
-  UMap_Contains: procedure(MAP, KEY) returns(fixed bin(31));
-    dcl MAP pointer;
-    dcl KEY char(*) varying;
-    dcl VP pointer;
-    if MAP = null() then do;
-      call uerror_set(-3);
+  UMap_Contains: procedure(map, key) returns(fixed bin(31));
+    dcl map pointer;
+    dcl key char(*) varying;
+    dcl vp pointer;
+    if map = null() then do;
+      call UError_Set(-3);
       return(-3);
     end;
-    VP = UMap_Get(MAP, KEY);
-    if VP ^= null() then return(1);
+    vp = UMap_Get(map, key);
+    if vp ^= null() then return(1);
     return(0);
   end UMap_Contains;
 
-  UMap_Value_Or: procedure(MAP, KEY, FALLBACK) returns(pointer);
-    dcl MAP pointer;
-    dcl KEY char(*) varying;
-    dcl FALLBACK pointer;
-    dcl VP pointer;
-    if MAP = null() then do;
-      call uerror_set(-3);
+  UMap_Value_Or: procedure(map, key, fallback) returns(pointer);
+    dcl map pointer;
+    dcl key char(*) varying;
+    dcl fallback pointer;
+    dcl vp pointer;
+    if map = null() then do;
+      call UError_Set(-3);
       return(null());
     end;
-    VP = UMap_Get(MAP, KEY);
-    if VP ^= null() then return(VP);
-    return(FALLBACK);
+    vp = UMap_Get(map, key);
+    if vp ^= null() then return(vp);
+    return(fallback);
   end UMap_Value_Or;
 
-  /* Shared sorted-view builder: WANTKEYS=1 keys, 0 values. */
-  UMAP_SORTED_VIEW: procedure(MAP, WANTKEYS) returns(pointer);
-    dcl MAP pointer;
-    dcl WANTKEYS fixed bin(31);
-    dcl AR pointer;
-    dcl L pointer;
-    dcl CNT fixed bin(31);
-    dcl I fixed bin(31);
-    dcl J fixed bin(31);
-    dcl MINI fixed bin(31);
-    dcl N1P pointer;
-    dcl N2P pointer;
-    dcl TMP pointer;
-    dcl 1 UM based(MAP),
-        2 TGM fixed bin(31),
-        2 CNTM fixed bin(31),
-        2 HEADM pointer;
-    dcl 1 EN based(N1P),
-        2 EKEY pointer,
-        2 EVAL pointer,
-        2 ENEXT pointer;
-    dcl 1 EN2 based(N2P),
-        2 E2KEY pointer,
-        2 E2VAL pointer,
-        2 E2NEXT pointer;
-    dcl ARR(1) pointer based(AR);
+ /* Shared sorted-view builder: WANTKEYS=1 keys, 0 values. */
+  umap_sorted_view: procedure(map, wantkeys) returns(pointer);
+    dcl map pointer;
+    dcl wantkeys fixed bin(31);
+    dcl ar pointer;
+    dcl l pointer;
+    dcl cnt fixed bin(31);
+    dcl i fixed bin(31);
+    dcl j fixed bin(31);
+    dcl mini fixed bin(31);
+    dcl n1p pointer;
+    dcl n2p pointer;
+    dcl tmp pointer;
+    dcl 1 um based(map),
+        2 tgm fixed bin(31),
+        2 cntm fixed bin(31),
+        2 headm pointer;
+    dcl 1 en based(n1p),
+        2 ekey pointer,
+        2 eval pointer,
+        2 enext pointer;
+    dcl 1 en2 based(n2p),
+        2 e2key pointer,
+        2 e2val pointer,
+        2 e2next pointer;
+    dcl arr(1) pointer based(ar);
 
-    if MAP = null() then do;
-      call uerror_set(-3);
+    if map = null() then do;
+      call UError_Set(-3);
       return(null());
     end;
-    CNT = UM.CNTM;
-    L = ulist_new();
-    if L = null() then return(null());
-    if CNT = 0 then return(L);
-    if CNT > 268435455 then do;
-      call ulist_delete(L);
-      call uerror_set(-1);
+    cnt = um.cntm;
+    l = UList_New();
+    if l = null() then return(null());
+    if cnt = 0 then return(l);
+    if cnt > 268435455 then do;
+      call UList_Delete(l);
+      call UError_Set(-1);
       return(null());
     end;
-    AR = ucore_alloc_bytes(CNT * 8);
-    if AR = null() then do;
-      call ulist_delete(L);
+    ar = UCore_Alloc_Bytes(cnt * 8);
+    if ar = null() then do;
+      call UList_Delete(l);
       return(null());
     end;
-    I = 1;
-    N1P = UM.HEADM;
-    do while (N1P ^= null());
-      ARR(I) = N1P;
-      I = I + 1;
-      N1P = EN.ENEXT;
+    i = 1;
+    n1p = um.headm;
+    do while (n1p ^= null());
+      arr(i) = n1p;
+      i = i + 1;
+      n1p = en.enext;
     end;
-    /* Selection sort node pointers by ascending key bytes. */
-    do I = 1 to CNT - 1;
-      MINI = I;
-      do J = I + 1 to CNT;
-        N1P = ARR(MINI);
-        N2P = ARR(J);
-        if UString_Compare(EN.EKEY, EN2.E2KEY) > 0 then MINI = J;
+ /* Selection sort node pointers by ascending key bytes. */
+    do i = 1 to cnt - 1;
+      mini = i;
+      do j = i + 1 to cnt;
+        n1p = arr(mini);
+        n2p = arr(j);
+        if UString_Compare(en.ekey, en2.e2key) > 0 then mini = j;
       end;
-      if MINI ^= I then do;
-        TMP = ARR(I);
-        ARR(I) = ARR(MINI);
-        ARR(MINI) = TMP;
+      if mini ^= i then do;
+        tmp = arr(i);
+        arr(i) = arr(mini);
+        arr(mini) = tmp;
       end;
     end;
-    do I = 1 to CNT;
-      N1P = ARR(I);
-      if WANTKEYS ^= 0 then TMP = EN.EKEY;
-      else TMP = EN.EVAL;
-      if ulist_append(L, TMP) ^= 0 then do;
-        call ucore_free_bytes(AR, CNT * 8);
-        call ulist_delete(L);
-        call uerror_set(-1);
+    do i = 1 to cnt;
+      n1p = arr(i);
+      if wantkeys ^= 0 then tmp = en.ekey;
+      else tmp = en.eval;
+      if UList_Append(l, tmp) ^= 0 then do;
+        call UCore_Free_Bytes(ar, cnt * 8);
+        call UList_Delete(l);
+        call UError_Set(-1);
         return(null());
       end;
     end;
-    call ucore_free_bytes(AR, CNT * 8);
-    return(L);
-  end UMAP_SORTED_VIEW;
+    call UCore_Free_Bytes(ar, cnt * 8);
+    return(l);
+  end umap_sorted_view;
 
-  UMap_Keys: procedure(MAP) returns(pointer);
-    dcl MAP pointer;
-    return(UMAP_SORTED_VIEW(MAP, 1));
+  UMap_Keys: procedure(map) returns(pointer);
+    dcl map pointer;
+    return(umap_sorted_view(map, 1));
   end UMap_Keys;
 
-  UMap_Values: procedure(MAP) returns(pointer);
-    dcl MAP pointer;
-    return(UMAP_SORTED_VIEW(MAP, 0));
+  UMap_Values: procedure(map) returns(pointer);
+    dcl map pointer;
+    return(umap_sorted_view(map, 0));
   end UMap_Values;
 
-end UMAP;
+ end UMap;

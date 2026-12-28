@@ -1,29 +1,31 @@
-/* t_perf_core.pli — basic performance smoke. */
-T_PERF_CORE: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_perf_core.pli — basic performance smoke. */
+ t_perf_core: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl S pointer;
-  dcl I fixed bin(31);
-  dcl TEXT char(64) varying;
+  dcl s pointer;
+  dcl i fixed bin(31);
+  dcl text char(64) varying;
   dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
-  dcl START fixed bin(63);
-  dcl ELAPSED fixed bin(63);
+  dcl start fixed bin(63);
+  dcl elapsed fixed bin(63);
 
   on error begin;
     put skip list('FAIL t_perf_core: unexpected condition');
     stop;
   end;
 
-  START = PAL_NOW_MS();
-  do I = 1 to 100000;
-    TEXT = 'performance';
-    S = UString_From_Utf8(TEXT);
-    if UString_Length(S) ^= 11 then do; put skip list('FAIL t_perf_core: length'); stop; end;
-    call UString_Delete(S);
+  start = PAL_NOW_MS();
+  do i = 1 to 100000;
+    text = 'performance';
+    s = UString_From_Utf8(text);
+    if UString_Length(s) ^= 11 then do; put skip list(
+      'FAIL t_perf_core: length'); stop; end;
+    call UString_Delete(s);
   end;
 
-  ELAPSED = PAL_NOW_MS() - START;
-  if ELAPSED > 5000 then do; put skip list('FAIL t_perf_core: elapsed', ELAPSED); stop; end;
+  elapsed = PAL_NOW_MS() - start;
+  if elapsed > 5000 then do; put skip list(
+    'FAIL t_perf_core: elapsed', elapsed); stop; end;
   put skip list('PASS t_perf_core');
-end T_PERF_CORE;
+ end t_perf_core;

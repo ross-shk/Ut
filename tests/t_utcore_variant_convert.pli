@@ -1,263 +1,284 @@
-/* t_utcore_variant_convert.pli — UVariant explicit conversions.
+ /* t_utcore_variant_convert.pli — UVariant explicit conversions.
    Prints PASS t_utcore_variant_convert on success. */
-T_UTCORE_VARIANT_CONVERT: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl V pointer;
-  dcl F pointer;
-  dcl B pointer;
-  dcl VS pointer;
-  dcl VP pointer;
-  dcl R pointer;
-  dcl S pointer;
-  dcl OKV fixed bin(31);
-  dcl OKP pointer;
-  dcl IV fixed bin(31) initial(5);
 
-  OKP = addr(OKV);
+
+
+ t_utcore_variant_convert: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl v pointer;
+  dcl f pointer;
+  dcl b pointer;
+  dcl vs pointer;
+  dcl vp pointer;
+  dcl r pointer;
+  dcl s pointer;
+  dcl okv fixed bin(31);
+  dcl okp pointer;
+  dcl iv fixed bin(31) initial(5);
+
+  okp = addr(okv);
 
   on error begin;
     call UCore_Set_Alloc_Fail(0);
-    put skip list('FAIL t_utcore_variant_convert: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_variant_convert: unexpected condition');
     stop;
   end;
 
-  V = UVariant_New_Int(42);
-  if V = null() then do;
+  v = UVariant_New_Int(42);
+  if v = null() then do;
     put skip list('FAIL t_utcore_variant_convert: ctor int');
     stop;
   end;
-  if UVariant_To_Int(V, OKP) ^= 42 | OKV ^= 1 then do;
+  if UVariant_To_Int(v, okp) ^= 42 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: int to int');
     stop;
   end;
-  if UVariant_To_Bool(V, OKP) ^= 1 | OKV ^= 1 then do;
+  if UVariant_To_Bool(v, okp) ^= 1 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: int to bool');
     stop;
   end;
-  if UVariant_To_Float(V, OKP) ^= 42.0 | OKV ^= 1 then do;
+  if UVariant_To_Float(v, okp) ^= 42.0 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: int to float');
     stop;
   end;
-  R = UVariant_To_String(V);
-  S = UString_From_Utf8('42');
-  if R = null() | S = null() then do;
-    put skip list('FAIL t_utcore_variant_convert: int to str null');
+  r = UVariant_To_String(v);
+  s = UString_From_Utf8('42');
+  if r = null() | s = null() then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: int to str null');
     stop;
   end;
-  if UString_Compare(R, S) ^= 0 then do;
-    put skip list('FAIL t_utcore_variant_convert: int to str val');
+  if UString_Compare(r, s) ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: int to str val');
     stop;
   end;
-  call UString_Delete(R);
-  call UString_Delete(S);
-  if UVariant_To_Int(V, null()) ^= 42 then do;
+  call UString_Delete(r);
+  call UString_Delete(s);
+  if UVariant_To_Int(v, null()) ^= 42 then do;
     put skip list('FAIL t_utcore_variant_convert: null ok ptr');
     stop;
   end;
-  if UVariant_Can_Convert(V, 1) ^= 1 | UVariant_Can_Convert(V, 2) ^= 1 |
-     UVariant_Can_Convert(V, 3) ^= 1 | UVariant_Can_Convert(V, 4) ^= 1 |
-     UVariant_Can_Convert(V, 5) ^= 0 | UVariant_Can_Convert(V, 0) ^= 0 then
+  if UVariant_Can_Convert(v, 1) ^= 1 | UVariant_Can_Convert(v, 2)
+    ^= 1 |
+     UVariant_Can_Convert(v, 3) ^= 1 | UVariant_Can_Convert(v, 4)
+       ^= 1 |
+     UVariant_Can_Convert(v, 5) ^= 0 | UVariant_Can_Convert(v, 0)
+       ^= 0 then
   do;
-    put skip list('FAIL t_utcore_variant_convert: can_convert int');
+    put skip list(
+      'FAIL t_utcore_variant_convert: can_convert int');
     stop;
   end;
-  call UVariant_Delete(V);
-  V = UVariant_New_Int(0);
-  if UVariant_To_Bool(V, OKP) ^= 0 | OKV ^= 1 then do;
+  call UVariant_Delete(v);
+  v = UVariant_New_Int(0);
+  if UVariant_To_Bool(v, okp) ^= 0 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: 0 to bool');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  F = UVariant_New_Float(2.5);
-  if UVariant_To_Int(F, OKP) ^= 0 | OKV ^= 0 then do;
-    put skip list('FAIL t_utcore_variant_convert: frac float to int');
+  f = UVariant_New_Float(2.5);
+  if UVariant_To_Int(f, okp) ^= 0 | okv ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: frac float to int');
     stop;
   end;
-  if UVariant_To_Float(F, OKP) ^= 2.5 | OKV ^= 1 then do;
-    put skip list('FAIL t_utcore_variant_convert: float to float');
+  if UVariant_To_Float(f, okp) ^= 2.5 | okv ^= 1 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: float to float');
     stop;
   end;
-  if UVariant_To_Bool(F, OKP) ^= 1 | OKV ^= 1 then do;
+  if UVariant_To_Bool(f, okp) ^= 1 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: float to bool');
     stop;
   end;
-  call UVariant_Delete(F);
-  F = UVariant_New_Float(2147483647.0);
-  if UVariant_To_Int(F, OKP) ^= 2147483647 | OKV ^= 1 then do;
+  call UVariant_Delete(f);
+  f = UVariant_New_Float(2147483647.0);
+  if UVariant_To_Int(f, okp) ^= 2147483647 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: max int float');
     stop;
   end;
-  call UVariant_Delete(F);
-  F = UVariant_New_Float(2147483648.0);
-  call UVariant_To_Int(F, OKP);
-  if OKV ^= 0 then do;
-    put skip list('FAIL t_utcore_variant_convert: int overflow hi');
+  call UVariant_Delete(f);
+  f = UVariant_New_Float(2147483648.0);
+  call UVariant_To_Int(f, okp);
+  if okv ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: int overflow hi');
     stop;
   end;
-  call UVariant_Delete(F);
-  F = UVariant_New_Float(-2147483648.0);
-  if UVariant_To_Int(F, OKP) ^= (-2147483647 - 1) | OKV ^= 1 then do;
+  call UVariant_Delete(f);
+  f = UVariant_New_Float(-2147483648.0);
+  if UVariant_To_Int(f, okp) ^= (-2147483647 - 1) | okv ^= 1
+    then do;
     put skip list('FAIL t_utcore_variant_convert: min int float');
     stop;
   end;
-  call UVariant_Delete(F);
+  call UVariant_Delete(f);
 
-  B = UVariant_New_Bool(1);
-  R = UVariant_To_String(B);
-  S = UString_From_Utf8('true');
-  if R = null() | S = null() then do;
+  b = UVariant_New_Bool(1);
+  r = UVariant_To_String(b);
+  s = UString_From_Utf8('true');
+  if r = null() | s = null() then do;
     put skip list('FAIL t_utcore_variant_convert: bool str null');
     stop;
   end;
-  if UString_Compare(R, S) ^= 0 then do;
+  if UString_Compare(r, s) ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: bool to str');
     stop;
   end;
-  call UString_Delete(R);
-  call UString_Delete(S);
-  call UVariant_Delete(B);
+  call UString_Delete(r);
+  call UString_Delete(s);
+  call UVariant_Delete(b);
 
-  /* String conversions. */
-  S = UString_From_Utf8('  -2147483648 ');
-  VS = UVariant_New_String(S);
-  if UVariant_To_Int(VS, OKP) ^= (-2147483647 - 1) | OKV ^= 1 then do;
+ /* String conversions. */
+  s = UString_From_Utf8('  -2147483648 ');
+  vs = UVariant_New_String(s);
+  if UVariant_To_Int(vs, okp) ^= (-2147483647 - 1) | okv ^= 1
+    then do;
     put skip list('FAIL t_utcore_variant_convert: str min int');
     stop;
   end;
-  if UVariant_Can_Convert(VS, 1) ^= 1 then do;
+  if UVariant_Can_Convert(vs, 1) ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: can str int');
     stop;
   end;
-  R = UVariant_To_String(VS);
-  if R = null() | R = S then do;
-    put skip list('FAIL t_utcore_variant_convert: to_string own copy');
+  r = UVariant_To_String(vs);
+  if r = null() | r = s then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: to_string own copy');
     stop;
   end;
-  if UString_Compare(R, S) ^= 0 then do;
-    put skip list('FAIL t_utcore_variant_convert: to_string bytes');
+  if UString_Compare(r, s) ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: to_string bytes');
     stop;
   end;
-  call UString_Delete(R);
+  call UString_Delete(r);
   call UCore_Set_Alloc_Fail(1);
-  R = UVariant_To_String(VS);
+  r = UVariant_To_String(vs);
   call UCore_Set_Alloc_Fail(0);
-  if R ^= null() then do;
+  if r ^= null() then do;
     put skip list('FAIL t_utcore_variant_convert: to_string oom');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('2147483648');
-  VS = UVariant_New_String(S);
-  call UVariant_To_Int(VS, OKP);
-  if OKV ^= 0 then do;
+  s = UString_From_Utf8('2147483648');
+  vs = UVariant_New_String(s);
+  call UVariant_To_Int(vs, okp);
+  if okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: str overflow');
     stop;
   end;
-  if UVariant_Can_Convert(VS, 1) ^= 0 then do;
+  if UVariant_Can_Convert(vs, 1) ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: can overflow');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('12abc');
-  VS = UVariant_New_String(S);
-  call UVariant_To_Int(VS, OKP);
-  if OKV ^= 0 then do;
+  s = UString_From_Utf8('12abc');
+  vs = UVariant_New_String(s);
+  call UVariant_To_Int(vs, okp);
+  if okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: partial int');
     stop;
   end;
-  if UVariant_To_Float(VS, OKP) ^= 0.0 | OKV ^= 0 then do;
+  if UVariant_To_Float(vs, okp) ^= 0.0 | okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: partial float');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('1e2');
-  VS = UVariant_New_String(S);
-  call UVariant_To_Int(VS, OKP);
-  if OKV ^= 0 then do;
-    put skip list('FAIL t_utcore_variant_convert: exp to int reject');
+  s = UString_From_Utf8('1e2');
+  vs = UVariant_New_String(s);
+  call UVariant_To_Int(vs, okp);
+  if okv ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: exp to int reject');
     stop;
   end;
-  if UVariant_To_Float(VS, OKP) ^= 100.0 | OKV ^= 1 then do;
+  if UVariant_To_Float(vs, okp) ^= 100.0 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: exp to float');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8(' TRUE ');
-  VS = UVariant_New_String(S);
-  if UVariant_To_Bool(VS, OKP) ^= 1 | OKV ^= 1 then do;
+  s = UString_From_Utf8(' TRUE ');
+  vs = UVariant_New_String(s);
+  if UVariant_To_Bool(vs, okp) ^= 1 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: str true');
     stop;
   end;
-  if UVariant_Can_Convert(VS, 3) ^= 1 | UVariant_Can_Convert(VS, 1) ^= 0 then
+  if UVariant_Can_Convert(vs, 3) ^= 1 | UVariant_Can_Convert(vs,
+    1) ^= 0 then
   do;
     put skip list('FAIL t_utcore_variant_convert: can str bool');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('false');
-  VS = UVariant_New_String(S);
-  if UVariant_To_Bool(VS, OKP) ^= 0 | OKV ^= 1 then do;
+  s = UString_From_Utf8('false');
+  vs = UVariant_New_String(s);
+  if UVariant_To_Bool(vs, okp) ^= 0 | okv ^= 1 then do;
     put skip list('FAIL t_utcore_variant_convert: str false');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('yes');
-  VS = UVariant_New_String(S);
-  call UVariant_To_Bool(VS, OKP);
-  if OKV ^= 0 then do;
-    put skip list('FAIL t_utcore_variant_convert: str yes reject');
+  s = UString_From_Utf8('yes');
+  vs = UVariant_New_String(s);
+  call UVariant_To_Bool(vs, okp);
+  if okv ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_variant_convert: str yes reject');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  S = UString_From_Utf8('   ');
-  VS = UVariant_New_String(S);
-  call UVariant_To_Int(VS, OKP);
-  if OKV ^= 0 then do;
+  s = UString_From_Utf8('   ');
+  vs = UVariant_New_String(s);
+  call UVariant_To_Int(vs, okp);
+  if okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: blank reject');
     stop;
   end;
-  call UVariant_Delete(VS);
-  call UString_Delete(S);
+  call UVariant_Delete(vs);
+  call UString_Delete(s);
 
-  VP = UVariant_New_Pointer(addr(IV));
-  call UVariant_To_Int(VP, OKP);
-  if OKV ^= 0 then do;
+  vp = UVariant_New_Pointer(addr(iv));
+  call UVariant_To_Int(vp, okp);
+  if okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: ptr to int');
     stop;
   end;
-  if UVariant_To_String(VP) ^= null() | UVariant_Can_Convert(VP, 4) ^= 0 then
+  if UVariant_To_String(vp) ^= null() | UVariant_Can_Convert(vp,
+    4) ^= 0 then
   do;
     put skip list('FAIL t_utcore_variant_convert: ptr to str');
     stop;
   end;
-  call UVariant_Delete(VP);
+  call UVariant_Delete(vp);
 
-  OKV = 9;
-  if UVariant_To_Int(null(), OKP) ^= 0 | OKV ^= 0 then do;
+  okv = 9;
+  if UVariant_To_Int(null(), okp) ^= 0 | okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: null to int');
     stop;
   end;
-  if UVariant_To_Float(null(), OKP) ^= 0.0 | OKV ^= 0 then do;
+  if UVariant_To_Float(null(), okp) ^= 0.0 | okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: null to float');
     stop;
   end;
-  if UVariant_To_Bool(null(), OKP) ^= 0 | OKV ^= 0 then do;
+  if UVariant_To_Bool(null(), okp) ^= 0 | okv ^= 0 then do;
     put skip list('FAIL t_utcore_variant_convert: null to bool');
     stop;
   end;
@@ -267,4 +288,4 @@ T_UTCORE_VARIANT_CONVERT: procedure options(main);
   end;
 
   put skip list('PASS t_utcore_variant_convert');
-end T_UTCORE_VARIANT_CONVERT;
+ end t_utcore_variant_convert;

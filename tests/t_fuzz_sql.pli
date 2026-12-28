@@ -1,38 +1,39 @@
-/* t_fuzz_sql.pli — fuzz SQL execution paths. */
-T_FUZZ_SQL: procedure options(MAIN);
-  %xinclude gen_utsq_ids;
-  %xinclude gen_utsq_api;
+ /* t_fuzz_sql.pli — fuzz SQL execution paths. */
+ t_fuzz_sql: procedure options(main);
+ %xinclude gen_utsq_ids;
+ %xinclude gen_utsq_api;
 
-  dcl DB pointer;
-  dcl Q pointer;
-  dcl SQLS(5) char(128) varying;
-  dcl I fixed bin(31);
-  dcl J fixed bin(31);
+  dcl db pointer;
+  dcl q pointer;
+  dcl sqls(5) char(128) varying;
+  dcl i fixed bin(31);
+  dcl j fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_fuzz_sql: unexpected condition');
     stop;
   end;
 
-  SQLS(1) = 'CREATE TABLE t (a INTEGER, b TEXT);';
-  SQLS(2) = 'INSERT INTO t VALUES (1, ''x'');';
-  SQLS(3) = 'SELECT * FROM t;';
-  SQLS(4) = 'SELECT * FROM nope;';
-  SQLS(5) = 'THIS IS NOT SQL;';
+  sqls(1) = 'CREATE TABLE t (a INTEGER, b TEXT);';
+  sqls(2) = 'INSERT INTO t VALUES (1, ''x'');';
+  sqls(3) = 'SELECT * FROM t;';
+  sqls(4) = 'SELECT * FROM nope;';
+  sqls(5) = 'THIS IS NOT SQL;';
 
-  DB = USqlDatabase_Open(':memory:');
-  if DB = null() then do; put skip list('FAIL t_fuzz_sql: open'); stop; end;
+  db = USqlDatabase_Open(':memory:');
+  if db = null() then do; put skip list('FAIL t_fuzz_sql: open');
+    stop; end;
 
-  do I = 1 to 50;
-    do J = 1 to 5;
-      Q = USqlQuery_New(DB);
-      if Q ^= null() then do;
-        call USqlQuery_Exec(Q, SQLS(J));
-        call USqlQuery_Delete(Q);
+  do i = 1 to 50;
+    do j = 1 to 5;
+      q = USqlQuery_New(db);
+      if q ^= null() then do;
+        call USqlQuery_Exec(q, sqls(j));
+        call USqlQuery_Delete(q);
       end;
     end;
   end;
 
-  call USqlDatabase_Delete(DB);
+  call USqlDatabase_Delete(db);
   put skip list('PASS t_fuzz_sql');
-end T_FUZZ_SQL;
+ end t_fuzz_sql;

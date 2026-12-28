@@ -1,105 +1,126 @@
-/* t_utcore_property_get_set.pli — utcore property bag test.
-   Spec: specs/utcore.json. Prints PASS t_utcore_property_get_set on success. */
-T_UTCORE_PROPERTY_GET_SET: procedure options(MAIN);
+ /* t_utcore_property_get_set.pli — utcore property bag test.
+      Spec: specs/utcore.json. Prints PASS t_utcore_property_get_set on
+      success. */
+
+
+
+ t_utcore_property_get_set: procedure options(main);
   dcl UObject_New entry(pointer) returns(pointer) external;
   dcl UObject_Delete entry(pointer) external;
-  dcl UObject_Property_Get entry(pointer, char(*) varying) returns(pointer) external;
-  dcl UObject_Property_Set entry(pointer, char(*) varying, pointer) returns(fixed bin(31)) external;
-  dcl UObject_Property_Names entry(pointer) returns(pointer) external;
-  dcl UVariant_New_Int entry(fixed bin(31)) returns(pointer) external;
-  dcl UVariant_Type entry(pointer) returns(fixed bin(31)) external;
-  dcl UVariant_Int entry(pointer) returns(fixed bin(31)) external;
+  dcl UObject_Property_Get entry(pointer, char(*) varying)
+    returns(pointer) external;
+  dcl UObject_Property_Set entry(pointer, char(*) varying,
+    pointer) returns(fixed bin(31)) external;
+  dcl UObject_Property_Names entry(pointer) returns(pointer)
+    external;
+  dcl UVariant_New_Int entry(fixed bin(31)) returns(pointer)
+    external;
+  dcl UVariant_Type entry(pointer) returns(fixed bin(31))
+    external;
+  dcl UVariant_Int entry(pointer) returns(fixed bin(31))
+    external;
   dcl UVariant_Delete entry(pointer) external;
-  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer) external;
-  dcl UString_Length entry(pointer) returns(fixed bin(31)) external;
+  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer)
+    external;
+  dcl UString_Length entry(pointer) returns(fixed bin(31))
+    external;
   dcl UString_Copy_To entry(pointer, char(*) varying) external;
   dcl UString_Delete entry(pointer) external;
   dcl UErr_None fixed bin(31) initial(0);
-  dcl H pointer;
-  dcl V pointer;
-  dcl NAMES pointer;
-  dcl BUF char(256) varying;
+  dcl h pointer;
+  dcl v pointer;
+  dcl names pointer;
+  dcl buf char(256) varying;
 
   on error begin;
-    put skip list('FAIL t_utcore_property_get_set: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_property_get_set: unexpected condition');
     stop;
   end;
 
-  H = UObject_New(null());
-  if H = null() then do;
+  h = UObject_New(null());
+  if h = null() then do;
     put skip list('FAIL t_utcore_property_get_set: null object');
     stop;
   end;
 
-  /* No properties yet -> NULL() names */
-  NAMES = UObject_Property_Names(H);
-  if NAMES ^= null() then do;
-    put skip list('FAIL t_utcore_property_get_set: expected no names');
+ /* No properties yet -> NULL() names */
+  names = UObject_Property_Names(h);
+  if names ^= null() then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: expected no names');
     stop;
   end;
 
-  /* Get missing property -> NULL() */
-  V = UObject_Property_Get(H, 'color');
-  if V ^= null() then do;
-    put skip list('FAIL t_utcore_property_get_set: expected null for missing');
+ /* Get missing property -> NULL() */
+  v = UObject_Property_Get(h, 'color');
+  if v ^= null() then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: expected null for missing');
     stop;
   end;
 
-  /* Set an int property */
-  V = UVariant_New_Int(42);
-  if V = null() then do;
+ /* Set an int property */
+  v = UVariant_New_Int(42);
+  if v = null() then do;
     put skip list('FAIL t_utcore_property_get_set: null variant');
     stop;
   end;
-  if UObject_Property_Set(H, 'color', V) ^= UErr_None then do;
+  if UObject_Property_Set(h, 'color', v) ^= UErr_None then do;
     put skip list('FAIL t_utcore_property_get_set: set property');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  /* Get it back */
-  V = UObject_Property_Get(H, 'color');
-  if V = null() then do;
-    put skip list('FAIL t_utcore_property_get_set: get returned null');
+ /* Get it back */
+  v = UObject_Property_Get(h, 'color');
+  if v = null() then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: get returned null');
     stop;
   end;
-  if UVariant_Type(V) ^= 1 then do;
-    put skip list('FAIL t_utcore_property_get_set: wrong variant type');
+  if UVariant_Type(v) ^= 1 then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: wrong variant type');
     stop;
   end;
-  if UVariant_Int(V) ^= 42 then do;
-    put skip list('FAIL t_utcore_property_get_set: wrong variant int');
+  if UVariant_Int(v) ^= 42 then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: wrong variant int');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  /* Property names should include 'color' */
-  NAMES = UObject_Property_Names(H);
-  if NAMES = null() then do;
+ /* Property names should include 'color' */
+  names = UObject_Property_Names(h);
+  if names = null() then do;
     put skip list('FAIL t_utcore_property_get_set: null names');
     stop;
   end;
-  call UString_Copy_To(NAMES, BUF);
-  if index(BUF, 'color') = 0 then do;
-    put skip list('FAIL t_utcore_property_get_set: name not found');
+  call UString_Copy_To(names, buf);
+  if index(buf, 'color') = 0 then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: name not found');
     stop;
   end;
-  call UString_Delete(NAMES);
+  call UString_Delete(names);
 
-  /* Overwrite the property */
-  V = UVariant_New_Int(99);
-  if UObject_Property_Set(H, 'color', V) ^= UErr_None then do;
-    put skip list('FAIL t_utcore_property_get_set: overwrite set');
+ /* Overwrite the property */
+  v = UVariant_New_Int(99);
+  if UObject_Property_Set(h, 'color', v) ^= UErr_None then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: overwrite set');
     stop;
   end;
-  call UVariant_Delete(V);
-  V = UObject_Property_Get(H, 'color');
-  if UVariant_Int(V) ^= 99 then do;
-    put skip list('FAIL t_utcore_property_get_set: wrong overwritten value');
+  call UVariant_Delete(v);
+  v = UObject_Property_Get(h, 'color');
+  if UVariant_Int(v) ^= 99 then do;
+    put skip list(
+      'FAIL t_utcore_property_get_set: wrong overwritten value');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  call UObject_Delete(H);
+  call UObject_Delete(h);
   put skip list('PASS t_utcore_property_get_set');
-end T_UTCORE_PROPERTY_GET_SET;
+ end t_utcore_property_get_set;

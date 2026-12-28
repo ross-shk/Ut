@@ -1,47 +1,58 @@
-/* utcore/uapplication.pli — Application and event loop. */
-UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
-    UApplication_Exec, UApplication_Quit, UApplication_Process_Events,
+ /* utcore/uapplication.pli — Application and event loop. */
+ UApplication: package exports(UApplication_New,
+   UApplication_Delete,
+    UApplication_Exec, UApplication_Quit,
+      UApplication_Process_Events,
     UApplication_Argument_Count, UApplication_Argument_At,
-    UAPPLICATION_SET_PAINT_HANDLER, UAPPLICATION_SET_EVENT_HANDLER);
+    uapplication_set_paint_handler,
+      uapplication_set_event_handler);
 
-  dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
-  dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
-  dcl uobject_process_queued entry() external;
-  dcl utimer_fire_due entry() external;
-  dcl uerror_set entry(fixed bin(31)) external;
-  dcl ustring_from_bytes entry(pointer, fixed bin(31)) returns(pointer) external;
+  dcl PAL_POLL_EVENT entry(pointer) returns(fixed bin(31))
+    external;
+  dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed
+    bin(31)) external;
+  dcl UObject_Process_Queued entry() external;
+  dcl UTimer_Fire_Due entry() external;
+  dcl UError_Set entry(fixed bin(31)) external;
+  dcl UString_From_Bytes entry(pointer, fixed bin(31)) returns(
+    pointer) external;
   dcl ucore_arg_count entry() returns(fixed bin(31))
       options(linkage(system)) external('ucore_arg_count');
   dcl ucore_arg_copy entry(fixed bin(31), pointer, fixed bin(31))
-      returns(fixed bin(31)) options(linkage(system)) external('ucore_arg_copy');
+      returns(fixed bin(31)) options(linkage(system)) external(
+        'ucore_arg_copy');
 
-  /* Paint handler callback: (pal_window, event_type) -> handled */
-  dcl PAINT_HANDLER entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable static;
-  dcl PAINT_HANDLER_SET fixed bin(31) static initial(0);
+ /* Paint handler callback: (pal_window, event_type) -> handled */
+  dcl paint_handler entry(pointer, fixed bin(31)) returns(fixed
+    bin(31)) variable static;
+  dcl paint_handler_set fixed bin(31) static initial(0);
 
-  /* Input handler: (pal_window, type, x, y, key, button) -> repaint */
-  dcl EVENT_HANDLER entry(pointer, fixed bin(31), fixed bin(31),
+ /* Input handler: (pal_window, type, x, y, key, button) -> repaint */
+  dcl event_handler entry(pointer, fixed bin(31), fixed bin(31),
       fixed bin(31), fixed bin(31), fixed bin(31))
       returns(fixed bin(31)) variable static;
-  dcl EVENT_HANDLER_SET fixed bin(31) static initial(0);
+  dcl event_handler_set fixed bin(31) static initial(0);
 
-  UAPPLICATION_SET_PAINT_HANDLER: procedure(handler) returns(fixed bin(31));
-    dcl handler entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable;
-    PAINT_HANDLER = handler;
-    PAINT_HANDLER_SET = 1;
+  uapplication_set_paint_handler: procedure(handler) returns(
+    fixed bin(31));
+    dcl handler entry(pointer, fixed bin(31)) returns(fixed bin(
+      31)) variable;
+    paint_handler = handler;
+    paint_handler_set = 1;
     return(0);
-  end UAPPLICATION_SET_PAINT_HANDLER;
+  end uapplication_set_paint_handler;
 
-  UAPPLICATION_SET_EVENT_HANDLER: procedure(handler) returns(fixed bin(31));
+  uapplication_set_event_handler: procedure(handler) returns(
+    fixed bin(31));
     dcl handler entry(pointer, fixed bin(31), fixed bin(31),
         fixed bin(31), fixed bin(31), fixed bin(31))
         returns(fixed bin(31)) variable;
-    EVENT_HANDLER = handler;
-    EVENT_HANDLER_SET = 1;
+    event_handler = handler;
+    event_handler_set = 1;
     return(0);
-  end UAPPLICATION_SET_EVENT_HANDLER;
+  end uapplication_set_event_handler;
 
-  UA_HANDLE_EVENT: procedure(app, ptr) returns(fixed bin(31));
+  ua_handle_event: procedure(app, ptr) returns(fixed bin(31));
     dcl app pointer;
     dcl ptr pointer;
     dcl 1 ua based(app),
@@ -57,24 +68,24 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
         2 ev_button fixed bin(31);
     dcl repaint fixed bin(31);
 
-    /* UEVENT_PAINT = 1, UEVENT_QUIT = 2, UEVENT_CLOSE = 7 */
+ /* UEVENT_PAINT = 1, UEVENT_QUIT = 2, UEVENT_CLOSE = 7 */
     if ev.ev_type = 1 then do;
-      if PAINT_HANDLER_SET = 1 then
-        call PAINT_HANDLER(ev.ev_window, ev.ev_type);
+      if paint_handler_set = 1 then
+        call paint_handler(ev.ev_window, ev.ev_type);
       return(1);
     end;
     if ev.ev_type = 2 | ev.ev_type = 7 then do;
       ua.quit = 1;
       return(1);
     end;
-    if EVENT_HANDLER_SET = 1 then do;
-      repaint = EVENT_HANDLER(ev.ev_window, ev.ev_type, ev.ev_x,
+    if event_handler_set = 1 then do;
+      repaint = event_handler(ev.ev_window, ev.ev_type, ev.ev_x,
           ev.ev_y, ev.ev_key, ev.ev_button);
-      if repaint ^= 0 & PAINT_HANDLER_SET = 1 then
-        call PAINT_HANDLER(ev.ev_window, 1);
+      if repaint ^= 0 & paint_handler_set = 1 then
+        call paint_handler(ev.ev_window, 1);
     end;
     return(1);
-  end UA_HANDLE_EVENT;
+  end ua_handle_event;
 
   UApplication_New: procedure() returns(pointer);
     dcl h pointer;
@@ -103,7 +114,8 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     if app ^= null() then ua.quit = 1;
   end UApplication_Quit;
 
-  UApplication_Process_Events: procedure(app, timeout) returns(fixed bin(31));
+  UApplication_Process_Events: procedure(app, timeout) returns(
+    fixed bin(31));
     dcl app pointer;
     dcl timeout fixed bin(31);
     dcl 1 ua based(app),
@@ -117,52 +129,54 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     if app = null() then return(0);
     ptr = addr(buf);
     count = 0;
-    rc = pal_poll_event(ptr);
+    rc = PAL_POLL_EVENT(ptr);
     do while (rc = 1);
-      count = count + UA_HANDLE_EVENT(app, ptr);
+      count = count + ua_handle_event(app, ptr);
       if ua.quit = 1 then leave;
-      rc = pal_poll_event(ptr);
+      rc = PAL_POLL_EVENT(ptr);
     end;
-    call uobject_process_queued();
+    call UObject_Process_Queued();
     if count = 0 & timeout > 0 & ua.quit = 0 then do;
-      rc = pal_wait_event(ptr, timeout);
+      rc = PAL_WAIT_EVENT(ptr, timeout);
       do while (rc = 1);
-        count = count + UA_HANDLE_EVENT(app, ptr);
+        count = count + ua_handle_event(app, ptr);
         if ua.quit = 1 then leave;
-        rc = pal_poll_event(ptr);
+        rc = PAL_POLL_EVENT(ptr);
       end;
     end;
-    call utimer_fire_due();
+    call UTimer_Fire_Due();
     return(count);
   end UApplication_Process_Events;
 
-  UApplication_Argument_Count: procedure(app) returns(fixed bin(31));
+  UApplication_Argument_Count: procedure(app) returns(fixed bin(
+    31));
     dcl app pointer;
 
     if app = null() then return(0);
     return(ucore_arg_count());
   end UApplication_Argument_Count;
 
-  UApplication_Argument_At: procedure(app, index) returns(pointer);
+  UApplication_Argument_At: procedure(app, index) returns(
+    pointer);
     dcl app pointer;
     dcl index fixed bin(31);
-    dcl BUF char(8192);
-    dcl BLEN fixed bin(31);
+    dcl buf char(8192);
+    dcl blen fixed bin(31);
 
     if app = null() then do;
-      call uerror_set(-3);
+      call UError_Set(-3);
       return(null());
     end;
     if index < 0 | index >= ucore_arg_count() then do;
-      call uerror_set(-3);
+      call UError_Set(-3);
       return(null());
     end;
-    BLEN = ucore_arg_copy(index, addr(BUF), 8192);
-    if BLEN < 0 then do;
-      call uerror_set(-3);
+    blen = ucore_arg_copy(index, addr(buf), 8192);
+    if blen < 0 then do;
+      call UError_Set(-3);
       return(null());
     end;
-    return(ustring_from_bytes(addr(BUF), BLEN));
+    return(UString_From_Bytes(addr(buf), blen));
   end UApplication_Argument_At;
 
   UApplication_Exec: procedure(app) returns(fixed bin(31));
@@ -179,4 +193,4 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     return(0);
   end UApplication_Exec;
 
-end UAPPLICATION;
+ end UApplication;

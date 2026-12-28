@@ -1,46 +1,47 @@
-/* t_stress_layout.pli — repeated resize/activate cycles. */
-T_STRESS_LAYOUT: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_stress_layout.pli — repeated resize/activate cycles. */
+ t_stress_layout: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl W pointer;
-  dcl B1 pointer;
+  dcl w pointer;
+  dcl b1 pointer;
   dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
-  dcl START fixed bin(63);
-  dcl ELAPSED fixed bin(63);
-  dcl B2 pointer;
-  dcl L pointer;
-  dcl I fixed bin(31);
+  dcl start fixed bin(63);
+  dcl elapsed fixed bin(63);
+  dcl b2 pointer;
+  dcl l pointer;
+  dcl i fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_stress_layout: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  B1 = UPushButton_New(null());
-  B2 = UPushButton_New(null());
-  L = UBoxlayout_New(W);
-  call ULayout_Add_Widget(L, B1, 1);
-  call ULayout_Add_Widget(L, B2, 1);
-  call ULayout_Set_Contents_Margins(L, 5, 5, 5, 5);
-  call ULayout_Set_Spacing(L, 10);
+  w = UWidget_New(null());
+  b1 = UPushButton_New(null());
+  b2 = UPushButton_New(null());
+  l = UBoxlayout_New(w);
+  call ULayout_Add_Widget(l, b1, 1);
+  call ULayout_Add_Widget(l, b2, 1);
+  call ULayout_Set_Contents_Margins(l, 5, 5, 5, 5);
+  call ULayout_Set_Spacing(l, 10);
 
-  START = PAL_NOW_MS();
-  do I = 1 to 1000;
-    call UWidget_Set_Geometry(W, 0, 0, 200 + mod(I, 5), 100);
-    call ULayout_Activate(L);
-    if UWidget_X(B1) ^= 5 then do;
+  start = PAL_NOW_MS();
+  do i = 1 to 1000;
+    call UWidget_Set_Geometry(w, 0, 0, 200 + mod(i, 5), 100);
+    call ULayout_Activate(l);
+    if UWidget_X(b1) ^= 5 then do;
       put skip list('FAIL t_stress_layout: drift');
       stop;
     end;
   end;
 
-  ELAPSED = PAL_NOW_MS() - START;
-  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_layout: elapsed', ELAPSED); stop; end;
-  call ULayout_Delete(L);
-  call UWidget_Delete(W);
+  elapsed = PAL_NOW_MS() - start;
+  if elapsed > 5000 then do; put skip list(
+    'FAIL t_stress_layout: elapsed', elapsed); stop; end;
+  call ULayout_Delete(l);
+  call UWidget_Delete(w);
   put skip list('PASS t_stress_layout');
-end T_STRESS_LAYOUT;
+ end t_stress_layout;

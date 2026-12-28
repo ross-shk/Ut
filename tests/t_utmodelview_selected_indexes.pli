@@ -1,73 +1,85 @@
-/* t_utmodelview_selected_indexes.pli — selectedIndexes test for utmodelview v1.13.0. */
-T_UTMODELVIEW_SELECTED_INDEXES: procedure options(MAIN);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utmodelview_types;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_selected_indexes.pli — selectedIndexes test for
+    utmodelview v1.13.0. */
 
-  dcl SEL pointer;
-  dcl CNT fixed bin(31);
-  dcl IDXS pointer;
-  dcl 1 IDXS_ARR(*) pointer based(IDXS);
-  dcl IDXP pointer;
-  dcl 1 IDX based(IDXP) like UMODELINDEX;
-  dcl I fixed bin(31);
 
-  on error begin; put skip list('FAIL t_utmodelview_selected_indexes'); stop; end;
+ t_utmodelview_selected_indexes: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utmodelview_types;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  /* ---------- empty selection ---------- */
-  SEL = UItemSelectionModel_New(null());
-  if SEL = null() then do; put skip list('FAIL sel new'); stop; end;
+  dcl sel pointer;
+  dcl cnt fixed bin(31);
+  dcl idxs pointer;
+  dcl 1 idxs_arr(*) pointer based(idxs);
+  dcl idxp pointer;
+  dcl 1 idx based(idxp) like UModelIndex;
+  dcl i fixed bin(31);
 
-  IDXS = UItemSelectionModel_Selected_Indexes(SEL);
-  if IDXS ^= null() then do; put skip list('FAIL empty not null'); stop; end;
+  on error begin; put skip list(
+    'FAIL t_utmodelview_selected_indexes'); stop; end;
 
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 0 then do; put skip list('FAIL empty count'); stop; end;
+ /* ---------- empty selection ---------- */
+  sel = UItemSelectionModel_New(null());
+  if sel = null() then do; put skip list('FAIL sel new'); stop;
+    end;
 
-  /* ---------- select rows 1, 4, 7 ---------- */
-  call UItemSelectionModel_Toggle_Row(SEL, 1);
-  call UItemSelectionModel_Toggle_Row(SEL, 4);
-  call UItemSelectionModel_Toggle_Row(SEL, 7);
+  idxs = UItemSelectionModel_Selected_Indexes(sel);
+  if idxs ^= null() then do; put skip list('FAIL empty not null');
+    stop; end;
 
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 3 then do; put skip list('FAIL select count'); stop; end;
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 0 then do; put skip list('FAIL empty count'); stop;
+    end;
 
-  IDXS = UItemSelectionModel_Selected_Indexes(SEL);
-  if IDXS = null() then do; put skip list('FAIL indexes null'); stop; end;
+ /* ---------- select rows 1, 4, 7 ---------- */
+  call UItemSelectionModel_Toggle_Row(sel, 1);
+  call UItemSelectionModel_Toggle_Row(sel, 4);
+  call UItemSelectionModel_Toggle_Row(sel, 7);
 
-  /* count non-null entries */
-  I = 0;
-  do while (IDXS_ARR(I + 1) ^= null());
-    I = I + 1;
-    IDXP = IDXS_ARR(I);
-    if IDXP = null() then do; put skip list('FAIL idx null'); stop; end;
-    if IDX.ROW = 1 then do; /* row 1 present */ end;
-    else if IDX.ROW = 4 then do; /* row 4 present */ end;
-    else if IDX.ROW = 7 then do; /* row 7 present */ end;
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 3 then do; put skip list('FAIL select count'); stop;
+    end;
+
+  idxs = UItemSelectionModel_Selected_Indexes(sel);
+  if idxs = null() then do; put skip list('FAIL indexes null');
+    stop; end;
+
+ /* count non-null entries */
+  i = 0;
+  do while (idxs_arr(i + 1) ^= null());
+    i = i + 1;
+    idxp = idxs_arr(i);
+    if idxp = null() then do; put skip list('FAIL idx null');
+      stop; end;
+    if idx.row = 1 then do; /* row 1 present */ end;
+    else if idx.row = 4 then do; /* row 4 present */ end;
+    else if idx.row = 7 then do; /* row 7 present */ end;
     else do; put skip list('FAIL idx row'); stop; end;
   end;
-  if I ^= 3 then do; put skip list('FAIL idx count'); stop; end;
+  if i ^= 3 then do; put skip list('FAIL idx count'); stop; end;
 
-  /* free indexes and array */
-  do I = 1 to CNT;
-    IDXP = IDXS_ARR(I);
-    free IDX;
+ /* free indexes and array */
+  do i = 1 to cnt;
+    idxp = idxs_arr(i);
+    free idx;
   end;
-  free IDXS_ARR;
+  free idxs_arr;
 
-  /* ---------- deselect all ---------- */
-  call UItemSelectionModel_Clear_Selection(SEL);
+ /* ---------- deselect all ---------- */
+  call UItemSelectionModel_Clear_Selection(sel);
 
-  CNT = UItemSelectionModel_Selected_Count(SEL);
-  if CNT ^= 0 then do; put skip list('FAIL clear count'); stop; end;
+  cnt = UItemSelectionModel_Selected_Count(sel);
+  if cnt ^= 0 then do; put skip list('FAIL clear count'); stop;
+    end;
 
-  IDXS = UItemSelectionModel_Selected_Indexes(SEL);
-  if IDXS ^= null() then do; put skip list('FAIL cleared not null'); stop; end;
+  idxs = UItemSelectionModel_Selected_Indexes(sel);
+  if idxs ^= null() then do; put skip list(
+    'FAIL cleared not null'); stop; end;
 
-  call UItemSelectionModel_Delete(SEL);
+  call UItemSelectionModel_Delete(sel);
 
   put skip list('PASS t_utmodelview_selected_indexes');
   return;
-end T_UTMODELVIEW_SELECTED_INDEXES;
+ end t_utmodelview_selected_indexes;

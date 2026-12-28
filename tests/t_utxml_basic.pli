@@ -1,29 +1,37 @@
-/* t_utxml_basic.pli — xml smoke test. */
-T_UTXML_BASIC: procedure options(MAIN);
-  %xinclude gen_utxml_ids;
-  %xinclude gen_utxml_api;
+ /* t_utxml_basic.pli — xml smoke test. */
+ t_utxml_basic: procedure options(main);
+ %xinclude gen_utxml_ids;
+ %xinclude gen_utxml_api;
 
-  dcl D pointer;
-  dcl E pointer;
-  dcl C pointer;
-  dcl T char(256) varying;
+  dcl d pointer;
+  dcl e pointer;
+  dcl c pointer;
+  dcl t char(256) varying;
 
   on error begin; put skip list('FAIL xml'); stop; end;
 
-  D = UXmlDocument_Parse('<?xml version="1.0"?><root a="1"><child>hello</child><child2/></root>');
-  if D = null() then do; put skip list('FAIL parse'); stop; end;
-  E = UXmlDocument_Root_Element(D);
-  if E = null() then do; put skip list('FAIL root'); stop; end;
-  if UXmlElement_Name(E) ^= 'root' then do; put skip list('FAIL root name'); stop; end;
-  if UXmlElement_Attribute(E, 'a') ^= '1' then do; put skip list('FAIL attr'); stop; end;
-  if UXmlElement_Child_Count(E) ^= 2 then do; put skip list('FAIL child count'); stop; end;
-  C = UXmlElement_First_Child(E);
-  if C = null() | UXmlElement_Name(C) ^= 'child' then do; put skip list('FAIL first child'); stop; end;
-  if UXmlElement_Text(C) ^= 'hello' then do; put skip list('FAIL text'); stop; end;
-  C = UXmlElement_Next_Sibling(C);
-  if C = null() | UXmlElement_Name(C) ^= 'child2' then do; put skip list('FAIL sibling'); stop; end;
+  d = UXmlDocument_Parse(
+    '<?xml version="1.0"?><root a="1"><child>hello</c' ||
+    'hild><child2/></root>');
+  if d = null() then do; put skip list('FAIL parse'); stop; end;
+  e = UXmlDocument_Root_Element(d);
+  if e = null() then do; put skip list('FAIL root'); stop; end;
+  if UXmlElement_Name(e) ^= 'root' then do; put skip list(
+    'FAIL root name'); stop; end;
+  if UXmlElement_Attribute(e, 'a') ^= '1' then do; put skip list
+    ('FAIL attr'); stop; end;
+  if UXmlElement_Child_Count(e) ^= 2 then do; put skip list(
+    'FAIL child count'); stop; end;
+  c = UXmlElement_First_Child(e);
+  if c = null() | UXmlElement_Name(c) ^= 'child' then do; put
+    skip list('FAIL first child'); stop; end;
+  if UXmlElement_Text(c) ^= 'hello' then do; put skip list(
+    'FAIL text'); stop; end;
+  c = UXmlElement_Next_Sibling(c);
+  if c = null() | UXmlElement_Name(c) ^= 'child2' then do; put
+    skip list('FAIL sibling'); stop; end;
 
-  call UXmlDocument_Delete(D);
+  call UXmlDocument_Delete(d);
   put skip list('PASS t_utxml_basic');
   return;
-end T_UTXML_BASIC;
+ end t_utxml_basic;

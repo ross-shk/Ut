@@ -88,12 +88,14 @@ pli hello.pli -o hello
 If you've used `int`, `float`, `str`, `bool` — you're covered. PL/I just has more precise names.
 
 ```pli
- dcl count fixed bin(31);     /* an integer, like int */
- dcl price fixed dec(7,2);    /* money: 7 digits, 2 after the point */
- dcl temp float dec(6);       /* a float, like float */
- dcl name char(20) varying;   /* a string that knows its length, like str */
- dcl flag bit(1);             /* one bit: '1'b or '0'b, like True/False */
- dcl addr pointer;            /* an address, like a Go pointer */
+ dcl count fixed bin(31); /* an integer, like int */
+ dcl price fixed dec(7,2);
+   /* money: 7 digits, 2 after the point */
+ dcl temp float dec(6); /* a float, like float */
+ dcl name char(20) varying;
+   /* a string that knows its length, like str */
+ dcl flag bit(1); /* one bit: '1'b or '0'b, like True/False */
+ dcl addr pointer; /* an address, like a Go pointer */
 ```
 
 A few beginner notes:
@@ -112,7 +114,7 @@ Floats can't represent 0.1 exactly (try `0.1 + 0.2` in Python!). For money or me
 
 ```pli
  dcl price fixed dec(5,2);
- price = 12.34;   /* stored as 1234 with scale 100 */
+ price = 12.34; /* stored as 1234 with scale 100 */
 ```
 
 > **Python friends:** `fixed dec` is `decimal.Decimal` built into the language.  
@@ -142,8 +144,8 @@ Overflow of `+ - *` on fixed types can raise the `size` condition (see [Conditio
 
 ```pli
  dcl 1 employee,
-       2 name   char(30) varying,
-       2 id     fixed bin(31),
+       2 name char(30) varying,
+       2 id fixed bin(31),
        2 salary fixed dec(7,2);
 
  employee.name = 'Alice';
@@ -157,7 +159,7 @@ Nesting goes as deep as you like:
        2 name char(30) varying,
        2 address,
          3 street char(40) varying,
-         3 city   char(25) varying;
+         3 city char(25) varying;
  employee.address.city = 'Trenton';
 ```
 
@@ -167,7 +169,7 @@ Nesting goes as deep as you like:
 
 ```pli
  dcl 1 template,
-       2 id  fixed bin(31),
+       2 id fixed bin(31),
        2 tag char(8) varying;
 
  dcl 1 copy like template;
@@ -179,7 +181,8 @@ You can also narrow to a sub-structure with `like s.a.b` (a deep copy of that br
 A dimension on the `like` item makes an array of that shape:
 
 ```pli
- dcl 1 team(8) like template;   /* eight copies of template's members */
+ dcl 1 team(8) like template;
+   /* eight copies of template's members */
  team(3).id = 42;
 ```
 
@@ -237,7 +240,7 @@ Arrays look like most languages: declare a size, index from 1 by default (yes, 1
 
 ```pli
  dcl scores(5) fixed bin(31);
- dcl board(3,4) fixed bin(31);  /* 3 rows, 4 cols, row-major */
+ dcl board(3,4) fixed bin(31); /* 3 rows, 4 cols, row-major */
 
  scores(1) = 10;
  board(2,3) = 99;
@@ -252,21 +255,22 @@ Here's the Python/Go-like part. A procedure can take its array size from a param
 ```pli
  check: proc(n);
    dcl n fixed bin(31);
-   dcl a(n) fixed bin(31);  /* sized when check is entered */
+   dcl a(n) fixed bin(31); /* sized when check is entered */
 
    dcl i fixed bin(31);
    do i = 1 to n;
      a(i) = i * 2;
    end;
- end check;  /* optionally, repeat the name of the procedure for readability */
+ end check;
+   /* optionally, repeat the name of the procedure for readability */
 ```
 
 The size is frozen when the procedure (or `begin` block) is entered. Ask about it with `lbound` / `hbound` / `dim` — that's PL/I's `len()`:
 
 ```pli
- put skip list(lbound(a));       /* first index, usually 1 */
- put skip list(hbound(a));       /* last index */
- put skip list(dim(a));          /* total element count */
+ put skip list(lbound(a)); /* first index, usually 1 */
+ put skip list(hbound(a)); /* last index */
+ put skip list(dim(a)); /* total element count */
 ```
 
 > **Python friends:** `hbound(a)` is `len(a)` (minus the 0-vs-1 shift). `dim(a)` of a 2-D array is `rows * cols`.  
@@ -281,7 +285,7 @@ Want a dynamic array in `main`? Read the size first, then enter a `begin` block 
 
    begin;
      dcl values(n) fixed bin(31);
-     /* ... use values here ... */
+ /* ... use values here ... */
    end;
  end;
 ```
@@ -292,16 +296,16 @@ An asterisk means "the whole axis" — like `:` in NumPy or Go slices.
 
 ```pli
  dcl a(3,5) fixed bin(31);
- a(2,*) = 0;        /* whole row 2, like a[1,:] = 0 in NumPy */
+ a(2,*) = 0; /* whole row 2, like a[1,:] = 0 in NumPy */
 
  dcl b(5) fixed bin(31);
- b = a(1,*);        /* copy row 1 into b */
+ b = a(1,*); /* copy row 1 into b */
 ```
 
 A slice on the left writes element-by-element. A scalar on the right broadcasts:
 
 ```pli
- a(1,*) = 42;       /* fill row 1 with 42 */
+ a(1,*) = 42; /* fill row 1 with 42 */
 ```
 
 **Dynamic later axes.** Any axis of an array may have a runtime extent (not just the first). The bounds are evaluated at block entry, and subscripting uses the live per-axis extents. `LBOUND`, `HBOUND`, and `DIM` read the live bounds. Cross-sections over a dynamic later axis use the live extent for that axis.
@@ -309,8 +313,8 @@ A slice on the left writes element-by-element. A scalar on the right broadcasts:
 ```pli
  dcl n fixed bin(31);
  dcl m fixed bin(31);
- dcl a(n, m) fixed bin(31);  /* both axes dynamic */
- a(2, 3) = 42;               /* row-major access with live bounds */
+ dcl a(n, m) fixed bin(31); /* both axes dynamic */
+ a(2, 3) = 42; /* row-major access with live bounds */
 ```
 
 ### Whole-array math: leave the loop behind
@@ -324,13 +328,13 @@ This is the NumPy moment. `a + 1` means "every element plus 1":
  do i = 1 to 100;
    a(i) = i;
  end;
- a = a * 2;         /* double every element, no loop */
+ a = a * 2; /* double every element, no loop */
 ```
 
 Collapse an array with reductions — `sum` and `prod` are the builtin `sum()`:
 
 ```pli
- put skip list(sum(a));    /* 1+2+...+100 */
+ put skip list(sum(a)); /* 1+2+...+100 */
 ```
 
 For `bit(1)` masks there are `any` and `all` (like Python's `any()` / `all()`).
@@ -351,14 +355,14 @@ A factored `declare` lets you give several names the same attributes at once —
 
 ```pli
   dcl (a, b, c) fixed bin(31) initial((1), (2), (3));
-  /* a=1, b=2, c=3 */
+ /* a=1, b=2, c=3 */
 
   dcl (x, y)(5) fixed bin(31) initial((1,2,3,4,5), (5,4,3,2,1));
-  /* x = [1,2,3,4,5], y = [5,4,3,2,1] */
+ /* x = [1,2,3,4,5], y = [5,4,3,2,1] */
 
-  /* iteration factor: (count)(values...) */
+ /* iteration factor: (count)(values...) */
   dcl (p, q)(6) fixed bin(31) initial((3)(0), (2)(1,2));
-  /* p = [0,0,0,0,0,0] ; q = [1,2,1,2,1,2] */
+ /* p = [0,0,0,0,0,0] ; q = [1,2,1,2,1,2] */
 ```
 
 Each name in the parentheses gets its own copy of the dimension and the attribute tail. INITIAL itemlists are **per-name** — `a` initializes `a`, `b` initializes `b`.
@@ -367,9 +371,9 @@ You can also share dynamic bounds:
 
 ```pli
   dcl n fixed bin(31) init(3);
-  dcl (a, b)(n) fixed bin(31);        /* both size n, independent */
+  dcl (a, b)(n) fixed bin(31); /* both size n, independent */
   dcl (x, y)(n) fixed bin(31) initial((1,2,3), (4,5,6));
-  /* x and y each have their own copy of (1,2,3) and (4,5,6) */
+ /* x and y each have their own copy of (1,2,3) and (4,5,6) */
 ```
 
 Each name evaluates its bounds at block entry and owns its own element buffer. `lbound(a)`, `hbound(b)`, `dim(x)` all work per-name.
@@ -382,10 +386,10 @@ Precedence, lowest to highest: `||`, then `+ -`, then `* /`, then `**`, then pre
 
 ```pli
  dcl r fixed bin(31);
- r = -3 ** 2;      /* -(3**2) = -9, ** binds tightest */
+ r = -3 ** 2; /* -(3**2) = -9, ** binds tightest */
 
  dcl s char(20) varying;
- s = 'a' || 'b' || 'c';   /* 'abc', || glues strings */
+ s = 'a' || 'b' || 'c'; /* 'abc', || glues strings */
 
  if r < 0 then put skip list('negative');
 ```
@@ -397,8 +401,8 @@ Precedence, lowest to highest: `||`, then `+ -`, then `* /`, then `**`, then pre
 ```pli
  dcl tag char(20) varying;
 
- tag = 'user-' || '42';    /* 'user-42' */
- tag = 'user-' !! '42';    /* same thing */
+ tag = 'user-' || '42'; /* 'user-42' */
+ tag = 'user-' !! '42'; /* same thing */
 ```
 
 Non-strings convert automatically (`char(42)` gives `'42'`), so `'n=' || 42` just works.
@@ -427,13 +431,13 @@ Exactly what you expect:
 
  get list(score);
 
- if score >= 90 then 
+ if score >= 90 then
    put skip list('A');
- else if score >= 80 then 
+ else if score >= 80 then
    put skip list('B');
- else if score >= 70 then 
+ else if score >= 70 then
    put skip list('C');
- else 
+ else
    put skip list('needs work');
 ```
 
@@ -480,9 +484,9 @@ A `begin ... end` block is a real lexical scope — declarations inside don't le
  dcl status char(10) varying value('pending');
  select (status);
    when ('pending') put skip list('waiting');
-   when ('active')  put skip list('working');
-   when ('done')    put skip list('finished');
-   otherwise        put skip list('huh?');
+   when ('active') put skip list('working');
+   when ('done') put skip list('finished');
+   otherwise put skip list('huh?');
  end;
 ```
 
@@ -505,7 +509,7 @@ Rules: at least one `when`, `otherwise` (if present) goes last and only once.
 ```pli
  dcl i fixed bin(31);
  do i = 1 to 100;
-   if i > 10 then leave;        /* break */
+   if i > 10 then leave; /* break */
    if mod(i, 2) = 0 then iterate; /* continue: skip evens */
 
    put skip list(i);
@@ -532,11 +536,11 @@ Rules: at least one `when`, `otherwise` (if present) goes last and only once.
  do forever;
    s = s + 1;
    i = i + 1;
-   if i = 5 then leave;   /* break out of the infinite loop */
+   if i = 5 then leave; /* break out of the infinite loop */
    if mod(i, 2) = 0 then iterate; /* re-enter the body */
    s = s + 10;
  end;
- put skip list(s, i);     /* prints 35 5 */
+ put skip list(s, i); /* prints 35 5 */
 ```
 
 ### GO TO (use sparingly)
@@ -560,17 +564,18 @@ A label is a value: it can be kept in a `label` variable or an array of labels, 
  dcl steps(3) label;
 
  l = second;
- go to l;                 /* indirect through the variable */
+ go to l; /* indirect through the variable */
  second:
  steps(1) = third;
- go to (steps(1));        /* and through an array element */
+ go to (steps(1)); /* and through an array element */
 
  third:
- steps(1): put skip list('one');    /* an element labels a statement */
+ steps(1): put skip list('one');
+   /* an element labels a statement */
  steps(2): put skip list('two');
  steps(3): put skip list('three');
 
- go to (steps(2));        /* computed: prints 'two', then 'three' */
+ go to (steps(2)); /* computed: prints 'two', then 'three' */
 ```
 
 An element prefix takes constant subscripts only, and the array must have a fixed extent (not `controlled`, `based` or a runtime-size array). `initial` values for label arrays are not implemented yet.
@@ -605,7 +610,7 @@ Nesting is for helpers that shouldn't pollute the global namespace.
  end;
 
  dcl r fixed bin(31);
- r = add(3, 4);     /* 7 */
+ r = add(3, 4); /* 7 */
 ```
 
 A `return` with a value in a void procedure (or a bare `return` in a valued function) is an error — the compiler catches the mix-up.
@@ -633,15 +638,15 @@ Mark a trailing parameter `optional`. Callers can pass `*` or just leave it out,
    dcl name char(20) varying;
    dcl punct char(5) varying optional;
 
-   if omitted(punct) then 
+   if omitted(punct) then
      put skip list('hi ' || name);
-   else 
+   else
      put skip list('hi ' || name || punct);
  end greet;
 
  call greet('sam', '!');
  call greet('sam', *);
- call greet('sam');       /* all fine */
+ call greet('sam'); /* all fine */
 ```
 
 ### Multiple entry points
@@ -673,7 +678,7 @@ report writers use this to keep one error path for a family of subroutines.
 
 ```pli
  dcl step entry abnormal(bail);
- call step;              /* if step returns at all, control lands at bail */
+ call step; /* if step returns at all, control lands at bail */
  put skip list('this runs only if the entry is not abnormal');
  bail:
  put skip list('cleanup path');
@@ -719,10 +724,10 @@ An `entry ... variable` holds a procedure value — like a function variable in 
  dcl on_get entry(fixed bin(31))
    returns(fixed bin(31)) variable;
 
- on_get = add1;             /* point at a function */
+ on_get = add1; /* point at a function */
  put skip list(on_get(41)); /* call through it: 42 */
 
- on_get = dbl;              /* re-point, now 82 */
+ on_get = dbl; /* re-point, now 82 */
  put skip list(on_get(41));
 ```
 
@@ -736,7 +741,7 @@ Callbacks are just parameters with the same shape:
    return(cb(41));
  end;
 
- put skip list(dispatch(add1));  /* 42 */
+ put skip list(dispatch(add1)); /* 42 */
 ```
 
 > **Python friends:** `on_get = add1` is `on_get = add1` — then `on_get(41)` calls it. Same idea.  
@@ -759,7 +764,7 @@ in C, but initialised once at program start, not on every first use.
 ```pli
  counter: procedure options(main);
     call bump;
-    call bump;      /* prints 1, then 2 */
+    call bump; /* prints 1, then 2 */
     bump: procedure;
        dcl n fixed bin(31) static initial(0);
        n = n + 1;
@@ -789,10 +794,10 @@ A `based(p)` structure has no storage of its own — it borrows it through point
  dcl 1 view based(p),
        2 value fixed bin(31);
 
- p = addr(target);       /* p points at target */
- view.value = 42;        /* writes target.value */
+ p = addr(target); /* p points at target */
+ view.value = 42; /* writes target.value */
 
- put skip list(target.value);    /* 42 */
+ put skip list(target.value); /* 42 */
  put skip list(p -> view.value); /* same, explicit form */
 ```
 
@@ -807,13 +812,13 @@ The locator can reach an array member too: `q -> view.items(i)` indexes `items` 
 ```pli
  dcl c fixed bin(31) controlled;
 
- allocate c;    /* generation 1 */
+ allocate c; /* generation 1 */
  c = 11;
 
- allocate c;    /* generation 2 */
+ allocate c; /* generation 2 */
  c = 22;
 
- free c;        /* back to 11 */
+ free c; /* back to 11 */
 ```
 
 ### ALLOCATE / FREE on the heap
@@ -825,10 +830,10 @@ With `set`, `allocate` hands you a fresh heap block in a pointer:
  dcl 1 rec based(p),
        2 data fixed bin(31);
 
- allocate rec set(p);   /* fresh block, p points at it */
+ allocate rec set(p); /* fresh block, p points at it */
  p -> rec.data = 99;
 
- free rec;              /* release it */
+ free rec; /* release it */
 ```
 
 Any locator-valued reference (a pointer or an offset) can be the locator: `free pool(i) -> rec;` and `free head -> node.next -> rec;` release the block that reference points at, and `free (a -> rec, b -> rec);` frees several in one statement.
@@ -868,7 +873,7 @@ An array of areas gives every element its own region — handy for a fixed set o
 ```pli
  dcl pools(2) area(4096);
 
- allocate slot in(pools(1)) set(pa);   /* pool 1 */
+ allocate slot in(pools(1)) set(pa); /* pool 1 */
 ```
 
 A `static` area keeps one region for the whole program instead of one per call.
@@ -878,7 +883,8 @@ a later activation can free it:
 ```pli
  dcl a area(4096) static;
 
- allocate slot in(a) set(pa);   /* the region outlives this activation */
+ allocate slot in(a) set(pa);
+   /* the region outlives this activation */
 ```
 
 An `external` area is one region shared by every module that declares it. The
@@ -886,14 +892,15 @@ first module to use it creates it, and a block one module allocates another can
 free:
 
 ```pli
- dcl region area(4096) external;   /* same region in every module */
+ dcl region area(4096) external;
+   /* same region in every module */
 ```
 
 An offset can move by a byte count, and two offsets can be measured against each other — the way to walk a variable-length block when a structure does not describe every byte:
 
 ```pli
  dcl q offset(region);
- q = offsetadd(pa, 4);          /* four bytes past the block */
+ q = offsetadd(pa, 4); /* four bytes past the block */
  if offsetdiff(q, pa) ^= 4 then put skip list('bad walk');
 ```
 
@@ -927,10 +934,10 @@ An array of offsets holds several blocks from one region. Each element is a full
 
 ```pli
  dcl x fixed bin(31);
- dcl y fixed bin(31) defined x;  /* same memory as x */
+ dcl y fixed bin(31) defined x; /* same memory as x */
 
  x = 7;
- put skip list(y);               /* 7 */
+ put skip list(y); /* 7 */
 ```
 
 A defined array starts at its base's first element and only has to fit, so a
@@ -938,8 +945,8 @@ shorter or differently shaped view of the same storage works:
 
 ```pli
  dcl table(100) fixed bin(31);
- dcl header(4) fixed bin(31) defined table;   /* table(1:4) */
- dcl grid(2,2) fixed bin(31) defined table;   /* the same four */
+ dcl header(4) fixed bin(31) defined table; /* table(1:4) */
+ dcl grid(2,2) fixed bin(31) defined table; /* the same four */
 ```
 
 The element type and size must match the base element's.
@@ -949,10 +956,10 @@ like a C union member:
 
 ```pli
  dcl word fixed bin(31);
- dcl cents fixed dec(9) defined word;   /* the same four bytes */
+ dcl cents fixed dec(9) defined word; /* the same four bytes */
 
  word = 7;
- put skip list(cents);                  /* 7, viewed as FIXED DECIMAL(9) */
+ put skip list(cents); /* 7, viewed as FIXED DECIMAL(9) */
 ```
 
 iSUB builds a sliding view into one axis of an array without copying — like a slice that stays linked to the original:
@@ -962,7 +969,7 @@ iSUB builds a sliding view into one axis of an array without copying — like a 
  dcl r(10) fixed bin(31) defined x(1, 1sub);
 
  x(1,1) = 5;
- put skip list(r(1));            /* 5, tracks x */
+ put skip list(r(1)); /* 5, tracks x */
 ```
 
 Affine forms like `x(m*1sub + c)` are served too.
@@ -972,7 +979,8 @@ axes may cross — a transposed view — and one dummy may drive several base ax
 
 ```pli
  dcl g(3,4) fixed bin(31);
- dcl t(4,3) fixed bin(31) defined g(2sub, 1sub);   /* t(i,j) = g(j,i) */
+ dcl t(4,3) fixed bin(31) defined g(2sub, 1sub);
+   /* t(i,j) = g(j,i) */
 
  dcl sq(5,5) fixed bin(31);
  dcl diag(5) fixed bin(31) defined sq(1sub, 1sub); /* sq(i,i) */
@@ -983,9 +991,9 @@ at the n-th character of the base (counting from 1) and must fit inside it:
 
 ```pli
  dcl buf char(20) initial('0123456789ABCDEFGHIJ');
- dcl mid char(5) defined buf position(6);  /* '56789' */
+ dcl mid char(5) defined buf position(6); /* '56789' */
 
- mid = 'vwxyz';                            /* buf(6:10) is now 'vwxyz' */
+ mid = 'vwxyz'; /* buf(6:10) is now 'vwxyz' */
 ```
 
 A base subscript may be an expression; it is re-evaluated at every reference, so
@@ -994,12 +1002,13 @@ the alias follows the index — like a pointer you can retarget by changing a va
 ```pli
  dcl a(10) fixed bin(31);
  dcl i fixed bin(31);
- dcl y fixed bin(31) defined a(i);   /* y is a(i), for the current i */
+ dcl y fixed bin(31) defined a(i);
+   /* y is a(i), for the current i */
 
  i = 3;
- y = 30;                             /* a(3) = 30 */
+ y = 30; /* a(3) = 30 */
  i = 7;
- put skip list(y);                   /* a(7), re-evaluated here */
+ put skip list(y); /* a(7), re-evaluated here */
 ```
 
 **Not yet**
@@ -1011,8 +1020,8 @@ the alias follows the index — like a pointer you can retarget by changing a va
   declare 1 base,
            2 x fixed bin(31),
            2 y fixed bin(31);
-  declare 1 view defined base;     /* same-type overlay */
-  view.x = 42;                     /* writes to base.x */
+  declare 1 view defined base; /* same-type overlay */
+  view.x = 42; /* writes to base.x */
 ```
 
 For different shapes with the same total size and compatible alignedness:
@@ -1025,8 +1034,8 @@ For different shapes with the same total size and compatible alignedness:
   declare 1 view defined rec unaligned,
            2 lo fixed bin(15),
            2 hi fixed bin(15),
-           2 rest fixed bin(31);   /* 12-byte packed overlay */
-  view.lo = 7; view.hi = 42;       /* rec.a and rec.b change */
+           2 rest fixed bin(31); /* 12-byte packed overlay */
+  view.lo = 7; view.hi = 42; /* rec.a and rec.b change */
 ```
 
 An alignedness mismatch (e.g., `ALIGNED` item over `UNALIGNED` base) or a size mismatch is diagnosed.
@@ -1044,10 +1053,10 @@ PL/I has resumable conditions with dynamic scope — think `try/except` in Pytho
    put skip list('caught an error');
  end;
 
- signal error;          /* run the handler, then resume */
+ signal error; /* run the handler, then resume */
 
  put skip list('resumed');
- revert error;          /* pop the handler */
+ revert error; /* pop the handler */
 ```
 
 Supported: `error`, `size`, `subscriptrange`, `zerodivide`, `conversion`, `stringrange` (opt-in with a `(stringrange):` prefix, as IBM defines it), `finish` in a task, `area` for regions, `underflow` and `overflow` for floating-point results, `fixedoverflow` for decimal arithmetic, plus your own named conditions.
@@ -1059,7 +1068,7 @@ becomes zero, and with no unit the runtime prints a message and continues:
 ```pli
  on underflow put skip list('tiny result');
 
- x = small * small;   /* x is 0 */
+ x = small * small; /* x is 0 */
 ```
 
 `on overflow` catches a floating-point result too large for the double range.
@@ -1075,7 +1084,8 @@ IBM's implicit action is a message followed by `error`, and a unit that
    put skip list('continuing after the overflow');
  end;
 
- x = huge * 10.0;    /* the overflow unit runs, then the error unit */
+ x = huge * 10.0;
+   /* the overflow unit runs, then the error unit */
 ```
 
 `on fixedoverflow` catches a `FIXED DECIMAL` `+`, `-` or `*` whose result
@@ -1087,7 +1097,7 @@ undefined):
  on fixedoverflow put skip list('decimal result too long');
 
  big = 1000000000000000;
- c = big * 10000000000000000;   /* 1e31: 32 digits */
+ c = big * 10000000000000000; /* 1e31: 32 digits */
 ```
 
 `on area` catches a region that cannot satisfy an `allocate`, and a pointer
@@ -1098,7 +1108,8 @@ live:
 ```pli
  on area put skip list('region full');
 
- allocate rec in(region) set(p);   /* refused: p keeps its old value */
+ allocate rec in(region) set(p);
+   /* refused: p keeps its old value */
 ```
 
 `on finish` runs inside a task when the procedure the task was created for
@@ -1137,7 +1148,7 @@ Bounds-checking example — the handler runs, then execution resumes with the in
  on subscriptrange put skip list('bad index');
 
  i = 0;
- put skip list(a(i));   /* traps, prints, resumes as a(1) */
+ put skip list(a(i)); /* traps, prints, resumes as a(1) */
 ```
 
 `size` catches arithmetic overflow (binary, decimal wrap, float-to-fixed). Great for money code where silent wrap would be a bug:
@@ -1162,7 +1173,7 @@ Bounds-checking example — the handler runs, then execution resumes with the in
 Prefixes like `(nosize)` / `(nosubscriptrange)` / `(nozerodivide)` / `(noconversion)` / `(nounderflow)` / `(nooverflow)` / `(nofixedoverflow)` skip the check for one statement when you've already validated it:
 
 ```pli
- (nosubscriptrange): a(i) = 0;  /* trust me, i is fine */
+ (nosubscriptrange): a(i) = 0; /* trust me, i is fine */
 ```
 
 `check` puts a check back on for one statement, and `nocheck` turns checks off. Both take a list of conditions, or `all`; `nocheck` on its own turns every check off:
@@ -1171,18 +1182,18 @@ Prefixes like `(nosize)` / `(nosubscriptrange)` / `(nozerodivide)` / `(noconvers
  (nosize):
     do;
        total = total + bump;
-       (check(size)): total = total + bump;   /* this one traps */
+       (check(size)): total = total + bump; /* this one traps */
     end;
 
- (check(all)): y = substr(s, 5, 10);   /* raises stringrange */
- (nocheck): x = fixed(text);           /* no conversion trap */
+ (check(all)): y = substr(s, 5, 10); /* raises stringrange */
+ (nocheck): x = fixed(text); /* no conversion trap */
 ```
 
 `check` also works on a `procedure` statement, where it scopes the whole body (nested procedures included):
 
 ```pli
  (nosize): fast_path: procedure;
-   /* every statement here runs without overflow traps */
+ /* every statement here runs without overflow traps */
  end fast_path;
 ```
 
@@ -1217,7 +1228,7 @@ threads, the way Go runs a goroutine. `wait(e)` blocks until it's done;
  dcl counter fixed bin(31) init(0);
 
  call worker event(done);
- wait(done);                       /* join the worker */
+ wait(done); /* join the worker */
 
  if counter = 1 then put skip list('PASS');
 
@@ -1252,7 +1263,7 @@ Poll instead of blocking with the `event()` built-in (`'1'b` means done):
 ```pli
  do while (^event(done));
    put skip list('still working...');
-   delay(50);       /* sleep 50 ms */
+   delay(50); /* sleep 50 ms */
  end;
 ```
 
@@ -1385,8 +1396,8 @@ Use `-v` to list the configured paths.
 
  a = 123;
 
- put edit(a) (f(6));      /* right-justified, 6 wide */
- get edit(b) (a(4));      /* 4-char field */
+ put edit(a) (f(6)); /* right-justified, 6 wide */
+ get edit(b) (a(4)); /* 4-char field */
 ```
 
 Served items: `f(w,d)`, `e(w,d)`, `a(w)`, `x(w)`, `skip(n)`, `page`, `line(n)`, `b(n)`, `c(re,im)`, `col(n)`, and `(n)(...)` repetition groups. Labelled `format` statements plus remote `r(label)` splicing work too.
@@ -1396,13 +1407,13 @@ The `c(re,im)` complex format accepts `F`, `E`, or `P` (picture) for each real p
   dcl z complex;
   z = 12 + 7i;
 
-  /* both parts as picture */
+ /* both parts as picture */
   put edit(z) (c(p('999V.99'), p('999V.99')));
 
-  /* mixed: real as F, imag as picture */
+ /* mixed: real as F, imag as picture */
   put edit(z) (c(f(8,2), p('999V.99')));
 
-  /* single inner serves both parts */
+ /* single inner serves both parts */
   put edit(z) (c(p('999V.99')));
 ```
 
@@ -1420,14 +1431,17 @@ keeping a transcript while reading a field.
        2 host char(20) varying,
        2 port fixed bin(31);
 
- get data(config);   /* reads host='...', port=8080 */
- put data(config);   /* echoes it back */
+ get data(config); /* reads host='...', port=8080 */
+ put data(config); /* echoes it back */
 ```
 
 ### PL/I keyword case
 
-All PL/I keywords, type names, and built-in functions are written in lowercase. Identifiers,
-quoted strings, comments, and preprocessor directives keep their original case. Generated
+PL/I source records start at column 2 or later and end by column 72. Keywords, type names,
+and built-in functions are written in lowercase; public types and procedures use
+StartWithCapitals (such as `UObject_New`); local variables, parameters, structure fields,
+and labels are lowercase. Constants and fixed `PAL_*`/`USLOT_*` names keep their canonical
+case, and quoted strings, comments, and preprocessor arguments keep their case. Generated
 files follow the same rule. CI enforces this with `tools/check_lowercase.py`.
 
 ```pli
@@ -1533,34 +1547,34 @@ Strings (think `str` methods):
 
  email = 'user@example.com';
 
- if index(email, '@') > 0 then  /* '@' in email */
+ if index(email, '@') > 0 then /* '@' in email */
    put skip list('valid');
 
- put skip list(length(email));     /* len(email) */
- put skip list(substr(email, 1, 4));  /* email[0:4] */
- put skip list(trim('  hi  '));    /* 'hi'.strip() */
- put skip list(uppercase(email));  /* .upper() */
+ put skip list(length(email)); /* len(email) */
+ put skip list(substr(email, 1, 4)); /* email[0:4] */
+ put skip list(trim('  hi  ')); /* 'hi'.strip() */
+ put skip list(uppercase(email)); /* .upper() */
 ```
 
 Numbers and math (think `math` + `sum`):
 
 ```pli
- put skip list(abs(-7));        /* 7 */
- put skip list(mod(17, 5));     /* 2, like % */
- put skip list(min(3, 8, 1));   /* 1 */
- put skip list(sqrt(9.0));      /* 3.0 */
- put skip list(sum(a));         /* sum(a) */
+ put skip list(abs(-7)); /* 7 */
+ put skip list(mod(17, 5)); /* 2, like % */
+ put skip list(min(3, 8, 1)); /* 1 */
+ put skip list(sqrt(9.0)); /* 3.0 */
+ put skip list(sum(a)); /* sum(a) */
 ```
 
 Conversions (think `str()` / `int()`):
 
 ```pli
  dcl s char(24) varying;
- s = char(42);          /* '42' */
+ s = char(42); /* '42' */
 
  dcl n fixed bin(31);
- n = fixed('1234');     /* 1234 */
- n = fixed(trim(input));/* parse after stripping blanks */
+ n = fixed('1234'); /* 1234 */
+ n = fixed(trim(input)); /* parse after stripping blanks */
 ```
 
 Dates, addresses, and friends: `date()` gives `YYYYMMDD`, `time()` gives `HHMMSS`; `addr(x)` is `&x` and `null()` is `None`/`nil` for pointers.
@@ -1581,7 +1595,7 @@ The default external symbol name is the lower-cased PL/I identifier (ADR-393); a
    options(linkage(system)) external('c_byval_add');
 
  dcl r fixed bin(31);
- r = c_add(3, 4);      /* calls the C function */
+ r = c_add(3, 4); /* calls the C function */
 ```
 
 ```c

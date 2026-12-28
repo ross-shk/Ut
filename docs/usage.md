@@ -15,23 +15,23 @@ python3 tools/build.py --examples
 <!-- ut-example-source: examples/uobject_basic.pli -->
 <!-- ut-example: run -->
 ```pli
-UOBJECT_BASIC: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl H pointer;
+ uobject_basic: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl h pointer;
 
-  H = UObject_New(null());
-  if H = null() then do;
+  h = UObject_New(null());
+  if h = null() then do;
     put skip list('FAIL uobject_basic: allocation');
     stop;
   end;
-  if UObject_Tag(H) ^= UObj_Tag_Object then do;
+  if UObject_Tag(h) ^= UObj_Tag_Object then do;
     put skip list('FAIL uobject_basic: tag');
     stop;
   end;
-  call UObject_Delete(H);
+  call UObject_Delete(h);
   put skip list('PASS uobject_basic');
-end UOBJECT_BASIC;
+ end uobject_basic;
 ```
 
 ## Callbacks

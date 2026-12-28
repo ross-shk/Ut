@@ -1,22 +1,30 @@
-/* t_utcore_timer.pli — utcore timer test.
+ /* t_utcore_timer.pli — utcore timer test.
    Spec: specs/utcore.json. Prints PASS t_utcore_timer on success. */
-T_UTCORE_TIMER: procedure options(MAIN);
-  dcl UTimer_New entry(fixed bin(31), fixed bin(31)) returns(pointer) external;
+
+
+
+ t_utcore_timer: procedure options(main);
+  dcl UTimer_New entry(fixed bin(31), fixed bin(31)) returns(
+    pointer) external;
   dcl UTimer_Delete entry(pointer) external;
-  dcl UTimer_Start entry(pointer) returns(fixed bin(31)) external;
+  dcl UTimer_Start entry(pointer) returns(fixed bin(31))
+    external;
   dcl UTimer_Stop entry(pointer) returns(fixed bin(31)) external;
-  dcl UTimer_Active entry(pointer) returns(fixed bin(31)) external;
-  dcl UTimer_Set_Interval entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
-  dcl UTimer_Set_Single_Shot entry(pointer, fixed bin(31)) external;
+  dcl UTimer_Active entry(pointer) returns(fixed bin(31))
+    external;
+  dcl UTimer_Set_Interval entry(pointer, fixed bin(31)) returns(
+    fixed bin(31)) external;
+  dcl UTimer_Set_Single_Shot entry(pointer, fixed bin(31))
+    external;
   dcl UErr_None fixed bin(31) initial(0);
-  dcl T pointer;
+  dcl t pointer;
 
   on error begin;
     put skip list('FAIL t_utcore_timer: unexpected condition');
     stop;
   end;
 
-  /* NULL handling */
+ /* NULL handling */
   if UTimer_Active(null()) ^= 0 then do;
     put skip list('FAIL t_utcore_timer: active null');
     stop;
@@ -30,62 +38,62 @@ T_UTCORE_TIMER: procedure options(MAIN);
     stop;
   end;
 
-  /* Create a repeating timer */
-  T = UTimer_New(100, 0);
-  if T = null() then do;
+ /* Create a repeating timer */
+  t = UTimer_New(100, 0);
+  if t = null() then do;
     put skip list('FAIL t_utcore_timer: null timer');
     stop;
   end;
 
-  /* Not active until started */
-  if UTimer_Active(T) ^= 0 then do;
+ /* Not active until started */
+  if UTimer_Active(t) ^= 0 then do;
     put skip list('FAIL t_utcore_timer: active before start');
     stop;
   end;
 
-  /* Start it */
-  if UTimer_Start(T) ^= UErr_None then do;
+ /* Start it */
+  if UTimer_Start(t) ^= UErr_None then do;
     put skip list('FAIL t_utcore_timer: start');
     stop;
   end;
-  if UTimer_Active(T) ^= 1 then do;
+  if UTimer_Active(t) ^= 1 then do;
     put skip list('FAIL t_utcore_timer: active after start');
     stop;
   end;
 
-  /* Change interval while running */
-  if UTimer_Set_Interval(T, 200) ^= UErr_None then do;
+ /* Change interval while running */
+  if UTimer_Set_Interval(t, 200) ^= UErr_None then do;
     put skip list('FAIL t_utcore_timer: set interval');
     stop;
   end;
 
-  /* Stop it */
-  if UTimer_Stop(T) ^= UErr_None then do;
+ /* Stop it */
+  if UTimer_Stop(t) ^= UErr_None then do;
     put skip list('FAIL t_utcore_timer: stop');
     stop;
   end;
-  if UTimer_Active(T) ^= 0 then do;
+  if UTimer_Active(t) ^= 0 then do;
     put skip list('FAIL t_utcore_timer: active after stop');
     stop;
   end;
 
-  /* Single-shot timer */
-  call UTimer_Delete(T);
-  T = UTimer_New(50, 1);
-  if T = null() then do;
+ /* Single-shot timer */
+  call UTimer_Delete(t);
+  t = UTimer_New(50, 1);
+  if t = null() then do;
     put skip list('FAIL t_utcore_timer: null single-shot');
     stop;
   end;
-  if UTimer_Start(T) ^= UErr_None then do;
+  if UTimer_Start(t) ^= UErr_None then do;
     put skip list('FAIL t_utcore_timer: start single-shot');
     stop;
   end;
-  if UTimer_Active(T) ^= 1 then do;
+  if UTimer_Active(t) ^= 1 then do;
     put skip list('FAIL t_utcore_timer: active single-shot');
     stop;
   end;
-  call UTimer_Stop(T);
-  call UTimer_Delete(T);
+  call UTimer_Stop(t);
+  call UTimer_Delete(t);
 
   put skip list('PASS t_utcore_timer');
-end T_UTCORE_TIMER;
+ end t_utcore_timer;

@@ -1,46 +1,52 @@
-/* examples/listview.pli — model/view list demo. */
-LISTVIEW: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
+ /* examples/listview.pli — model/view list demo. */
+ listview: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
 
-  dcl APP pointer;
-  dcl W pointer;
-  dcl LV pointer;
-  dcl M pointer;
-  dcl I fixed bin(31);
+  dcl app pointer;
+  dcl w pointer;
+  dcl lv pointer;
+  dcl m pointer;
+  dcl i fixed bin(31);
 
   on error begin; put skip list('FAIL listview'); stop; end;
 
-  APP = UApplication_New();
-  W = UMainWindow_New();
-  if APP = null() | W = null() then do; put skip list('FAIL alloc'); stop; end;
+  app = UApplication_New();
+  w = UMainWindow_New();
+  if app = null() | w = null() then do; put skip list(
+    'FAIL alloc'); stop; end;
 
-  M = UStringListModel_New();
-  do I = 0 to 4;
-    call UStringListModel_Append(M, 'item');
+  m = UStringListModel_New();
+  do i = 0 to 4;
+    call UStringListModel_Append(m, 'item');
   end;
-  if UStringListModel_Row_Count(M) ^= 5 then do; put skip list('FAIL model'); stop; end;
+  if UStringListModel_Row_Count(m) ^= 5 then do; put skip list(
+    'FAIL model'); stop; end;
 
-  LV = UListView_New(W);
-  call UListView_Set_Model(LV, M);
-  if UListView_Row_Count(LV) ^= 5 then do; put skip list('FAIL view rows'); stop; end;
-  call UListView_Set_Current_Row(LV, 2);
-  if UListView_Current_Row(LV) ^= 2 then do; put skip list('FAIL current'); stop; end;
-  if UListView_Data(LV, 2) ^= 'item' then do; put skip list('FAIL data'); stop; end;
+  lv = UListView_New(w);
+  call UListView_Set_Model(lv, m);
+  if UListView_Row_Count(lv) ^= 5 then do; put skip list(
+    'FAIL view rows'); stop; end;
+  call UListView_Set_Current_Row(lv, 2);
+  if UListView_Current_Row(lv) ^= 2 then do; put skip list(
+    'FAIL current'); stop; end;
+  if UListView_Data(lv, 2) ^= 'item' then do; put skip list(
+    'FAIL data'); stop; end;
 
-  call UMainWindow_Set_Central_Widget(W, LV);
-  call UMainWindow_Show(W);
+  call UMainWindow_Set_Central_Widget(w, lv);
+  call UMainWindow_Show(w);
 
-  call UApplication_Quit(APP);
-  if UApplication_Exec(APP) ^= 0 then do; put skip list('FAIL exec'); stop; end;
+  call UApplication_Quit(app);
+  if UApplication_Exec(app) ^= 0 then do; put skip list(
+    'FAIL exec'); stop; end;
 
-  call UListView_Delete(LV);
-  call UStringListModel_Delete(M);
-  call UMainWindow_Delete(W);
-  call UApplication_Delete(APP);
+  call UListView_Delete(lv);
+  call UStringListModel_Delete(m);
+  call UMainWindow_Delete(w);
+  call UApplication_Delete(app);
   put skip list('PASS listview');
-end LISTVIEW;
+ end listview;

@@ -1,23 +1,26 @@
-/* t_utnetwork_basic.pli — network smoke test. */
-T_UTNETWORK_BASIC: procedure options(MAIN);
-  %xinclude gen_utnetwork_ids;
-  %xinclude gen_utnetwork_api;
+ /* t_utnetwork_basic.pli — network smoke test. */
+ t_utnetwork_basic: procedure options(main);
+ %xinclude gen_utnetwork_ids;
+ %xinclude gen_utnetwork_api;
 
-  dcl S pointer;
-  dcl M pointer;
+  dcl s pointer;
+  dcl m pointer;
 
   on error begin; put skip list('FAIL network'); stop; end;
 
-  S = UTcpSocket_New();
-  if S = null() then do; put skip list('FAIL sock new'); stop; end;
-  if UTcpSocket_Connect(S, '127.0.0.1', 1) ^= 0 then do; put skip list('FAIL connect'); stop; end;
-  call UTcpSocket_Close(S);
-  call UTcpSocket_Delete(S);
+  s = UTcpSocket_New();
+  if s = null() then do; put skip list('FAIL sock new'); stop;
+    end;
+  if UTcpSocket_Connect(s, '127.0.0.1', 1) ^= 0 then do; put
+    skip list('FAIL connect'); stop; end;
+  call UTcpSocket_Close(s);
+  call UTcpSocket_Delete(s);
 
-  M = UNetworkAccessManager_New();
-  if M = null() then do; put skip list('FAIL mgr new'); stop; end;
-  call UNetworkAccessManager_Delete(M);
+  m = UNetworkAccessManager_New();
+  if m = null() then do; put skip list('FAIL mgr new'); stop;
+    end;
+  call UNetworkAccessManager_Delete(m);
 
   put skip list('PASS t_utnetwork_basic');
   return;
-end T_UTNETWORK_BASIC;
+ end t_utnetwork_basic;

@@ -1,45 +1,55 @@
-/* t_utwidgets_checkbox.pli — utwidgets checkbox test. */
-T_UTWIDGETS_CHECKBOX: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl C pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_checkbox.pli — utwidgets checkbox test. */
+ t_utwidgets_checkbox: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl c pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_checkbox: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_checkbox: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  C = UCheckbox_New(W);
-  if C = null() then do; put skip list('FAIL checkbox new'); stop; end;
-  if UObject_Tag(C) ^= UObj_Tag_Checkbox then do; put skip list('FAIL checkbox tag'); stop; end;
-  if UCheckbox_Is_Checked(C) ^= 0 then do; put skip list('FAIL default unchecked'); stop; end;
+  c = UCheckbox_New(w);
+  if c = null() then do; put skip list('FAIL checkbox new');
+    stop; end;
+  if UObject_Tag(c) ^= UObj_Tag_Checkbox then do; put skip list(
+    'FAIL checkbox tag'); stop; end;
+  if UCheckbox_Is_Checked(c) ^= 0 then do; put skip list(
+    'FAIL default unchecked'); stop; end;
 
-  call UCheckbox_Set_Text(C, 'Check me');
-  if UCheckbox_Text(C) ^= 'Check me' then do; put skip list('FAIL checkbox text'); stop; end;
+  call UCheckbox_Set_Text(c, 'Check me');
+  if UCheckbox_Text(c) ^= 'Check me' then do; put skip list(
+    'FAIL checkbox text'); stop; end;
 
-  CB = TOGGLED_HANDLER;
-  call UObject_Connect(C, UCheckbox_Sig_Toggled, W, CB);
-  call UCheckbox_Set_Checked(C, 1);
-  if UCheckbox_Is_Checked(C) ^= 1 then do; put skip list('FAIL set checked'); stop; end;
-  if UObject_Object_Name(W) ^= 'toggled' then do; put skip list('FAIL toggled signal'); stop; end;
+  cb = toggled_handler;
+  call UObject_Connect(c, UCheckbox_Sig_Toggled, w, cb);
+  call UCheckbox_Set_Checked(c, 1);
+  if UCheckbox_Is_Checked(c) ^= 1 then do; put skip list(
+    'FAIL set checked'); stop; end;
+  if UObject_Object_Name(w) ^= 'toggled' then do; put skip list(
+    'FAIL toggled signal'); stop; end;
 
-  call UCheckbox_Set_Checked(C, 0);
-  if UCheckbox_Is_Checked(C) ^= 0 then do; put skip list('FAIL clear checked'); stop; end;
+  call UCheckbox_Set_Checked(c, 0);
+  if UCheckbox_Is_Checked(c) ^= 0 then do; put skip list(
+    'FAIL clear checked'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_checkbox');
   return;
-end T_UTWIDGETS_CHECKBOX;
+ end t_utwidgets_checkbox;
 
-TOGGLED_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'toggled');
-end TOGGLED_HANDLER;
+ toggled_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'toggled');
+ end toggled_handler;

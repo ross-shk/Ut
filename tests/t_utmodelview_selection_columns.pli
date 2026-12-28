@@ -1,127 +1,139 @@
-/* t_utmodelview_selection_columns.pli — column selection and buffer views. */
-T_UTMODELVIEW_SELECTION_COLUMNS: procedure options(main);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_selection_columns.pli — column selection and buffer
+    views. */
 
-  dcl SM pointer;
-  dcl S pointer;
-  dcl BUF(8) fixed bin(31);
-  dcl RBUF(8) fixed bin(31);
-  dcl N fixed bin(31);
+
+ t_utmodelview_selection_columns: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl sm pointer;
+  dcl s pointer;
+  dcl buf(8) fixed bin(31);
+  dcl rbuf(8) fixed bin(31);
+  dcl n fixed bin(31);
 
   on error begin;
-    put skip list('FAIL t_utmodelview_selection_columns: unexpected');
+    put skip list(
+      'FAIL t_utmodelview_selection_columns: unexpected');
     stop;
   end;
 
-  SM = UStandardItemModel_New(4, 3);
-  S = UItemSelectionModel_New(SM);
-  if S = null() then do;
+  sm = UStandardItemModel_New(4, 3);
+  s = UItemSelectionModel_New(sm);
+  if s = null() then do;
     put skip list('FAIL selcol: new');
     stop;
   end;
-  if UItemSelectionModel_Is_Column_Selected(S, 0) ^= 0 |
-     UItemSelectionModel_Selected_Columns(S, null(), 0) ^= 0 then do;
+  if UItemSelectionModel_Is_Column_Selected(s, 0) ^= 0 |
+     UItemSelectionModel_Selected_Columns(s, null(), 0) ^= 0
+       then do;
     put skip list('FAIL selcol: initial state');
     stop;
   end;
 
-  /* Single mode selects only first column of range. */
-  if UItemSelectionModel_Select_Columns(S, 0, 2) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 0) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 1) ^= 0 then do;
+ /* Single mode selects only first column of range. */
+  if UItemSelectionModel_Select_Columns(s, 0, 2) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 0) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 1) ^= 0 then do;
     put skip list('FAIL selcol: single mode');
     stop;
   end;
 
-  /* Multi mode accumulates columns and copies to buffer. */
-  call UItemSelectionModel_Set_Selection_Mode(S, USelection_Multi);
-  if UItemSelectionModel_Select_Columns(S, 1, 2) ^= 1 then do;
+ /* Multi mode accumulates columns and copies to buffer. */
+  call UItemSelectionModel_Set_Selection_Mode(s,
+    USelection_Multi);
+  if UItemSelectionModel_Select_Columns(s, 1, 2) ^= 1 then do;
     put skip list('FAIL selcol: multi select rc');
     stop;
   end;
-  if UItemSelectionModel_Is_Column_Selected(S, 1) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 2) ^= 1 then do;
+  if UItemSelectionModel_Is_Column_Selected(s, 1) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 2) ^= 1 then do;
     put skip list('FAIL selcol: multi selected flags');
     stop;
   end;
-  N = UItemSelectionModel_Selected_Columns(S, addr(BUF), 8);
-  if N ^= 3 | BUF(1) ^= 0 | BUF(2) ^= 1 | BUF(3) ^= 2 then do;
+  n = UItemSelectionModel_Selected_Columns(s, addr(buf), 8);
+  if n ^= 3 | buf(1) ^= 0 | buf(2) ^= 1 | buf(3) ^= 2 then do;
     put skip list('FAIL selcol: buffer values');
     stop;
   end;
-  /* Partial buffer still returns total count. */
-  BUF(1) = -9;
-  BUF(2) = -9;
-  if UItemSelectionModel_Selected_Columns(S, addr(BUF), 2) ^= 3 |
-     BUF(1) ^= 0 | BUF(2) ^= 1 then do;
+ /* Partial buffer still returns total count. */
+  buf(1) = -9;
+  buf(2) = -9;
+  if UItemSelectionModel_Selected_Columns(s, addr(buf), 2) ^= 3
+    |
+     buf(1) ^= 0 | buf(2) ^= 1 then do;
     put skip list('FAIL selcol: partial buffer');
     stop;
   end;
 
-  /* Deselect range leaves others. */
-  if UItemSelectionModel_Deselect_Columns(S, 1, 2) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 1) ^= 0 |
-     UItemSelectionModel_Is_Column_Selected(S, 0) ^= 1 |
-     UItemSelectionModel_Selected_Columns(S, null(), 0) ^= 1 then do;
+ /* Deselect range leaves others. */
+  if UItemSelectionModel_Deselect_Columns(s, 1, 2) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 1) ^= 0 |
+     UItemSelectionModel_Is_Column_Selected(s, 0) ^= 1 |
+     UItemSelectionModel_Selected_Columns(s, null(), 0) ^= 1
+       then do;
     put skip list('FAIL selcol: deselect columns');
     stop;
   end;
 
-  /* Row selection independent of column selection. */
-  call UItemSelectionModel_Select_Row(S, 2);
-  call UItemSelectionModel_Select_Row(S, 0);
-  if UItemSelectionModel_Selected_Rows(S, null(), 0) ^= 2 then do;
+ /* Row selection independent of column selection. */
+  call UItemSelectionModel_Select_Row(s, 2);
+  call UItemSelectionModel_Select_Row(s, 0);
+  if UItemSelectionModel_Selected_Rows(s, null(), 0) ^= 2 then
+    do;
     put skip list('FAIL selcol: row count');
     stop;
   end;
-  if UItemSelectionModel_Selected_Rows(S, addr(RBUF), 8) ^= 2 |
-     RBUF(1) ^= 2 | RBUF(2) ^= 0 then do;
+  if UItemSelectionModel_Selected_Rows(s, addr(rbuf), 8) ^= 2 |
+     rbuf(1) ^= 2 | rbuf(2) ^= 0 then do;
     put skip list('FAIL selcol: row buffer');
     stop;
   end;
-  if UItemSelectionModel_Selected_Columns(S, null(), 0) ^= 1 then do;
+  if UItemSelectionModel_Selected_Columns(s, null(), 0) ^= 1
+    then do;
     put skip list('FAIL selcol: row changed col sel');
     stop;
   end;
 
-  /* Inverted range swaps and negative first clamps. */
-  call UItemSelectionModel_Deselect_Columns(S, 0, 5);
-  if UItemSelectionModel_Select_Columns(S, 2, 1) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 1) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 2) ^= 1 then do;
+ /* Inverted range swaps and negative first clamps. */
+  call UItemSelectionModel_Deselect_Columns(s, 0, 5);
+  if UItemSelectionModel_Select_Columns(s, 2, 1) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 1) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 2) ^= 1 then do;
     put skip list('FAIL selcol: inverted range');
     stop;
   end;
-  call UItemSelectionModel_Deselect_Columns(S, 0, 10);
-  if UItemSelectionModel_Select_Columns(S, -3, 0) ^= 1 |
-     UItemSelectionModel_Is_Column_Selected(S, 0) ^= 1 then do;
+  call UItemSelectionModel_Deselect_Columns(s, 0, 10);
+  if UItemSelectionModel_Select_Columns(s, -3, 0) ^= 1 |
+     UItemSelectionModel_Is_Column_Selected(s, 0) ^= 1 then do;
     put skip list('FAIL selcol: negative clamp');
     stop;
   end;
 
-  /* Clear_Selection clears both rows and columns. */
-  call UItemSelectionModel_Clear_Selection(S);
-  if UItemSelectionModel_Selected_Rows(S, null(), 0) ^= 0 |
-     UItemSelectionModel_Selected_Columns(S, null(), 0) ^= 0 |
-     UItemSelectionModel_Is_Column_Selected(S, 0) ^= 0 then do;
+ /* Clear_Selection clears both rows and columns. */
+  call UItemSelectionModel_Clear_Selection(s);
+  if UItemSelectionModel_Selected_Rows(s, null(), 0) ^= 0 |
+     UItemSelectionModel_Selected_Columns(s, null(), 0) ^= 0 |
+     UItemSelectionModel_Is_Column_Selected(s, 0) ^= 0 then do;
     put skip list('FAIL selcol: clear');
     stop;
   end;
 
-  /* Null selection safe defaults. */
+ /* Null selection safe defaults. */
   if UItemSelectionModel_Select_Columns(null(), 0, 1) ^= 0 |
      UItemSelectionModel_Deselect_Columns(null(), 0, 1) ^= 0 |
      UItemSelectionModel_Is_Column_Selected(null(), 0) ^= 0 |
-     UItemSelectionModel_Selected_Rows(null(), addr(BUF), 8) ^= 0 |
-     UItemSelectionModel_Selected_Columns(null(), addr(BUF), 8) ^= 0 then do;
+     UItemSelectionModel_Selected_Rows(null(), addr(buf), 8) ^=
+       0 |
+     UItemSelectionModel_Selected_Columns(null(), addr(buf), 8)
+       ^= 0 then do;
     put skip list('FAIL selcol: null handling');
     stop;
   end;
 
-  call UItemSelectionModel_Delete(S);
-  call UStandardItemModel_Delete(SM);
+  call UItemSelectionModel_Delete(s);
+  call UStandardItemModel_Delete(sm);
   put skip list('PASS t_utmodelview_selection_columns');
-end T_UTMODELVIEW_SELECTION_COLUMNS;
+ end t_utmodelview_selection_columns;

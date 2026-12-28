@@ -1,28 +1,30 @@
-/* examples/spec_inspector.pli — prints generated metadata counts. */
-SPEC_INSPECTOR: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* examples/spec_inspector.pli — prints generated metadata counts. */
+ spec_inspector: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
   dcl UTCORE_PROC_COUNT entry() returns(fixed bin(31)) external;
   dcl UTCORE_SIG_COUNT entry() returns(fixed bin(31)) external;
   dcl UTCORE_PROP_COUNT entry() returns(fixed bin(31)) external;
   dcl UTCORE_CONST_COUNT entry() returns(fixed bin(31)) external;
   dcl UTCORE_EVENT_COUNT entry() returns(fixed bin(31)) external;
-  dcl UTCORE_PROC_NAME entry(fixed bin(31)) returns(char(*) varying) external;
+  dcl UTCORE_PROC_NAME entry(fixed bin(31)) returns(char(*)
+    varying) external;
 
-  dcl I fixed bin(31);
-  dcl N fixed bin(31);
+  dcl i fixed bin(31);
+  dcl n fixed bin(31);
 
-  on error begin; put skip list('FAIL spec_inspector'); stop; end;
+  on error begin; put skip list('FAIL spec_inspector'); stop;
+    end;
 
-  N = UTCORE_PROC_COUNT();
-  put skip list('utcore procedures:', N);
-  do I = 1 to N;
-    put skip list(I, UTCORE_PROC_NAME(I));
+  n = UTCORE_PROC_COUNT();
+  put skip list('utcore procedures:', n);
+  do i = 1 to n;
+    put skip list(i, UTCORE_PROC_NAME(i));
   end;
   put skip list('signals:', UTCORE_SIG_COUNT());
   put skip list('properties:', UTCORE_PROP_COUNT());
   put skip list('constants:', UTCORE_CONST_COUNT());
   put skip list('events:', UTCORE_EVENT_COUNT());
   put skip list('PASS spec_inspector');
-end SPEC_INSPECTOR;
+ end spec_inspector;

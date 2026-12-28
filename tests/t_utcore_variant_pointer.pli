@@ -1,37 +1,45 @@
-/* t_utcore_variant_pointer.pli — utcore pointer variant test.
-   Spec: specs/utcore.json. Prints PASS t_utcore_variant_pointer on success. */
-T_UTCORE_VARIANT_POINTER: procedure options(MAIN);
-  dcl UVariant_New_Pointer entry(pointer) returns(pointer) external;
-  dcl UVariant_Type entry(pointer) returns(fixed bin(31)) external;
+ /* t_utcore_variant_pointer.pli — utcore pointer variant test.
+      Spec: specs/utcore.json. Prints PASS t_utcore_variant_pointer on
+      success. */
+
+
+
+ t_utcore_variant_pointer: procedure options(main);
+  dcl UVariant_New_Pointer entry(pointer) returns(pointer)
+    external;
+  dcl UVariant_Type entry(pointer) returns(fixed bin(31))
+    external;
   dcl UVariant_Delete entry(pointer) external;
   dcl UObject_New entry(pointer) returns(pointer) external;
   dcl UObject_Delete entry(pointer) external;
   dcl UErr_None fixed bin(31) initial(0);
-  dcl H pointer;
-  dcl V pointer;
+  dcl h pointer;
+  dcl v pointer;
 
   on error begin;
-    put skip list('FAIL t_utcore_variant_pointer: unexpected condition');
+    put skip list(
+      'FAIL t_utcore_variant_pointer: unexpected condition');
     stop;
   end;
 
-  H = UObject_New(null());
-  if H = null() then do;
+  h = UObject_New(null());
+  if h = null() then do;
     put skip list('FAIL t_utcore_variant_pointer: null object');
     stop;
   end;
 
-  V = UVariant_New_Pointer(H);
-  if V = null() then do;
+  v = UVariant_New_Pointer(h);
+  if v = null() then do;
     put skip list('FAIL t_utcore_variant_pointer: null variant');
     stop;
   end;
-  if UVariant_Type(V) ^= 5 then do;
-    put skip list('FAIL t_utcore_variant_pointer: wrong type tag');
+  if UVariant_Type(v) ^= 5 then do;
+    put skip list(
+      'FAIL t_utcore_variant_pointer: wrong type tag');
     stop;
   end;
 
-  call UVariant_Delete(V);
-  call UObject_Delete(H);
+  call UVariant_Delete(v);
+  call UObject_Delete(h);
   put skip list('PASS t_utcore_variant_pointer');
-end T_UTCORE_VARIANT_POINTER;
+ end t_utcore_variant_pointer;

@@ -1,50 +1,62 @@
-/* t_utwidgets_combobox.pli — utwidgets combo box test. */
-T_UTWIDGETS_COMBOBOX: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl C pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_combobox.pli — utwidgets combo box test. */
+ t_utwidgets_combobox: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl c pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_combobox: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_combobox: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  C = UComboBox_New(W);
-  if C = null() then do; put skip list('FAIL combo new'); stop; end;
-  if UObject_Tag(C) ^= UObj_Tag_ComboBox then do; put skip list('FAIL combo tag'); stop; end;
-  if UComboBox_Text(C) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UComboBox_Current_Index(C) ^= -1 then do; put skip list('FAIL default index'); stop; end;
+  c = UComboBox_New(w);
+  if c = null() then do; put skip list('FAIL combo new'); stop;
+    end;
+  if UObject_Tag(c) ^= UObj_Tag_ComboBox then do; put skip list(
+    'FAIL combo tag'); stop; end;
+  if UComboBox_Text(c) ^= '' then do; put skip list(
+    'FAIL default text'); stop; end;
+  if UComboBox_Current_Index(c) ^= -1 then do; put skip list(
+    'FAIL default index'); stop; end;
 
-  call UComboBox_Set_Text(C, 'Item A');
-  if UComboBox_Text(C) ^= 'Item A' then do; put skip list('FAIL combo text'); stop; end;
+  call UComboBox_Set_Text(c, 'Item A');
+  if UComboBox_Text(c) ^= 'Item A' then do; put skip list(
+    'FAIL combo text'); stop; end;
 
-  call UComboBox_Add_Item(C, 'First');
-  call UComboBox_Add_Item(C, 'Second');
-  call UComboBox_Add_Item(C, 'Third');
+  call UComboBox_Add_Item(c, 'First');
+  call UComboBox_Add_Item(c, 'Second');
+  call UComboBox_Add_Item(c, 'Third');
 
-  CB = INDEX_CHANGED_HANDLER;
-  call UObject_Connect(C, UComboBox_Sig_Current_Index_Changed, W, CB);
-  call UComboBox_Set_Current_Index(C, 1);
-  if UComboBox_Current_Index(C) ^= 1 then do; put skip list('FAIL set index'); stop; end;
-  if UObject_Object_Name(W) ^= 'currentIndexChanged' then do; put skip list('FAIL currentIndexChanged signal'); stop; end;
+  cb = index_changed_handler;
+  call UObject_Connect(c, UComboBox_Sig_Current_Index_Changed, w,
+    cb);
+  call UComboBox_Set_Current_Index(c, 1);
+  if UComboBox_Current_Index(c) ^= 1 then do; put skip list(
+    'FAIL set index'); stop; end;
+  if UObject_Object_Name(w) ^= 'currentIndexChanged' then do;
+    put skip list('FAIL currentIndexChanged signal'); stop; end;
 
-  call UComboBox_Set_Current_Index(C, 2);
-  if UComboBox_Current_Index(C) ^= 2 then do; put skip list('FAIL set index 2'); stop; end;
+  call UComboBox_Set_Current_Index(c, 2);
+  if UComboBox_Current_Index(c) ^= 2 then do; put skip list(
+    'FAIL set index 2'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_combobox');
   return;
-end T_UTWIDGETS_COMBOBOX;
+ end t_utwidgets_combobox;
 
-INDEX_CHANGED_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'currentIndexChanged');
-end INDEX_CHANGED_HANDLER;
+ index_changed_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'currentIndexChanged');
+ end index_changed_handler;

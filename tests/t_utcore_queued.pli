@@ -1,59 +1,61 @@
-/* t_utcore_queued.pli — queued signal delivery. */
-TCB: package exports(TCB_RESET, TCB_ADD, TCB_GET);
-  dcl TCB_COUNT fixed bin(31) static initial(0);
-  TCB_RESET: procedure(); TCB_COUNT = 0; end TCB_RESET;
-  TCB_ADD: procedure(); TCB_COUNT = TCB_COUNT + 1; end TCB_ADD;
-  TCB_GET: procedure() returns(fixed bin(31)); return(TCB_COUNT); end TCB_GET;
-end TCB;
+ /* t_utcore_queued.pli — queued signal delivery. */
+ tcb: package exports(tcb_reset, tcb_add, tcb_get);
+  dcl tcb_count fixed bin(31) static initial(0);
+  tcb_reset: procedure(); tcb_count = 0; end tcb_reset;
+  tcb_add: procedure(); tcb_count = tcb_count + 1; end tcb_add;
+  tcb_get: procedure() returns(fixed bin(31)); return(tcb_count);
+    end tcb_get;
+ end tcb;
 
-ON_CB: procedure(RECEIVER, SENDER, ARGS);
-  dcl RECEIVER pointer;
-  dcl SENDER pointer;
-  dcl ARGS pointer;
-  dcl TCB_ADD entry() external;
-  call TCB_ADD();
-end ON_CB;
+ on_cb: procedure(receiver, sender, args);
+  dcl receiver pointer;
+  dcl sender pointer;
+  dcl args pointer;
+  dcl tcb_add entry() external;
+  call tcb_add();
+ end on_cb;
 
-T_UTCORE_QUEUED: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ t_utcore_queued: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl TCB_RESET entry() external;
-  dcl TCB_GET entry() returns(fixed bin(31)) external;
+  dcl tcb_reset entry() external;
+  dcl tcb_get entry() returns(fixed bin(31)) external;
 
-  dcl SENDER pointer;
-  dcl RECEIVER pointer;
-  dcl APP pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+  dcl sender pointer;
+  dcl receiver pointer;
+  dcl app pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
     put skip list('FAIL t_utcore_queued: unexpected condition');
     stop;
   end;
 
-  SENDER = UObject_New(null());
-  RECEIVER = UObject_New(null());
-  APP = UApplication_New();
-  CB = ON_CB;
-  if UObject_Connect(SENDER, 1, RECEIVER, CB) ^= 0 then do;
+  sender = UObject_New(null());
+  receiver = UObject_New(null());
+  app = UApplication_New();
+  cb = on_cb;
+  if UObject_Connect(sender, 1, receiver, cb) ^= 0 then do;
     put skip list('FAIL t_utcore_queued: connect');
     stop;
   end;
 
-  call TCB_RESET();
-  call UObject_Emit_Queued(SENDER, 1, null(), 0);
-  if TCB_GET() ^= 0 then do;
-    put skip list('FAIL t_utcore_queued: delivered before process');
+  call tcb_reset();
+  call UObject_Emit_Queued(sender, 1, null(), 0);
+  if tcb_get() ^= 0 then do;
+    put skip list(
+      'FAIL t_utcore_queued: delivered before process');
     stop;
   end;
-  call UApplication_Process_Events(APP, 0);
-  if TCB_GET() ^= 1 then do;
+  call UApplication_Process_Events(app, 0);
+  if tcb_get() ^= 1 then do;
     put skip list('FAIL t_utcore_queued: not delivered');
     stop;
   end;
 
-  call UObject_Delete(RECEIVER);
-  call UObject_Delete(SENDER);
-  call UApplication_Delete(APP);
+  call UObject_Delete(receiver);
+  call UObject_Delete(sender);
+  call UApplication_Delete(app);
   put skip list('PASS t_utcore_queued');
-end T_UTCORE_QUEUED;
+ end t_utcore_queued;

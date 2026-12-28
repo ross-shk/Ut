@@ -1,48 +1,55 @@
-/* t_stress_objects.pli — object create/connect/emit/delete stress. */
-T_STRESS_OBJECTS: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_stress_objects.pli — object create/connect/emit/delete stress.
+  */
 
-  dcl H pointer;
-  dcl C pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
-  dcl I fixed bin(31);
-  dcl BEFORE_O fixed bin(31);
-  dcl BEFORE_B fixed bin(31);
-  dcl AFTER_O fixed bin(31);
-  dcl AFTER_B fixed bin(31);
+
+ t_stress_objects: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl h pointer;
+  dcl c pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl i fixed bin(31);
+  dcl before_o fixed bin(31);
+  dcl before_b fixed bin(31);
+  dcl after_o fixed bin(31);
+  dcl after_b fixed bin(31);
   dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;
-  dcl START fixed bin(63);
-  dcl ELAPSED fixed bin(63);
+  dcl start fixed bin(63);
+  dcl elapsed fixed bin(63);
 
-  on error begin; put skip list('FAIL t_stress_objects'); stop; end;
+  on error begin; put skip list('FAIL t_stress_objects'); stop;
+    end;
 
-  CB = HND;
-  call UMem_Stats(addr(BEFORE_O), addr(BEFORE_B));
-  START = PAL_NOW_MS();
-  do I = 1 to 1000;
-    H = UObject_New(null());
-    if H = null() then do; put skip list('FAIL alloc'); stop; end;
-    C = UObject_New(H);
-    if UObject_Connect(H, UObject_Sig_Destroyed, C, CB) ^= 0 then do;
+  cb = hnd;
+  call UMem_Stats(addr(before_o), addr(before_b));
+  start = PAL_NOW_MS();
+  do i = 1 to 1000;
+    h = UObject_New(null());
+    if h = null() then do; put skip list('FAIL alloc'); stop;
+      end;
+    c = UObject_New(h);
+    if UObject_Connect(h, UObject_Sig_Destroyed, c, cb) ^= 0
+      then do;
       put skip list('FAIL connect'); stop;
     end;
-    call UObject_Emit(H, UObject_Sig_Destroyed, null());
-    call UObject_Delete(H);
+    call UObject_Emit(h, UObject_Sig_Destroyed, null());
+    call UObject_Delete(h);
   end;
 
-  call UMem_Stats(addr(AFTER_O), addr(AFTER_B));
-  ELAPSED = PAL_NOW_MS() - START;
-  if ELAPSED > 5000 then do; put skip list('FAIL t_stress_objects: elapsed', ELAPSED); stop; end;
-  if AFTER_O ^= BEFORE_O | AFTER_B ^= BEFORE_B then do;
+  call UMem_Stats(addr(after_o), addr(after_b));
+  elapsed = PAL_NOW_MS() - start;
+  if elapsed > 5000 then do; put skip list(
+    'FAIL t_stress_objects: elapsed', elapsed); stop; end;
+  if after_o ^= before_o | after_b ^= before_b then do;
     put skip list('FAIL t_stress_objects: memory drift');
     stop;
   end;
 
   put skip list('PASS t_stress_objects');
   return;
-end T_STRESS_OBJECTS;
+ end t_stress_objects;
 
-HND: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-end HND;
+ hnd: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+ end hnd;

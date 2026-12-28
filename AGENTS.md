@@ -24,7 +24,7 @@
 This project was renamed from **Qt-PLI** to **Ut**. All `Q`-prefixed identifiers, module names,
 file names, and tool names became `U`-prefixed. Public procedures now use
 `UType_Method`; generated signals, tags, and errors use `_Sig_`, `UObj_Tag_`, and
-`UErr_` respectively. Internal `USLOT_*`, structure fields, and `*_ARGS` templates
+`UErr_` respectively. Internal `USLOT_*` names and `*_ARGS` template type names
 remain uppercase. When reading Qt documentation or older drafts, apply this mapping:
 
 | Old (Qt) | New (Ut) | Examples |
@@ -60,7 +60,7 @@ consistency, even though they refer to Qt features Ut does not implement.
 - PAL procedures deliberately keep `PAL_*` names and PAL events keep `UEVENT_*`; the schema permits the procedure exception only in `specs/pal.json` (see `AI-IMPLEMENTATION.md` §3.9).
 - PL/I snippets use one leading space, start in column 2, and stop before column 72; `pli` enforces this.
 - C interop: `OPTIONS(LINKAGE(SYSTEM))` plus `EXTERNAL('ExactName')`; never `OPTIONS(ASM)` or `ENTRY('name')`. C→PL/I calls with pointer parameters crash; PL/I entry variables are not C function pointers.
-- PL/I keywords, types, and builtins are written in **lowercase** in all hand-written and generated code (identifiers, quoted strings, comments, and preprocessor lines keep their case). CI enforces this via `tools/check_lowercase.py`.
+- PL/I code stays within columns 2-72 (non-blank lines start at column 2+, nothing past column 72). Keywords, types, and builtins are written in **lowercase**; public types/procedures use StartWithCapitals; locals, parameters, fields, and labels are lowercase; constants and documented `PAL_*`/`USLOT_*`/metadata names keep their canonical case. Quoted strings, comments, and preprocessor arguments keep their case. CI enforces this via `tools/check_lowercase.py`.
 
 ## Verified traps — do not rediscover
 

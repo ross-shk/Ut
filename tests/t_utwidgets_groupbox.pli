@@ -1,36 +1,45 @@
-/* t_utwidgets_groupbox.pli — utwidgets group box test. */
-T_UTWIDGETS_GROUPBOX: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl G pointer;
+ /* t_utwidgets_groupbox.pli — utwidgets group box test. */
+ t_utwidgets_groupbox: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl g pointer;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_groupbox: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_groupbox: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  G = UGroupBox_New(W);
-  if G = null() then do; put skip list('FAIL groupbox new'); stop; end;
-  if UObject_Tag(G) ^= UObj_Tag_GroupBox then do; put skip list('FAIL groupbox tag'); stop; end;
-  if UGroupBox_Text(G) ^= '' then do; put skip list('FAIL default text'); stop; end;
-  if UGroupBox_Is_Flat(G) ^= 0 then do; put skip list('FAIL default flat'); stop; end;
+  g = UGroupBox_New(w);
+  if g = null() then do; put skip list('FAIL groupbox new');
+    stop; end;
+  if UObject_Tag(g) ^= UObj_Tag_GroupBox then do; put skip list(
+    'FAIL groupbox tag'); stop; end;
+  if UGroupBox_Text(g) ^= '' then do; put skip list(
+    'FAIL default text'); stop; end;
+  if UGroupBox_Is_Flat(g) ^= 0 then do; put skip list(
+    'FAIL default flat'); stop; end;
 
-  call UGroupBox_Set_Text(G, 'Group Title');
-  if UGroupBox_Text(G) ^= 'Group Title' then do; put skip list('FAIL groupbox text'); stop; end;
+  call UGroupBox_Set_Text(g, 'Group Title');
+  if UGroupBox_Text(g) ^= 'Group Title' then do; put skip list(
+    'FAIL groupbox text'); stop; end;
 
-  call UGroupBox_Set_Flat(G, 1);
-  if UGroupBox_Is_Flat(G) ^= 1 then do; put skip list('FAIL groupbox flat'); stop; end;
+  call UGroupBox_Set_Flat(g, 1);
+  if UGroupBox_Is_Flat(g) ^= 1 then do; put skip list(
+    'FAIL groupbox flat'); stop; end;
 
-  call UGroupBox_Set_Flat(G, 0);
-  if UGroupBox_Is_Flat(G) ^= 0 then do; put skip list('FAIL groupbox flat off'); stop; end;
+  call UGroupBox_Set_Flat(g, 0);
+  if UGroupBox_Is_Flat(g) ^= 0 then do; put skip list(
+    'FAIL groupbox flat off'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_groupbox');
   return;
-end T_UTWIDGETS_GROUPBOX;
+ end t_utwidgets_groupbox;

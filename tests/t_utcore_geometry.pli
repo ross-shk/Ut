@@ -1,48 +1,53 @@
-/* t_utcore_geometry.pli — UPoint, USize, URect expansion functions.
+ /* t_utcore_geometry.pli — UPoint, USize, URect expansion functions.
    Prints PASS t_utcore_geometry on success. */
-T_UTCORE_GEOMETRY: procedure options(main);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  %xinclude gen_utcore_types;
-  dcl 1 P1 like UPOINT;
-  dcl 1 P2 like UPOINT;
-  dcl 1 S1 like USIZE;
-  dcl 1 S2 like USIZE;
-  dcl 1 R1 like URECT;
-  dcl 1 R2 like URECT;
-  dcl 1 R3 like URECT;
+
+
+
+ t_utcore_geometry: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+ %xinclude gen_utcore_types;
+  dcl 1 p1 like UPoint;
+  dcl 1 p2 like UPoint;
+  dcl 1 s1 like USize;
+  dcl 1 s2 like USize;
+  dcl 1 r1 like URect;
+  dcl 1 r2 like URect;
+  dcl 1 r3 like URect;
 
   on error begin;
     put skip list('FAIL t_utcore_geometry: unexpected condition');
     stop;
   end;
 
-  /* Point translation and overflow. */
-  P1.X = 10;
-  P1.Y = -20;
-  if UPoint_Translated(addr(P1), 5, 25, addr(P2)) ^= UErr_None then do;
+ /* Point translation and overflow. */
+  p1.x = 10;
+  p1.y = -20;
+  if UPoint_Translated(addr(p1), 5, 25, addr(p2)) ^= UErr_None
+    then do;
     put skip list('FAIL t_utcore_geometry: translate rc');
     stop;
   end;
-  if P2.X ^= 15 | P2.Y ^= 5 then do;
+  if p2.x ^= 15 | p2.y ^= 5 then do;
     put skip list('FAIL t_utcore_geometry: translate vals');
     stop;
   end;
-  /* Aliasing output with input. */
-  if UPoint_Translated(addr(P1), -5, 5, addr(P1)) ^= UErr_None |
-     P1.X ^= 5 | P1.Y ^= -15 then do;
+ /* Aliasing output with input. */
+  if UPoint_Translated(addr(p1), -5, 5, addr(p1)) ^= UErr_None |
+     p1.x ^= 5 | p1.y ^= -15 then do;
     put skip list('FAIL t_utcore_geometry: translate alias');
     stop;
   end;
-  P1.X = 2147483647;
-  P1.Y = 0;
-  P2.X = 77;
-  P2.Y = 88;
-  if UPoint_Translated(addr(P1), 1, 0, addr(P2)) ^= UErr_Out_Of_Range then do;
+  p1.x = 2147483647;
+  p1.y = 0;
+  p2.x = 77;
+  p2.y = 88;
+  if UPoint_Translated(addr(p1), 1, 0, addr(p2)) ^=
+    UErr_Out_Of_Range then do;
     put skip list('FAIL t_utcore_geometry: overflow rc');
     stop;
   end;
-  if P2.X ^= 77 | P2.Y ^= 88 then do;
+  if p2.x ^= 77 | p2.y ^= 88 then do;
     put skip list('FAIL t_utcore_geometry: overflow mutated out');
     stop;
   end;
@@ -50,188 +55,204 @@ T_UTCORE_GEOMETRY: procedure options(main);
     put skip list('FAIL t_utcore_geometry: overflow last error');
     stop;
   end;
-  if UPoint_Translated(null(), 0, 0, addr(P2)) ^= UErr_Invalid_Argument |
-     UPoint_Translated(addr(P1), 0, 0, null()) ^= UErr_Invalid_Argument then do;
+  if UPoint_Translated(null(), 0, 0, addr(p2)) ^=
+    UErr_Invalid_Argument |
+     UPoint_Translated(addr(p1), 0, 0, null()) ^=
+       UErr_Invalid_Argument then do;
     put skip list('FAIL t_utcore_geometry: point null args');
     stop;
   end;
 
-  /* Size scaling and emptiness. */
-  S1.WIDTH = -6;
-  S1.HEIGHT = 7;
-  if USize_Scaled(addr(S1), -3, addr(S2)) ^= UErr_None |
-     S2.WIDTH ^= 18 | S2.HEIGHT ^= -21 then do;
+ /* Size scaling and emptiness. */
+  s1.width = -6;
+  s1.height = 7;
+  if USize_Scaled(addr(s1), -3, addr(s2)) ^= UErr_None |
+     s2.width ^= 18 | s2.height ^= -21 then do;
     put skip list('FAIL t_utcore_geometry: size scale');
     stop;
   end;
-  S2.WIDTH = 1;
-  S2.HEIGHT = 2;
-  S1.WIDTH = 2147483647;
-  if USize_Scaled(addr(S1), 2, addr(S2)) ^= UErr_Out_Of_Range |
-     S2.WIDTH ^= 1 then do;
+  s2.width = 1;
+  s2.height = 2;
+  s1.width = 2147483647;
+  if USize_Scaled(addr(s1), 2, addr(s2)) ^= UErr_Out_Of_Range |
+     s2.width ^= 1 then do;
     put skip list('FAIL t_utcore_geometry: size scale ovf');
     stop;
   end;
-  S1.WIDTH = 0;
-  S1.HEIGHT = 10;
-  if USize_Is_Empty(addr(S1)) ^= 1 then do;
+  s1.width = 0;
+  s1.height = 10;
+  if USize_Is_Empty(addr(s1)) ^= 1 then do;
     put skip list('FAIL t_utcore_geometry: size empty 1');
     stop;
   end;
-  S1.WIDTH = 4;
-  S1.HEIGHT = -1;
-  if USize_Is_Empty(addr(S1)) ^= 1 then do;
+  s1.width = 4;
+  s1.height = -1;
+  if USize_Is_Empty(addr(s1)) ^= 1 then do;
     put skip list('FAIL t_utcore_geometry: size empty 2');
     stop;
   end;
-  S1.HEIGHT = 2;
-  if USize_Is_Empty(addr(S1)) ^= 0 | USize_Is_Empty(null()) ^= -3 then do;
+  s1.height = 2;
+  if USize_Is_Empty(addr(s1)) ^= 0 | USize_Is_Empty(null()) ^= -
+    3 then do;
     put skip list('FAIL t_utcore_geometry: size empty 3');
     stop;
   end;
 
-  /* Half-open containment including right/bottom exclusivity. */
-  R1.X = 10;
-  R1.Y = 20;
-  R1.WIDTH = 5;
-  R1.HEIGHT = 3;
-  if URect_Contains(addr(R1), 10, 20) ^= 1 |
-     URect_Contains(addr(R1), 14, 22) ^= 1 |
-     URect_Contains(addr(R1), 15, 20) ^= 0 |
-     URect_Contains(addr(R1), 10, 23) ^= 0 |
-     URect_Contains(addr(R1), 9, 20) ^= 0 |
+ /* Half-open containment including right/bottom exclusivity. */
+  r1.x = 10;
+  r1.y = 20;
+  r1.width = 5;
+  r1.height = 3;
+  if URect_Contains(addr(r1), 10, 20) ^= 1 |
+     URect_Contains(addr(r1), 14, 22) ^= 1 |
+     URect_Contains(addr(r1), 15, 20) ^= 0 |
+     URect_Contains(addr(r1), 10, 23) ^= 0 |
+     URect_Contains(addr(r1), 9, 20) ^= 0 |
      URect_Contains(null(), 0, 0) ^= -3 then do;
     put skip list('FAIL t_utcore_geometry: contains');
     stop;
   end;
-  /* Overflow near int32 max must not wrap. */
-  R1.X = 2147483640;
-  R1.WIDTH = 10;
-  R1.HEIGHT = 5;
-  R1.Y = 0;
-  if URect_Contains(addr(R1), 2147483647, 1) ^= 1 then do;
+ /* Overflow near int32 max must not wrap. */
+  r1.x = 2147483640;
+  r1.width = 10;
+  r1.height = 5;
+  r1.y = 0;
+  if URect_Contains(addr(r1), 2147483647, 1) ^= 1 then do;
     put skip list('FAIL t_utcore_geometry: contains ovf');
     stop;
   end;
 
-  /* Intersection and union. */
-  R1.X = 0;
-  R1.Y = 0;
-  R1.WIDTH = 10;
-  R1.HEIGHT = 10;
-  R2.X = 5;
-  R2.Y = 5;
-  R2.WIDTH = 10;
-  R2.HEIGHT = 10;
-  if URect_Intersects(addr(R1), addr(R2)) ^= 1 then do;
+ /* Intersection and union. */
+  r1.x = 0;
+  r1.y = 0;
+  r1.width = 10;
+  r1.height = 10;
+  r2.x = 5;
+  r2.y = 5;
+  r2.width = 10;
+  r2.height = 10;
+  if URect_Intersects(addr(r1), addr(r2)) ^= 1 then do;
     put skip list('FAIL t_utcore_geometry: intersects 1');
     stop;
   end;
-  if URect_Intersected(addr(R1), addr(R2), addr(R3)) ^= UErr_None |
-     R3.X ^= 5 | R3.Y ^= 5 | R3.WIDTH ^= 5 | R3.HEIGHT ^= 5 then do;
+  if URect_Intersected(addr(r1), addr(r2), addr(r3)) ^=
+    UErr_None |
+     r3.x ^= 5 | r3.y ^= 5 | r3.width ^= 5 | r3.height ^= 5 then
+       do;
     put skip list('FAIL t_utcore_geometry: intersected vals');
     stop;
   end;
-  /* Touching edges do not intersect. */
-  R2.X = 10;
-  R2.Y = 0;
-  R2.WIDTH = 5;
-  R2.HEIGHT = 10;
-  if URect_Intersects(addr(R1), addr(R2)) ^= 0 |
-     URect_Intersected(addr(R1), addr(R2), addr(R3)) ^= UErr_None then do;
+ /* Touching edges do not intersect. */
+  r2.x = 10;
+  r2.y = 0;
+  r2.width = 5;
+  r2.height = 10;
+  if URect_Intersects(addr(r1), addr(r2)) ^= 0 |
+     URect_Intersected(addr(r1), addr(r2), addr(r3)) ^=
+       UErr_None then do;
     put skip list('FAIL t_utcore_geometry: touching');
     stop;
   end;
-  if R3.X ^= 0 | R3.Y ^= 0 | R3.WIDTH ^= 0 | R3.HEIGHT ^= 0 then do;
+  if r3.x ^= 0 | r3.y ^= 0 | r3.width ^= 0 | r3.height ^= 0 then
+    do;
     put skip list('FAIL t_utcore_geometry: touching empty rect');
     stop;
   end;
-  /* Empty rect never intersects or contributes to union. */
-  R2.WIDTH = 0;
-  R2.X = 3;
-  R2.Y = 4;
-  if URect_Intersects(addr(R2), addr(R1)) ^= 0 then do;
+ /* Empty rect never intersects or contributes to union. */
+  r2.width = 0;
+  r2.x = 3;
+  r2.y = 4;
+  if URect_Intersects(addr(r2), addr(r1)) ^= 0 then do;
     put skip list('FAIL t_utcore_geometry: empty intersects');
     stop;
   end;
-  R2.X = 20;
-  R2.Y = 20;
-  R2.WIDTH = 5;
-  R2.HEIGHT = 5;
-  if URect_United(addr(R1), addr(R2), addr(R3)) ^= UErr_None |
-     R3.X ^= 0 | R3.Y ^= 0 | R3.WIDTH ^= 25 | R3.HEIGHT ^= 25 then do;
+  r2.x = 20;
+  r2.y = 20;
+  r2.width = 5;
+  r2.height = 5;
+  if URect_United(addr(r1), addr(r2), addr(r3)) ^= UErr_None |
+     r3.x ^= 0 | r3.y ^= 0 | r3.width ^= 25 | r3.height ^= 25
+       then do;
     put skip list('FAIL t_utcore_geometry: united vals');
     stop;
   end;
-  R2.WIDTH = -1;
-  if URect_United(addr(R1), addr(R2), addr(R3)) ^= UErr_None |
-     R3.X ^= 0 | R3.WIDTH ^= 10 | R3.HEIGHT ^= 10 then do;
+  r2.width = -1;
+  if URect_United(addr(r1), addr(r2), addr(r3)) ^= UErr_None |
+     r3.x ^= 0 | r3.width ^= 10 | r3.height ^= 10 then do;
     put skip list('FAIL t_utcore_geometry: united empty rhs');
     stop;
   end;
-  if URect_United(addr(R2), addr(R1), addr(R3)) ^= UErr_None |
-     R3.X ^= 0 | R3.WIDTH ^= 10 then do;
+  if URect_United(addr(r2), addr(r1), addr(r3)) ^= UErr_None |
+     r3.x ^= 0 | r3.width ^= 10 then do;
     put skip list('FAIL t_utcore_geometry: united empty lhs');
     stop;
   end;
 
-  /* Translate, adjust, center, normalize. */
-  R1.X = -5;
-  R1.Y = 10;
-  R1.WIDTH = 11;
-  R1.HEIGHT = 7;
-  if URect_Translated(addr(R1), 100, -20, addr(R2)) ^= UErr_None |
-     R2.X ^= 95 | R2.Y ^= -10 | R2.WIDTH ^= 11 | R2.HEIGHT ^= 7 then do;
+ /* Translate, adjust, center, normalize. */
+  r1.x = -5;
+  r1.y = 10;
+  r1.width = 11;
+  r1.height = 7;
+  if URect_Translated(addr(r1), 100, -20, addr(r2)) ^= UErr_None
+    |
+     r2.x ^= 95 | r2.y ^= -10 | r2.width ^= 11 | r2.height ^= 7
+       then do;
     put skip list('FAIL t_utcore_geometry: rect translate');
     stop;
   end;
-  R1.X = 2147483640;
-  if URect_Translated(addr(R1), 100, 0, addr(R2)) ^= UErr_Out_Of_Range then do;
+  r1.x = 2147483640;
+  if URect_Translated(addr(r1), 100, 0, addr(r2)) ^=
+    UErr_Out_Of_Range then do;
     put skip list('FAIL t_utcore_geometry: rect translate ovf');
     stop;
   end;
 
-  R1.X = 10;
-  R1.Y = 10;
-  R1.WIDTH = 20;
-  R1.HEIGHT = 30;
-  if URect_Adjusted(addr(R1), -2, -3, 4, 5, addr(R2)) ^= UErr_None |
-     R2.X ^= 8 | R2.Y ^= 7 | R2.WIDTH ^= 26 | R2.HEIGHT ^= 38 then do;
+  r1.x = 10;
+  r1.y = 10;
+  r1.width = 20;
+  r1.height = 30;
+  if URect_Adjusted(addr(r1), -2, -3, 4, 5, addr(r2)) ^=
+    UErr_None |
+     r2.x ^= 8 | r2.y ^= 7 | r2.width ^= 26 | r2.height ^= 38
+       then do;
     put skip list('FAIL t_utcore_geometry: adjusted');
     stop;
   end;
-  if URect_Center(addr(R1), addr(P1)) ^= UErr_None |
-     P1.X ^= 19 | P1.Y ^= 24 then do;
+  if URect_Center(addr(r1), addr(p1)) ^= UErr_None |
+     p1.x ^= 19 | p1.y ^= 24 then do;
     put skip list('FAIL t_utcore_geometry: center');
     stop;
   end;
 
-  R2.X = 30;
-  R2.Y = 50;
-  R2.WIDTH = -20;
-  R2.HEIGHT = -10;
-  if URect_Normalize(addr(R2), addr(R2)) ^= UErr_None |
-     R2.X ^= 10 | R2.Y ^= 40 | R2.WIDTH ^= 20 | R2.HEIGHT ^= 10 then do;
+  r2.x = 30;
+  r2.y = 50;
+  r2.width = -20;
+  r2.height = -10;
+  if URect_Normalize(addr(r2), addr(r2)) ^= UErr_None |
+     r2.x ^= 10 | r2.y ^= 40 | r2.width ^= 20 | r2.height ^= 10
+       then do;
     put skip list('FAIL t_utcore_geometry: normalize');
     stop;
   end;
-  R2.X = -2147483647;
-  R2.WIDTH = -2147483647;
-  if URect_Normalize(addr(R2), addr(R3)) ^= UErr_Out_Of_Range then do;
+  r2.x = -2147483647;
+  r2.width = -2147483647;
+  if URect_Normalize(addr(r2), addr(r3)) ^= UErr_Out_Of_Range
+    then do;
     put skip list('FAIL t_utcore_geometry: normalize ovf x');
     stop;
   end;
-  R2.WIDTH = 5;
-  R2.HEIGHT = -2147483648;
-  if URect_Normalize(addr(R2), addr(R3)) ^= UErr_Out_Of_Range then do;
+  r2.width = 5;
+  r2.height = -2147483648;
+  if URect_Normalize(addr(r2), addr(r3)) ^= UErr_Out_Of_Range
+    then do;
     put skip list('FAIL t_utcore_geometry: normalize ovf h');
     stop;
   end;
   if URect_Contains(null(), 0, 0) ^= -3 |
-     URect_Intersects(addr(R1), null()) ^= -3 then do;
+     URect_Intersects(addr(r1), null()) ^= -3 then do;
     put skip list('FAIL t_utcore_geometry: null preds');
     stop;
   end;
 
   put skip list('PASS t_utcore_geometry');
-end T_UTCORE_GEOMETRY;
+ end t_utcore_geometry;

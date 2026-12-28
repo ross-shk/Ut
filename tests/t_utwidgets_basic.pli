@@ -1,52 +1,64 @@
-/* t_utwidgets_basic.pli — utwidgets smoke test. */
-T_UTWIDGETS_BASIC: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl B pointer;
-  dcl L pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_basic.pli — utwidgets smoke test. */
+ t_utwidgets_basic: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl b pointer;
+  dcl l pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
     put skip list('FAIL t_utwidgets_basic: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
-  if UObject_Tag(W) ^= UObj_Tag_Widget then do; put skip list('FAIL widget tag'); stop; end;
-  call UWidget_Set_Geometry(W, 1, 2, 3, 4);
-  if UWidget_X(W) ^= 1 | UWidget_Y(W) ^= 2 | UWidget_Width(W) ^= 3 | UWidget_Height(W) ^= 4 then do;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
+  if UObject_Tag(w) ^= UObj_Tag_Widget then do; put skip list(
+    'FAIL widget tag'); stop; end;
+  call UWidget_Set_Geometry(w, 1, 2, 3, 4);
+  if UWidget_X(w) ^= 1 | UWidget_Y(w) ^= 2 | UWidget_Width(w) ^=
+    3 | UWidget_Height(w) ^= 4 then do;
     put skip list('FAIL geometry'); stop;
   end;
-  call UWidget_Show(W);
-  if UWidget_Is_Visible(W) ^= 1 then do; put skip list('FAIL show'); stop; end;
-  call UWidget_Hide(W);
-  if UWidget_Is_Visible(W) ^= 0 then do; put skip list('FAIL hide'); stop; end;
+  call UWidget_Show(w);
+  if UWidget_Is_Visible(w) ^= 1 then do; put skip list(
+    'FAIL show'); stop; end;
+  call UWidget_Hide(w);
+  if UWidget_Is_Visible(w) ^= 0 then do; put skip list(
+    'FAIL hide'); stop; end;
 
-  B = UPushButton_New(W);
-  if B = null() then do; put skip list('FAIL button new'); stop; end;
-  if UPushButton_Set_Text(B, 'Hi') ^= 0 then do; put skip list('FAIL set text'); stop; end;
-  if UPushButton_Text(B) ^= 'Hi' then do; put skip list('FAIL text'); stop; end;
-  CB = CLICK_HANDLER;
-  call UObject_Connect(B, UPushButton_Sig_Clicked, W, CB);
-  call UPushButton_Click(B);
-  if UObject_Object_Name(W) ^= 'clicked' then do; put skip list('FAIL click'); stop; end;
+  b = UPushButton_New(w);
+  if b = null() then do; put skip list('FAIL button new'); stop;
+    end;
+  if UPushButton_Set_Text(b, 'Hi') ^= 0 then do; put skip list(
+    'FAIL set text'); stop; end;
+  if UPushButton_Text(b) ^= 'Hi' then do; put skip list(
+    'FAIL text'); stop; end;
+  cb = click_handler;
+  call UObject_Connect(b, UPushButton_Sig_Clicked, w, cb);
+  call UPushButton_Click(b);
+  if UObject_Object_Name(w) ^= 'clicked' then do; put skip list(
+    'FAIL click'); stop; end;
 
-  L = ULabel_New(W);
-  if L = null() then do; put skip list('FAIL label new'); stop; end;
-  call ULabel_Set_Text(L, 'Label');
-  if ULabel_Text(L) ^= 'Label' then do; put skip list('FAIL label text'); stop; end;
+  l = ULabel_New(w);
+  if l = null() then do; put skip list('FAIL label new'); stop;
+    end;
+  call ULabel_Set_Text(l, 'Label');
+  if ULabel_Text(l) ^= 'Label' then do; put skip list(
+    'FAIL label text'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_basic');
   return;
-end T_UTWIDGETS_BASIC;
+ end t_utwidgets_basic;
 
-CLICK_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'clicked');
-end CLICK_HANDLER;
+ click_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'clicked');
+ end click_handler;

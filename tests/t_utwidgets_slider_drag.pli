@@ -1,107 +1,128 @@
-/* t_utwidgets_slider_drag.pli — continuous slider tracking during drag. */
-T_SLIDER_DRAG_STATE: package exports(SD_RESET, SD_CHANGES, SD_CHANGED);
-  dcl CHANGES fixed bin(31) static initial(0);
+ /* t_utwidgets_slider_drag.pli — continuous slider tracking during
+    drag. */
 
-  SD_RESET: procedure();
-    CHANGES = 0;
-  end SD_RESET;
 
-  SD_CHANGES: procedure() returns(fixed bin(31));
-    return(CHANGES);
-  end SD_CHANGES;
+ t_slider_drag_state: package exports(sd_reset, sd_changes,
+   sd_changed);
+  dcl changes fixed bin(31) static initial(0);
 
-  SD_CHANGED: procedure(R, S, A);
-    dcl R pointer; dcl S pointer; dcl A pointer;
-    CHANGES = CHANGES + 1;
-  end SD_CHANGED;
-end T_SLIDER_DRAG_STATE;
+  sd_reset: procedure();
+    changes = 0;
+  end sd_reset;
 
-T_UTWIDGETS_SLIDER_DRAG: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+  sd_changes: procedure() returns(fixed bin(31));
+    return(changes);
+  end sd_changes;
+
+  sd_changed: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    changes = changes + 1;
+  end sd_changed;
+ end t_slider_drag_state;
+
+ t_utwidgets_slider_drag: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
+    31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;
-  dcl SD_RESET entry() external;
-  dcl SD_CHANGES entry() returns(fixed bin(31)) external;
-  dcl SD_CHANGED entry(pointer, pointer, pointer) external;
-  dcl APP pointer;
-  dcl W pointer;
-  dcl S pointer;
-  dcl PW pointer;
-  dcl N fixed bin(31);
-  dcl CB entry(pointer, pointer, pointer) variable;
-  dcl 1 UW based(W),
-      2 TAG fixed bin(31),
-      2 PARENT2 pointer,
-      2 FIRST_CHILD pointer,
-      2 CHILD_NEXT pointer,
-      2 FIRST_CONN pointer,
-      2 NAME char(64) varying,
-      2 VISIBLE fixed bin(31),
-      2 X2 fixed bin(31),
-      2 Y2 fixed bin(31),
-      2 WIDTH2 fixed bin(31),
-      2 HEIGHT2 fixed bin(31),
-      2 TEXT2 char(256) varying,
-      2 PALWIN pointer,
-      2 DIRTY fixed bin(31);
+  dcl sd_reset entry() external;
+  dcl sd_changes entry() returns(fixed bin(31)) external;
+  dcl sd_changed entry(pointer, pointer, pointer) external;
+  dcl app pointer;
+  dcl w pointer;
+  dcl s pointer;
+  dcl pw pointer;
+  dcl n fixed bin(31);
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl 1 uw based(w),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x2 fixed bin(31),
+      2 y2 fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text2 char(256) varying,
+      2 palwin pointer,
+      2 dirty fixed bin(31);
 
   on error begin;
     put skip list('FAIL t_utwidgets_slider_drag: condition');
     stop;
   end;
 
-  call SD_RESET();
-  APP = UApplication_New();
-  W = UMainWindow_New();
-  if APP = null() | W = null() then do; put skip list('FAIL new'); stop; end;
-  call UWidget_Set_Geometry(W, 0, 0, 400, 300);
+  call sd_reset();
+  app = UApplication_New();
+  w = UMainWindow_New();
+  if app = null() | w = null() then do; put skip list('FAIL new');
+    stop; end;
+  call UWidget_Set_Geometry(w, 0, 0, 400, 300);
 
-  S = USlider_New(W);
-  if S = null() then do; put skip list('FAIL slider new'); stop; end;
-  call USlider_Set_Range(S, 0, 100);
-  call USlider_Set_Value(S, 0);
-  /* Travel width = 220 - 28 = 192, handle-center offset = 14 from left. */
-  call UWidget_Set_Geometry(S, 20, 40, 220, 24);
-  CB = SD_CHANGED;
-  if UObject_Connect(S, USlider_Sig_Value_Changed, W, CB) ^= 0 then do;
+  s = USlider_New(w);
+  if s = null() then do; put skip list('FAIL slider new'); stop;
+    end;
+  call USlider_Set_Range(s, 0, 100);
+  call USlider_Set_Value(s, 0);
+ /* Travel width = 220 - 28 = 192, handle-center offset = 14 from left.
+  */
+
+
+  call UWidget_Set_Geometry(s, 20, 40, 220, 24);
+  cb = sd_changed;
+  if UObject_Connect(s, USlider_Sig_Value_Changed, w, cb) ^= 0
+    then do;
     put skip list('FAIL connect value changed'); stop;
   end;
 
-  call UMainWindow_Show(W);
-  PW = UW.PALWIN;
-  if PW = null() then do; put skip list('FAIL pal window'); stop; end;
-  call PAL_INJECT_EVENT(1, PW, 0, 0, 0, 0);
-  N = UApplication_Process_Events(APP, 0);
+  call UMainWindow_Show(w);
+  pw = uw.palwin;
+  if pw = null() then do; put skip list('FAIL pal window'); stop;
+    end;
+  call PAL_INJECT_EVENT(1, pw, 0, 0, 0, 0);
+  n = UApplication_Process_Events(app, 0);
 
-  /* Press at 25%: x = 20 + 14 + 48 = 82. */
-  call PAL_INJECT_EVENT(5, PW, 82, 50, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if USlider_Value(S) ^= 25 then do; put skip list('FAIL press value'); stop; end;
+ /* Press at 25%: x = 20 + 14 + 48 = 82. */
+  call PAL_INJECT_EVENT(5, pw, 82, 50, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if USlider_Value(s) ^= 25 then do; put skip list(
+    'FAIL press value'); stop; end;
 
-  /* Drag motion away from the original click point tracks continuously. */
-  call PAL_INJECT_EVENT(5, PW, 116, 50, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if USlider_Value(S) ^= 42 then do; put skip list('FAIL drag value'); stop; end;
+ /* Drag motion away from the original click point tracks continuously.
+  */
 
-  /* Drag past both ends clamps to range bounds. */
-  call PAL_INJECT_EVENT(5, PW, 500, 50, 1, 1);
-  call PAL_INJECT_EVENT(5, PW, -30, 50, 1, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if USlider_Value(S) ^= 0 then do; put skip list('FAIL min clamp'); stop; end;
 
-  /* Release ends drag; later hover motion no longer moves the handle. */
-  call PAL_INJECT_EVENT(5, PW, 82, 50, 0, 1);
-  N = UApplication_Process_Events(APP, 0);
-  if USlider_Value(S) ^= 25 then do; put skip list('FAIL release value'); stop; end;
-  call PAL_INJECT_EVENT(5, PW, 190, 50, 0, 0);
-  N = UApplication_Process_Events(APP, 0);
-  if USlider_Value(S) ^= 25 then do; put skip list('FAIL post release'); stop; end;
-  if SD_CHANGES() ^= 5 then do; put skip list('FAIL signal count'); stop; end;
+  call PAL_INJECT_EVENT(5, pw, 116, 50, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if USlider_Value(s) ^= 42 then do; put skip list(
+    'FAIL drag value'); stop; end;
 
-  call UWidget_Delete(W);
-  call UApplication_Delete(APP);
+ /* Drag past both ends clamps to range bounds. */
+  call PAL_INJECT_EVENT(5, pw, 500, 50, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, -30, 50, 1, 1);
+  n = UApplication_Process_Events(app, 0);
+  if USlider_Value(s) ^= 0 then do; put skip list(
+    'FAIL min clamp'); stop; end;
+
+ /* Release ends drag; later hover motion no longer moves the handle. */
+  call PAL_INJECT_EVENT(5, pw, 82, 50, 0, 1);
+  n = UApplication_Process_Events(app, 0);
+  if USlider_Value(s) ^= 25 then do; put skip list(
+    'FAIL release value'); stop; end;
+  call PAL_INJECT_EVENT(5, pw, 190, 50, 0, 0);
+  n = UApplication_Process_Events(app, 0);
+  if USlider_Value(s) ^= 25 then do; put skip list(
+    'FAIL post release'); stop; end;
+  if sd_changes() ^= 5 then do; put skip list(
+    'FAIL signal count'); stop; end;
+
+  call UWidget_Delete(w);
+  call UApplication_Delete(app);
   put skip list('PASS t_utwidgets_slider_drag');
-end T_UTWIDGETS_SLIDER_DRAG;
+ end t_utwidgets_slider_drag;

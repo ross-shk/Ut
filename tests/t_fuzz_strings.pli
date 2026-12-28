@@ -1,38 +1,38 @@
-/* t_fuzz_strings.pli — fuzz UString parsing/copy paths. */
-T_FUZZ_STRINGS: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_fuzz_strings.pli — fuzz UString parsing/copy paths. */
+ t_fuzz_strings: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl S pointer;
-  dcl BUF char(1024) varying;
-  dcl I fixed bin(31);
-  dcl TEXT char(256) varying;
+  dcl s pointer;
+  dcl buf char(1024) varying;
+  dcl i fixed bin(31);
+  dcl text char(256) varying;
 
   on error begin;
     put skip list('FAIL t_fuzz_strings: unexpected condition');
     stop;
   end;
 
-  do I = 1 to 1000;
-    TEXT = '';
-    if mod(I, 2) = 0 then TEXT = 'hello utf8';
-    if mod(I, 3) = 0 then TEXT = TEXT || ' ';
-    if mod(I, 5) = 0 then TEXT = repeat('a', 200);
-    S = UString_From_Utf8(TEXT);
-    if S ^= null() then do;
-      if UString_Length(S) ^= length(TEXT) then do;
+  do i = 1 to 1000;
+    text = '';
+    if mod(i, 2) = 0 then text = 'hello utf8';
+    if mod(i, 3) = 0 then text = text || ' ';
+    if mod(i, 5) = 0 then text = repeat('a', 200);
+    s = UString_From_Utf8(text);
+    if s ^= null() then do;
+      if UString_Length(s) ^= length(text) then do;
         put skip list('FAIL t_fuzz_strings: length');
         stop;
       end;
-      BUF = '';
-      call UString_Copy_To(S, BUF);
-      if BUF ^= TEXT then do;
+      buf = '';
+      call UString_Copy_To(s, buf);
+      if buf ^= text then do;
         put skip list('FAIL t_fuzz_strings: copy');
         stop;
       end;
-      call UString_Delete(S);
+      call UString_Delete(s);
     end;
   end;
 
   put skip list('PASS t_fuzz_strings');
-end T_FUZZ_STRINGS;
+ end t_fuzz_strings;

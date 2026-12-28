@@ -62,11 +62,11 @@ iwr -UseBasicParsing https://github.com/ross-shk/Ut/releases/download/v0.1/insta
 ```
 
 Both installers verify the package checksum when the release provides one.
-They copy headers to `include/` and static libraries to `lib/`. They do not
+They copy headers to `include\` and static libraries to `lib\`. They do not
 install the examples or change your `PATH`.
 
 The commands below use the default current-directory installation. For a custom
-prefix, pass its `include/` and `lib/` locations to `pli`.
+prefix, pass its `include\` and `lib\` locations to `pli`.
 
 ## Run your first program
 
@@ -94,7 +94,7 @@ pli examples/ut_demo.pli -o ut_demo \
 Windows:
 
 ```powershell
-pli examples/ut_demo.pli -o ut_demo.exe `
+pli examples\ut_demo.pli -o ut_demo.exe `
   .\lib\win\libutall_win.a -L .\lib\win -luser32 -lgdi32 -lsqlite3 -lws2_32
 ```
 

@@ -1,37 +1,47 @@
-/* t_utwidgets_progressbar.pli — utwidgets progress bar test. */
-T_UTWIDGETS_PROGRESSBAR: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl P pointer;
+ /* t_utwidgets_progressbar.pli — utwidgets progress bar test. */
+ t_utwidgets_progressbar: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl p pointer;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_progressbar: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_progressbar: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  P = UProgressBar_New(W);
-  if P = null() then do; put skip list('FAIL progress new'); stop; end;
-  if UObject_Tag(P) ^= UObj_Tag_ProgressBar then do; put skip list('FAIL progress tag'); stop; end;
-  if UProgressBar_Value(P) ^= 0 then do; put skip list('FAIL default value'); stop; end;
+  p = UProgressBar_New(w);
+  if p = null() then do; put skip list('FAIL progress new');
+    stop; end;
+  if UObject_Tag(p) ^= UObj_Tag_ProgressBar then do; put skip
+    list('FAIL progress tag'); stop; end;
+  if UProgressBar_Value(p) ^= 0 then do; put skip list(
+    'FAIL default value'); stop; end;
 
-  call UProgressBar_Set_Value(P, 42);
-  if UProgressBar_Value(P) ^= 42 then do; put skip list('FAIL set value'); stop; end;
+  call UProgressBar_Set_Value(p, 42);
+  if UProgressBar_Value(p) ^= 42 then do; put skip list(
+    'FAIL set value'); stop; end;
 
-  call UProgressBar_Set_Range(P, 0, 100);
-  call UProgressBar_Set_Value(P, 75);
-  if UProgressBar_Value(P) ^= 75 then do; put skip list('FAIL set value 75'); stop; end;
-  call UProgressBar_Set_Value(P, 150);
-  if UProgressBar_Value(P) ^= 100 then do; put skip list('FAIL clamp max'); stop; end;
-  if UWidget_Is_Visible(P) = 0 then do; put skip list('FAIL base visible'); stop; end;
-  if UWidget_Parent(P) ^= W then do; put skip list('FAIL parent link'); stop; end;
+  call UProgressBar_Set_Range(p, 0, 100);
+  call UProgressBar_Set_Value(p, 75);
+  if UProgressBar_Value(p) ^= 75 then do; put skip list(
+    'FAIL set value 75'); stop; end;
+  call UProgressBar_Set_Value(p, 150);
+  if UProgressBar_Value(p) ^= 100 then do; put skip list(
+    'FAIL clamp max'); stop; end;
+  if UWidget_Is_Visible(p) = 0 then do; put skip list(
+    'FAIL base visible'); stop; end;
+  if UWidget_Parent(p) ^= w then do; put skip list(
+    'FAIL parent link'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_progressbar');
   return;
-end T_UTWIDGETS_PROGRESSBAR;
+ end t_utwidgets_progressbar;

@@ -1,31 +1,31 @@
-/* utcore/uerror.pli — error reporting. Owner: utcore. */
-UERROR: package exports(UError_Last, UError_Set, UError_Text);
+ /* utcore/uerror.pli — error reporting. Owner: utcore. */
+ uerror: package exports(UError_Last, UError_Set, UError_Text);
 
-  dcl UERR_LAST_CODE fixed bin(31) static initial(0);
+  dcl uerr_last_code fixed bin(31) static initial(0);
 
   UError_Last: procedure() returns(fixed bin(31));
-    return(UERR_LAST_CODE);
+    return(uerr_last_code);
   end UError_Last;
 
-  UError_Set: procedure(CODE);
-    dcl CODE fixed bin(31);
-    UERR_LAST_CODE = CODE;
+  UError_Set: procedure(code);
+    dcl code fixed bin(31);
+    uerr_last_code = code;
   end UError_Set;
 
-  UError_Text: procedure(CODE) returns(char(*) varying);
-    dcl CODE fixed bin(31);
-    if CODE = 0 then return('UErr_None');
-    if CODE = -1 then return('UErr_Out_Of_Memory');
-    if CODE = -3 then return('UErr_Invalid_Argument');
-    if CODE = -4 then return('UErr_No_Slot');
-    if CODE = -5 then return('UErr_Out_Of_Range');
-    if CODE = -6 then return('UErr_Invalid_State');
-    if CODE = -7 then return('UErr_Network');
-    if CODE = -8 then return('UErr_Buffer_Too_Small');
-    if CODE = -9 then return('UErr_Timeout');
-    if CODE = -10 then return('UErr_Malformed_Response');
-    if CODE = -11 then return('UErr_Unsupported_Scheme');
+  UError_Text: procedure(code) returns(char(*) varying);
+    dcl code fixed bin(31);
+    if code = 0 then return('UErr_None');
+    if code = -1 then return('UErr_Out_Of_Memory');
+    if code = -3 then return('UErr_Invalid_Argument');
+    if code = -4 then return('UErr_No_Slot');
+    if code = -5 then return('UErr_Out_Of_Range');
+    if code = -6 then return('UErr_Invalid_State');
+    if code = -7 then return('UErr_Network');
+    if code = -8 then return('UErr_Buffer_Too_Small');
+    if code = -9 then return('UErr_Timeout');
+    if code = -10 then return('UErr_Malformed_Response');
+    if code = -11 then return('UErr_Unsupported_Scheme');
     return('UERR_UNKNOWN');
   end UError_Text;
 
-end UERROR;
+ end uerror;

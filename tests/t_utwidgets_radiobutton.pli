@@ -1,45 +1,55 @@
-/* t_utwidgets_radiobutton.pli — utwidgets radio button test. */
-T_UTWIDGETS_RADIOBUTTON: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl W pointer;
-  dcl R pointer;
-  dcl CB entry(pointer, pointer, pointer) variable;
+ /* t_utwidgets_radiobutton.pli — utwidgets radio button test. */
+ t_utwidgets_radiobutton: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl w pointer;
+  dcl r pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_radiobutton: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_radiobutton: unexpected condition');
     stop;
   end;
 
-  W = UWidget_New(null());
-  if W = null() then do; put skip list('FAIL widget new'); stop; end;
+  w = UWidget_New(null());
+  if w = null() then do; put skip list('FAIL widget new'); stop;
+    end;
 
-  R = URadioButton_New(W);
-  if R = null() then do; put skip list('FAIL radiobutton new'); stop; end;
-  if UObject_Tag(R) ^= UObj_Tag_RadioButton then do; put skip list('FAIL radiobutton tag'); stop; end;
-  if URadioButton_Is_Checked(R) ^= 0 then do; put skip list('FAIL default unchecked'); stop; end;
+  r = URadioButton_New(w);
+  if r = null() then do; put skip list('FAIL radiobutton new');
+    stop; end;
+  if UObject_Tag(r) ^= UObj_Tag_RadioButton then do; put skip
+    list('FAIL radiobutton tag'); stop; end;
+  if URadioButton_Is_Checked(r) ^= 0 then do; put skip list(
+    'FAIL default unchecked'); stop; end;
 
-  call URadioButton_Set_Text(R, 'Option A');
-  if URadioButton_Text(R) ^= 'Option A' then do; put skip list('FAIL radiobutton text'); stop; end;
+  call URadioButton_Set_Text(r, 'Option A');
+  if URadioButton_Text(r) ^= 'Option A' then do; put skip list(
+    'FAIL radiobutton text'); stop; end;
 
-  CB = TOGGLED_HANDLER;
-  call UObject_Connect(R, URadioButton_Sig_Toggled, W, CB);
-  call URadioButton_Set_Checked(R, 1);
-  if URadioButton_Is_Checked(R) ^= 1 then do; put skip list('FAIL set checked'); stop; end;
-  if UObject_Object_Name(W) ^= 'toggled' then do; put skip list('FAIL toggled signal'); stop; end;
+  cb = toggled_handler;
+  call UObject_Connect(r, URadioButton_Sig_Toggled, w, cb);
+  call URadioButton_Set_Checked(r, 1);
+  if URadioButton_Is_Checked(r) ^= 1 then do; put skip list(
+    'FAIL set checked'); stop; end;
+  if UObject_Object_Name(w) ^= 'toggled' then do; put skip list(
+    'FAIL toggled signal'); stop; end;
 
-  call URadioButton_Set_Checked(R, 0);
-  if URadioButton_Is_Checked(R) ^= 0 then do; put skip list('FAIL clear checked'); stop; end;
+  call URadioButton_Set_Checked(r, 0);
+  if URadioButton_Is_Checked(r) ^= 0 then do; put skip list(
+    'FAIL clear checked'); stop; end;
 
-  call UWidget_Delete(W);
+  call UWidget_Delete(w);
   put skip list('PASS t_utwidgets_radiobutton');
   return;
-end T_UTWIDGETS_RADIOBUTTON;
+ end t_utwidgets_radiobutton;
 
-TOGGLED_HANDLER: procedure(R, S, A);
-  dcl R pointer; dcl S pointer; dcl A pointer;
-  dcl UObject_Set_Object_Name entry(pointer, char(*) varying) returns(fixed bin(31)) external;
-  call UObject_Set_Object_Name(R, 'toggled');
-end TOGGLED_HANDLER;
+ toggled_handler: procedure(r, s, a);
+  dcl r pointer; dcl s pointer; dcl a pointer;
+  dcl UObject_Set_Object_Name entry(pointer, char(*) varying)
+    returns(fixed bin(31)) external;
+  call UObject_Set_Object_Name(r, 'toggled');
+ end toggled_handler;

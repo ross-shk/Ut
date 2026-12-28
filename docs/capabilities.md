@@ -25,15 +25,15 @@ implementation is complete.
 | backend: x11 | native shim (palx_*): event queue/pump and poll/wait, WM_DELETE_WINDOW close, button/drag/key input, cached present, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif text measure/draw with Xlib core-font fallback, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock X11/dlfcn headers on Windows host (not compiled against real X11 headers or linked) | not exercised (no native Linux/X11 testing run) | experimental |
 
 On 2026-12-08, the Windows shim compiled with MinGW GCC 12.2.0 under
-`-Wall -Wextra -Werror`. `tools/check_win_gui.py` passed native assertions for
+`-Wall -Wextra -Werror`. `tools\check_win_gui.py` passed native assertions for
 initial-window titles, queued-event cleanup at destruction, padded-stride raster
 presentation, and cross-thread quit wakeups. It also linked and ran
-`examples/simple_gui.pli`, found a visible top-level window titled
+`examples\simple_gui.pli`, found a visible top-level window titled
 `Simple Ut GUI` measuring 416 by 339 pixels, and observed a clean exit after
 5.44 seconds. These checks do not establish native child controls or complete
 input behavior.
 
-On 2026-12-27, `tools/check_win_gui.py` was extended to cover `ut_demo` and
+On 2026-12-27, `tools\check_win_gui.py` was extended to cover `ut_demo` and
 passed against MinGW GCC 12.2.0: native shim assertions passed, `simple_gui`
 passed, and `ut_demo` showed a visible `Ut GUI Demo` window with idle CPU use of
 0.016s over a 1.0s idle interval, repainted new state on a checkbox click, typed
@@ -44,7 +44,7 @@ Headless `run_tests.py` passed 93/93 tests including new
 software-rendered into the top-level PAL window, not native child HWNDs.
 After form-grid layout and control styling cleanup later the same day,
 `check_win_gui.py` passed again with `0.000s` idle CPU over 1.0s, and a static
-link of `examples/ut_demo.pli` against the repackaged `lib/win/libutall_win.a`
+link of `examples\ut_demo.pli` against the repackaged `lib\win\libutall_win.a`
 passed the same interactive check.
 
 Later on 2026-12-27, combo drop-down selection (stored item strings, in-window
@@ -98,10 +98,10 @@ GtkWidgets):
   constructors were fixed to use the full base-widget struct prefix and link
   into their parent widget so they lay out, paint, and free correctly.
 - Verification on this Windows host: `run_tests.py --backend headless` 95/95,
-  `tools/check_win_gui.py` all three checks (including `ut_demo` with updated
+  `tools\check_win_gui.py` all three checks (including `ut_demo` with updated
   accent/groove slider locator) pass, and `build.py --check` passes on all five
   backends. X11 and Wayland C shims pass `gcc -std=gnu11 -Wall -Wextra -Werror
-  -fsyntax-only` against mock headers in `build/csyntax*` (this does not prove
+  -fsyntax-only` against mock headers in `build\csyntax*` (this does not prove
   compilation against real Linux headers, linking with `-ldl` and `-lX11`/
   Wayland libs, or runtime `dlopen` of libcairo). The Cocoa Objective-C shim
   changes are **not compiled** here (no macOS SDK/clang toolchain on Windows).
@@ -117,7 +117,7 @@ geometry/GUI work) was implemented and verified on this Windows host:
   with slot-backed `UTimer_Timeout_Connect` integrated into
   `UApplication_Process_Events` and `UObject_Disconnect_All`; and
   `UApplication_Argument_Count` / `UApplication_Argument_At` backed by
-  `src/utcore/ucore_shim.c` (CRT `__p___argv` array on Windows). Heap blocks for
+  `src\utcore\ucore_shim.c` (CRT `__p___argv` array on Windows). Heap blocks for
   these paths use `UCore_Alloc_Bytes` / `UCore_Free_Bytes` so allocation-failure
   injection covers them.
 - Measured: headless `run_tests.py --backend headless --workers 4` passed

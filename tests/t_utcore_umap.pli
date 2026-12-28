@@ -1,57 +1,73 @@
-/* t_utcore_umap.pli — UMap ordered string-to-string map test. */
-T_UTCORE_UMAP: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utcore_umap.pli — UMap ordered string-to-string map test. */
+ t_utcore_umap: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
 
-  dcl M pointer;
-  dcl V pointer;
-  dcl N fixed bin(31);
-  dcl RC fixed bin(31);
-  dcl T char(64) varying;
+  dcl m pointer;
+  dcl v pointer;
+  dcl n fixed bin(31);
+  dcl rc fixed bin(31);
+  dcl t char(64) varying;
 
   on error begin; put skip list('FAIL umap'); stop; end;
 
-  M = UMap_New();
-  if M = null() then do; put skip list('FAIL umap new'); stop; end;
-  if UMap_Count(M) ^= 0 then do; put skip list('FAIL umap count empty'); stop; end;
+  m = UMap_New();
+  if m = null() then do; put skip list('FAIL umap new'); stop;
+    end;
+  if UMap_Count(m) ^= 0 then do; put skip list(
+    'FAIL umap count empty'); stop; end;
 
-  RC = UMap_Set(M, 'key1', 'value1');
-  if RC ^= 0 then do; put skip list('FAIL umap set'); stop; end;
-  if UMap_Count(M) ^= 1 then do; put skip list('FAIL umap count after set'); stop; end;
+  rc = UMap_Set(m, 'key1', 'value1');
+  if rc ^= 0 then do; put skip list('FAIL umap set'); stop; end;
+  if UMap_Count(m) ^= 1 then do; put skip list(
+    'FAIL umap count after set'); stop; end;
 
-  V = UMap_Get(M, 'key1');
-  if V = null() then do; put skip list('FAIL umap get null'); stop; end;
-  T = UString_To_Utf8(V);
-  if T ^= 'value1' then do; put skip list('FAIL umap get value'); stop; end;
+  v = UMap_Get(m, 'key1');
+  if v = null() then do; put skip list('FAIL umap get null');
+    stop; end;
+  t = UString_To_Utf8(v);
+  if t ^= 'value1' then do; put skip list('FAIL umap get value');
+    stop; end;
 
-  V = UMap_Get(M, 'missing');
-  if V ^= null() then do; put skip list('FAIL umap get missing'); stop; end;
+  v = UMap_Get(m, 'missing');
+  if v ^= null() then do; put skip list('FAIL umap get missing');
+    stop; end;
 
-  RC = UMap_Set(M, 'key1', 'value2');
-  if RC ^= 0 then do; put skip list('FAIL umap set replace'); stop; end;
-  if UMap_Count(M) ^= 1 then do; put skip list('FAIL umap count after replace'); stop; end;
-  V = UMap_Get(M, 'key1');
-  T = UString_To_Utf8(V);
-  if T ^= 'value2' then do; put skip list('FAIL umap get replaced'); stop; end;
+  rc = UMap_Set(m, 'key1', 'value2');
+  if rc ^= 0 then do; put skip list('FAIL umap set replace');
+    stop; end;
+  if UMap_Count(m) ^= 1 then do; put skip list(
+    'FAIL umap count after replace'); stop; end;
+  v = UMap_Get(m, 'key1');
+  t = UString_To_Utf8(v);
+  if t ^= 'value2' then do; put skip list(
+    'FAIL umap get replaced'); stop; end;
 
-  RC = UMap_Set(M, 'key2', 'value2');
-  if RC ^= 0 then do; put skip list('FAIL umap set second'); stop; end;
-  if UMap_Count(M) ^= 2 then do; put skip list('FAIL umap count two'); stop; end;
+  rc = UMap_Set(m, 'key2', 'value2');
+  if rc ^= 0 then do; put skip list('FAIL umap set second');
+    stop; end;
+  if UMap_Count(m) ^= 2 then do; put skip list(
+    'FAIL umap count two'); stop; end;
 
-  RC = UMap_Remove(M, 'key1');
-  if RC ^= 0 then do; put skip list('FAIL umap remove'); stop; end;
-  if UMap_Count(M) ^= 1 then do; put skip list('FAIL umap count after remove'); stop; end;
-  V = UMap_Get(M, 'key1');
-  if V ^= null() then do; put skip list('FAIL umap get removed'); stop; end;
+  rc = UMap_Remove(m, 'key1');
+  if rc ^= 0 then do; put skip list('FAIL umap remove'); stop;
+    end;
+  if UMap_Count(m) ^= 1 then do; put skip list(
+    'FAIL umap count after remove'); stop; end;
+  v = UMap_Get(m, 'key1');
+  if v ^= null() then do; put skip list('FAIL umap get removed');
+    stop; end;
 
-  RC = UMap_Remove(M, 'key1');
-  if RC ^= -3 then do; put skip list('FAIL umap remove missing'); stop; end;
+  rc = UMap_Remove(m, 'key1');
+  if rc ^= -3 then do; put skip list('FAIL umap remove missing');
+    stop; end;
 
-  call UMap_Clear(M);
-  if UMap_Count(M) ^= 0 then do; put skip list('FAIL umap count after clear'); stop; end;
+  call UMap_Clear(m);
+  if UMap_Count(m) ^= 0 then do; put skip list(
+    'FAIL umap count after clear'); stop; end;
 
-  call UMap_Delete(M);
+  call UMap_Delete(m);
 
   put skip list('PASS t_utcore_umap');
   return;
-end T_UTCORE_UMAP;
+ end t_utcore_umap;

@@ -1,17 +1,19 @@
-/* t_utcore_uapplication_basic.pli — application smoke test. */
-T_UTCORE_UAPPLICATION_BASIC: procedure options(MAIN);
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl APP pointer;
-  dcl RC fixed bin(31);
+ /* t_utcore_uapplication_basic.pli — application smoke test. */
+ t_utcore_uapplication_basic: procedure options(main);
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl app pointer;
+  dcl rc fixed bin(31);
   on error begin; put skip list('FAIL app'); stop; end;
-  APP = UApplication_New();
-  if APP = null() then do; put skip list('FAIL new'); stop; end;
-  if UObject_Tag(APP) ^= UObj_Tag_Application then do; put skip list('FAIL tag'); stop; end;
-  if UApplication_Process_Events(APP, 0) < 0 then do; put skip list('FAIL process'); stop; end;
-  call UApplication_Quit(APP);
-  RC = UApplication_Exec(APP);
-  if RC ^= 0 then do; put skip list('FAIL exec'); stop; end;
-  call UApplication_Delete(APP);
+  app = UApplication_New();
+  if app = null() then do; put skip list('FAIL new'); stop; end;
+  if UObject_Tag(app) ^= UObj_Tag_Application then do; put skip
+    list('FAIL tag'); stop; end;
+  if UApplication_Process_Events(app, 0) < 0 then do; put skip
+    list('FAIL process'); stop; end;
+  call UApplication_Quit(app);
+  rc = UApplication_Exec(app);
+  if rc ^= 0 then do; put skip list('FAIL exec'); stop; end;
+  call UApplication_Delete(app);
   put skip list('PASS t_utcore_uapplication_basic');
-end T_UTCORE_UAPPLICATION_BASIC;
+ end t_utcore_uapplication_basic;

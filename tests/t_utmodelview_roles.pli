@@ -1,211 +1,231 @@
-/* t_utmodelview_roles.pli — role data, set_data_role, and item flags. */
-T_UTMODELVIEW_ROLES: procedure options(main);
-  %xinclude gen_utmodelview_ids;
-  %xinclude gen_utmodelview_api;
-  %xinclude gen_utmodelview_types;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utmodelview_roles.pli — role data, set_data_role, and item
+    flags. */
 
-  dcl SL pointer;
-  dcl SM pointer;
-  dcl I0 pointer;
-  dcl I2 pointer;
-  dcl IC pointer;
-  dcl V pointer;
-  dcl VS pointer;
-  dcl US pointer;
-  dcl US2 pointer;
+
+ t_utmodelview_roles: procedure options(main);
+ %xinclude gen_utmodelview_ids;
+ %xinclude gen_utmodelview_api;
+ %xinclude gen_utmodelview_types;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl sl pointer;
+  dcl sm pointer;
+  dcl i0 pointer;
+  dcl i2 pointer;
+  dcl ic pointer;
+  dcl v pointer;
+  dcl vs pointer;
+  dcl us pointer;
+  dcl us2 pointer;
 
   on error begin;
-    put skip list('FAIL t_utmodelview_roles: unexpected condition');
+    put skip list(
+      'FAIL t_utmodelview_roles: unexpected condition');
     stop;
   end;
 
-  SL = UStringListModel_New();
-  call UStringListModel_Append(SL, 'alpha');
-  call UStringListModel_Append(SL, 'beta');
-  call UStringListModel_Append(SL, '');
-  I0 = UAbstractItemModel_Index(SL, 0, 0);
-  I2 = UAbstractItemModel_Index(SL, 2, 0);
-  if I0 = null() | I2 = null() then do;
+  sl = UStringListModel_New();
+  call UStringListModel_Append(sl, 'alpha');
+  call UStringListModel_Append(sl, 'beta');
+  call UStringListModel_Append(sl, '');
+  i0 = UAbstractItemModel_Index(sl, 0, 0);
+  i2 = UAbstractItemModel_Index(sl, 2, 0);
+  if i0 = null() | i2 = null() then do;
     put skip list('FAIL roles: index ctor');
     stop;
   end;
 
-  /* Display returns non-null string variant. */
-  V = UAbstractItemModel_Data_Role(SL, I0, UItemRole_Display);
-  if V = null() | UVariant_Type(V) ^= 4 then do;
+ /* Display returns non-null string variant. */
+  v = UAbstractItemModel_Data_Role(sl, i0, UItemRole_Display);
+  if v = null() | UVariant_Type(v) ^= 4 then do;
     put skip list('FAIL roles: display variant');
     stop;
   end;
-  if UString_To_Utf8(UVariant_String(V)) ^= 'alpha' then do;
+  if UString_To_Utf8(UVariant_String(v)) ^= 'alpha' then do;
     put skip list('FAIL roles: display text');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  /* Empty display is non-null variant, unsupported role is NULL. */
-  V = UAbstractItemModel_Data_Role(SL, I2, UItemRole_Display);
-  if V = null() then do;
+ /* Empty display is non-null variant, unsupported role is NULL. */
+  v = UAbstractItemModel_Data_Role(sl, i2, UItemRole_Display);
+  if v = null() then do;
     put skip list('FAIL roles: empty display null');
     stop;
   end;
-  if UString_To_Utf8(UVariant_String(V)) ^= '' then do;
+  if UString_To_Utf8(UVariant_String(v)) ^= '' then do;
     put skip list('FAIL roles: empty display text');
     stop;
   end;
-  call UVariant_Delete(V);
-  if UAbstractItemModel_Data_Role(SL, I0, UItemRole_User) ^= null() |
-     UAbstractItemModel_Data_Role(SL, I0, UItemRole_Decoration) ^= null()
+  call UVariant_Delete(v);
+  if UAbstractItemModel_Data_Role(sl, i0, UItemRole_User) ^=
+    null() |
+     UAbstractItemModel_Data_Role(sl, i0, UItemRole_Decoration)
+       ^= null()
      then do;
     put skip list('FAIL roles: unsupported not null');
     stop;
   end;
 
-  /* Edit role writes through to model Set_Data storage. */
-  VS = UString_From_Utf8('gamma');
-  V = UVariant_New_String(VS);
-  if UAbstractItemModel_Set_Data_Role(SL, I0, UItemRole_Edit, V) ^= 1 then do;
+ /* Edit role writes through to model Set_Data storage. */
+  vs = UString_From_Utf8('gamma');
+  v = UVariant_New_String(vs);
+  if UAbstractItemModel_Set_Data_Role(sl, i0, UItemRole_Edit, v)
+    ^= 1 then do;
     put skip list('FAIL roles: set edit rc');
     stop;
   end;
-  call UVariant_Delete(V);
-  call UString_Delete(VS);
-  if UStringListModel_Data(SL, 0) ^= 'gamma' then do;
+  call UVariant_Delete(v);
+  call UString_Delete(vs);
+  if UStringListModel_Data(sl, 0) ^= 'gamma' then do;
     put skip list('FAIL roles: set edit text');
     stop;
   end;
-  call UStringListModel_Set_Data(SL, 0, 'delta');
-  V = UAbstractItemModel_Data_Role(SL, I0, UItemRole_Edit);
-  if UString_To_Utf8(UVariant_String(V)) ^= 'delta' then do;
+  call UStringListModel_Set_Data(sl, 0, 'delta');
+  v = UAbstractItemModel_Data_Role(sl, i0, UItemRole_Edit);
+  if UString_To_Utf8(UVariant_String(v)) ^= 'delta' then do;
     put skip list('FAIL roles: set_data not reflected');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  /* Int variant converts to text for Edit role. */
-  V = UVariant_New_Int(42);
-  if UAbstractItemModel_Set_Data_Role(SL, I0, UItemRole_Display, V) ^= 1
+ /* Int variant converts to text for Edit role. */
+  v = UVariant_New_Int(42);
+  if UAbstractItemModel_Set_Data_Role(sl, i0, UItemRole_Display,
+    v) ^= 1
      then do;
     put skip list('FAIL roles: int variant edit');
     stop;
   end;
-  call UVariant_Delete(V);
-  if UStringListModel_Data(SL, 0) ^= '42' then do;
+  call UVariant_Delete(v);
+  if UStringListModel_Data(sl, 0) ^= '42' then do;
     put skip list('FAIL roles: int text value');
     stop;
   end;
 
-  /* Check-state role round-trip with int and bool variants. */
-  V = UAbstractItemModel_Data_Role(SL, I0, UItemRole_Check_State);
-  if V = null() | UVariant_Int(V) ^= 0 then do;
+ /* Check-state role round-trip with int and bool variants. */
+  v = UAbstractItemModel_Data_Role(sl, i0, UItemRole_Check_State);
+  if v = null() | UVariant_Int(v) ^= 0 then do;
     put skip list('FAIL roles: default check state');
     stop;
   end;
-  call UVariant_Delete(V);
-  V = UVariant_New_Int(2);
-  if UAbstractItemModel_Set_Data_Role(SL, I0, UItemRole_Check_State, V) ^= 1
+  call UVariant_Delete(v);
+  v = UVariant_New_Int(2);
+  if UAbstractItemModel_Set_Data_Role(sl, i0,
+    UItemRole_Check_State, v) ^= 1
      then do;
     put skip list('FAIL roles: set check');
     stop;
   end;
-  call UVariant_Delete(V);
-  V = UAbstractItemModel_Data_Role(SL, I0, UItemRole_Check_State);
-  if UVariant_Int(V) ^= 2 then do;
+  call UVariant_Delete(v);
+  v = UAbstractItemModel_Data_Role(sl, i0, UItemRole_Check_State);
+  if UVariant_Int(v) ^= 2 then do;
     put skip list('FAIL roles: check readback');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  /* Tool-tip metadata per cell. */
-  if UAbstractItemModel_Data_Role(SL, I0, UItemRole_Tool_Tip) ^= null() then do;
+ /* Tool-tip metadata per cell. */
+  if UAbstractItemModel_Data_Role(sl, i0, UItemRole_Tool_Tip) ^=
+    null() then do;
     put skip list('FAIL roles: unset tip not null');
     stop;
   end;
-  US = UString_From_Utf8('tip zero');
-  V = UVariant_New_String(US);
-  if UAbstractItemModel_Set_Data_Role(SL, I0, UItemRole_Tool_Tip, V) ^= 1
+  us = UString_From_Utf8('tip zero');
+  v = UVariant_New_String(us);
+  if UAbstractItemModel_Set_Data_Role(sl, i0, UItemRole_Tool_Tip,
+    v) ^= 1
      then do;
     put skip list('FAIL roles: set tip');
     stop;
   end;
-  call UVariant_Delete(V);
-  call UString_Delete(US);
-  V = UAbstractItemModel_Data_Role(SL, I0, UItemRole_Tool_Tip);
-  if V = null() then do;
+  call UVariant_Delete(v);
+  call UString_Delete(us);
+  v = UAbstractItemModel_Data_Role(sl, i0, UItemRole_Tool_Tip);
+  if v = null() then do;
     put skip list('FAIL roles: tip readback null');
     stop;
   end;
-  if UString_To_Utf8(UVariant_String(V)) ^= 'tip zero' then do;
+  if UString_To_Utf8(UVariant_String(v)) ^= 'tip zero' then do;
     put skip list('FAIL roles: tip text');
     stop;
   end;
-  call UVariant_Delete(V);
-  V = UVariant_New_Int(1);
-  if UAbstractItemModel_Set_Data_Role(SL, I0, UItemRole_Decoration, V) ^= 0 then do;
+  call UVariant_Delete(v);
+  v = UVariant_New_Int(1);
+  if UAbstractItemModel_Set_Data_Role(sl, i0,
+    UItemRole_Decoration, v) ^= 0 then do;
     put skip list('FAIL roles: decoration set accepted');
     stop;
   end;
-  call UVariant_Delete(V);
+  call UVariant_Delete(v);
 
-  /* Flags default and invalid handling. */
-  IC = I0;
-  V = null();
-  if (UAbstractItemModel_Flags(SL, IC) & UItemFlag_Enabled) = 0 |
-     (UAbstractItemModel_Flags(SL, IC) & UItemFlag_Selectable) = 0 |
-     (UAbstractItemModel_Flags(SL, IC) & UItemFlag_Editable) = 0 then do;
+ /* Flags default and invalid handling. */
+  ic = i0;
+  v = null();
+  if (UAbstractItemModel_Flags(sl, ic) & UItemFlag_Enabled) = 0
+    |
+     (UAbstractItemModel_Flags(sl, ic) & UItemFlag_Selectable) =
+       0 |
+     (UAbstractItemModel_Flags(sl, ic) & UItemFlag_Editable) = 0
+       then do;
     put skip list('FAIL roles: flags bits');
     stop;
   end;
-  if UAbstractItemModel_Flags(SL, null()) ^= 0 |
-     UAbstractItemModel_Flags(null(), IC) ^= 0 |
-     UAbstractItemModel_Data_Role(null(), IC, 0) ^= null() |
-     UAbstractItemModel_Data_Role(SL, null(), 0) ^= null() then do;
+  if UAbstractItemModel_Flags(sl, null()) ^= 0 |
+     UAbstractItemModel_Flags(null(), ic) ^= 0 |
+     UAbstractItemModel_Data_Role(null(), ic, 0) ^= null() |
+     UAbstractItemModel_Data_Role(sl, null(), 0) ^= null() then
+       do;
     put skip list('FAIL roles: null flags/roles');
     stop;
   end;
 
-  /* Standard item model per-cell independence. */
-  SM = UStandardItemModel_New(2, 3);
-  IC = UAbstractItemModel_Index(SM, 1, 2);
-  US2 = UString_From_Utf8('cell12');
-  V = UVariant_New_String(US2);
-  if UAbstractItemModel_Set_Data_Role(SM, IC, UItemRole_Edit, V) ^= 1 then do;
+ /* Standard item model per-cell independence. */
+  sm = UStandardItemModel_New(2, 3);
+  ic = UAbstractItemModel_Index(sm, 1, 2);
+  us2 = UString_From_Utf8('cell12');
+  v = UVariant_New_String(us2);
+  if UAbstractItemModel_Set_Data_Role(sm, ic, UItemRole_Edit, v)
+    ^= 1 then do;
     put skip list('FAIL roles: sm set edit');
     stop;
   end;
-  call UVariant_Delete(V);
-  call UString_Delete(US2);
-  if UStandardItemModel_Data(SM, 1, 2) ^= 'cell12' then do;
+  call UVariant_Delete(v);
+  call UString_Delete(us2);
+  if UStandardItemModel_Data(sm, 1, 2) ^= 'cell12' then do;
     put skip list('FAIL roles: sm edit text');
     stop;
   end;
-  US2 = UString_From_Utf8('tip sm');
-  V = UVariant_New_String(US2);
-  call UAbstractItemModel_Set_Data_Role(SM, IC, UItemRole_Tool_Tip, V);
-  call UVariant_Delete(V);
-  call UString_Delete(US2);
+  us2 = UString_From_Utf8('tip sm');
+  v = UVariant_New_String(us2);
+  call UAbstractItemModel_Set_Data_Role(sm, ic,
+    UItemRole_Tool_Tip, v);
+  call UVariant_Delete(v);
+  call UString_Delete(us2);
   begin;
-    dcl I11 pointer;
-    I11 = UAbstractItemModel_Index(SM, 1, 1);
-    if UAbstractItemModel_Data_Role(SM, I11, UItemRole_Tool_Tip) ^= null() then do;
+    dcl i11 pointer;
+    i11 = UAbstractItemModel_Index(sm, 1, 1);
+    if UAbstractItemModel_Data_Role(sm, i11, UItemRole_Tool_Tip)
+      ^= null() then do;
       put skip list('FAIL roles: tip leaked to neighbor');
       stop;
     end;
-    call UModelIndex_Delete(I11);
+    call UModelIndex_Delete(i11);
   end;
-  call UModelIndex_Delete(IC);
+  call UModelIndex_Delete(ic);
 
-  /* Cross-model index rejected by Data_Role. */
-  if UAbstractItemModel_Data_Role(SM, I0, UItemRole_Display) ^= null() then do;
+ /* Cross-model index rejected by Data_Role. */
+  if UAbstractItemModel_Data_Role(sm, i0, UItemRole_Display) ^=
+    null() then do;
     put skip list('FAIL roles: cross model index');
     stop;
   end;
 
-  call UModelIndex_Delete(I0);
-  call UModelIndex_Delete(I2);
+  call UModelIndex_Delete(i0);
+  call UModelIndex_Delete(i2);
   call UModelIndex_Delete(null());
-  call UStringListModel_Delete(SL);
-  call UStandardItemModel_Delete(SM);
+  call UStringListModel_Delete(sl);
+  call UStandardItemModel_Delete(sm);
   put skip list('PASS t_utmodelview_roles');
-end T_UTMODELVIEW_ROLES;
+ end t_utmodelview_roles;

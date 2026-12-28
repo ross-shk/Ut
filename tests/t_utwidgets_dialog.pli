@@ -1,33 +1,40 @@
-/* t_utwidgets_dialog.pli — utwidgets dialog test. */
-T_UTWIDGETS_DIALOG: procedure options(MAIN);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
-  dcl D1 pointer;
-  dcl D2 pointer;
-  dcl RC fixed bin(31);
+ /* t_utwidgets_dialog.pli — utwidgets dialog test. */
+ t_utwidgets_dialog: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+  dcl d1 pointer;
+  dcl d2 pointer;
+  dcl rc fixed bin(31);
 
   on error begin;
-    put skip list('FAIL t_utwidgets_dialog: unexpected condition');
+    put skip list(
+      'FAIL t_utwidgets_dialog: unexpected condition');
     stop;
   end;
 
-  D1 = UDialog_New(null());
-  if D1 = null() then do; put skip list('FAIL dialog1 new'); stop; end;
-  if UObject_Tag(D1) ^= UObj_Tag_Dialog then do; put skip list('FAIL dialog tag'); stop; end;
-  if UDialog_Result(D1) ^= 0 then do; put skip list('FAIL default result'); stop; end;
+  d1 = UDialog_New(null());
+  if d1 = null() then do; put skip list('FAIL dialog1 new');
+    stop; end;
+  if UObject_Tag(d1) ^= UObj_Tag_Dialog then do; put skip list(
+    'FAIL dialog tag'); stop; end;
+  if UDialog_Result(d1) ^= 0 then do; put skip list(
+    'FAIL default result'); stop; end;
 
-  call UDialog_Accept(D1);
-  if UDialog_Result(D1) ^= 1 then do; put skip list('FAIL accept result'); stop; end;
+  call UDialog_Accept(d1);
+  if UDialog_Result(d1) ^= 1 then do; put skip list(
+    'FAIL accept result'); stop; end;
 
-  D2 = UDialog_New(null());
-  if D2 = null() then do; put skip list('FAIL dialog2 new'); stop; end;
-  call UDialog_Reject(D2);
-  if UDialog_Result(D2) ^= 0 then do; put skip list('FAIL reject result'); stop; end;
+  d2 = UDialog_New(null());
+  if d2 = null() then do; put skip list('FAIL dialog2 new');
+    stop; end;
+  call UDialog_Reject(d2);
+  if UDialog_Result(d2) ^= 0 then do; put skip list(
+    'FAIL reject result'); stop; end;
 
-  call UWidget_Delete(D1);
-  call UWidget_Delete(D2);
+  call UWidget_Delete(d1);
+  call UWidget_Delete(d2);
   put skip list('PASS t_utwidgets_dialog');
   return;
-end T_UTWIDGETS_DIALOG;
+ end t_utwidgets_dialog;

@@ -1,126 +1,147 @@
-/* t_utwidgets_lineedit_selection.pli — cursor/selection byte semantics. */
-T_UTWIDGETS_LINEEDIT_SELECTION: procedure options(main);
-  %xinclude gen_utwidgets_ids;
-  %xinclude gen_utwidgets_api;
-  %xinclude gen_utcore_ids;
-  %xinclude gen_utcore_api;
+ /* t_utwidgets_lineedit_selection.pli — cursor/selection byte
+    semantics. */
 
-  dcl E pointer;
+
+ t_utwidgets_lineedit_selection: procedure options(main);
+ %xinclude gen_utwidgets_ids;
+ %xinclude gen_utwidgets_api;
+ %xinclude gen_utcore_ids;
+ %xinclude gen_utcore_api;
+
+  dcl e pointer;
 
   on error begin;
-    put skip list('FAIL t_utwidgets_lineedit_selection: condition');
+    put skip list(
+      'FAIL t_utwidgets_lineedit_selection: condition');
     stop;
   end;
 
-  E = ULineEdit_New(null());
-  if E = null() then do;
+  e = ULineEdit_New(null());
+  if e = null() then do;
     put skip list('FAIL sel new');
     stop;
   end;
-  if ULineEdit_Cursor_Position(E) ^= 0 | ULineEdit_Selection_Start(E) ^= -1 |
-     ULineEdit_Selection_Length(E) ^= 0 |
-     ULineEdit_Has_Selected_Text(E) ^= 0 | ULineEdit_Selected_Text(E) ^= '' then do;
+  if ULineEdit_Cursor_Position(e) ^= 0 |
+    ULineEdit_Selection_Start(e) ^= -1 |
+     ULineEdit_Selection_Length(e) ^= 0 |
+     ULineEdit_Has_Selected_Text(e) ^= 0 |
+       ULineEdit_Selected_Text(e) ^= '' then do;
     put skip list('FAIL empty selection defaults');
     stop;
   end;
 
-  call ULineEdit_Set_Text(E, 'hello');
-  if ULineEdit_Cursor_Position(E) ^= 5 | ULineEdit_Selection_Start(E) ^= -1 |
-     ULineEdit_Selection_Length(E) ^= 0 then do;
+  call ULineEdit_Set_Text(e, 'hello');
+  if ULineEdit_Cursor_Position(e) ^= 5 |
+    ULineEdit_Selection_Start(e) ^= -1 |
+     ULineEdit_Selection_Length(e) ^= 0 then do;
     put skip list('FAIL cursor after set text');
     stop;
   end;
 
-  if ULineEdit_Set_Cursor_Position(E, 2) ^= 1 |
-     ULineEdit_Cursor_Position(E) ^= 2 then do;
+  if ULineEdit_Set_Cursor_Position(e, 2) ^= 1 |
+     ULineEdit_Cursor_Position(e) ^= 2 then do;
     put skip list('FAIL set cursor 2');
     stop;
   end;
-  if ULineEdit_Set_Cursor_Position(E, 6) ^= 0 |
-     ULineEdit_Set_Cursor_Position(E, -1) ^= 0 |
-     ULineEdit_Cursor_Position(E) ^= 2 then do;
+  if ULineEdit_Set_Cursor_Position(e, 6) ^= 0 |
+     ULineEdit_Set_Cursor_Position(e, -1) ^= 0 |
+     ULineEdit_Cursor_Position(e) ^= 2 then do;
     put skip list('FAIL invalid cursor rejected');
     stop;
   end;
 
-  if ULineEdit_Set_Selection(E, 1, 3) ^= 1 |
-     ULineEdit_Selection_Start(E) ^= 1 |
-     ULineEdit_Selection_Length(E) ^= 3 |
-     ULineEdit_Selected_Text(E) ^= 'ell' |
-     ULineEdit_Has_Selected_Text(E) ^= 1 |
-     ULineEdit_Cursor_Position(E) ^= 4 then do;
+  if ULineEdit_Set_Selection(e, 1, 3) ^= 1 |
+     ULineEdit_Selection_Start(e) ^= 1 |
+     ULineEdit_Selection_Length(e) ^= 3 |
+     ULineEdit_Selected_Text(e) ^= 'ell' |
+     ULineEdit_Has_Selected_Text(e) ^= 1 |
+     ULineEdit_Cursor_Position(e) ^= 4 then do;
     put skip list('FAIL set selection 1 3');
     stop;
   end;
 
-  if ULineEdit_Deselect(E) ^= 1 | ULineEdit_Selection_Start(E) ^= -1 |
-     ULineEdit_Selection_Length(E) ^= 0 |
-     ULineEdit_Cursor_Position(E) ^= 4 then do;
+  if ULineEdit_Deselect(e) ^= 1 | ULineEdit_Selection_Start(e)
+    ^= -1 |
+     ULineEdit_Selection_Length(e) ^= 0 |
+     ULineEdit_Cursor_Position(e) ^= 4 then do;
     put skip list('FAIL deselect keeps cursor');
     stop;
   end;
 
-  /* Negative length selects leftward from start: [2, 4) = 'll', cursor at 2. */
-  if ULineEdit_Set_Selection(E, 4, -2) ^= 1 |
-     ULineEdit_Selection_Start(E) ^= 2 |
-     ULineEdit_Selection_Length(E) ^= 2 |
-     ULineEdit_Selected_Text(E) ^= 'll' |
-     ULineEdit_Cursor_Position(E) ^= 2 then do;
+ /* Negative length selects leftward from start: [2, 4) = 'll', cursor
+    at 2. */
+
+
+  if ULineEdit_Set_Selection(e, 4, -2) ^= 1 |
+     ULineEdit_Selection_Start(e) ^= 2 |
+     ULineEdit_Selection_Length(e) ^= 2 |
+     ULineEdit_Selected_Text(e) ^= 'll' |
+     ULineEdit_Cursor_Position(e) ^= 2 then do;
     put skip list('FAIL negative length selection');
     stop;
   end;
 
-  if ULineEdit_Set_Selection(E, -3, 10) ^= 1 |
-     ULineEdit_Selection_Start(E) ^= 0 |
-     ULineEdit_Selection_Length(E) ^= 5 |
-     ULineEdit_Selected_Text(E) ^= 'hello' then do;
+  if ULineEdit_Set_Selection(e, -3, 10) ^= 1 |
+     ULineEdit_Selection_Start(e) ^= 0 |
+     ULineEdit_Selection_Length(e) ^= 5 |
+     ULineEdit_Selected_Text(e) ^= 'hello' then do;
     put skip list('FAIL clamped selection');
     stop;
   end;
 
-  if ULineEdit_Select_All(E) ^= 1 | ULineEdit_Selection_Start(E) ^= 0 |
-     ULineEdit_Selection_Length(E) ^= 5 | ULineEdit_Cursor_Position(E) ^= 5 then do;
+  if ULineEdit_Select_All(e) ^= 1 | ULineEdit_Selection_Start(e)
+    ^= 0 |
+     ULineEdit_Selection_Length(e) ^= 5 |
+       ULineEdit_Cursor_Position(e) ^= 5 then do;
     put skip list('FAIL select all');
     stop;
   end;
 
-  /* UTF-8 boundaries: 'é' (2 bytes), '€' (3 bytes), 'x' (1 byte) -> 6 bytes. */
-  call ULineEdit_Set_Text(E, 'é€x');
-  if ULineEdit_Cursor_Position(E) ^= 6 then do;
+ /* UTF-8 boundaries: 'é' (2 bytes), '€' (3 bytes), 'x' (1 byte) -> 6
+    bytes. */
+
+
+  call ULineEdit_Set_Text(e, 'é€x');
+  if ULineEdit_Cursor_Position(e) ^= 6 then do;
     put skip list('FAIL utf8 byte cursor after set');
     stop;
   end;
-  if ULineEdit_Set_Cursor_Position(E, 1) ^= 1 |
-     ULineEdit_Cursor_Position(E) ^= 0 then do;
+  if ULineEdit_Set_Cursor_Position(e, 1) ^= 1 |
+     ULineEdit_Cursor_Position(e) ^= 0 then do;
     put skip list('FAIL cursor snapped at 1 to 0');
     stop;
   end;
-  if ULineEdit_Set_Cursor_Position(E, 3) ^= 1 |
-     ULineEdit_Cursor_Position(E) ^= 2 then do;
+  if ULineEdit_Set_Cursor_Position(e, 3) ^= 1 |
+     ULineEdit_Cursor_Position(e) ^= 2 then do;
     put skip list('FAIL cursor snapped at 3 to 2');
     stop;
   end;
-  if ULineEdit_Set_Cursor_Position(E, 5) ^= 1 |
-     ULineEdit_Cursor_Position(E) ^= 5 then do;
+  if ULineEdit_Set_Cursor_Position(e, 5) ^= 1 |
+     ULineEdit_Cursor_Position(e) ^= 5 then do;
     put skip list('FAIL cursor exact boundary 5');
     stop;
   end;
-  if ULineEdit_Set_Selection(E, 0, 2) ^= 1 |
-     ULineEdit_Selected_Text(E) ^= 'é' | ULineEdit_Selection_Length(E) ^= 2 then do;
+  if ULineEdit_Set_Selection(e, 0, 2) ^= 1 |
+     ULineEdit_Selected_Text(e) ^= 'é' |
+       ULineEdit_Selection_Length(e) ^= 2 then do;
     put skip list('FAIL utf8 select first char');
     stop;
   end;
-  /* Range [1, 3) snaps endpoints: left 1 -> 0, right 3 -> 2 => [0, 2). */
-  if ULineEdit_Set_Selection(E, 1, 2) ^= 1 |
-     ULineEdit_Selection_Start(E) ^= 0 |
-     ULineEdit_Selection_Length(E) ^= 2 |
-     ULineEdit_Cursor_Position(E) ^= 2 then do;
+ /* Range [1, 3) snaps endpoints: left 1 -> 0, right 3 -> 2 => [0, 2).
+  */
+
+
+  if ULineEdit_Set_Selection(e, 1, 2) ^= 1 |
+     ULineEdit_Selection_Start(e) ^= 0 |
+     ULineEdit_Selection_Length(e) ^= 2 |
+     ULineEdit_Cursor_Position(e) ^= 2 then do;
     put skip list('FAIL utf8 snapped selection range');
     stop;
   end;
 
-  if ULineEdit_Set_Selection(E, 0, 0) ^= 1 |
-     ULineEdit_Selection_Start(E) ^= -1 | ULineEdit_Selection_Length(E) ^= 0 then do;
+  if ULineEdit_Set_Selection(e, 0, 0) ^= 1 |
+     ULineEdit_Selection_Start(e) ^= -1 |
+       ULineEdit_Selection_Length(e) ^= 0 then do;
     put skip list('FAIL zero length clears selection');
     stop;
   end;
@@ -132,11 +153,12 @@ T_UTWIDGETS_LINEEDIT_SELECTION: procedure options(main);
      ULineEdit_Set_Selection(null(), 0, 1) ^= 0 |
      ULineEdit_Selected_Text(null()) ^= '' |
      ULineEdit_Has_Selected_Text(null()) ^= 0 |
-     ULineEdit_Select_All(null()) ^= 0 | ULineEdit_Deselect(null()) ^= 0 then do;
+     ULineEdit_Select_All(null()) ^= 0 | ULineEdit_Deselect(null
+       ()) ^= 0 then do;
     put skip list('FAIL selection null handles');
     stop;
   end;
 
-  call UWidget_Delete(E);
+  call UWidget_Delete(e);
   put skip list('PASS t_utwidgets_lineedit_selection');
-end T_UTWIDGETS_LINEEDIT_SELECTION;
+ end t_utwidgets_lineedit_selection;
