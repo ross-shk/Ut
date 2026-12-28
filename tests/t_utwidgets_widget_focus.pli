@@ -1,0 +1,150 @@
+/* t_utwidgets_widget_focus.pli — tips, visibility-to, focus, update_rect. */
+T_UTWIDGETS_WIDGET_FOCUS: procedure options(main);
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+      fixed bin(31), fixed bin(31), fixed bin(31)) external;
+
+  dcl APP pointer;
+  dcl W pointer;
+  dcl A pointer;
+  dcl B pointer;
+  dcl Z pointer;
+  dcl PW pointer;
+  dcl N fixed bin(31);
+  dcl 1 UW based(W),
+      2 TAG fixed bin(31),
+      2 PARENT2 pointer,
+      2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer,
+      2 FIRST_CONN pointer,
+      2 NAME char(64) varying,
+      2 VISIBLE fixed bin(31),
+      2 X fixed bin(31),
+      2 Y fixed bin(31),
+      2 WIDTH2 fixed bin(31),
+      2 HEIGHT2 fixed bin(31),
+      2 TEXT char(256) varying,
+      2 PALWIN pointer;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_widget_focus: condition');
+    stop;
+  end;
+
+  APP = UApplication_New();
+  W = UMainWindow_New();
+  A = UWidget_New(W);
+  B = UWidget_New(W);
+  if APP = null() | W = null() | A = null() | B = null() then do;
+    put skip list('FAIL focus widgets new');
+    stop;
+  end;
+  call UWidget_Set_Geometry(W, 0, 0, 300, 160);
+  call UWidget_Set_Geometry(A, 10, 10, 80, 30);
+  call UWidget_Set_Geometry(B, 110, 10, 80, 30);
+  call UMainWindow_Show(W);
+  PW = UW.PALWIN;
+  if PW = null() then do;
+    put skip list('FAIL focus palwin');
+    stop;
+  end;
+
+  if UWidget_Has_Focus(A) ^= 0 | UWidget_Has_Focus(B) ^= 0 then do;
+    put skip list('FAIL initial focus');
+    stop;
+  end;
+
+  call PAL_INJECT_EVENT(5, PW, 20, 20, 1, 1);
+  call PAL_INJECT_EVENT(5, PW, 20, 20, 0, 1);
+  N = UApplication_Process_Events(APP, 0);
+  if UWidget_Has_Focus(A) ^= 1 | UWidget_Has_Focus(B) ^= 0 then do;
+    put skip list('FAIL focus on A');
+    stop;
+  end;
+
+  call PAL_INJECT_EVENT(5, PW, 120, 20, 1, 1);
+  call PAL_INJECT_EVENT(5, PW, 120, 20, 0, 1);
+  N = UApplication_Process_Events(APP, 0);
+  if UWidget_Has_Focus(B) ^= 1 | UWidget_Has_Focus(A) ^= 0 then do;
+    put skip list('FAIL focus moves to B');
+    stop;
+  end;
+
+  call PAL_INJECT_EVENT(5, PW, 20, 120, 1, 1);
+  call PAL_INJECT_EVENT(5, PW, 20, 120, 0, 1);
+  N = UApplication_Process_Events(APP, 0);
+  if UWidget_Has_Focus(B) ^= 0 then do;
+    put skip list('FAIL focus cleared on background click');
+    stop;
+  end;
+
+  /* Tips are independent per widget and survive hide/show. */
+  if UWidget_Tool_Tip(A) ^= '' | UWidget_Status_Tip(A) ^= '' |
+     UWidget_Whats_This(A) ^= '' then do;
+    put skip list('FAIL default empty tips');
+    stop;
+  end;
+  if UWidget_Set_Tool_Tip(A, 'tip A') ^= 1 |
+     UWidget_Set_Status_Tip(A, 'status A') ^= 1 |
+     UWidget_Set_Whats_This(A, 'whats A') ^= 1 |
+     UWidget_Tool_Tip(A) ^= 'tip A' | UWidget_Status_Tip(A) ^= 'status A' |
+     UWidget_Whats_This(A) ^= 'whats A' | UWidget_Tool_Tip(B) ^= '' then do;
+    put skip list('FAIL tips set/get isolation');
+    stop;
+  end;
+  call UWidget_Hide(A);
+  if UWidget_Tool_Tip(A) ^= 'tip A' then do;
+    put skip list('FAIL tip persists across hide');
+    stop;
+  end;
+
+  /* Is_Visible_To relative to ancestor vs effective root visibility. */
+  if UWidget_Is_Visible(A) ^= 0 | UWidget_Is_Visible_To(A, W) ^= 0 then do;
+    put skip list('FAIL hidden child not visible');
+    stop;
+  end;
+  call UWidget_Show(A);
+  call UWidget_Hide(W);
+  if UWidget_Is_Visible_To(A, null()) ^= 0 |
+     UWidget_Is_Visible_To(A, W) ^= 1 then do;
+    put skip list('FAIL is_visible_to ignores ancestor visibility');
+    stop;
+  end;
+  call UWidget_Show(W);
+  if UWidget_Is_Visible_To(A, null()) ^= 1 then do;
+    put skip list('FAIL is_visible_to root shown');
+    stop;
+  end;
+  Z = UWidget_New(null());
+  call UWidget_Hide(Z);
+  if UWidget_Is_Visible_To(A, Z) ^= 1 then do;
+    put skip list('FAIL non-ancestor visibility fallback');
+    stop;
+  end;
+  call UWidget_Delete(Z);
+
+  if UWidget_Update_Rect(W, 0, 0, 50, 20) ^= 1 |
+     UWidget_Update_Rect(W, 5, 5, 0, 0) ^= 1 |
+     UWidget_Update_Rect(W, 0, 0, -1, 20) ^= 0 |
+     UWidget_Update_Rect(null(), 0, 0, 10, 10) ^= 0 then do;
+    put skip list('FAIL update rect');
+    stop;
+  end;
+
+  if UWidget_Has_Focus(null()) ^= 0 | UWidget_Is_Visible_To(null(), W) ^= 0 |
+     UWidget_Set_Tool_Tip(null(), 'x') ^= 0 |
+     UWidget_Tool_Tip(null()) ^= '' | UWidget_Set_Status_Tip(null(), 'x') ^= 0 |
+     UWidget_Status_Tip(null()) ^= '' | UWidget_Set_Whats_This(null(), 'x') ^= 0 |
+     UWidget_Whats_This(null()) ^= '' then do;
+    put skip list('FAIL widget null handles');
+    stop;
+  end;
+
+  call UMainWindow_Delete(W);
+  call UApplication_Delete(APP);
+  put skip list('PASS t_utwidgets_widget_focus');
+end T_UTWIDGETS_WIDGET_FOCUS;

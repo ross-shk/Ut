@@ -5978,6 +5978,1753 @@
                 "t_utwidgets_filedialog"
             ],
             "complexity": "O(1)"
+        },
+        {
+            "name": "ULineEdit_Cursor_Position",
+            "summary": "Get the cursor byte position in a line edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Zero-based UTF-8 byte offset in [0, byte length], or -1 for NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the cursor byte offset (0-based). Positions are UTF-8 byte positions, never code-point indices, and are always snapped so a position never lands inside a multi-byte UTF-8 continuation sequence. Returns -1 for NULL() edit.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Set_Cursor_Position",
+            "summary": "Set the cursor byte position and clear selection.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "position",
+                    "type": "int32",
+                    "description": "Requested byte offset."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success (position accepted or snapped to boundary), 0 for NULL(), negative, or past-end position."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Valid position is 0 <= position <= byte length of current text; invalid positions leave cursor and selection unchanged and return 0. A position inside a multi-byte UTF-8 sequence is snapped backward to the start of that sequence. On success cursor moves to that byte offset, selection is cleared (Selection_Start becomes -1), and no textChanged signal is emitted.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Selection_Start",
+            "summary": "Get start byte offset of the current selection.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Zero-based byte offset of selection start, or -1 when there is no selection or edit is NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the leftmost selected byte index when Selection_Length > 0, otherwise -1 (including NULL() edit).",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Selection_Length",
+            "summary": "Get length in bytes of the current selection.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Selected byte count (>= 0), or 0 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the number of selected UTF-8 bytes, or 0 when nothing is selected. Does not emit signals.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Set_Selection",
+            "summary": "Select a byte range from start and length.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "start",
+                    "type": "int32",
+                    "description": "Anchor byte offset (clamped to text bounds)."
+                },
+                {
+                    "name": "length",
+                    "type": "int32",
+                    "description": "Signed byte length (negative selects leftward from start)."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Implements Qt-style signed selection: endpoints a = start and b = start + length define [min(a,b), max(a,b)) intersected with [0, byte_length). Both endpoints snap backward to UTF-8 sequence boundaries (clamped range never splits a sequence). Cursor moves to the snapped position of b and Selection_Start/Length report the resulting left index and byte span. A resulting empty span clears selection (Selection_Start = -1, Selection_Length = 0). No textChanged signal is emitted.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Selected_Text",
+            "summary": "Get selected UTF-8 text bytes.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Selected substring (UTF-8 bytes), or empty string when nothing is selected.",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the exact byte slice [Selection_Start+1, Selection_Length] of the underlying text when selection length > 0, otherwise ''. Never splits UTF-8 sequences because selection endpoints are boundary-aligned. Does not emit signals.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Has_Selected_Text",
+            "summary": "Test whether non-empty text is selected.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if selection length > 0, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns 1 iff Selection_Length(edit) > 0, else 0 (including NULL() edit).",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Select_All",
+            "summary": "Select all text bytes in a line edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on valid edit (even if empty), 0 for NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Selects byte range [0, byte_length) and places cursor at the end of text. For empty text selection length remains 0. Does not emit textChanged.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Deselect",
+            "summary": "Clear the current selection without moving cursor.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Clears selection (Selection_Length = 0, Selection_Start = -1) leaving cursor position unchanged. Does not emit signals.",
+            "tests": [
+                "t_utwidgets_lineedit_selection"
+            ]
+        },
+        {
+            "name": "ULineEdit_Set_Placeholder_Text",
+            "summary": "Set placeholder text shown when text is empty.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "description": "UTF-8 placeholder text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores placeholder text (up to 256 bytes on a UTF-8 boundary) separately from ULineEdit_Text; ULineEdit_Text still returns the actual edit text (empty when placeholder applies). Software painting draws placeholder text in muted style when edit text is empty, echo is Normal, and placeholder is non-empty. Does not emit textChanged.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Placeholder_Text",
+            "summary": "Get placeholder text.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Current placeholder text, or '' for NULL() edit.",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored placeholder text (default '' until set).",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Set_Max_Length",
+            "summary": "Set maximum byte length of editable text.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "max_length",
+                    "type": "int32",
+                    "description": "Maximum bytes (0 = unlimited within 256-byte storage)."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for negative max_length or NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "max_length < 0 is rejected (returns 0, state unchanged). max_length = 0 removes the explicit limit (text still capped at 256 storage bytes). Positive max_length caps subsequent user insertions and immediately truncates existing text longer than min(max_length, 256) bytes at a UTF-8 sequence boundary. If truncation changes the text, pushes an undo entry (when not read-only; read-only blocks text truncation and returns 0 without changing max length), updates cursor/selection into range, and emits textChanged once. Default max length is 0.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Max_Length",
+            "summary": "Get maximum byte length setting.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Configured max length (0 = unlimited up to 256 storage bytes), or -1 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored max_length, or -1 for NULL() edit.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Set_Echo_Mode",
+            "summary": "Set line edit echo mode.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "mode",
+                    "type": "int32",
+                    "description": "UEcho_Normal, UEcho_No_Echo, UEcho_Password, or UEcho_Password_Echo_On_Edit."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for invalid mode or NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Accepts modes 0..3 (UEcho_* constants). Other values return 0 without changing state. Echo mode affects software-painted display only: Normal draws text, No_Echo draws nothing for text, Password/Password_Echo_On_Edit draw '*' per character (bounded to fit). ULineEdit_Text always returns the real text. Does not emit textChanged.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Echo_Mode",
+            "summary": "Get line edit echo mode.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Echo mode (default UEcho_Normal = 0), or -1 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns current echo mode or -1 for NULL() edit.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Is_Modified",
+            "summary": "Test whether user text has changed since last Set_Text/Set_Modified(0).",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if modified flag set, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the modified flag: set to 1 by user keyboard edits and by Undo/Redo, reset to 0 by ULineEdit_Set_Text and ULineEdit_Set_Modified. NULL() returns 0.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Set_Modified",
+            "summary": "Set the modified flag.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "modified",
+                    "type": "int32",
+                    "description": "Nonzero sets 1, zero sets 0."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() edit."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Sets modified flag to (modified ^= 0) and does not emit signals or alter undo/redo stacks.",
+            "tests": [
+                "t_utwidgets_lineedit_state"
+            ]
+        },
+        {
+            "name": "ULineEdit_Undo_Available",
+            "summary": "Test whether Undo can restore a previous user edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if undo history is non-empty and edit is writable, else 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns 1 iff internal undo stack is non-empty and ULineEdit_Is_Read_Only = 0. Programmatic Set_Text clears undo/redo stacks.",
+            "tests": [
+                "t_utwidgets_lineedit_history"
+            ]
+        },
+        {
+            "name": "ULineEdit_Redo_Available",
+            "summary": "Test whether Redo can reapply an undone edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if redo stack is non-empty and edit is writable, else 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns 1 iff internal redo stack is non-empty and ULineEdit_Is_Read_Only = 0. A new user edit after Undo clears redo history (branching).",
+            "tests": [
+                "t_utwidgets_lineedit_history"
+            ]
+        },
+        {
+            "name": "ULineEdit_Undo",
+            "summary": "Undo the most recent user text edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if an undo step was applied, 0 when nothing to undo, read-only, or NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Pushes current (text, cursor, selection start, selection length) onto redo stack (bounded at 32 entries), restores most recent undo snapshot (text, cursor byte offset, selection start/length), sets modified = 1, and emits textChanged once. Returns 0 without side effects when unavailable or read-only.",
+            "tests": [
+                "t_utwidgets_lineedit_history"
+            ]
+        },
+        {
+            "name": "ULineEdit_Redo",
+            "summary": "Redo the most recently undone user edit.",
+            "params": [
+                {
+                    "name": "edit",
+                    "type": "ULineEdit*",
+                    "description": "Line edit.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if a redo step was applied, 0 when nothing to redo, read-only, or NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Mirrors Undo: pushes current state onto undo stack, restores top redo snapshot, sets modified = 1, emits textChanged once. Returns 0 without side effects when unavailable or read-only.",
+            "tests": [
+                "t_utwidgets_lineedit_history"
+            ]
+        },
+        {
+            "name": "UComboBox_Insert_Item",
+            "summary": "Insert an item at a given index.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Insertion position in [0, item count]."
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "description": "UTF-8 item text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if inserted, 0 for NULL() combo, out-of-range index, or max count already reached."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Inserts into the combo item list at index (0..itemCount). Rejects when max_count > 0 and itemCount >= max_count. When itemCount was 0, selects index 0 and sets display text to item text (same as Add_Item, no signal). Otherwise, inserting at index <= currentIndex shifts currentIndex by +1 to keep the same item selected and does not emit currentIndexChanged because the selected item/text did not change. Truncates item text to 256 bytes on a UTF-8 boundary.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "UComboBox_Remove_Item",
+            "summary": "Remove item at index.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Index to remove."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 if removed, 0 for NULL() combo or out-of-range index."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Removes item at 0 <= index < itemCount (returns 1 on success, 0 for NULL()/wrong type/out-of-range). If index < currentIndex, currentIndex decrements by 1 with unchanged selected text and no signal. If index = currentIndex, currentIndex becomes min(index, newCount - 1) (-1 if now empty), display text becomes the new current item text (or '' if empty), and currentIndexChanged is emitted once. Removing an item after currentIndex leaves selection unchanged and emits nothing.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "UComboBox_Clear",
+            "summary": "Remove all combo box items.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() combo."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Frees all items owned by combo, sets item count 0, current index -1, and text ''. Emits currentIndexChanged once iff previous current index was not -1 or previous text was non-empty; emits nothing when already empty. Never touches other combo boxes' items.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "UComboBox_Item_Text",
+            "summary": "Get text of item at index.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "index",
+                    "type": "int32",
+                    "description": "Item index."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Item text, or '' for invalid index or NULL() combo.",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns item text at index or '' when index < 0, index >= itemCount, or combo is NULL(). Does not emit signals.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "UComboBox_Find_Text",
+            "summary": "Find first item matching exact text.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "description": "Text to search for."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Zero-based index of first exact match, or -1 when not found or NULL() combo."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the first 0-based index whose item text equals text (case-sensitive, full-string comparison), or -1 if no item matches. With duplicate item texts, always returns the smallest matching index.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "UComboBox_Set_Max_Count",
+            "summary": "Set maximum number of items allowed.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "max_count",
+                    "type": "int32",
+                    "description": "Maximum items (0 = unlimited, default 0)."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for negative max_count or NULL() combo."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores max_count (0 disables limit). Positive max_count below current itemCount trims excess items from the end down to max_count, adjusting current index/text and emitting currentIndexChanged at most once if (currentIndex, text) changed. Negative values are ignored and return 0.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "UComboBox_Max_Count",
+            "summary": "Get maximum number of items allowed.",
+            "params": [
+                {
+                    "name": "combo",
+                    "type": "UComboBox*",
+                    "description": "Combo box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Maximum item count (default 0 = unlimited), or -1 for NULL() combo."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns configured max_count or -1 for NULL() combo.",
+            "tests": [
+                "t_utwidgets_combobox_items"
+            ]
+        },
+        {
+            "name": "USpinBox_Set_Prefix",
+            "summary": "Set spin box text prefix.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "prefix",
+                    "type": "string",
+                    "description": "Prefix text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() spin box."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores prefix (up to 64 bytes) used by USpinBox_Text_From_Value. Default prefix is ''. Does not change numeric value or emit valueChanged.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Prefix",
+            "summary": "Get spin box text prefix.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Current prefix ('' default or NULL() spin box).",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored prefix string.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Set_Suffix",
+            "summary": "Set spin box text suffix.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "suffix",
+                    "type": "string",
+                    "description": "Suffix text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() spin box."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores suffix (up to 64 bytes) used by USpinBox_Text_From_Value. Default suffix is ''. Does not change numeric value or emit valueChanged.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Suffix",
+            "summary": "Get spin box text suffix.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Current suffix ('' default or NULL() spin box).",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored suffix string.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Set_Single_Step",
+            "summary": "Set spin box single step increment.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "step",
+                    "type": "int32",
+                    "description": "Step amount (>= 1)."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for step < 1 or NULL() spin box."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores single_step when step >= 1. Default single step is 1. Does not change value.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Single_Step",
+            "summary": "Get spin box single step increment.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Current single step (default 1), or -1 for NULL() spin box."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored single step.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Set_Keyboard_Tracking",
+            "summary": "Set keyboard tracking flag.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "enabled",
+                    "type": "int32",
+                    "description": "Nonzero enables tracking, zero disables."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() spin box."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores keyboard tracking flag normalized to 0 or 1 (default 1). State-only flag (headless spin edits are immediate); exposed for API completeness and inspection.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Keyboard_Tracking",
+            "summary": "Get keyboard tracking flag.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 when enabled (default), 0 when disabled, 0 for NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns normalized keyboard tracking flag.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "USpinBox_Text_From_Value",
+            "summary": "Format a numeric value with prefix and suffix.",
+            "params": [
+                {
+                    "name": "spin",
+                    "type": "USpinBox*",
+                    "description": "Spin box.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "value",
+                    "type": "int32",
+                    "description": "Value to format (not clamped to range)."
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Concatenation of prefix, decimal value without leading blanks, and suffix.",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns PREFIX || decimal(value) || SUFFIX with no extra spaces. Uses the supplied value argument verbatim without clamping to spin range; bounded to 256-byte result.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Set_Text_Visible",
+            "summary": "Set whether progress bar text is drawn.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "visible",
+                    "type": "int32",
+                    "description": "Nonzero = visible, zero = hidden."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() progress bar."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Sets text-visible flag normalized to 0 or 1 (default 1). Software painting draws UProgressBar_Format(progress) centered/left-aligned in bar only when text_visible = 1.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Text_Visible",
+            "summary": "Get progress bar text visibility flag.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 when visible (default), 0 when hidden or NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns normalized text-visible flag.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Set_Format",
+            "summary": "Set progress bar format template.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "format",
+                    "type": "string",
+                    "description": "Format template with %v, %m, %% placeholders."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() progress bar."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores format template (up to 256 bytes). Default format is '%v/%m'. Empty format is allowed and produces empty expanded text.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Format",
+            "summary": "Expand progress bar format template.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Expanded format string ('' for NULL() progress bar).",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Expands stored format template: %v -> current decimal value, %m -> current maximum (USpinBox-style MAXV bound from Set_Range; default 100), %% -> single literal '%'. Any other %x sequence is left literal as '%' followed by 'x'; trailing lone '%' is left literal. Expansion is bounded to 256 bytes. Deterministic integer decimal conversion with no leading blanks.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Set_Inverted_Appearance",
+            "summary": "Set inverted appearance flag.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "inverted",
+                    "type": "int32",
+                    "description": "Nonzero = inverted, zero = normal."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() progress bar."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Sets inverted appearance flag normalized to 0 or 1 (default 0). Software painting fills progress from the right end when inverted, from the left otherwise.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Inverted_Appearance",
+            "summary": "Get inverted appearance flag.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 when inverted, 0 when normal (default) or NULL()."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns normalized inverted flag.",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UProgressBar_Reset",
+            "summary": "Reset progress bar value to its minimum.",
+            "params": [
+                {
+                    "name": "progress",
+                    "type": "UProgressBar*",
+                    "description": "Progress bar.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() progress bar."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Sets progress value to MINV (current minimum bound). Leaves format, text-visible, and inverted flags unchanged. Emits no signal (UProgressBar has no valueChanged signal in Ut).",
+            "tests": [
+                "t_utwidgets_spin_progress"
+            ]
+        },
+        {
+            "name": "UWidget_Has_Focus",
+            "summary": "Test whether a widget currently has keyboard focus.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 when widget is the focused widget, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns 1 iff widget is the internally tracked focused widget (set on left mouse press on the widget through the application event handler, and for a line edit also the key input target). Clicking empty root background or deleting the focused widget clears focus. Default 0. Returns 0 for NULL().",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Is_Visible_To",
+            "summary": "Test visibility relative to an ancestor widget.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget to test.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "ancestor",
+                    "type": "UWidget*",
+                    "description": "Ancestor widget (or NULL() for effective root visibility).",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 when visible relative to ancestor, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Walks parent chain starting at widget. If ancestor is non-NULL() and lies on the ancestor chain of widget, requires VISIBLE = 1 on every widget from widget up to (but excluding) ancestor and returns 1 (ancestor's own visibility is ignored, matching Qt isVisibleTo). If ancestor is NULL() or not an ancestor of widget, returns 1 iff widget and all its ancestors have VISIBLE = 1. Returns 0 for NULL() widget.",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Set_Tool_Tip",
+            "summary": "Set widget tooltip text.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "tip",
+                    "type": "string",
+                    "description": "Tooltip text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() widget."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores tooltip text (up to 256 bytes) per widget (default ''). State/storage is backend-independent; native tooltip display is not claimed where PAL lacks native tooltip hooks.",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Tool_Tip",
+            "summary": "Get widget tooltip text.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Tooltip text ('' default or NULL() widget).",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored tooltip text.",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Set_Status_Tip",
+            "summary": "Set widget status tip text.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "tip",
+                    "type": "string",
+                    "description": "Status tip text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() widget."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores status tip text (up to 256 bytes) per widget (default '').",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Status_Tip",
+            "summary": "Get widget status tip text.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "Status tip text ('' default or NULL() widget).",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored status tip text.",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Set_Whats_This",
+            "summary": "Set widget WhatsThis text.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "description": "WhatsThis text."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on success, 0 for NULL() widget."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Stores WhatsThis text (up to 256 bytes) per widget (default '').",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Whats_This",
+            "summary": "Get widget WhatsThis text.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "description": "WhatsThis text ('' default or NULL() widget).",
+                "ownership": "owned"
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns stored WhatsThis text.",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
+        },
+        {
+            "name": "UWidget_Update_Rect",
+            "summary": "Request repaint of a rectangle of a widget.",
+            "params": [
+                {
+                    "name": "widget",
+                    "type": "UWidget*",
+                    "description": "Widget handle.",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "x",
+                    "type": "int32",
+                    "description": "Rectangle left x (widget-relative)."
+                },
+                {
+                    "name": "y",
+                    "type": "int32",
+                    "description": "Rectangle top y."
+                },
+                {
+                    "name": "width",
+                    "type": "int32",
+                    "description": "Rectangle width (>= 0)."
+                },
+                {
+                    "name": "height",
+                    "type": "int32",
+                    "description": "Rectangle height (>= 0)."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "1 on valid widget and non-negative width/height, otherwise 0."
+            },
+            "thread": "gui",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Validates widget != NULL() and width >= 0 and height >= 0. Ut's software widget paint pipeline repaints a whole root raster rather than a sub-rectangle bitmap region: when the owning root widget has a PAL window, invokes an immediate root repaint (same path as UWidget_Update). Returns 0 without painting on invalid arguments.",
+            "tests": [
+                "t_utwidgets_widget_focus"
+            ]
         }
     ],
     "signals": [
@@ -6399,5 +8146,30 @@
             "since": "1.4.0"
         }
     ],
-    "constants": []
+    "constants": [
+        {
+            "name": "UEcho_Normal",
+            "type": "int32",
+            "value": 0,
+            "description": "Line edit displays its normal text (default)."
+        },
+        {
+            "name": "UEcho_No_Echo",
+            "type": "int32",
+            "value": 1,
+            "description": "Line edit draws no characters for its text."
+        },
+        {
+            "name": "UEcho_Password",
+            "type": "int32",
+            "value": 2,
+            "description": "Line edit draws asterisks instead of text characters."
+        },
+        {
+            "name": "UEcho_Password_Echo_On_Edit",
+            "type": "int32",
+            "value": 3,
+            "description": "Line edit draws asterisks outside active editing (same as Password in headless raster)."
+        }
+    ]
 }

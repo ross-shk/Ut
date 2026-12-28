@@ -1,0 +1,128 @@
+/* t_utwidgets_lineedit_state.pli — placeholder, max length, echo, flags. */
+T_UTWIDGETS_LINEEDIT_STATE: procedure options(main);
+  %xinclude gen_utwidgets_ids;
+  %xinclude gen_utwidgets_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl E pointer;
+  dcl W pointer;
+  dcl E2 pointer;
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_lineedit_state: condition');
+    stop;
+  end;
+
+  E = ULineEdit_New(null());
+  if E = null() then do;
+    put skip list('FAIL state new');
+    stop;
+  end;
+  if ULineEdit_Placeholder_Text(E) ^= '' | ULineEdit_Max_Length(E) ^= 0 |
+     ULineEdit_Echo_Mode(E) ^= UEcho_Normal | ULineEdit_Is_Modified(E) ^= 0 |
+     ULineEdit_Is_Read_Only(E) ^= 0 then do;
+    put skip list('FAIL state defaults');
+    stop;
+  end;
+
+  if ULineEdit_Set_Placeholder_Text(E, 'Type here') ^= 1 |
+     ULineEdit_Placeholder_Text(E) ^= 'Type here' |
+     ULineEdit_Text(E) ^= '' then do;
+    put skip list('FAIL placeholder set');
+    stop;
+  end;
+
+  call ULineEdit_Set_Text(E, 'hello world');
+  if ULineEdit_Is_Modified(E) ^= 0 then do;
+    put skip list('FAIL set_text resets modified');
+    stop;
+  end;
+  if ULineEdit_Set_Max_Length(E, -1) ^= 0 | ULineEdit_Max_Length(E) ^= 0 then do;
+    put skip list('FAIL negative max length');
+    stop;
+  end;
+  if ULineEdit_Set_Max_Length(E, 5) ^= 1 | ULineEdit_Max_Length(E) ^= 5 |
+     ULineEdit_Text(E) ^= 'hello' then do;
+    put skip list('FAIL max length truncate');
+    stop;
+  end;
+  if ULineEdit_Set_Max_Length(E, 0) ^= 1 | ULineEdit_Max_Length(E) ^= 0 then do;
+    put skip list('FAIL max length clear');
+    stop;
+  end;
+
+  if ULineEdit_Set_Echo_Mode(E, 99) ^= 0 | ULineEdit_Echo_Mode(E) ^= 0 then do;
+    put skip list('FAIL echo invalid');
+    stop;
+  end;
+  if ULineEdit_Set_Echo_Mode(E, UEcho_Password) ^= 1 |
+     ULineEdit_Echo_Mode(E) ^= UEcho_Password |
+     ULineEdit_Text(E) ^= 'hello' then do;
+    put skip list('FAIL echo password text preserved');
+    stop;
+  end;
+
+  if ULineEdit_Set_Modified(E, 1) ^= 1 | ULineEdit_Is_Modified(E) ^= 1 then do;
+    put skip list('FAIL set modified 1');
+    stop;
+  end;
+  if ULineEdit_Set_Modified(E, 0) ^= 1 | ULineEdit_Is_Modified(E) ^= 0 then do;
+    put skip list('FAIL set modified 0');
+    stop;
+  end;
+
+  /* Deduped read-only pair as regression plus read-only cursor behavior. */
+  call ULineEdit_Set_Read_Only(E, 1);
+  if ULineEdit_Is_Read_Only(E) ^= 1 |
+     ULineEdit_Set_Cursor_Position(E, 3) ^= 1 |
+     ULineEdit_Cursor_Position(E) ^= 3 |
+     ULineEdit_Set_Max_Length(E, 2) ^= 0 |
+     ULineEdit_Max_Length(E) ^= 0 then do;
+    put skip list('FAIL read-only cursor/max length');
+    stop;
+  end;
+  call ULineEdit_Set_Read_Only(E, 0);
+
+  /* Raster paint path with echo password and placeholder executes cleanly. */
+  W = UWidget_New(null());
+  E2 = ULineEdit_New(W);
+  if W = null() | E2 = null() then do;
+    put skip list('FAIL paint widget new');
+    stop;
+  end;
+  call UWidget_Set_Geometry(W, 0, 0, 200, 40);
+  call UWidget_Set_Geometry(E2, 4, 4, 180, 28);
+  if ULineEdit_Set_Echo_Mode(E2, UEcho_Password) ^= 1 then do;
+    put skip list('FAIL echo set E2');
+    stop;
+  end;
+  call ULineEdit_Set_Text(E2, 'secret');
+  call UWidget_Show(W);
+  call UWidget_Update(E2);
+  call ULineEdit_Set_Text(E2, '');
+  call ULineEdit_Set_Echo_Mode(E2, UEcho_Normal);
+  if ULineEdit_Set_Placeholder_Text(E2, 'Placeholder') ^= 1 then do;
+    put skip list('FAIL placeholder on E2');
+    stop;
+  end;
+  call UWidget_Update(E2);
+  call ULineEdit_Set_Echo_Mode(E2, UEcho_No_Echo);
+  call ULineEdit_Set_Text(E2, 'hidden');
+  call UWidget_Update(E2);
+  call UWidget_Delete(W);
+
+  if ULineEdit_Max_Length(null()) ^= -1 | ULineEdit_Echo_Mode(null()) ^= -1 |
+     ULineEdit_Set_Max_Length(null(), 3) ^= 0 |
+     ULineEdit_Placeholder_Text(null()) ^= '' |
+     ULineEdit_Set_Placeholder_Text(null(), 'x') ^= 0 |
+     ULineEdit_Set_Echo_Mode(null(), 0) ^= 0 |
+     ULineEdit_Is_Modified(null()) ^= 0 |
+     ULineEdit_Set_Modified(null(), 1) ^= 0 then do;
+    put skip list('FAIL state null handles');
+    stop;
+  end;
+
+  call UWidget_Delete(E);
+  put skip list('PASS t_utwidgets_lineedit_state');
+end T_UTWIDGETS_LINEEDIT_STATE;

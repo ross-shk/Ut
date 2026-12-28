@@ -48,7 +48,30 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     UMessageBox_Exec, UMessageBox_Result, UMessageBox_Question, UMessageBox_Information,
     UMessageBox_Warning, UMessageBox_Critical,
     UFileDialog_New, UFileDialog_Get_Open_File_Name, UFileDialog_Get_Save_File_Name,
-    UFileDialog_Exec, UFileDialog_Selected_Files);
+    UFileDialog_Exec, UFileDialog_Selected_Files,
+    ULineEdit_Cursor_Position, ULineEdit_Set_Cursor_Position,
+    ULineEdit_Selection_Start, ULineEdit_Selection_Length,
+    ULineEdit_Set_Selection, ULineEdit_Selected_Text,
+    ULineEdit_Has_Selected_Text, ULineEdit_Select_All,
+    ULineEdit_Deselect, ULineEdit_Set_Placeholder_Text,
+    ULineEdit_Placeholder_Text, ULineEdit_Set_Max_Length,
+    ULineEdit_Max_Length, ULineEdit_Set_Echo_Mode,
+    ULineEdit_Echo_Mode, ULineEdit_Is_Modified,
+    ULineEdit_Set_Modified, ULineEdit_Undo_Available,
+    ULineEdit_Redo_Available, ULineEdit_Undo, ULineEdit_Redo,
+    UComboBox_Insert_Item, UComboBox_Remove_Item, UComboBox_Clear,
+    UComboBox_Item_Text, UComboBox_Find_Text,
+    UComboBox_Set_Max_Count, UComboBox_Max_Count,
+    USpinBox_Set_Prefix, USpinBox_Prefix, USpinBox_Set_Suffix,
+    USpinBox_Suffix, USpinBox_Set_Single_Step, USpinBox_Single_Step,
+    USpinBox_Set_Keyboard_Tracking, USpinBox_Keyboard_Tracking,
+    USpinBox_Text_From_Value, UProgressBar_Set_Text_Visible,
+    UProgressBar_Text_Visible, UProgressBar_Set_Format,
+    UProgressBar_Format, UProgressBar_Set_Inverted_Appearance,
+    UProgressBar_Inverted_Appearance, UProgressBar_Reset,
+    UWidget_Has_Focus, UWidget_Is_Visible_To, UWidget_Set_Tool_Tip,
+    UWidget_Tool_Tip, UWidget_Set_Status_Tip, UWidget_Status_Tip,
+    UWidget_Set_Whats_This, UWidget_Whats_This, UWidget_Update_Rect);
 
   %xinclude gen_utwidgets_ids;
   %xinclude gen_pal_ids;
@@ -102,6 +125,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   dcl UPainter_Set_Brush entry(pointer, pointer) external;
   dcl PAINT_REG_HEAD pointer static;
   dcl FOCUSED_EDIT pointer static;
+  dcl FOCUSED_WIDGET pointer static;
+  dcl UWEXTRA_HEAD pointer static;
+  dcl LE_STATE_HEAD pointer static;
   dcl OPEN_COMBO pointer static;
   dcl SLIDER_DRAG pointer static;
   dcl CITEM_HEAD pointer static;
@@ -218,6 +244,615 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       CUR = NXT;
     end;
   end CITEM_FREE;
+
+  /* Task 9 side-table templates and helpers. */
+
+  dcl 1 UWBASE_TMPL static,
+      2 TAG fixed bin(31),
+      2 PARENT2 pointer,
+      2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer,
+      2 FIRST_CONN pointer,
+      2 NAME char(64) varying,
+      2 VISIBLE fixed bin(31),
+      2 X fixed bin(31),
+      2 Y fixed bin(31),
+      2 W fixed bin(31),
+      2 HEIGHT2 fixed bin(31),
+      2 TEXT char(256) varying,
+      2 PALWIN pointer,
+      2 DIRTY fixed bin(31);
+
+  dcl 1 USPB_TMPL static,
+      2 TAG fixed bin(31),
+      2 PARENT2 pointer,
+      2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer,
+      2 FIRST_CONN pointer,
+      2 NAME char(64) varying,
+      2 VISIBLE fixed bin(31),
+      2 X fixed bin(31),
+      2 Y fixed bin(31),
+      2 W fixed bin(31),
+      2 HEIGHT2 fixed bin(31),
+      2 TEXT char(256) varying,
+      2 PALWIN pointer,
+      2 DIRTY fixed bin(31),
+      2 VALUE fixed bin(31),
+      2 MINV fixed bin(31),
+      2 MAXV fixed bin(31);
+
+  dcl 1 UCB_TMPL static,
+      2 TAG fixed bin(31),
+      2 PARENT2 pointer,
+      2 FIRST_CHILD pointer,
+      2 CHILD_NEXT pointer,
+      2 FIRST_CONN pointer,
+      2 NAME char(64) varying,
+      2 VISIBLE fixed bin(31),
+      2 X fixed bin(31),
+      2 Y fixed bin(31),
+      2 W fixed bin(31),
+      2 HEIGHT2 fixed bin(31),
+      2 TEXT char(256) varying,
+      2 PALWIN pointer,
+      2 DIRTY fixed bin(31),
+      2 CURRENT_INDEX fixed bin(31),
+      2 ITEM_COUNT fixed bin(31);
+
+  dcl 1 UWEXTRA_TMPL static,
+      2 NEXT pointer,
+      2 OWNER pointer,
+      2 MAX_COUNT fixed bin(31),
+      2 PREFIX char(64) varying,
+      2 SUFFIX char(64) varying,
+      2 SINGLE_STEP fixed bin(31),
+      2 KB_TRACK fixed bin(31),
+      2 TEXT_VIS fixed bin(31),
+      2 INVERTED fixed bin(31),
+      2 FORMAT char(256) varying,
+      2 TOOL_TIP char(256) varying,
+      2 STATUS_TIP char(256) varying,
+      2 WHATS_THIS char(256) varying;
+
+  dcl 1 ULE_STATE_TMPL static,
+      2 NEXT pointer,
+      2 OWNER pointer,
+      2 CURSOR fixed bin(31),
+      2 SEL_START fixed bin(31),
+      2 SEL_LEN fixed bin(31),
+      2 MAX_LEN fixed bin(31),
+      2 ECHO_MODE fixed bin(31),
+      2 MODIFIED fixed bin(31),
+      2 PLACEHOLDER char(256) varying,
+      2 UNDO_N fixed bin(31),
+      2 REDO_N fixed bin(31),
+      2 U_TXT(32) char(256) varying,
+      2 U_CUR(32) fixed bin(31),
+      2 U_SS(32) fixed bin(31),
+      2 U_SL(32) fixed bin(31),
+      2 R_TXT(32) char(256) varying,
+      2 R_CUR(32) fixed bin(31),
+      2 R_SS(32) fixed bin(31),
+      2 R_SL(32) fixed bin(31);
+
+  UW_INT_STR: procedure(N) returns(char(32) varying);
+    dcl N fixed bin(31);
+    dcl V char(32) varying;
+    dcl P fixed bin(31);
+    dcl Q fixed bin(31);
+    put string(V) list(N);
+    P = 1;
+    Q = length(V);
+    do while (P <= Q);
+      if substr(V, P, 1) ^= ' ' then leave;
+      P = P + 1;
+    end;
+    do while (Q >= P);
+      if substr(V, Q, 1) ^= ' ' then leave;
+      Q = Q - 1;
+    end;
+    if Q < P then return('');
+    return(substr(V, P, Q - P + 1));
+  end UW_INT_STR;
+
+  LE_UTF8_SNAP: procedure(T, POS) returns(fixed bin(31));
+    dcl T char(*) varying;
+    dcl POS fixed bin(31);
+    dcl P fixed bin(31);
+    dcl BV fixed bin(31);
+    P = POS;
+    if P < 0 then P = 0;
+    if P > length(T) then P = length(T);
+    do while (P > 0 & P < length(T));
+      BV = rank(substr(T, P + 1, 1));
+      if BV >= 128 & BV < 192 then P = P - 1;
+      else leave;
+    end;
+    return(P);
+  end LE_UTF8_SNAP;
+
+  LE_UTF8_TRUNC: procedure(T, LIMIT) returns(char(256) varying);
+    dcl T char(*) varying;
+    dcl LIMIT fixed bin(31);
+    dcl L fixed bin(31);
+    dcl BV fixed bin(31);
+    L = length(T);
+    if LIMIT < L then L = LIMIT;
+    if L > 256 then L = 256;
+    if L <= 0 then return('');
+    do while (L > 0 & L < length(T));
+      BV = rank(substr(T, L + 1, 1));
+      if BV >= 128 & BV < 192 then L = L - 1;
+      else leave;
+    end;
+    if L <= 0 then return('');
+    return(substr(T, 1, L));
+  end LE_UTF8_TRUNC;
+
+  UWEXTRA_GET: procedure(W, CREATE) returns(pointer);
+    dcl W pointer;
+    dcl CREATE fixed bin(31);
+    dcl CUR pointer;
+    dcl NP pointer;
+    dcl I fixed bin(31);
+    dcl 1 X based(CUR) like UWEXTRA_TMPL;
+    dcl 1 NE based(NP) like UWEXTRA_TMPL;
+    if W = null() then return(null());
+    CUR = UWEXTRA_HEAD;
+    do while (CUR ^= null());
+      if X.OWNER = W then return(CUR);
+      CUR = X.NEXT;
+    end;
+    if CREATE = 0 then return(null());
+    allocate NE set(NP);
+    NE.NEXT = UWEXTRA_HEAD;
+    NE.OWNER = W;
+    NE.MAX_COUNT = 0;
+    NE.PREFIX = '';
+    NE.SUFFIX = '';
+    NE.SINGLE_STEP = 1;
+    NE.KB_TRACK = 1;
+    NE.TEXT_VIS = 1;
+    NE.INVERTED = 0;
+    NE.FORMAT = '%v/%m';
+    NE.TOOL_TIP = '';
+    NE.STATUS_TIP = '';
+    NE.WHATS_THIS = '';
+    UWEXTRA_HEAD = NP;
+    return(NP);
+  end UWEXTRA_GET;
+
+  UWEXTRA_REMOVE: procedure(W);
+    dcl W pointer;
+    dcl CUR pointer;
+    dcl NXT pointer;
+    dcl PREV pointer;
+    dcl 1 X based(CUR) like UWEXTRA_TMPL;
+    dcl 1 PX based(PREV), 2 PNEXT pointer;
+    if W = null() then return;
+    PREV = null();
+    CUR = UWEXTRA_HEAD;
+    do while (CUR ^= null());
+      NXT = X.NEXT;
+      if X.OWNER = W then do;
+        if PREV = null() then UWEXTRA_HEAD = NXT;
+        else PX.PNEXT = NXT;
+        free CUR -> X;
+      end;
+      else PREV = CUR;
+      CUR = NXT;
+    end;
+  end UWEXTRA_REMOVE;
+
+  LE_STATE_GET: procedure(E, CREATE) returns(pointer);
+    dcl E pointer;
+    dcl CREATE fixed bin(31);
+    dcl CUR pointer;
+    dcl NP pointer;
+    dcl I fixed bin(31);
+    dcl 1 S based(CUR) like ULE_STATE_TMPL;
+    dcl 1 NS based(NP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return(null());
+    CUR = LE_STATE_HEAD;
+    do while (CUR ^= null());
+      if S.OWNER = E then return(CUR);
+      CUR = S.NEXT;
+    end;
+    if CREATE = 0 then return(null());
+    allocate NS set(NP);
+    NS.NEXT = LE_STATE_HEAD;
+    NS.OWNER = E;
+    NS.CURSOR = length(B.TEXT);
+    NS.SEL_START = 0;
+    NS.SEL_LEN = 0;
+    NS.MAX_LEN = 0;
+    NS.ECHO_MODE = UEcho_Normal;
+    NS.MODIFIED = 0;
+    NS.PLACEHOLDER = '';
+    NS.UNDO_N = 0;
+    NS.REDO_N = 0;
+    do I = 1 to 32;
+      NS.U_TXT(I) = '';
+      NS.U_CUR(I) = 0;
+      NS.U_SS(I) = 0;
+      NS.U_SL(I) = 0;
+      NS.R_TXT(I) = '';
+      NS.R_CUR(I) = 0;
+      NS.R_SS(I) = 0;
+      NS.R_SL(I) = 0;
+    end;
+    LE_STATE_HEAD = NP;
+    return(NP);
+  end LE_STATE_GET;
+
+  LE_STATE_REMOVE: procedure(W);
+    dcl W pointer;
+    dcl CUR pointer;
+    dcl NXT pointer;
+    dcl PREV pointer;
+    dcl 1 S based(CUR) like ULE_STATE_TMPL;
+    dcl 1 PX based(PREV), 2 PNEXT pointer;
+    if W = null() then return;
+    PREV = null();
+    CUR = LE_STATE_HEAD;
+    do while (CUR ^= null());
+      NXT = S.NEXT;
+      if S.OWNER = W then do;
+        if PREV = null() then LE_STATE_HEAD = NXT;
+        else PX.PNEXT = NXT;
+        free CUR -> S;
+      end;
+      else PREV = CUR;
+      CUR = NXT;
+    end;
+  end LE_STATE_REMOVE;
+
+  LE_PUSH_UNDO: procedure(SP, TXT) returns(fixed bin(31));
+    dcl SP pointer;
+    dcl TXT char(*) varying;
+    dcl I fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if SP = null() then return(0);
+    if S.UNDO_N >= 32 then do;
+      do I = 1 to 31;
+        S.U_TXT(I) = S.U_TXT(I + 1);
+        S.U_CUR(I) = S.U_CUR(I + 1);
+        S.U_SS(I) = S.U_SS(I + 1);
+        S.U_SL(I) = S.U_SL(I + 1);
+      end;
+      S.UNDO_N = 31;
+    end;
+    S.UNDO_N = S.UNDO_N + 1;
+    I = S.UNDO_N;
+    S.U_TXT(I) = LE_UTF8_TRUNC(TXT, 256);
+    S.U_CUR(I) = S.CURSOR;
+    S.U_SS(I) = S.SEL_START;
+    S.U_SL(I) = S.SEL_LEN;
+    S.REDO_N = 0;
+    return(1);
+  end LE_PUSH_UNDO;
+
+  LE_APPLY_EDIT: procedure(E, NEWTXT, NEWCUR, NEWSS, NEWSL)
+      returns(fixed bin(31));
+    dcl E pointer;
+    dcl NEWTXT char(*) varying;
+    dcl NEWCUR fixed bin(31);
+    dcl NEWSS fixed bin(31);
+    dcl NEWSL fixed bin(31);
+    dcl SP pointer;
+    dcl T2 char(256) varying;
+    dcl C fixed bin(31);
+    dcl SS fixed bin(31);
+    dcl SL fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    T2 = LE_UTF8_TRUNC(NEWTXT, 256);
+    C = NEWCUR;
+    if C < 0 then C = 0;
+    if C > length(T2) then C = length(T2);
+    C = LE_UTF8_SNAP(T2, C);
+    SS = NEWSS;
+    SL = NEWSL;
+    if SS < 0 then SS = 0;
+    if SS > length(T2) then SS = length(T2);
+    if SL < 0 then SL = 0;
+    if SS + SL > length(T2) then SL = length(T2) - SS;
+    if SL <= 0 then do;
+      SS = 0;
+      SL = 0;
+    end;
+    SS = LE_UTF8_SNAP(T2, SS);
+    if T2 = B.TEXT then do;
+      S.CURSOR = C;
+      S.SEL_START = SS;
+      S.SEL_LEN = SL;
+      return(0);
+    end;
+    call LE_PUSH_UNDO(SP, B.TEXT);
+    B.TEXT = T2;
+    S.CURSOR = C;
+    S.SEL_START = SS;
+    S.SEL_LEN = SL;
+    S.MODIFIED = 1;
+    call UObject_Emit(E, ULineEdit_Sig_Text_Changed, null());
+    return(1);
+  end LE_APPLY_EDIT;
+
+  LE_KEY_EDIT: procedure(E, KEY) returns(fixed bin(31));
+    dcl E pointer;
+    dcl KEY fixed bin(31);
+    dcl SP pointer;
+    dcl T char(256) varying;
+    dcl CUR fixed bin(31);
+    dcl SS fixed bin(31);
+    dcl SL fixed bin(31);
+    dcl A fixed bin(31);
+    dcl Z fixed bin(31);
+    dcl LIM fixed bin(31);
+    dcl PREV fixed bin(31);
+    dcl NXTB fixed bin(31);
+    dcl BV fixed bin(31);
+    dcl NEWC fixed bin(31);
+    dcl CH char(1);
+    dcl NT char(512) varying;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    T = B.TEXT;
+    CUR = S.CURSOR;
+    if CUR > length(T) then CUR = length(T);
+    CUR = LE_UTF8_SNAP(T, CUR);
+    SS = S.SEL_START;
+    SL = S.SEL_LEN;
+    if SL > 0 then A = SS;
+    else A = CUR;
+    if SL > 0 then Z = SS + SL;
+    else Z = CUR;
+    if KEY = 8 then do;
+      if SL > 0 then do;
+        NT = '';
+        if A > 0 then NT = substr(T, 1, A);
+        if Z < length(T) then NT = NT || substr(T, Z + 1, length(T) - Z);
+        return(LE_APPLY_EDIT(E, NT, A, 0, 0));
+      end;
+      if CUR <= 0 then return(0);
+      PREV = CUR - 1;
+      do while (PREV > 0);
+        BV = rank(substr(T, PREV + 1, 1));
+        if BV >= 128 & BV < 192 then PREV = PREV - 1;
+        else leave;
+      end;
+      NT = '';
+      if PREV > 0 then NT = substr(T, 1, PREV);
+      if CUR < length(T) then NT = NT || substr(T, CUR + 1, length(T) - CUR);
+      return(LE_APPLY_EDIT(E, NT, PREV, 0, 0));
+    end;
+    if KEY = 127 then do;
+      if SL > 0 then do;
+        NT = '';
+        if A > 0 then NT = substr(T, 1, A);
+        if Z < length(T) then NT = NT || substr(T, Z + 1, length(T) - Z);
+        return(LE_APPLY_EDIT(E, NT, A, 0, 0));
+      end;
+      if CUR >= length(T) then return(0);
+      NXTB = CUR + 1;
+      do while (NXTB < length(T));
+        BV = rank(substr(T, NXTB + 1, 1));
+        if BV >= 128 & BV < 192 then NXTB = NXTB + 1;
+        else leave;
+      end;
+      NT = '';
+      if CUR > 0 then NT = substr(T, 1, CUR);
+      if NXTB < length(T) then NT = NT || substr(T, NXTB + 1, length(T) - NXTB);
+      return(LE_APPLY_EDIT(E, NT, CUR, 0, 0));
+    end;
+    if KEY >= 32 & KEY <= 126 then do;
+      LIM = 256;
+      if S.MAX_LEN > 0 & S.MAX_LEN < LIM then LIM = S.MAX_LEN;
+      if length(T) - SL + 1 > LIM then return(0);
+      CH = collate(KEY);
+      NT = '';
+      if A > 0 then NT = substr(T, 1, A);
+      NT = NT || CH;
+      if Z < length(T) then NT = NT || substr(T, Z + 1, length(T) - Z);
+      NEWC = A + 1;
+      return(LE_APPLY_EDIT(E, NT, NEWC, 0, 0));
+    end;
+    return(0);
+  end LE_KEY_EDIT;
+
+  LE_ECHO_DISPLAY: procedure(E) returns(char(256) varying);
+    dcl E pointer;
+    dcl SP pointer;
+    dcl MODE fixed bin(31);
+    dcl I fixed bin(31);
+    dcl CNT fixed bin(31);
+    dcl BV fixed bin(31);
+    dcl STARS char(64) varying;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return('');
+    SP = LE_STATE_GET(E, 0);
+    MODE = 0;
+    if SP ^= null() then MODE = S.ECHO_MODE;
+    if MODE = UEcho_No_Echo then return('');
+    if MODE = UEcho_Password |
+       MODE = UEcho_Password_Echo_On_Edit then do;
+      CNT = 0;
+      do I = 1 to length(B.TEXT);
+        BV = rank(substr(B.TEXT, I, 1));
+        if BV < 128 | BV >= 192 then CNT = CNT + 1;
+      end;
+      if CNT > 64 then CNT = 64;
+      if CNT <= 0 then return('');
+      STARS = '';
+      do I = 1 to CNT;
+        STARS = STARS || '*';
+      end;
+      return(STARS);
+    end;
+    if B.TEXT = '' & SP ^= null() then return(S.PLACEHOLDER);
+    return(B.TEXT);
+  end LE_ECHO_DISPLAY;
+
+  CITEM_INSERT_AT: procedure(C, IDX, TXT) returns(fixed bin(31));
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl TXT char(*) varying;
+    dcl CUR pointer;
+    dcl PREV pointer;
+    dcl LASTM pointer;
+    dcl NP pointer;
+    dcl N fixed bin(31);
+    dcl 1 CI based(CUR),
+        2 CNEXT pointer,
+        2 COWNER pointer,
+        2 CTEXT char(256) varying;
+    dcl 1 CP based(PREV), 2 PNEXT pointer;
+    dcl 1 LM based(LASTM), 2 LNEXT pointer;
+    dcl 1 NC based(NP),
+        2 CNEXT pointer,
+        2 COWNER pointer,
+        2 CTEXT char(256) varying;
+    allocate NC set(NP);
+    NC.CNEXT = null();
+    NC.COWNER = C;
+    NC.CTEXT = LE_UTF8_TRUNC(TXT, 256);
+    PREV = null();
+    CUR = CITEM_HEAD;
+    N = 0;
+    LASTM = null();
+    do while (CUR ^= null());
+      if CI.COWNER = C then do;
+        LASTM = CUR;
+        if N = IDX then leave;
+        N = N + 1;
+      end;
+      PREV = CUR;
+      CUR = CI.CNEXT;
+    end;
+    if CUR ^= null() & CI.COWNER = C then do;
+      NC.CNEXT = CUR;
+      if PREV = null() then CITEM_HEAD = NP;
+      else CP.PNEXT = NP;
+    end;
+    else if LASTM ^= null() then do;
+      NC.CNEXT = LM.LNEXT;
+      LM.LNEXT = NP;
+    end;
+    else do;
+      /* Owner has no items yet: link NP at the global tail. */
+      NC.CNEXT = null();
+      if CITEM_HEAD = null() then CITEM_HEAD = NP;
+      else do;
+        CUR = CITEM_HEAD;
+        do while (CUR ^= null());
+          if CI.CNEXT = null() then leave;
+          CUR = CI.CNEXT;
+        end;
+        if CUR ^= null() then CI.CNEXT = NP;
+      end;
+    end;
+    return(1);
+  end CITEM_INSERT_AT;
+
+  CITEM_REMOVE_AT: procedure(C, IDX) returns(fixed bin(31));
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl CUR pointer;
+    dcl PREV pointer;
+    dcl NXT pointer;
+    dcl N fixed bin(31);
+    dcl 1 CI based(CUR),
+        2 CNEXT pointer,
+        2 COWNER pointer,
+        2 CTEXT char(256) varying;
+    dcl 1 CP based(PREV), 2 PNEXT pointer;
+    PREV = null();
+    CUR = CITEM_HEAD;
+    N = 0;
+    do while (CUR ^= null());
+      NXT = CI.CNEXT;
+      if CI.COWNER = C then do;
+        if N = IDX then do;
+          if PREV = null() then CITEM_HEAD = NXT;
+          else CP.PNEXT = NXT;
+          free CUR -> CI;
+          return(1);
+        end;
+        N = N + 1;
+      end;
+      PREV = CUR;
+      CUR = NXT;
+    end;
+    return(0);
+  end CITEM_REMOVE_AT;
+
+  CB_EMIT_CUR: procedure(C, IDX);
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl AP pointer;
+    dcl 1 UA based(AP), 2 INDEXV fixed bin(31);
+    if C = null() then return;
+    allocate UA set(AP);
+    UA.INDEXV = IDX;
+    call UObject_Emit(C, UComboBox_Sig_Current_Index_Changed, AP);
+    free UA;
+  end CB_EMIT_CUR;
+
+  PB_EXPAND: procedure(P) returns(char(256) varying);
+    dcl P pointer;
+    dcl XP pointer;
+    dcl F char(256) varying;
+    dcl R char(1024) varying;
+    dcl CH char(1);
+    dcl NX char(1);
+    dcl I fixed bin(31);
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    dcl 1 B based(P) like USPB_TMPL;
+    if P = null() then return('');
+    XP = UWEXTRA_GET(P, 0);
+    F = '%v/%m';
+    if XP ^= null() then F = X.FORMAT;
+    R = '';
+    do I = 1 to length(F);
+      CH = substr(F, I, 1);
+      if CH = '%' then do;
+        if I = length(F) then do;
+          R = R || '%';
+        end;
+        else do;
+          NX = substr(F, I + 1, 1);
+          if NX = 'v' then do;
+            R = R || UW_INT_STR(B.VALUE);
+            I = I + 1;
+          end;
+          else if NX = 'm' then do;
+            R = R || UW_INT_STR(B.MAXV);
+            I = I + 1;
+          end;
+          else if NX = '%' then do;
+            R = R || '%';
+            I = I + 1;
+          end;
+          else do;
+            R = R || '%';
+          end;
+        end;
+      end;
+      else do;
+        R = R || CH;
+      end;
+    end;
+    return(LE_UTF8_TRUNC(R, 256));
+  end PB_EXPAND;
 
   WIDGET_ROOT_OF: procedure(W) returns(pointer);
     dcl W pointer;
@@ -474,6 +1109,9 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     if OPEN_COMBO = H then OPEN_COMBO = null();
     if SLIDER_DRAG = H then SLIDER_DRAG = null();
     if FOCUSED_EDIT = H then FOCUSED_EDIT = null();
+    if FOCUSED_WIDGET = H then FOCUSED_WIDGET = null();
+    call UWEXTRA_REMOVE(H);
+    call LE_STATE_REMOVE(H);
     if UObject_Tag(H) = UObj_Tag_ComboBox then call CITEM_FREE(H);
     if UObject_Tag(H) = UObj_Tag_Dialog then do;
       call UObject_Unregister(H);
@@ -3357,6 +3995,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   ULineEdit_Set_Text: procedure(E, TEXT) returns(fixed bin(31));
     dcl E pointer;
     dcl TEXT char(*) varying;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
     dcl 1 UW based(E),
         2 TAG fixed bin(31),
         2 PARENT2 pointer,
@@ -3373,7 +4013,16 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 PALWIN pointer,
         2 DIRTY fixed bin(31);
     if E = null() then return(-3);
-    UW.TEXT2 = TEXT;
+    UW.TEXT2 = LE_UTF8_TRUNC(TEXT, 256);
+    SP = LE_STATE_GET(E, 1);
+    if SP ^= null() then do;
+      S.UNDO_N = 0;
+      S.REDO_N = 0;
+      S.MODIFIED = 0;
+      S.CURSOR = length(UW.TEXT2);
+      S.SEL_START = 0;
+      S.SEL_LEN = 0;
+    end;
     call UObject_Emit(E, ULineEdit_Sig_Text_Changed, null());
     return(0);
   end ULineEdit_Set_Text;
@@ -3441,6 +4090,785 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     if E = null() then return(0);
     return(UW.DIRTY);
   end ULineEdit_Is_Read_Only;
+
+  /* ---------- Task 9 public API: line edit ---------- */
+
+  ULineEdit_Cursor_Position: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(-1);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    return(S.CURSOR);
+  end ULineEdit_Cursor_Position;
+
+  ULineEdit_Set_Cursor_Position: procedure(E, POS)
+      returns(fixed bin(31));
+    dcl E pointer;
+    dcl POS fixed bin(31);
+    dcl SP pointer;
+    dcl C fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return(0);
+    if POS < 0 | POS > length(B.TEXT) then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    C = LE_UTF8_SNAP(B.TEXT, POS);
+    S.CURSOR = C;
+    S.SEL_START = 0;
+    S.SEL_LEN = 0;
+    return(1);
+  end ULineEdit_Set_Cursor_Position;
+
+  ULineEdit_Selection_Start: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(-1);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(-1);
+    if S.SEL_LEN <= 0 then return(-1);
+    return(S.SEL_START);
+  end ULineEdit_Selection_Start;
+
+  ULineEdit_Selection_Length: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    if S.SEL_LEN < 0 then return(0);
+    return(S.SEL_LEN);
+  end ULineEdit_Selection_Length;
+
+  ULineEdit_Set_Selection: procedure(E, START, LEN)
+      returns(fixed bin(31));
+    dcl E pointer;
+    dcl START fixed bin(31);
+    dcl LEN fixed bin(31);
+    dcl SP pointer;
+    dcl A fixed bin(31);
+    dcl BPOS fixed bin(31);
+    dcl L fixed bin(31);
+    dcl R fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    A = START;
+    BPOS = START + LEN;
+    L = A;
+    if BPOS < L then L = BPOS;
+    R = A;
+    if BPOS > R then R = BPOS;
+    if L < 0 then L = 0;
+    if L > length(B.TEXT) then L = length(B.TEXT);
+    if R < 0 then R = 0;
+    if R > length(B.TEXT) then R = length(B.TEXT);
+    if BPOS < L then BPOS = L;
+    if BPOS > R then BPOS = R;
+    L = LE_UTF8_SNAP(B.TEXT, L);
+    R = LE_UTF8_SNAP(B.TEXT, R);
+    BPOS = LE_UTF8_SNAP(B.TEXT, BPOS);
+    S.CURSOR = BPOS;
+    if R > L then do;
+      S.SEL_START = L;
+      S.SEL_LEN = R - L;
+    end;
+    else do;
+      S.SEL_START = 0;
+      S.SEL_LEN = 0;
+    end;
+    return(1);
+  end ULineEdit_Set_Selection;
+
+  ULineEdit_Selected_Text: procedure(E) returns(char(*) varying);
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() then return('');
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return('');
+    if S.SEL_LEN <= 0 then return('');
+    return(substr(B.TEXT, S.SEL_START + 1, S.SEL_LEN));
+  end ULineEdit_Selected_Text;
+
+  ULineEdit_Has_Selected_Text: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    if ULineEdit_Selection_Length(E) > 0 then return(1);
+    return(0);
+  end ULineEdit_Has_Selected_Text;
+
+  ULineEdit_Select_All: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    return(ULineEdit_Set_Selection(E, 0, 2147483647));
+  end ULineEdit_Select_All;
+
+  ULineEdit_Deselect: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    S.SEL_START = 0;
+    S.SEL_LEN = 0;
+    return(1);
+  end ULineEdit_Deselect;
+
+  ULineEdit_Set_Placeholder_Text: procedure(E, TXT)
+      returns(fixed bin(31));
+    dcl E pointer;
+    dcl TXT char(*) varying;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    S.PLACEHOLDER = LE_UTF8_TRUNC(TXT, 256);
+    return(1);
+  end ULineEdit_Set_Placeholder_Text;
+
+  ULineEdit_Placeholder_Text: procedure(E) returns(char(*) varying);
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return('');
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return('');
+    return(S.PLACEHOLDER);
+  end ULineEdit_Placeholder_Text;
+
+  ULineEdit_Set_Max_Length: procedure(E, MLEN) returns(fixed bin(31));
+    dcl E pointer;
+    dcl MLEN fixed bin(31);
+    dcl SP pointer;
+    dcl LIM fixed bin(31);
+    dcl NT char(256) varying;
+    dcl NC fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() | MLEN < 0 then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    if MLEN > 0 then do;
+      LIM = MLEN;
+      if LIM > 256 then LIM = 256;
+      NT = LE_UTF8_TRUNC(B.TEXT, LIM);
+      if NT ^= B.TEXT then do;
+        if ULineEdit_Is_Read_Only(E) = 1 then return(0);
+        NC = S.CURSOR;
+        if NC > length(NT) then NC = length(NT);
+        call LE_APPLY_EDIT(E, NT, NC, 0, 0);
+      end;
+    end;
+    S.MAX_LEN = MLEN;
+    return(1);
+  end ULineEdit_Set_Max_Length;
+
+  ULineEdit_Max_Length: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(-1);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(0);
+    return(S.MAX_LEN);
+  end ULineEdit_Max_Length;
+
+  ULineEdit_Set_Echo_Mode: procedure(E, MODE) returns(fixed bin(31));
+    dcl E pointer;
+    dcl MODE fixed bin(31);
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() | MODE < 0 | MODE > 3 then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    S.ECHO_MODE = MODE;
+    return(1);
+  end ULineEdit_Set_Echo_Mode;
+
+  ULineEdit_Echo_Mode: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(-1);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(UEcho_Normal);
+    return(S.ECHO_MODE);
+  end ULineEdit_Echo_Mode;
+
+  ULineEdit_Is_Modified: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(0);
+    if S.MODIFIED ^= 0 then return(1);
+    return(0);
+  end ULineEdit_Is_Modified;
+
+  ULineEdit_Set_Modified: procedure(E, MODV) returns(fixed bin(31));
+    dcl E pointer;
+    dcl MODV fixed bin(31);
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    SP = LE_STATE_GET(E, 1);
+    if SP = null() then return(0);
+    if MODV ^= 0 then S.MODIFIED = 1;
+    else S.MODIFIED = 0;
+    return(1);
+  end ULineEdit_Set_Modified;
+
+  ULineEdit_Undo_Available: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    if ULineEdit_Is_Read_Only(E) = 1 then return(0);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(0);
+    if S.UNDO_N > 0 then return(1);
+    return(0);
+  end ULineEdit_Undo_Available;
+
+  ULineEdit_Redo_Available: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    if E = null() then return(0);
+    if ULineEdit_Is_Read_Only(E) = 1 then return(0);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(0);
+    if S.REDO_N > 0 then return(1);
+    return(0);
+  end ULineEdit_Redo_Available;
+
+  ULineEdit_Undo: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl I fixed bin(31);
+    dcl NT char(256) varying;
+    dcl NC fixed bin(31);
+    dcl NS fixed bin(31);
+    dcl NL fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() | ULineEdit_Is_Read_Only(E) = 1 then return(0);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(0);
+    if S.UNDO_N <= 0 then return(0);
+    if S.REDO_N >= 32 then do;
+      do I = 1 to 31;
+        S.R_TXT(I) = S.R_TXT(I + 1);
+        S.R_CUR(I) = S.R_CUR(I + 1);
+        S.R_SS(I) = S.R_SS(I + 1);
+        S.R_SL(I) = S.R_SL(I + 1);
+      end;
+      S.REDO_N = 31;
+    end;
+    S.REDO_N = S.REDO_N + 1;
+    S.R_TXT(S.REDO_N) = B.TEXT;
+    S.R_CUR(S.REDO_N) = S.CURSOR;
+    S.R_SS(S.REDO_N) = S.SEL_START;
+    S.R_SL(S.REDO_N) = S.SEL_LEN;
+    I = S.UNDO_N;
+    S.UNDO_N = S.UNDO_N - 1;
+    NT = S.U_TXT(I);
+    NC = S.U_CUR(I);
+    NS = S.U_SS(I);
+    NL = S.U_SL(I);
+    B.TEXT = NT;
+    S.CURSOR = NC;
+    S.SEL_START = NS;
+    S.SEL_LEN = NL;
+    S.MODIFIED = 1;
+    call UObject_Emit(E, ULineEdit_Sig_Text_Changed, null());
+    return(1);
+  end ULineEdit_Undo;
+
+  ULineEdit_Redo: procedure(E) returns(fixed bin(31));
+    dcl E pointer;
+    dcl SP pointer;
+    dcl I fixed bin(31);
+    dcl NT char(256) varying;
+    dcl NC fixed bin(31);
+    dcl NS fixed bin(31);
+    dcl NL fixed bin(31);
+    dcl 1 S based(SP) like ULE_STATE_TMPL;
+    dcl 1 B based(E) like UWBASE_TMPL;
+    if E = null() | ULineEdit_Is_Read_Only(E) = 1 then return(0);
+    SP = LE_STATE_GET(E, 0);
+    if SP = null() then return(0);
+    if S.REDO_N <= 0 then return(0);
+    I = S.REDO_N;
+    S.REDO_N = S.REDO_N - 1;
+    NT = S.R_TXT(I);
+    NC = S.R_CUR(I);
+    NS = S.R_SS(I);
+    NL = S.R_SL(I);
+    if S.UNDO_N >= 32 then do;
+      do I = 1 to 31;
+        S.U_TXT(I) = S.U_TXT(I + 1);
+        S.U_CUR(I) = S.U_CUR(I + 1);
+        S.U_SS(I) = S.U_SS(I + 1);
+        S.U_SL(I) = S.U_SL(I + 1);
+      end;
+      S.UNDO_N = 31;
+    end;
+    S.UNDO_N = S.UNDO_N + 1;
+    S.U_TXT(S.UNDO_N) = B.TEXT;
+    S.U_CUR(S.UNDO_N) = S.CURSOR;
+    S.U_SS(S.UNDO_N) = S.SEL_START;
+    S.U_SL(S.UNDO_N) = S.SEL_LEN;
+    B.TEXT = NT;
+    S.CURSOR = NC;
+    S.SEL_START = NS;
+    S.SEL_LEN = NL;
+    S.MODIFIED = 1;
+    call UObject_Emit(E, ULineEdit_Sig_Text_Changed, null());
+    return(1);
+  end ULineEdit_Redo;
+
+  /* ---------- Task 9 public API: combo box ---------- */
+
+  UComboBox_Insert_Item: procedure(C, IDX, TXT) returns(fixed bin(31));
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl TXT char(*) varying;
+    dcl XP pointer;
+    dcl CNT fixed bin(31);
+    dcl CI2 fixed bin(31);
+    dcl T2 char(256) varying;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    dcl 1 B based(C) like UCB_TMPL;
+    if C = null() then return(0);
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return(0);
+    CNT = B.ITEM_COUNT;
+    if IDX < 0 | IDX > CNT then return(0);
+    XP = UWEXTRA_GET(C, 0);
+    if XP ^= null() & X.MAX_COUNT > 0 &
+       CNT >= X.MAX_COUNT then return(0);
+    T2 = LE_UTF8_TRUNC(TXT, 256);
+    if CITEM_INSERT_AT(C, IDX, T2) = 0 then return(0);
+    if CNT = 0 then do;
+      B.ITEM_COUNT = 1;
+      B.CURRENT_INDEX = 0;
+      B.TEXT = T2;
+      return(1);
+    end;
+    CI2 = B.CURRENT_INDEX;
+    B.ITEM_COUNT = CNT + 1;
+    if CI2 >= 0 & IDX <= CI2 then B.CURRENT_INDEX = CI2 + 1;
+    return(1);
+  end UComboBox_Insert_Item;
+
+  UComboBox_Remove_Item: procedure(C, IDX) returns(fixed bin(31));
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl OLDIDX fixed bin(31);
+    dcl NEWIDX fixed bin(31);
+    dcl 1 B based(C) like UCB_TMPL;
+    if C = null() then return(0);
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return(0);
+    if IDX < 0 | IDX >= B.ITEM_COUNT then return(0);
+    OLDIDX = B.CURRENT_INDEX;
+    if CITEM_REMOVE_AT(C, IDX) = 0 then return(0);
+    B.ITEM_COUNT = B.ITEM_COUNT - 1;
+    if B.ITEM_COUNT = 0 then do;
+      B.CURRENT_INDEX = -1;
+      B.TEXT = '';
+      call CB_EMIT_CUR(C, -1);
+      return(1);
+    end;
+    if IDX < OLDIDX then do;
+      B.CURRENT_INDEX = OLDIDX - 1;
+      return(1);
+    end;
+    if IDX = OLDIDX then do;
+      NEWIDX = IDX;
+      if NEWIDX > B.ITEM_COUNT - 1 then NEWIDX = B.ITEM_COUNT - 1;
+      B.CURRENT_INDEX = NEWIDX;
+      B.TEXT = CITEM_TEXT(C, NEWIDX);
+      call CB_EMIT_CUR(C, NEWIDX);
+    end;
+    return(1);
+  end UComboBox_Remove_Item;
+
+  UComboBox_Clear: procedure(C) returns(fixed bin(31));
+    dcl C pointer;
+    dcl OLDIDX fixed bin(31);
+    dcl OLDT char(256) varying;
+    dcl 1 B based(C) like UCB_TMPL;
+    if C = null() then return(0);
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return(0);
+    OLDIDX = B.CURRENT_INDEX;
+    OLDT = B.TEXT;
+    call CITEM_FREE(C);
+    B.ITEM_COUNT = 0;
+    B.CURRENT_INDEX = -1;
+    B.TEXT = '';
+    if OLDIDX ^= -1 | OLDT ^= '' then call CB_EMIT_CUR(C, -1);
+    return(1);
+  end UComboBox_Clear;
+
+  UComboBox_Item_Text: procedure(C, IDX) returns(char(*) varying);
+    dcl C pointer;
+    dcl IDX fixed bin(31);
+    dcl 1 B based(C) like UCB_TMPL;
+    if C = null() then return('');
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return('');
+    if IDX < 0 | IDX >= B.ITEM_COUNT then return('');
+    return(CITEM_TEXT(C, IDX));
+  end UComboBox_Item_Text;
+
+  UComboBox_Find_Text: procedure(C, TXT) returns(fixed bin(31));
+    dcl C pointer;
+    dcl TXT char(*) varying;
+    dcl I fixed bin(31);
+    dcl 1 B based(C) like UCB_TMPL;
+    if C = null() then return(-1);
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return(-1);
+    do I = 0 to B.ITEM_COUNT - 1;
+      if CITEM_TEXT(C, I) = TXT then return(I);
+    end;
+    return(-1);
+  end UComboBox_Find_Text;
+
+  UComboBox_Set_Max_Count: procedure(C, MC) returns(fixed bin(31));
+    dcl C pointer;
+    dcl MC fixed bin(31);
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    dcl 1 B based(C) like UCB_TMPL;
+    if C = null() | MC < 0 then return(0);
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return(0);
+    XP = UWEXTRA_GET(C, 1);
+    if XP = null() then return(0);
+    X.MAX_COUNT = MC;
+    if MC > 0 then do;
+      do while (B.ITEM_COUNT > MC);
+        call CITEM_REMOVE_AT(C, B.ITEM_COUNT - 1);
+        B.ITEM_COUNT = B.ITEM_COUNT - 1;
+      end;
+      if B.ITEM_COUNT = 0 then do;
+        B.CURRENT_INDEX = -1;
+        B.TEXT = '';
+      end;
+      else do;
+        if B.CURRENT_INDEX >= B.ITEM_COUNT then do;
+          B.CURRENT_INDEX = B.ITEM_COUNT - 1;
+          B.TEXT = CITEM_TEXT(C, B.CURRENT_INDEX);
+        end;
+      end;
+    end;
+    return(1);
+  end UComboBox_Set_Max_Count;
+
+  UComboBox_Max_Count: procedure(C) returns(fixed bin(31));
+    dcl C pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if C = null() then return(-1);
+    if UObject_Tag(C) ^= UObj_Tag_ComboBox then return(-1);
+    XP = UWEXTRA_GET(C, 0);
+    if XP = null() then return(0);
+    return(X.MAX_COUNT);
+  end UComboBox_Max_Count;
+
+  /* ---------- Task 9 public API: spin box ---------- */
+
+  USpinBox_Set_Prefix: procedure(S, PFX) returns(fixed bin(31));
+    dcl S pointer;
+    dcl PFX char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return(0);
+    XP = UWEXTRA_GET(S, 1);
+    if XP = null() then return(0);
+    X.PREFIX = LE_UTF8_TRUNC(PFX, 64);
+    return(1);
+  end USpinBox_Set_Prefix;
+
+  USpinBox_Prefix: procedure(S) returns(char(*) varying);
+    dcl S pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return('');
+    XP = UWEXTRA_GET(S, 0);
+    if XP = null() then return('');
+    return(X.PREFIX);
+  end USpinBox_Prefix;
+
+  USpinBox_Set_Suffix: procedure(S, SFX) returns(fixed bin(31));
+    dcl S pointer;
+    dcl SFX char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return(0);
+    XP = UWEXTRA_GET(S, 1);
+    if XP = null() then return(0);
+    X.SUFFIX = LE_UTF8_TRUNC(SFX, 64);
+    return(1);
+  end USpinBox_Set_Suffix;
+
+  USpinBox_Suffix: procedure(S) returns(char(*) varying);
+    dcl S pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return('');
+    XP = UWEXTRA_GET(S, 0);
+    if XP = null() then return('');
+    return(X.SUFFIX);
+  end USpinBox_Suffix;
+
+  USpinBox_Set_Single_Step: procedure(S, STEP) returns(fixed bin(31));
+    dcl S pointer;
+    dcl STEP fixed bin(31);
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() | STEP < 1 then return(0);
+    XP = UWEXTRA_GET(S, 1);
+    if XP = null() then return(0);
+    X.SINGLE_STEP = STEP;
+    return(1);
+  end USpinBox_Set_Single_Step;
+
+  USpinBox_Single_Step: procedure(S) returns(fixed bin(31));
+    dcl S pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return(-1);
+    XP = UWEXTRA_GET(S, 0);
+    if XP = null() then return(1);
+    return(X.SINGLE_STEP);
+  end USpinBox_Single_Step;
+
+  USpinBox_Set_Keyboard_Tracking: procedure(S, EN)
+      returns(fixed bin(31));
+    dcl S pointer;
+    dcl EN fixed bin(31);
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return(0);
+    XP = UWEXTRA_GET(S, 1);
+    if XP = null() then return(0);
+    if EN ^= 0 then X.KB_TRACK = 1;
+    else X.KB_TRACK = 0;
+    return(1);
+  end USpinBox_Set_Keyboard_Tracking;
+
+  USpinBox_Keyboard_Tracking: procedure(S) returns(fixed bin(31));
+    dcl S pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return(0);
+    XP = UWEXTRA_GET(S, 0);
+    if XP = null() then return(1);
+    return(X.KB_TRACK);
+  end USpinBox_Keyboard_Tracking;
+
+  USpinBox_Text_From_Value: procedure(S, VAL) returns(char(*) varying);
+    dcl S pointer;
+    dcl VAL fixed bin(31);
+    dcl XP pointer;
+    dcl R char(256) varying;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if S = null() then return('');
+    XP = UWEXTRA_GET(S, 0);
+    if XP = null() then return(UW_INT_STR(VAL));
+    R = LE_UTF8_TRUNC(X.PREFIX || UW_INT_STR(VAL) || X.SUFFIX, 256);
+    return(R);
+  end USpinBox_Text_From_Value;
+
+  /* ---------- Task 9 public API: progress bar ---------- */
+
+  UProgressBar_Set_Text_Visible: procedure(P, VIS)
+      returns(fixed bin(31));
+    dcl P pointer;
+    dcl VIS fixed bin(31);
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if P = null() then return(0);
+    XP = UWEXTRA_GET(P, 1);
+    if XP = null() then return(0);
+    if VIS ^= 0 then X.TEXT_VIS = 1;
+    else X.TEXT_VIS = 0;
+    return(1);
+  end UProgressBar_Set_Text_Visible;
+
+  UProgressBar_Text_Visible: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if P = null() then return(0);
+    XP = UWEXTRA_GET(P, 0);
+    if XP = null() then return(1);
+    return(X.TEXT_VIS);
+  end UProgressBar_Text_Visible;
+
+  UProgressBar_Set_Format: procedure(P, FMT) returns(fixed bin(31));
+    dcl P pointer;
+    dcl FMT char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if P = null() then return(0);
+    XP = UWEXTRA_GET(P, 1);
+    if XP = null() then return(0);
+    X.FORMAT = LE_UTF8_TRUNC(FMT, 256);
+    return(1);
+  end UProgressBar_Set_Format;
+
+  UProgressBar_Format: procedure(P) returns(char(*) varying);
+    dcl P pointer;
+    dcl R char(256) varying;
+    R = PB_EXPAND(P);
+    return(R);
+  end UProgressBar_Format;
+
+  UProgressBar_Set_Inverted_Appearance: procedure(P, INV)
+      returns(fixed bin(31));
+    dcl P pointer;
+    dcl INV fixed bin(31);
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if P = null() then return(0);
+    XP = UWEXTRA_GET(P, 1);
+    if XP = null() then return(0);
+    if INV ^= 0 then X.INVERTED = 1;
+    else X.INVERTED = 0;
+    return(1);
+  end UProgressBar_Set_Inverted_Appearance;
+
+  UProgressBar_Inverted_Appearance: procedure(P)
+      returns(fixed bin(31));
+    dcl P pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if P = null() then return(0);
+    XP = UWEXTRA_GET(P, 0);
+    if XP = null() then return(0);
+    return(X.INVERTED);
+  end UProgressBar_Inverted_Appearance;
+
+  UProgressBar_Reset: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl 1 B based(P) like USPB_TMPL;
+    if P = null() then return(0);
+    B.VALUE = B.MINV;
+    return(1);
+  end UProgressBar_Reset;
+
+  /* Task 9 public API: widget tips, visibility, focus. */
+
+  UWidget_Has_Focus: procedure(W) returns(fixed bin(31));
+    dcl W pointer;
+    if W = null() then return(0);
+    if FOCUSED_WIDGET = W | FOCUSED_EDIT = W then return(1);
+    return(0);
+  end UWidget_Has_Focus;
+
+  UWidget_Is_Visible_To: procedure(W, ANC) returns(fixed bin(31));
+    dcl W pointer;
+    dcl ANC pointer;
+    dcl CUR pointer;
+    dcl NXT pointer;
+    dcl 1 B based(CUR) like UWBASE_TMPL;
+    if W = null() then return(0);
+    CUR = W;
+    do while (CUR ^= null());
+      if CUR = ANC & ANC ^= null() then return(1);
+      if B.VISIBLE = 0 then return(0);
+      NXT = B.PARENT2;
+      CUR = NXT;
+    end;
+    return(1);
+  end UWidget_Is_Visible_To;
+
+  UWidget_Set_Tool_Tip: procedure(W, TIP) returns(fixed bin(31));
+    dcl W pointer;
+    dcl TIP char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if W = null() then return(0);
+    XP = UWEXTRA_GET(W, 1);
+    if XP = null() then return(0);
+    X.TOOL_TIP = LE_UTF8_TRUNC(TIP, 256);
+    return(1);
+  end UWidget_Set_Tool_Tip;
+
+  UWidget_Tool_Tip: procedure(W) returns(char(*) varying);
+    dcl W pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if W = null() then return('');
+    XP = UWEXTRA_GET(W, 0);
+    if XP = null() then return('');
+    return(X.TOOL_TIP);
+  end UWidget_Tool_Tip;
+
+  UWidget_Set_Status_Tip: procedure(W, TIP) returns(fixed bin(31));
+    dcl W pointer;
+    dcl TIP char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if W = null() then return(0);
+    XP = UWEXTRA_GET(W, 1);
+    if XP = null() then return(0);
+    X.STATUS_TIP = LE_UTF8_TRUNC(TIP, 256);
+    return(1);
+  end UWidget_Set_Status_Tip;
+
+  UWidget_Status_Tip: procedure(W) returns(char(*) varying);
+    dcl W pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if W = null() then return('');
+    XP = UWEXTRA_GET(W, 0);
+    if XP = null() then return('');
+    return(X.STATUS_TIP);
+  end UWidget_Status_Tip;
+
+  UWidget_Set_Whats_This: procedure(W, TXT) returns(fixed bin(31));
+    dcl W pointer;
+    dcl TXT char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if W = null() then return(0);
+    XP = UWEXTRA_GET(W, 1);
+    if XP = null() then return(0);
+    X.WHATS_THIS = LE_UTF8_TRUNC(TXT, 256);
+    return(1);
+  end UWidget_Set_Whats_This;
+
+  UWidget_Whats_This: procedure(W) returns(char(*) varying);
+    dcl W pointer;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
+    if W = null() then return('');
+    XP = UWEXTRA_GET(W, 0);
+    if XP = null() then return('');
+    return(X.WHATS_THIS);
+  end UWidget_Whats_This;
+
+  UWidget_Update_Rect: procedure(W, X, Y, WIDTH, HEIGHT)
+      returns(fixed bin(31));
+    dcl W pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    if W = null() | WIDTH < 0 | HEIGHT < 0 then return(0);
+    call UWidget_Update(W);
+    return(1);
+  end UWidget_Update_Rect;
 
   UTextEdit_New: procedure(PARENT) returns(pointer);
     dcl PARENT pointer;
@@ -3611,6 +5039,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
   UComboBox_Add_Item: procedure(C, TEXT);
     dcl C pointer;
     dcl TEXT char(*) varying;
+    dcl XP pointer;
+    dcl 1 X based(XP) like UWEXTRA_TMPL;
     dcl 1 UC based(C),
         2 TAG fixed bin(31),
         2 PARENT2 pointer,
@@ -3629,6 +5059,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         2 CURRENT_INDEX fixed bin(31),
         2 ITEM_COUNT fixed bin(31);
     if C = null() then return;
+    XP = UWEXTRA_GET(C, 0);
+    if XP ^= null() & X.MAX_COUNT > 0 & UC.ITEM_COUNT >= X.MAX_COUNT then return;
     call CITEM_ADD(C, TEXT);
     UC.ITEM_COUNT = UC.ITEM_COUNT + 1;
     if UC.CURRENT_INDEX = -1 then do;
@@ -5217,6 +6649,12 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
     dcl HANDLEW fixed bin(31);
     dcl HANDLEX fixed bin(31);
     dcl THUMBCX fixed bin(31);
+    dcl XPI pointer;
+    dcl FX fixed bin(31);
+    dcl TVIS fixed bin(31);
+    dcl DT char(256) varying;
+    dcl DTP char(256) varying;
+    dcl 1 XO based(XPI) like UWEXTRA_TMPL;
     dcl BX fixed bin(31);
     dcl BY fixed bin(31);
     dcl TX fixed bin(31);
@@ -5273,9 +6711,15 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         HANDLEX = (UW.WIDTH2 - 2) * (VAL - MINV) / RANGE;
         if HANDLEX < 0 then HANDLEX = 0;
         if HANDLEX > UW.WIDTH2 - 2 then HANDLEX = UW.WIDTH2 - 2;
-        if HANDLEX >= 2 then
-          call FILL_ROUND_RECT(P, 1, 1, HANDLEX, UW.HEIGHT2 - 2,
+        if HANDLEX >= 2 then do;
+          XPI = UWEXTRA_GET(W, 0);
+          FX = 1;
+          if XPI ^= null() & XO.INVERTED = 1 then
+            FX = UW.WIDTH2 - 1 - HANDLEX;
+          if FX < 1 then FX = 1;
+          call FILL_ROUND_RECT(P, FX, 1, HANDLEX, UW.HEIGHT2 - 2,
               RADIUS - 1, C_ACCENT);
+        end;
       end;
       else if UW.TAG = UObj_Tag_TabWidget |
               UW.TAG = UObj_Tag_GroupBox |
@@ -5353,7 +6797,8 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
 
       /* Text */
       if UW.TEXT ^= '' & UW.TAG ^= UObj_Tag_Slider &
-         UW.TAG ^= UObj_Tag_ProgressBar then do;
+         UW.TAG ^= UObj_Tag_ProgressBar &
+         UW.TAG ^= UObj_Tag_LineEdit then do;
         if UW.TAG = UObj_Tag_Checkbox |
            UW.TAG = UObj_Tag_RadioButton then
           TX = 24;
@@ -5373,6 +6818,37 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         if UW.TAG = UObj_Tag_ComboBox then
           MAXTW = UW.WIDTH2 - TX - 26;
         call UPainter_Draw_Text(P, FIT_DRAW_TEXT(UW.TEXT, MAXTW), TX, TY);
+      end;
+
+      /* Line edit text respects echo mode and placeholder. */
+      if UW.TAG = UObj_Tag_LineEdit then do;
+        DT = LE_ECHO_DISPLAY(W);
+        if DT ^= '' then do;
+          TX = 8;
+          TY = (UW.HEIGHT2 - 22) / 2;
+          if TY < 1 then TY = 1;
+          MAXTW = UW.WIDTH2 - 14;
+          if MAXTW > 0 then
+            call UPainter_Draw_Text(P, FIT_DRAW_TEXT(DT, MAXTW), TX, TY);
+        end;
+      end;
+
+      /* Progress bar format text (respects textVisible). */
+      if UW.TAG = UObj_Tag_ProgressBar then do;
+        XPI = UWEXTRA_GET(W, 0);
+        TVIS = 1;
+        if XPI ^= null() then TVIS = XO.TEXT_VIS;
+        if TVIS ^= 0 then do;
+          DTP = PB_EXPAND(W);
+          if DTP ^= '' then do;
+            TX = 8;
+            TY = (UW.HEIGHT2 - 22) / 2;
+            if TY < 1 then TY = 1;
+            MAXTW = UW.WIDTH2 - 16;
+            if MAXTW > 0 then
+              call UPainter_Draw_Text(P, FIT_DRAW_TEXT(DTP, MAXTW), TX, TY);
+          end;
+        end;
       end;
     end;
 
@@ -5555,8 +7031,10 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
       T = WIDGET_HIT_TEST(W, X, Y);
       if T = null() then do;
         FOCUSED_EDIT = null();
+        FOCUSED_WIDGET = null();
         return(0);
       end;
+      FOCUSED_WIDGET = T;
       if UT.TAGT = UObj_Tag_LineEdit then do;
         FOCUSED_EDIT = T;
         return(1);
@@ -5606,22 +7084,7 @@ UTWIDGETS: package exports(UWidget_New, UWidget_Delete, UWidget_Show, UWidget_Hi
         return(1);
       end;
       if ULineEdit_Is_Read_Only(FOCUSED_EDIT) = 1 then return(0);
-      CURTXT = ULineEdit_Text(FOCUSED_EDIT);
-      if KEY = 8 then do;
-        if length(CURTXT) > 0 then do;
-          NEWTXT = substr(CURTXT, 1, length(CURTXT) - 1);
-          call ULineEdit_Set_Text(FOCUSED_EDIT, NEWTXT);
-          return(1);
-        end;
-        return(0);
-      end;
-      if KEY >= 32 & KEY <= 126 & length(CURTXT) < 250 then do;
-        CH = substr(ASCII_CHARS, KEY - 31, 1);
-        NEWTXT = CURTXT || CH;
-        call ULineEdit_Set_Text(FOCUSED_EDIT, NEWTXT);
-        return(1);
-      end;
-      return(0);
+      return(LE_KEY_EDIT(FOCUSED_EDIT, KEY));
     end;
 
     /* UEVENT_RESIZE = 3: track client size for the raster buffer. */

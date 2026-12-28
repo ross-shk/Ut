@@ -15,9 +15,15 @@
     "src/utwidgets/uwidget.pli",
     "tests/t_stress_layout.pli",
     "tests/t_utwidgets_basic.pli",
+    "tests/t_utwidgets_combobox_items.pli",
     "tests/t_utwidgets_layout.pli",
+    "tests/t_utwidgets_lineedit_history.pli",
+    "tests/t_utwidgets_lineedit_selection.pli",
+    "tests/t_utwidgets_lineedit_state.pli",
+    "tests/t_utwidgets_native_menu.pli",
     "tests/t_utwidgets_phase5_basic.pli",
-    "tests/t_utwidgets_native_menu.pli"
+    "tests/t_utwidgets_spin_progress.pli",
+    "tests/t_utwidgets_widget_focus.pli"
   ],
   "schemaVersion": 1,
   "generatorVersion": "0.1.0"

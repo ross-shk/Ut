@@ -10,7 +10,7 @@
     "utopengl": "sha256:d632daad78f3eeed15918d6a6c6f8a7f60ee837ae14c038b7706e28cda9b449f",
     "utprint": "sha256:c908d30242474433161fe3d491e6eb6916d04d5f9b02d8e09e6bf7de518be7cd",
     "utsq": "sha256:c5da39cf98621801cee1c900fa01ab195d0a9651e1e5ba72381c5d9d1326c553",
-    "utwidgets": "sha256:f0b50359b9e37e80630b9556821df23c7569653d63ac110a2c15b8c730d1e606",
+    "utwidgets": "sha256:9bf10a0ad6d3e7560053aa48c9de8abba42237a15425554ac38363a538194208",
     "utxml": "sha256:869a4b34efe742d91aa19e8833a629ab7d3bd569417f2da986ea3f15d59d3262"
   },
   "files": {
@@ -38,9 +38,9 @@
     "include/gen_utsq_api.inc": "sha256:145f92fbfa396dc9cedafea7aefb8ff7a2d6ddb2525dea4e7dd891001a150b82",
     "include/gen_utsq_ids.inc": "sha256:264b5656bc31ddaea41544c9cffd864452649d0c178f6d6da935392778d02577",
     "include/gen_utsq_types.inc": "sha256:db516855ae0287317af60f40b2fe202564de833741b715cbbf4a45c48033b5e5",
-    "include/gen_utwidgets_api.inc": "sha256:74b03816235a1940870a394345994fbf6e3d21c467fb56bf67a13e69fbd0bf79",
-    "include/gen_utwidgets_ids.inc": "sha256:188b88ce57867c25e79145bbdf55ee3f5d1be7829a9f35e680340906a1e80372",
-    "include/gen_utwidgets_types.inc": "sha256:64252fbad5819a41edb268fc14c924e8405e5f2813692829852daa919dbcaf47",
+    "include/gen_utwidgets_api.inc": "sha256:2ca593609ad48b5c40890adc2178ed4ded37fdbaba410984e74c6966cf13602f",
+    "include/gen_utwidgets_ids.inc": "sha256:71f19e56abca574b9d81c6cdbb1339d2862e5d3b11430d7e2b1536eac701c34b",
+    "include/gen_utwidgets_types.inc": "sha256:702a0eea283d6701f3b1abcb1091d32d305b8b4fc917b7116b992628a6805719",
     "include/gen_utxml_api.inc": "sha256:4a0d5172dd7f9951cc4174efb78bcd92fb3b9ec116e56ac90413de0c55d4f733",
     "include/gen_utxml_ids.inc": "sha256:c40e9206dd324c5ef7d9552811e20c252929bd87195acdd4aac44d4010d2d85d",
     "include/gen_utxml_types.inc": "sha256:b195d158f2abde85d69a2e23e72a5485dc2272a86b1fe29491d488aa7491c585",
@@ -53,7 +53,7 @@
     "src/utopengl/gen_utopengl_meta.pli": "sha256:8243c6e94362bbacced23c8644492145dac3c7733304e93e263fb1ccc44da842",
     "src/utprint/gen_utprint_meta.pli": "sha256:8a9ef43f353454eaf32b081282ca6de71843ceea0629bac6c54294620136ef1b",
     "src/utsq/gen_utsq_meta.pli": "sha256:9b898834a36b64e9c1ece88c2657f07d64db82f3a7ca790ebca9593ce1d660b0",
-    "src/utwidgets/gen_utwidgets_meta.pli": "sha256:c59fd102b6a5d93c1a77fa409becd9e90ca1592b0ee1c315a069e8b643d7d3ad",
+    "src/utwidgets/gen_utwidgets_meta.pli": "sha256:908f55aa0ba0630cacf188cea62e1284f77fbc8b95768b013596526050d2bea1",
     "src/utxml/gen_utxml_meta.pli": "sha256:65118b534d5d7bafb8949edc1e5cf3a3dc97a5e7393cdfe1fe1989804b17362f"
   }
 }

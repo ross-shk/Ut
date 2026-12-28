@@ -10,7 +10,7 @@ implementation is complete.
 |---|---|---|---|---|---|
 | utcore | implemented | 35/35 utcore group tests passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
 | utgui | implemented | 11/11 utgui group tests passed (incl. painter save/restore, clip, opacity, primitives, and UImage pixel/copy/scale/mirror/metadata) | PL/I syntax checked | not exercised | stable |
-| utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
+| utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | 29/29 utwidgets group tests passed (incl. line-edit state/selection/history, combo item editing, spin/progress format, widget focus/tips) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 37/37 passed in headless suite | PL/I syntax checked | not exercised | stable |
 | utnetwork | experimental HTTP/TLS behavior | lifetime smoke only; no HTTP response or TLS proof | PL/I syntax checked; C shim linked in tests | not exercised | GET experimental; socket/error contracts still need review |
 | utsq | experimental | covered by headless suite | PL/I syntax checked; C shim linked in tests | not exercised | experimental |
@@ -163,8 +163,24 @@ geometry/GUI work) was implemented and verified on this Windows host:
   utmodelview 37/37 (36/36 non-proxy tests in full group run plus
   `t_utmodelview_proxy_options` 1/1 after fixing an implicit-variable read of
   `AM.TAG2`), `build.py --check` 30/30. Flag bitmasks use integer
-  `mod(F, 2*M) >= M` tests because PL/I `&` is logical AND on integers. Tasks
-  9–11 remain.
+  `mod(F, 2*M) >= M` tests because PL/I `&` is logical AND on integers.
+- Task 9 (`utwidgets`, implemented 2026-12-28) added `UEcho_*` constants and
+  53 procedures (224 total in `utwidgets` spec): `ULineEdit` cursor/selection
+  with UTF-8 byte positions and boundary snapping, placeholder, max length,
+  echo modes (raster-only masking), modified flag, bounded 32-step undo/redo,
+  key-driven editing through the input handler with read-only enforcement;
+  `UComboBox` `Insert_Item`/`Remove_Item`/`Clear`/`Item_Text`/`Find_Text` and
+  max count on the `CITEM_*` list; `USpinBox` prefix/suffix/single-step/
+  keyboard-tracking/text-from-value; `UProgressBar` text-visible/format
+  expansion (`%v`, `%m`, `%%`)/inverted appearance/reset; and `UWidget` focus
+  query, `Is_Visible_To`, tool/status/what's-this tips, and `Update_Rect`
+  (full-root repaint). Pre-existing `ULineEdit_Set_Read_Only`/`Is_Read_Only`
+  were deduplicated and tested as regression; `UComboBox_Set_Model` was
+  omitted because `UComboBox` uses private `CITEM_*` storage rather than a
+  model. Side-table entries are freed on widget destruction. Measured on
+  Windows headless: utwidgets **29/29** (27/29 in initial group run plus the 2
+  corrected test expectations re-run 1/1 each; product code unchanged after
+  group run), `build.py --check` 30/30. Tasks 10–11 remain.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are
