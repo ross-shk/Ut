@@ -1,0 +1,198 @@
+/* t_utcore_uvector_edit.pli — UVector insert, search, resize, squeeze.
+   Prints PASS t_utcore_uvector_edit on success. */
+T_UTCORE_UVECTOR_EDIT: procedure options(main);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  dcl V pointer;
+  dcl E pointer;
+  dcl M pointer;
+  dcl VA fixed bin(31) initial(10);
+  dcl VB fixed bin(31) initial(20);
+  dcl VC fixed bin(31) initial(30);
+  dcl VD fixed bin(31) initial(40);
+  dcl VE fixed bin(31) initial(50);
+  dcl VZ fixed bin(31) initial(90);
+  dcl VF fixed bin(31) initial(60);
+  dcl A pointer;
+  dcl B pointer;
+  dcl C pointer;
+  dcl D pointer;
+  dcl EI pointer;
+  dcl Z pointer;
+  dcl F pointer;
+  dcl RC fixed bin(31);
+
+  A = addr(VA); B = addr(VB); C = addr(VC); D = addr(VD);
+  EI = addr(VE); Z = addr(VZ); F = addr(VF);
+
+  on error begin;
+    call UCore_Set_Alloc_Fail(0);
+    put skip list('FAIL t_utcore_uvector_edit: unexpected condition');
+    stop;
+  end;
+
+  V = UVector_New();
+  E = UVector_New();
+  if V = null() | E = null() then do;
+    put skip list('FAIL t_utcore_uvector_edit: ctor');
+    stop;
+  end;
+  call UVector_Append(V, A);
+  call UVector_Append(V, B);
+  call UVector_Append(V, C);
+  if UVector_Prepend(V, Z) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_uvector_edit: prepend');
+    stop;
+  end;
+  if UVector_First(V) ^= Z | UVector_Last(V) ^= C | UVector_Count(V) ^= 4
+  then do;
+    put skip list('FAIL t_utcore_uvector_edit: first last');
+    stop;
+  end;
+  if UVector_Insert(V, 4, D) ^= UErr_None |
+     UVector_Insert(V, 1, EI) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_uvector_edit: insert');
+    stop;
+  end;
+  /* [Z,E,A,B,C,D] */
+  if UVector_At(V, 1) ^= EI | UVector_At(V, 5) ^= D then do;
+    put skip list('FAIL t_utcore_uvector_edit: insert order');
+    stop;
+  end;
+  if UVector_Insert(V, -1, F) ^= UErr_Invalid_Argument |
+     UVector_Insert(V, 7, F) ^= UErr_Invalid_Argument |
+     UVector_Insert(null(), 0, F) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utcore_uvector_edit: insert bad');
+    stop;
+  end;
+  if UVector_Take_At(V, 1) ^= EI | UVector_Count(V) ^= 5 then do;
+    put skip list('FAIL t_utcore_uvector_edit: take_at');
+    stop;
+  end;
+  /* [Z,A,B,C,D]. Squeeze to capacity 5, then OOM growth fails cleanly. */
+  if UVector_Squeeze(V) ^= UErr_None | UVector_Capacity(V) ^= 5 then do;
+    put skip list('FAIL t_utcore_uvector_edit: squeeze');
+    stop;
+  end;
+  call UCore_Set_Alloc_Fail(1);
+  RC = UVector_Insert(V, 0, F);
+  call UCore_Set_Alloc_Fail(0);
+  if RC ^= UErr_Out_Of_Memory then do;
+    put skip list('FAIL t_utcore_uvector_edit: insert oom rc');
+    stop;
+  end;
+  call UCore_Set_Alloc_Fail(1);
+  RC = UVector_Resize(V, 8);
+  call UCore_Set_Alloc_Fail(0);
+  if RC ^= UErr_Out_Of_Memory then do;
+    put skip list('FAIL t_utcore_uvector_edit: resize oom rc');
+    stop;
+  end;
+  call UCore_Set_Alloc_Fail(1);
+  RC = UVector_Append(V, F);
+  call UCore_Set_Alloc_Fail(0);
+  if RC ^= UErr_Out_Of_Memory | UVector_Count(V) ^= 5 |
+     UVector_At(V, 0) ^= Z then do;
+    put skip list('FAIL t_utcore_uvector_edit: oom unchanged');
+    stop;
+  end;
+
+  if UVector_Replace(V, 0, F) ^= UErr_None | UVector_At(V, 0) ^= F then do;
+    put skip list('FAIL t_utcore_uvector_edit: replace');
+    stop;
+  end;
+  call UVector_Replace(V, 0, Z);
+  if UVector_Replace(V, -1, F) ^= UErr_Invalid_Argument |
+     UVector_Replace(V, 5, F) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utcore_uvector_edit: replace bad');
+    stop;
+  end;
+  call UVector_Append(V, Z);
+  /* [Z,A,B,C,D,Z]. */
+  if UVector_Index_Of(V, Z, 0) ^= 0 | UVector_Index_Of(V, Z, 1) ^= 5 |
+     UVector_Last_Index_Of(V, Z, 4) ^= 0 |
+     UVector_Last_Index_Of(V, Z, 99) ^= 5 then do;
+    put skip list('FAIL t_utcore_uvector_edit: search');
+    stop;
+  end;
+  if UVector_Index_Of(V, Z, -1) ^= UErr_Invalid_Argument |
+     UVector_Last_Index_Of(V, Z, -1) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utcore_uvector_edit: search neg');
+    stop;
+  end;
+  if UVector_Contains(V, Z) ^= 1 | UVector_Contains(V, F) ^= 0 |
+     UVector_Count_Item(V, Z) ^= 2 then do;
+    put skip list('FAIL t_utcore_uvector_edit: contains');
+    stop;
+  end;
+  if UVector_Remove_One(V, Z) ^= 1 | UVector_Remove_One(V, Z) ^= 1 |
+     UVector_Remove_One(V, Z) ^= 0 then do;
+    put skip list('FAIL t_utcore_uvector_edit: remove_one');
+    stop;
+  end;
+  call UVector_Append(V, A);
+  call UVector_Append(V, A);
+  if UVector_Remove_All(V, A) ^= 3 | UVector_Count_Item(V, A) ^= 0 then do;
+    put skip list('FAIL t_utcore_uvector_edit: remove_all');
+    stop;
+  end;
+  /* Remaining [B,C,D]. */
+  call UVector_Append(V, Z);
+  /* Now [B,C,D,Z]. Move(0,2) -> [C,D,B,Z]. */
+  if UVector_Move(V, 0, 2) ^= UErr_None | UVector_At(V, 0) ^= C |
+     UVector_At(V, 1) ^= D | UVector_At(V, 2) ^= B | UVector_At(V, 3) ^= Z
+  then do;
+    put skip list('FAIL t_utcore_uvector_edit: move fwd');
+    stop;
+  end;
+  /* Move(3,1) -> [C,Z,D,B]. */
+  if UVector_Move(V, 3, 1) ^= UErr_None | UVector_At(V, 0) ^= C |
+     UVector_At(V, 1) ^= Z | UVector_At(V, 2) ^= D | UVector_At(V, 3) ^= B
+  then do;
+    put skip list('FAIL t_utcore_uvector_edit: move bwd');
+    stop;
+  end;
+  if UVector_Move(V, -1, 0) ^= UErr_Invalid_Argument |
+     UVector_Move(V, 0, 4) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utcore_uvector_edit: move bad');
+    stop;
+  end;
+  if UVector_Swap_Items(V, 0, 3) ^= UErr_None | UVector_At(V, 0) ^= B |
+     UVector_At(V, 3) ^= C then do;
+    put skip list('FAIL t_utcore_uvector_edit: swap');
+    stop;
+  end;
+  /* Now [B,Z,D,C]. */
+  M = UVector_Mid(V, 1, 2);
+  if M = null() | UVector_Count(M) ^= 2 | UVector_At(M, 0) ^= Z |
+     UVector_At(M, 1) ^= D then do;
+    put skip list('FAIL t_utcore_uvector_edit: mid');
+    stop;
+  end;
+  call UVector_Delete(M);
+  if UVector_Mid(V, -1, 1) ^= null() | UVector_Mid(V, 5, 1) ^= null() |
+     UVector_Mid(V, 0, -1) ^= null() | UVector_Mid(null(), 0, 1) ^= null()
+  then do;
+    put skip list('FAIL t_utcore_uvector_edit: mid bad');
+    stop;
+  end;
+  if UVector_Resize(V, 6) ^= UErr_None | UVector_Count(V) ^= 6 |
+     UVector_At(V, 4) ^= null() | UVector_At(V, 5) ^= null() then do;
+    put skip list('FAIL t_utcore_uvector_edit: resize grow');
+    stop;
+  end;
+  if UVector_Resize(V, 2) ^= UErr_None | UVector_Count(V) ^= 2 |
+     UVector_At(V, 2) ^= null() | UVector_Resize(V, -1) ^= -3 then do;
+    put skip list('FAIL t_utcore_uvector_edit: resize shrink');
+    stop;
+  end;
+  if UVector_Squeeze(E) ^= UErr_None | UVector_Capacity(E) ^= 0 |
+     UVector_First(E) ^= null() | UVector_Last(E) ^= null() then do;
+    put skip list('FAIL t_utcore_uvector_edit: empty');
+    stop;
+  end;
+
+  call UVector_Delete(E);
+  call UVector_Delete(V);
+  put skip list('PASS t_utcore_uvector_edit');
+end T_UTCORE_UVECTOR_EDIT;

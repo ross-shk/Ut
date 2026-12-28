@@ -7,7 +7,7 @@ UOBJECT: package exports(UObject_New, UObject_Delete, UObject_Tag, UMem_Stats,
     UObject_Set_Object_Name, UObject_Register, UObject_Unregister,
     UObject_Abi_Version, UObject_Has_Capability,
     UObject_Property_Get, UObject_Property_Set, UObject_Property_Names,
-    UCore_Set_Alloc_Fail);
+    UCore_Set_Alloc_Fail, UCore_Alloc_Bytes, UCore_Free_Bytes);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -24,6 +24,10 @@ UOBJECT: package exports(UObject_New, UObject_Delete, UObject_Tag, UMem_Stats,
   dcl UVariant_Int entry(pointer) returns(fixed bin(31)) external;
   dcl UVariant_Delete entry(pointer) external;
   dcl UError_Set entry(fixed bin(31)) external;
+  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer) external;
+  dcl UString_Append entry(pointer, char(*) varying) returns(fixed bin(31)) external;
+  dcl UString_Delete entry(pointer) external;
+  dcl utimer_disconnect_receiver entry(pointer) external;
 
   dcl UOBJ_REG_HEAD pointer static;
   dcl UPROP_HEAD pointer static;
@@ -511,6 +515,7 @@ UOBJECT: package exports(UObject_New, UObject_Delete, UObject_Tag, UMem_Stats,
     dcl SENDER pointer;
 
     if OBJ = null() then return;
+    call utimer_disconnect_receiver(OBJ);
     call UObject_Disconnect(OBJ, 0, null());
     CURP = UOBJ_REG_HEAD;
     do while (CURP ^= null());
@@ -901,45 +906,38 @@ UOBJECT: package exports(UObject_New, UObject_Delete, UObject_Tag, UMem_Stats,
     dcl OBJ pointer;
     dcl PP pointer;
     dcl US pointer;
-    dcl TLEN fixed bin(31);
-    dcl I fixed bin(31);
+    dcl FIRSTP fixed bin(31);
     dcl 1 PROP based(PP),
         2 NEXT2 pointer,
         2 OBJ2 pointer,
         2 NAME2 char(64) varying,
         2 VARIANT2 pointer;
-    dcl 1 USV based(US),
-        2 TAG fixed bin(31),
-        2 BYTE_COUNT fixed bin(31),
-        2 DATA char(1024) varying;
 
-    TLEN = 0;
+    if OBJ = null() then return(null());
+    US = UString_From_Utf8('');
+    if US = null() then return(null());
+    FIRSTP = 1;
     PP = UPROP_HEAD;
     do while (PP ^= null());
       if PROP.OBJ2 = OBJ then do;
-        if TLEN > 0 then TLEN = TLEN + 1;
-        TLEN = TLEN + length(PROP.NAME2);
+        if FIRSTP = 0 then do;
+          if UString_Append(US, ',') ^= 0 then do;
+            call UString_Delete(US);
+            return(null());
+          end;
+        end;
+        if UString_Append(US, PROP.NAME2) ^= 0 then do;
+          call UString_Delete(US);
+          return(null());
+        end;
+        FIRSTP = 0;
       end;
       PP = PROP.NEXT2;
     end;
-    if TLEN = 0 then return(null());
-
-    allocate USV set(US);
-    USV.TAG = 2;
-    USV.BYTE_COUNT = TLEN;
-    USV.DATA = '';
-
-    I = 1;
-    PP = UPROP_HEAD;
-    do while (PP ^= null());
-      if PROP.OBJ2 = OBJ then do;
-        if I > 1 then USV.DATA = USV.DATA || ',';
-        USV.DATA = USV.DATA || PROP.NAME2;
-        I = I + 1;
-      end;
-      PP = PROP.NEXT2;
+    if FIRSTP ^= 0 then do;
+      call UString_Delete(US);
+      return(null());
     end;
-
     return(US);
   end UObject_Property_Names;
 
@@ -947,5 +945,52 @@ UOBJECT: package exports(UObject_New, UObject_Delete, UObject_Tag, UMem_Stats,
     dcl COUNT fixed bin(31);
     UALLOC_FAIL_COUNT = COUNT;
   end UCore_Set_Alloc_Fail;
+
+  /* Internal byte-block allocator shared by utcore packages. Tracks bytes
+     and object count symmetrically so cleanup restores UMem_Stats. */
+  UCore_Alloc_Bytes: procedure(BYTES) returns(pointer);
+    dcl BYTES fixed bin(31);
+    dcl BLOCK pointer;
+    dcl ALLOC_N fixed bin(31);
+    dcl RAW(1) char(1) based(BLOCK);
+
+    if BYTES < 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if UALLOC_FAIL_COUNT > 0 then do;
+      UALLOC_FAIL_COUNT = UALLOC_FAIL_COUNT - 1;
+      call UError_Set(-1);
+      return(null());
+    end;
+    ALLOC_N = BYTES;
+    if ALLOC_N < 1 then ALLOC_N = 1;
+    begin;
+      on error begin;
+        revert error;
+        call UError_Set(-1);
+        return(null());
+      end;
+      allocate RAW(ALLOC_N) set(BLOCK);
+    end;
+    if BLOCK = null() then do;
+      call UError_Set(-1);
+      return(null());
+    end;
+    UMEM_LIVE_OBJECTS = UMEM_LIVE_OBJECTS + 1;
+    UMEM_LIVE_BYTES = UMEM_LIVE_BYTES + BYTES;
+    return(BLOCK);
+  end UCore_Alloc_Bytes;
+
+  UCore_Free_Bytes: procedure(BLOCK, BYTES);
+    dcl BLOCK pointer;
+    dcl BYTES fixed bin(31);
+    dcl RAW(1) char(1) based(BLOCK);
+
+    if BLOCK = null() then return;
+    if BYTES > 0 then UMEM_LIVE_BYTES = UMEM_LIVE_BYTES - BYTES;
+    UMEM_LIVE_OBJECTS = UMEM_LIVE_OBJECTS - 1;
+    free RAW;
+  end UCore_Free_Bytes;
 
 end UOBJECT;

@@ -1,11 +1,19 @@
 /* utcore/uapplication.pli — Application and event loop. */
 UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
     UApplication_Exec, UApplication_Quit, UApplication_Process_Events,
+    UApplication_Argument_Count, UApplication_Argument_At,
     UAPPLICATION_SET_PAINT_HANDLER, UAPPLICATION_SET_EVENT_HANDLER);
 
   dcl pal_poll_event entry(pointer) returns(fixed bin(31)) external;
   dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
   dcl uobject_process_queued entry() external;
+  dcl utimer_fire_due entry() external;
+  dcl uerror_set entry(fixed bin(31)) external;
+  dcl ustring_from_bytes entry(pointer, fixed bin(31)) returns(pointer) external;
+  dcl ucore_arg_count entry() returns(fixed bin(31))
+      options(linkage(system)) external('ucore_arg_count');
+  dcl ucore_arg_copy entry(fixed bin(31), pointer, fixed bin(31))
+      returns(fixed bin(31)) options(linkage(system)) external('ucore_arg_copy');
 
   /* Paint handler callback: (pal_window, event_type) -> handled */
   dcl PAINT_HANDLER entry(pointer, fixed bin(31)) returns(fixed bin(31)) variable static;
@@ -124,8 +132,38 @@ UAPPLICATION: package exports(UApplication_New, UApplication_Delete,
         rc = pal_poll_event(ptr);
       end;
     end;
+    call utimer_fire_due();
     return(count);
   end UApplication_Process_Events;
+
+  UApplication_Argument_Count: procedure(app) returns(fixed bin(31));
+    dcl app pointer;
+
+    if app = null() then return(0);
+    return(ucore_arg_count());
+  end UApplication_Argument_Count;
+
+  UApplication_Argument_At: procedure(app, index) returns(pointer);
+    dcl app pointer;
+    dcl index fixed bin(31);
+    dcl BUF char(8192);
+    dcl BLEN fixed bin(31);
+
+    if app = null() then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    if index < 0 | index >= ucore_arg_count() then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    BLEN = ucore_arg_copy(index, addr(BUF), 8192);
+    if BLEN < 0 then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    return(ustring_from_bytes(addr(BUF), BLEN));
+  end UApplication_Argument_At;
 
   UApplication_Exec: procedure(app) returns(fixed bin(31));
     dcl app pointer;

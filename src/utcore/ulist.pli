@@ -1,5 +1,79 @@
-/* utcore/ulist.pli — UList ordered list of item pointers. Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ulist.pli. */
-ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At, UList_Append, UList_Remove, UList_Clear);
+/* utcore/ulist.pli — UList ordered list of borrowed item pointers.
+   Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_ulist*.pli. */
+ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At,
+    UList_Append, UList_Remove, UList_Clear,
+    UList_Prepend, UList_Insert, UList_Replace, UList_Take_At,
+    UList_Take_First, UList_Take_Last, UList_First, UList_Last,
+    UList_Index_Of, UList_Last_Index_Of, UList_Contains, UList_Count_Item,
+    UList_Remove_One, UList_Remove_All, UList_Move, UList_Swap_Items,
+    UList_Mid);
+
+  dcl ucore_alloc_bytes entry(fixed bin(31)) returns(pointer) external;
+  dcl ucore_free_bytes entry(pointer, fixed bin(31)) external;
+  dcl uerror_set entry(fixed bin(31)) external;
+
+  ULIST_NODE_AT: procedure(LH, INDEX) returns(pointer);
+    dcl LH pointer;
+    dcl INDEX fixed bin(31);
+    dcl CP pointer;
+    dcl I fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(CP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    if LH = null() then return(null());
+    if INDEX < 0 | INDEX >= HDR.COUNT then return(null());
+    CP = HDR.HEAD;
+    I = 0;
+    do while (CP ^= null());
+      if I = INDEX then return(CP);
+      I = I + 1;
+      CP = N.NEXT;
+    end;
+    return(null());
+  end ULIST_NODE_AT;
+
+  ULIST_SET_PREV: procedure(NODEP, PREVP);
+    dcl NODEP pointer;
+    dcl PREVP pointer;
+    dcl 1 N based(NODEP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    if NODEP = null() then return;
+    N.PREV = PREVP;
+  end ULIST_SET_PREV;
+
+  /* Unlink node CP from list LH and free the node (not the item). */
+  ULIST_UNLINK_FREE: procedure(LH, CP);
+    dcl LH pointer;
+    dcl CP pointer;
+    dcl PREV pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 N based(CP),
+        2 NEXT pointer,
+        2 PREV pointer,
+        2 ITEM pointer;
+    dcl 1 PN based(PREV),
+        2 PNEXT pointer,
+        2 PPREV pointer,
+        2 PITEM pointer;
+    if LH = null() | CP = null() then return;
+    PREV = N.PREV;
+    if PREV = null() then HDR.HEAD = N.NEXT;
+    else PN.PNEXT = N.NEXT;
+    if N.NEXT = null() then HDR.TAIL = PREV;
+    else call ULIST_SET_PREV(N.NEXT, PREV);
+    HDR.COUNT = HDR.COUNT - 1;
+    call ucore_free_bytes(CP, 24);
+  end ULIST_UNLINK_FREE;
 
   UList_New: procedure() returns(pointer);
     dcl LH pointer;
@@ -7,7 +81,8 @@ ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At, UList_App
         2 COUNT fixed bin(31),
         2 HEAD pointer,
         2 TAIL pointer;
-    allocate HDR set(LH);
+    LH = ucore_alloc_bytes(24);
+    if LH = null() then return(null());
     HDR.COUNT = 0;
     HDR.HEAD = null();
     HDR.TAIL = null();
@@ -30,10 +105,10 @@ ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At, UList_App
     CP = HDR.HEAD;
     do while (CP ^= null());
       NEXT_CP = N.NEXT;
-      free N;
+      call ucore_free_bytes(CP, 24);
       CP = NEXT_CP;
     end;
-    free HDR;
+    call ucore_free_bytes(LH, 24);
   end UList_Delete;
 
   UList_Count: procedure(LH) returns(fixed bin(31));
@@ -49,110 +124,92 @@ ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At, UList_App
   UList_At: procedure(LH, INDEX) returns(pointer);
     dcl LH pointer;
     dcl INDEX fixed bin(31);
-    dcl CP pointer;
-    dcl I fixed bin(31);
-    dcl 1 HDR based(LH),
-        2 COUNT fixed bin(31),
-        2 HEAD pointer,
-        2 TAIL pointer;
-    dcl 1 N based(CP),
-        2 NEXT pointer,
-        2 PREV pointer,
-        2 ITEM pointer;
-    if LH = null() then return(null());
-    if INDEX < 0 | INDEX >= HDR.COUNT then return(null());
-    CP = HDR.HEAD;
-    I = 0;
-    do while (CP ^= null());
-      if I = INDEX then return(N.ITEM);
-      I = I + 1;
-      CP = N.NEXT;
-    end;
-    return(null());
-  end UList_At;
-
-  UList_Append: procedure(LH, ITEM) returns(fixed bin(31));
-    dcl LH pointer;
-    dcl ITEM pointer;
     dcl NP pointer;
-    dcl TP pointer;
-    dcl 1 HDR based(LH),
-        2 COUNT fixed bin(31),
-        2 HEAD pointer,
-        2 TAIL pointer;
     dcl 1 N based(NP),
         2 NEXT pointer,
         2 PREV pointer,
         2 ITEM pointer;
-    dcl 1 P based(TP),
-        2 NEXT2 pointer,
-        2 PREV2 pointer,
-        2 ITEM2 pointer;
+    NP = ULIST_NODE_AT(LH, INDEX);
+    if NP = null() then return(null());
+    return(N.ITEM);
+  end UList_At;
+
+  UList_Insert: procedure(LH, INDEX, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl INDEX fixed bin(31);
+    dcl ITEM pointer;
+    dcl NP pointer;
+    dcl CP pointer;
+    dcl PREV pointer;
+    dcl K fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NN based(NP),
+        2 NNEXT pointer,
+        2 NPREV pointer,
+        2 NITEM pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    dcl 1 PN based(PREV),
+        2 PNEXT pointer,
+        2 PPREV pointer,
+        2 PITEM pointer;
+
     if LH = null() then return(-3);
-    allocate N set(NP);
-    N.NEXT = null();
-    N.PREV = HDR.TAIL;
-    N.ITEM = ITEM;
-    if HDR.TAIL = null() then
-      HDR.HEAD = NP;
-    else do;
-      TP = HDR.TAIL;
-      P.NEXT2 = NP;
+    if INDEX < 0 | INDEX > HDR.COUNT then return(-3);
+    NP = ucore_alloc_bytes(24);
+    if NP = null() then return(-1);
+    NN.NITEM = ITEM;
+
+    /* Position between PREV and CP (CP = node currently at INDEX). */
+    PREV = null();
+    CP = HDR.HEAD;
+    K = 0;
+    do while (K < INDEX & CP ^= null());
+      PREV = CP;
+      CP = NC.CNEXT;
+      K = K + 1;
     end;
-    HDR.TAIL = NP;
+    NN.NPREV = PREV;
+    NN.NNEXT = CP;
+    if PREV = null() then HDR.HEAD = NP;
+    else PN.PNEXT = NP;
+    if CP = null() then HDR.TAIL = NP;
+    else call ULIST_SET_PREV(CP, NP);
     HDR.COUNT = HDR.COUNT + 1;
     return(0);
+  end UList_Insert;
+
+  UList_Append: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    if LH = null() then return(-3);
+    return(UList_Insert(LH, HDR.COUNT, ITEM));
   end UList_Append;
+
+  UList_Prepend: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    return(UList_Insert(LH, 0, ITEM));
+  end UList_Prepend;
 
   UList_Remove: procedure(LH, INDEX) returns(fixed bin(31));
     dcl LH pointer;
     dcl INDEX fixed bin(31);
     dcl CP pointer;
-    dcl PREV pointer;
-    dcl I fixed bin(31);
-    dcl 1 HDR based(LH),
-        2 COUNT fixed bin(31),
-        2 HEAD pointer,
-        2 TAIL pointer;
-    dcl 1 N based(CP),
-        2 NEXT pointer,
-        2 PREV pointer,
-        2 ITEM pointer;
-    dcl 1 PBASED based(PREV),
-        2 NEXT2 pointer,
-        2 PREV2 pointer,
-        2 ITEM2 pointer;
-    dcl NN pointer;
-    dcl 1 NNODE based(NN),
-        2 NEXT3 pointer,
-        2 PREV3 pointer,
-        2 ITEM3 pointer;
     if LH = null() then return(-3);
-    if INDEX < 0 | INDEX >= HDR.COUNT then return(-3);
-    CP = HDR.HEAD;
-    PREV = null();
-    I = 0;
-    do while (CP ^= null());
-      if I = INDEX then do;
-        if PREV = null() then
-          HDR.HEAD = N.NEXT;
-        else
-          PBASED.NEXT2 = N.NEXT;
-        if N.NEXT = null() then
-          HDR.TAIL = PREV;
-        else do;
-          NN = N.NEXT;
-          NNODE.PREV3 = PREV;
-        end;
-        free N;
-        HDR.COUNT = HDR.COUNT - 1;
-        return(0);
-      end;
-      PREV = CP;
-      CP = N.NEXT;
-      I = I + 1;
-    end;
-    return(-3);
+    CP = ULIST_NODE_AT(LH, INDEX);
+    if CP = null() then return(-3);
+    call ULIST_UNLINK_FREE(LH, CP);
+    return(0);
   end UList_Remove;
 
   UList_Clear: procedure(LH);
@@ -171,12 +228,356 @@ ULIST: package exports(UList_New, UList_Delete, UList_Count, UList_At, UList_App
     CP = HDR.HEAD;
     do while (CP ^= null());
       NEXT_CP = N.NEXT;
-      free N;
+      call ucore_free_bytes(CP, 24);
       CP = NEXT_CP;
     end;
     HDR.HEAD = null();
     HDR.TAIL = null();
     HDR.COUNT = 0;
   end UList_Clear;
+
+  UList_Replace: procedure(LH, INDEX, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl INDEX fixed bin(31);
+    dcl ITEM pointer;
+    dcl CP pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    CP = ULIST_NODE_AT(LH, INDEX);
+    if CP = null() then return(-3);
+    NC.CITEM = ITEM;
+    return(0);
+  end UList_Replace;
+
+  UList_Take_At: procedure(LH, INDEX) returns(pointer);
+    dcl LH pointer;
+    dcl INDEX fixed bin(31);
+    dcl CP pointer;
+    dcl IT pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    CP = ULIST_NODE_AT(LH, INDEX);
+    if CP = null() then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    IT = NC.CITEM;
+    call ULIST_UNLINK_FREE(LH, CP);
+    return(IT);
+  end UList_Take_At;
+
+  UList_Take_First: procedure(LH) returns(pointer);
+    dcl LH pointer;
+    return(UList_Take_At(LH, 0));
+  end UList_Take_First;
+
+  UList_Take_Last: procedure(LH) returns(pointer);
+    dcl LH pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    if LH = null() then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    return(UList_Take_At(LH, HDR.COUNT - 1));
+  end UList_Take_Last;
+
+  UList_First: procedure(LH) returns(pointer);
+    dcl LH pointer;
+    if LH = null() then return(null());
+    return(UList_At(LH, 0));
+  end UList_First;
+
+  UList_Last: procedure(LH) returns(pointer);
+    dcl LH pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    if LH = null() then return(null());
+    return(UList_At(LH, HDR.COUNT - 1));
+  end UList_Last;
+
+  UList_Index_Of: procedure(LH, ITEM, FROMPOS) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl FROMPOS fixed bin(31);
+    dcl CP pointer;
+    dcl I fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    if LH = null() | FROMPOS < 0 | FROMPOS > HDR.COUNT then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    CP = ULIST_NODE_AT(LH, FROMPOS);
+    I = FROMPOS;
+    do while (CP ^= null());
+      if NC.CITEM = ITEM then return(I);
+      CP = NC.CNEXT;
+      I = I + 1;
+    end;
+    return(-1);
+  end UList_Index_Of;
+
+  UList_Last_Index_Of: procedure(LH, ITEM, FROMPOS) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl FROMPOS fixed bin(31);
+    dcl STARTP fixed bin(31);
+    dcl CP pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    if LH = null() | FROMPOS < 0 then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    STARTP = FROMPOS;
+    if STARTP > HDR.COUNT - 1 then STARTP = HDR.COUNT - 1;
+    if STARTP < 0 then return(-1);
+    CP = ULIST_NODE_AT(LH, STARTP);
+    do while (CP ^= null());
+      if NC.CITEM = ITEM then return(STARTP);
+      STARTP = STARTP - 1;
+      CP = NC.CPREV;
+    end;
+    return(-1);
+  end UList_Last_Index_Of;
+
+  UList_Contains: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    if LH = null() then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    if UList_Index_Of(LH, ITEM, 0) >= 0 then return(1);
+    return(0);
+  end UList_Contains;
+
+  UList_Count_Item: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl CP pointer;
+    dcl CNT fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    if LH = null() then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    CNT = 0;
+    CP = HDR.HEAD;
+    do while (CP ^= null());
+      if NC.CITEM = ITEM then CNT = CNT + 1;
+      CP = NC.CNEXT;
+    end;
+    return(CNT);
+  end UList_Count_Item;
+
+  UList_Remove_One: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl CP pointer;
+    dcl NX pointer;
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    if LH = null() then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    CP = HDR.HEAD;
+    do while (CP ^= null());
+      NX = NC.CNEXT;
+      if NC.CITEM = ITEM then do;
+        call ULIST_UNLINK_FREE(LH, CP);
+        return(1);
+      end;
+      CP = NX;
+    end;
+    return(0);
+  end UList_Remove_One;
+
+  UList_Remove_All: procedure(LH, ITEM) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl ITEM pointer;
+    dcl CP pointer;
+    dcl NX pointer;
+    dcl CNT fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    if LH = null() then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    CNT = 0;
+    CP = HDR.HEAD;
+    do while (CP ^= null());
+      NX = NC.CNEXT;
+      if NC.CITEM = ITEM then do;
+        call ULIST_UNLINK_FREE(LH, CP);
+        CNT = CNT + 1;
+      end;
+      CP = NX;
+    end;
+    return(CNT);
+  end UList_Remove_All;
+
+  UList_Move: procedure(LH, FROMPOS, TOPOS) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl FROMPOS fixed bin(31);
+    dcl TOPOS fixed bin(31);
+    dcl MV pointer;
+    dcl CP pointer;
+    dcl PREV pointer;
+    dcl K fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NM based(MV),
+        2 MNEXT pointer,
+        2 MPREV pointer,
+        2 MITEM pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+    dcl 1 PN based(PREV),
+        2 PNEXT pointer,
+        2 PPREV pointer,
+        2 PITEM pointer;
+
+    if LH = null() | FROMPOS < 0 | FROMPOS >= HDR.COUNT |
+       TOPOS < 0 | TOPOS >= HDR.COUNT then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    if FROMPOS = TOPOS then return(0);
+    MV = ULIST_NODE_AT(LH, FROMPOS);
+    /* Detach MV without freeing node or changing count. */
+    PREV = NM.MPREV;
+    if PREV = null() then HDR.HEAD = NM.MNEXT;
+    else PN.PNEXT = NM.MNEXT;
+    if NM.MNEXT = null() then HDR.TAIL = PREV;
+    else call ULIST_SET_PREV(NM.MNEXT, PREV);
+
+    /* Reinsert MV at position TOPOS in remaining chain. */
+    PREV = null();
+    CP = HDR.HEAD;
+    K = 0;
+    do while (K < TOPOS & CP ^= null());
+      PREV = CP;
+      CP = NC.CNEXT;
+      K = K + 1;
+    end;
+    NM.MPREV = PREV;
+    NM.MNEXT = CP;
+    if PREV = null() then HDR.HEAD = MV;
+    else PN.PNEXT = MV;
+    if CP = null() then HDR.TAIL = MV;
+    else call ULIST_SET_PREV(CP, MV);
+    return(0);
+  end UList_Move;
+
+  UList_Swap_Items: procedure(LH, I, J) returns(fixed bin(31));
+    dcl LH pointer;
+    dcl I fixed bin(31);
+    dcl J fixed bin(31);
+    dcl NIP pointer;
+    dcl NJP pointer;
+    dcl TMP pointer;
+    dcl 1 NI based(NIP),
+        2 INEXT pointer,
+        2 IPREV pointer,
+        2 IITEM pointer;
+    dcl 1 NJ based(NJP),
+        2 JNEXT pointer,
+        2 JPREV pointer,
+        2 JITEM pointer;
+    NIP = ULIST_NODE_AT(LH, I);
+    NJP = ULIST_NODE_AT(LH, J);
+    if NIP = null() | NJP = null() then do;
+      call uerror_set(-3);
+      return(-3);
+    end;
+    TMP = NI.IITEM;
+    NI.IITEM = NJ.JITEM;
+    NJ.JITEM = TMP;
+    return(0);
+  end UList_Swap_Items;
+
+  UList_Mid: procedure(LH, POS, LEN) returns(pointer);
+    dcl LH pointer;
+    dcl POS fixed bin(31);
+    dcl LEN fixed bin(31);
+    dcl M pointer;
+    dcl CP pointer;
+    dcl K fixed bin(31);
+    dcl 1 HDR based(LH),
+        2 COUNT fixed bin(31),
+        2 HEAD pointer,
+        2 TAIL pointer;
+    dcl 1 NC based(CP),
+        2 CNEXT pointer,
+        2 CPREV pointer,
+        2 CITEM pointer;
+
+    if LH = null() | POS < 0 | POS > HDR.COUNT | LEN < 0 then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    if LEN > HDR.COUNT - POS then LEN = HDR.COUNT - POS;
+    M = UList_New();
+    if M = null() then return(null());
+    CP = ULIST_NODE_AT(LH, POS);
+    K = 0;
+    do while (K < LEN & CP ^= null());
+      if UList_Append(M, NC.CITEM) ^= 0 then do;
+        call UList_Delete(M);
+        call uerror_set(-1);
+        return(null());
+      end;
+      CP = NC.CNEXT;
+      K = K + 1;
+    end;
+    return(M);
+  end UList_Mid;
 
 end ULIST;

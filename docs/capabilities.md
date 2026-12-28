@@ -8,7 +8,7 @@ implementation is complete.
 
 | Module / backend | Implementation state | Headless runtime evidence | Native build evidence | Native runtime evidence | API stability |
 |---|---|---|---|---|---|
-| utcore | implemented | 20/20 passed, including receiver-lifetime regression | PL/I syntax checked | not exercised | stable |
+| utcore | implemented | 34/34 passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
 | utgui | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
 | utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 30/30 passed in headless suite | PL/I syntax checked | not exercised | stable |
@@ -18,7 +18,7 @@ implementation is complete.
 | utopengl | experimental | partial scaffold tests; no rendering proof | PL/I syntax checked | not exercised | experimental |
 | utprint | experimental | partial scaffold tests; no document-output proof | PL/I syntax checked | not exercised | experimental |
 | ut-all | meta-package | covered by headless suite (95/95) | no independent native build | Windows static-link `ut_demo` check | mixed; see modules |
-| backend: headless | implemented | runtime gate: 95/95 passed | PL/I syntax checked (29/29); test executables linked | n/a | stable |
+| backend: headless | implemented | runtime gate: 108/108 passed | PL/I syntax checked (29/29); test executables linked | n/a | stable |
 | backend: wayland | native shim (palwl_*): wl_seat pointer/keyboard/motion/button input, resize client dimensions, shm present stride fix, close/quit events, PAL_INJECT_EVENT, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif `palwl_text_draw`/`palwl_text_measure` (fallback `len*8` measure / no-op draw without libcairo) | n/a | PL/I syntax checked (29/29); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock Wayland headers on Windows host (not compiled against real Wayland headers or linked) | not exercised (no native Linux/Wayland testing run) | experimental |
 | backend: cocoa | native shim (palc_*): PalContentView mouse/key/drag input, window delegate close/resize, poll/wait loop, `systemFontOfSize` NSFont text measure/draw in theme text color, `PAL_THEME_*` from NSColor/controlAccentColor/effectiveAppearance, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); Objective-C shim not compiled on Windows host | not exercised (no native macOS testing run) | experimental |
 | backend: windows | native shim (palw_*): event loop/quit/close, char keys, resize dimensions, left-drag motion with mouse capture, PAL_INJECT_EVENT, `PAL_THEME_*` from GetSysColor, GDI text/raster in Segoe UI with theme text color | n/a | 29/29 PL/I syntax checks, MinGW object builds, and native shim tests passed | `simple_gui` and interactive `ut_demo` (dropdown select, slider drag, typing, close) verified | experimental |
@@ -106,6 +106,30 @@ GtkWidgets):
   Wayland libs, or runtime `dlopen` of libcairo). The Cocoa Objective-C shim
   changes are **not compiled** here (no macOS SDK/clang toolchain on Windows).
   No native GUI execution on macOS or Linux was performed.
+
+On 2026-12-28, first-slice Qt 5 utility expansion (Tasks 0–4 of
+`plans/QT5-EXPANSION.md`, stopping at the plan's §8.2 review checkpoint before
+geometry/GUI work) was implemented and verified on this Windows host:
+
+- `UString` heap-backed storage repair plus 21 query/slice/search/edit/split/join
+  procedures; 17 `UList`, 17 `UVector`, 4 `UMap` (sorted-key views), and 5
+  `UVariant` conversion procedures; 5 `UTimer` deadline/connection procedures
+  with slot-backed `UTimer_Timeout_Connect` integrated into
+  `UApplication_Process_Events` and `UObject_Disconnect_All`; and
+  `UApplication_Argument_Count` / `UApplication_Argument_At` backed by
+  `src/utcore/ucore_shim.c` (CRT `__p___argv` array on Windows). Heap blocks for
+  these paths use `UCore_Alloc_Bytes` / `UCore_Free_Bytes` so allocation-failure
+  injection covers them.
+- Measured: headless `run_tests.py --backend headless --workers 4` passed
+  **108/108** (baseline 95 plus 13 new tests; default 8-worker run passed 107/108
+  with one transient empty-output compile failure in `t_utcore_variant_pointer`
+  that passed 1/1 when re-run alone and within the 34/34 `utcore` group).
+  `build.py --check` passed 29/29 PL/I files on headless, Windows, Wayland, X11,
+  and Cocoa. Spec lint (0 warnings), generated drift, API docs drift,
+  `check_lowercase.py`, `check_docs.py`, `audit.py`, and package manifest/checksum
+  checks all passed. `UTimer` PAL clock values are headless-clock measurements;
+  native GUI execution was not run for these additions, and Tasks 5–11 of the
+  plan remain unimplemented pending §8.2 review.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are

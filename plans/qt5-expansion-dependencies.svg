@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Function-only Qt 5 expansion sequence</title>
+  <desc id="desc">Baseline and string storage lead to core functions. Geometry feeds painting and images, variants feed model and view functions, and socket functions feed bounded HTTP functions.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#637083"/>
+    </marker>
+    <style>
+      .box { stroke-width: 2; rx: 14; ry: 14; }
+      .label { font: 700 18px sans-serif; fill: #172235; text-anchor: middle; }
+      .detail { font: 14px sans-serif; fill: #38465a; text-anchor: middle; }
+      .arrow { stroke: #637083; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="500" fill="#f7f9fc"/>
+  <text x="600" y="48" class="label" style="font-size:28px">Function-only expansion sequence</text>
+  <text x="600" y="76" class="detail">Existing types and modules only; every group has spec entries and focused tests.</text>
+
+  <rect x="450" y="105" width="300" height="70" class="box" fill="#e8eef8" stroke="#466a9f"/>
+  <text x="600" y="136" class="label">0. Baseline and inventory</text>
+  <text x="600" y="159" class="detail">no duplicates • recorded evidence</text>
+
+  <rect x="70" y="225" width="230" height="80" class="box" fill="#e7f4ef" stroke="#2f7b66"/>
+  <text x="185" y="255" class="label">1–2. Strings</text>
+  <text x="185" y="279" class="detail">dynamic storage • search</text>
+  <text x="185" y="299" class="detail">slice • edit • split/join</text>
+
+  <rect x="330" y="225" width="230" height="80" class="box" fill="#e7f4ef" stroke="#2f7b66"/>
+  <text x="445" y="255" class="label">3. Core values</text>
+  <text x="445" y="279" class="detail">containers • variants</text>
+  <text x="445" y="299" class="detail">checked conversions</text>
+
+  <rect x="590" y="225" width="230" height="80" class="box" fill="#e7f4ef" stroke="#2f7b66"/>
+  <text x="705" y="255" class="label">4. Core behavior</text>
+  <text x="705" y="279" class="detail">timers • application</text>
+  <text x="705" y="299" class="detail">deterministic headless tests</text>
+
+  <rect x="850" y="225" width="230" height="80" class="box" fill="#e7f4ef" stroke="#2f7b66"/>
+  <text x="965" y="255" class="label">5. Geometry</text>
+  <text x="965" y="279" class="detail">points • sizes • rectangles</text>
+  <text x="965" y="299" class="detail">checked integer arithmetic</text>
+
+  <rect x="175" y="375" width="250" height="75" class="box" fill="#f2eafa" stroke="#7953a6"/>
+  <text x="300" y="406" class="label">6–7. Painting and images</text>
+  <text x="300" y="430" class="detail">state • primitives • pixels • scaling</text>
+
+  <rect x="475" y="375" width="250" height="75" class="box" fill="#fff1dc" stroke="#b6772c"/>
+  <text x="600" y="406" class="label">8–9. Models and widgets</text>
+  <text x="600" y="430" class="detail">roles • indexes • editing • items</text>
+
+  <rect x="775" y="375" width="250" height="75" class="box" fill="#e8eef8" stroke="#466a9f"/>
+  <text x="900" y="406" class="label">10–11. Existing networking</text>
+  <text x="900" y="430" class="detail">exact bytes • state • status • timeout</text>
+
+  <path d="M520 175 L220 220" class="arrow"/>
+  <path d="M565 175 L465 220" class="arrow"/>
+  <path d="M635 175 L685 220" class="arrow"/>
+  <path d="M680 175 L930 220" class="arrow"/>
+  <path d="M965 305 L335 370" class="arrow"/>
+  <path d="M445 305 L580 370" class="arrow"/>
+  <path d="M705 305 L645 370" class="arrow"/>
+  <path d="M600 175 L600 200 L900 200 L900 370" class="arrow"/>
+</svg>

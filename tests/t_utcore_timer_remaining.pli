@@ -1,0 +1,93 @@
+/* t_utcore_timer_remaining.pli — UTimer interval, single-shot, remaining.
+   Prints PASS t_utcore_timer_remaining on success. */
+T_UTCORE_TIMER_REMAINING: procedure options(main);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl pal_now_ms entry() returns(fixed bin(63)) external;
+  dcl APP pointer;
+  dcl T pointer;
+  dcl EVBUF char(64);
+  dcl R fixed bin(63);
+
+  on error begin;
+    put skip list('FAIL t_utcore_timer_remaining: unexpected condition');
+    stop;
+  end;
+
+  APP = UApplication_New();
+  if APP = null() then do;
+    put skip list('FAIL t_utcore_timer_remaining: app null');
+    stop;
+  end;
+  T = UTimer_New(100, 0);
+  if T = null() then do;
+    put skip list('FAIL t_utcore_timer_remaining: timer null');
+    stop;
+  end;
+  if UTimer_Interval(T) ^= 100 | UTimer_Single_Shot(T) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_remaining: interval init');
+    stop;
+  end;
+  if UTimer_Remaining(T) ^= -1 | UTimer_Remaining(null()) ^= -1 then do;
+    put skip list('FAIL t_utcore_timer_remaining: inactive rem');
+    stop;
+  end;
+  if UTimer_Interval(null()) ^= 0 | UTimer_Single_Shot(null()) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_remaining: null props');
+    stop;
+  end;
+
+  if UTimer_Start(T) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_timer_remaining: start');
+    stop;
+  end;
+  R = pal_now_ms();
+  if R < 0 then do;
+    put skip list('FAIL t_utcore_timer_remaining: clock neg');
+    stop;
+  end;
+  if UTimer_Remaining(T) ^= 100 then do;
+    put skip list('FAIL t_utcore_timer_remaining: rem at start');
+    stop;
+  end;
+
+  call pal_wait_event(addr(EVBUF), 40);
+  if UTimer_Remaining(T) ^= 60 then do;
+    put skip list('FAIL t_utcore_timer_remaining: rem -40');
+    stop;
+  end;
+  call pal_wait_event(addr(EVBUF), 60);
+  if UTimer_Remaining(T) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_remaining: rem due 0');
+    stop;
+  end;
+  call pal_wait_event(addr(EVBUF), 25);
+  if UTimer_Remaining(T) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_remaining: rem overdue 0');
+    stop;
+  end;
+  if UTimer_Stop(T) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_timer_remaining: stop');
+    stop;
+  end;
+  if UTimer_Remaining(T) ^= -1 | UTimer_Active(T) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_remaining: rem after stop');
+    stop;
+  end;
+
+  call UTimer_Set_Single_Shot(T, 1);
+  if UTimer_Single_Shot(T) ^= 1 then do;
+    put skip list('FAIL t_utcore_timer_remaining: set ss');
+    stop;
+  end;
+  call UTimer_Set_Interval(T, 200);
+  if UTimer_Interval(T) ^= 200 then do;
+    put skip list('FAIL t_utcore_timer_remaining: set iv');
+    stop;
+  end;
+
+  call UTimer_Delete(T);
+  call UApplication_Delete(APP);
+  put skip list('PASS t_utcore_timer_remaining');
+end T_UTCORE_TIMER_REMAINING;

@@ -1,7 +1,196 @@
-/* utcore/uvariant.pli — tagged variant values. Owner: utcore. */
-UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Bool,
-    UVariant_New_String, UVariant_New_Pointer, UVariant_Type, UVariant_Int,
-    UVariant_String, UVariant_Delete);
+/* utcore/uvariant.pli — tagged variant values and checked conversions.
+   Owner: utcore. Spec: specs/utcore.json. Tests: tests/t_utcore_variant_*.pli. */
+UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float,
+    UVariant_New_Bool, UVariant_New_String, UVariant_New_Pointer,
+    UVariant_Type, UVariant_Int, UVariant_String, UVariant_Delete,
+    UVariant_To_Int, UVariant_To_Float, UVariant_To_Bool,
+    UVariant_To_String, UVariant_Can_Convert);
+
+  dcl ucore_alloc_bytes entry(fixed bin(31)) returns(pointer) external;
+  dcl ucore_free_bytes entry(pointer, fixed bin(31)) external;
+  dcl uerror_set entry(fixed bin(31)) external;
+  dcl ustring_length entry(pointer) returns(fixed bin(31)) external;
+  dcl ustring_copy_to entry(pointer, char(*) varying) external;
+  dcl ustring_from_utf8 entry(char(*) varying) returns(pointer) external;
+  dcl ustring_dup_handle entry(pointer) returns(pointer) external;
+
+  UVR_SET_OK: procedure(OKP, VAL);
+    dcl OKP pointer;
+    dcl VAL fixed bin(31);
+    dcl OKI fixed bin(31) based(OKP);
+    if OKP ^= null() then OKI = VAL;
+  end UVR_SET_OK;
+
+  UVR_IS_SPACE: procedure(CH) returns(fixed bin(31));
+    dcl CH char(1);
+    if CH = ' ' | CH = '09'x | CH = '0a'x | CH = '0b'x |
+       CH = '0c'x | CH = '0d'x then return(1);
+    return(0);
+  end UVR_IS_SPACE;
+
+  /* Strict trimmed ASCII integer: optional sign, digits only, int32 range. */
+  UVR_PARSE_INT: procedure(SPTR, OKP) returns(fixed bin(31));
+    dcl SPTR pointer;
+    dcl OKP pointer;
+    dcl OKI fixed bin(31) based(OKP);
+    dcl TMP char(4096) varying;
+    dcl SL fixed bin(31);
+    dcl P fixed bin(31);
+    dcl LASTP fixed bin(31);
+    dcl SIGN fixed bin(31);
+    dcl LIM fixed bin(63);
+    dcl ACC fixed bin(63);
+    dcl K fixed bin(31);
+    dcl CH char(1);
+    dcl OUTV fixed bin(31);
+
+    OKI = 0;
+    if SPTR = null() then return(0);
+    SL = ustring_length(SPTR);
+    if SL <= 0 | SL > 4095 then return(0);
+    call ustring_copy_to(SPTR, TMP);
+    SL = length(TMP);
+    P = 1;
+    do while (P <= SL);
+      if UVR_IS_SPACE(substr(TMP, P, 1)) = 1 then P = P + 1;
+      else leave;
+    end;
+    LASTP = SL;
+    do while (LASTP >= P);
+      if UVR_IS_SPACE(substr(TMP, LASTP, 1)) = 1 then LASTP = LASTP - 1;
+      else leave;
+    end;
+    if P > LASTP then return(0);
+    SIGN = 1;
+    CH = substr(TMP, P, 1);
+    if CH = '+' then P = P + 1;
+    else if CH = '-' then do;
+      SIGN = -1;
+      P = P + 1;
+    end;
+    if P > LASTP then return(0);
+    if SIGN > 0 then LIM = 2147483647;
+    else LIM = 2147483648;
+    ACC = 0;
+    do while (P <= LASTP);
+      K = index('0123456789', substr(TMP, P, 1));
+      if K = 0 then return(0);
+      ACC = ACC * 10 + (K - 1);
+      if ACC > LIM then return(0);
+      P = P + 1;
+    end;
+    ACC = ACC * SIGN;
+    OUTV = ACC;
+    OKI = 1;
+    return(OUTV);
+  end UVR_PARSE_INT;
+
+  /* Strict trimmed ASCII float/exponent syntax with manual decimal parse. */
+  UVR_PARSE_FLT: procedure(SPTR, OKP) returns(float bin(53));
+    dcl SPTR pointer;
+    dcl OKP pointer;
+    dcl OKI fixed bin(31) based(OKP);
+    dcl TMP char(4096) varying;
+    dcl SL fixed bin(31);
+    dcl P fixed bin(31);
+    dcl LASTP fixed bin(31);
+    dcl NEG fixed bin(31);
+    dcl V float bin(53);
+    dcl ND fixed bin(31);
+    dcl FRAC fixed bin(31);
+    dcl DOT fixed bin(31);
+    dcl E fixed bin(31);
+    dcl ES fixed bin(31);
+    dcl ED fixed bin(31);
+    dcl E10 fixed bin(31);
+    dcl K fixed bin(31);
+    dcl CH char(1);
+
+    OKI = 0;
+    if SPTR = null() then return(0.0);
+    SL = ustring_length(SPTR);
+    if SL <= 0 | SL > 4095 then return(0.0);
+    call ustring_copy_to(SPTR, TMP);
+    SL = length(TMP);
+    P = 1;
+    do while (P <= SL);
+      if UVR_IS_SPACE(substr(TMP, P, 1)) = 1 then P = P + 1;
+      else leave;
+    end;
+    LASTP = SL;
+    do while (LASTP >= P);
+      if UVR_IS_SPACE(substr(TMP, LASTP, 1)) = 1 then LASTP = LASTP - 1;
+      else leave;
+    end;
+    if P > LASTP then return(0.0);
+    NEG = 1;
+    CH = substr(TMP, P, 1);
+    if CH = '+' then P = P + 1;
+    else if CH = '-' then do;
+      NEG = -1;
+      P = P + 1;
+    end;
+    V = 0.0;
+    ND = 0;
+    FRAC = 0;
+    DOT = 0;
+    do while (P <= LASTP);
+      CH = substr(TMP, P, 1);
+      K = index('0123456789', CH);
+      if K > 0 then do;
+        V = V * 10.0 + (K - 1);
+        ND = ND + 1;
+        if DOT ^= 0 then FRAC = FRAC + 1;
+        P = P + 1;
+      end;
+      else if CH = '.' & DOT = 0 then do;
+        DOT = 1;
+        P = P + 1;
+      end;
+      else leave;
+    end;
+    if ND = 0 then return(0.0);
+    E = 0;
+    ES = 1;
+    if P <= LASTP then do;
+      CH = substr(TMP, P, 1);
+      if CH = 'e' | CH = 'E' then do;
+        P = P + 1;
+        if P > LASTP then return(0.0);
+        CH = substr(TMP, P, 1);
+        if CH = '+' then P = P + 1;
+        else if CH = '-' then do;
+          ES = -1;
+          P = P + 1;
+        end;
+        ED = 0;
+        do while (P <= LASTP);
+          K = index('0123456789', substr(TMP, P, 1));
+          if K = 0 then return(0.0);
+          if E <= 10000 then E = E * 10 + (K - 1);
+          ED = ED + 1;
+          P = P + 1;
+        end;
+        if ED = 0 then return(0.0);
+      end;
+      else return(0.0);
+    end;
+    if E > 10000 then E = 10000;
+    E10 = (E * ES) - FRAC;
+    do while (E10 > 0);
+      if V > 1.7976931348623157e307 then return(0.0);
+      V = V * 10.0;
+      E10 = E10 - 1;
+    end;
+    do while (E10 < 0);
+      V = V / 10.0;
+      E10 = E10 + 1;
+    end;
+    if NEG < 0 then V = -V;
+    if V ^= V then return(0.0);
+    OKI = 1;
+    return(V);
+  end UVR_PARSE_FLT;
 
   UVariant_New_Int: procedure(V) returns(pointer);
     dcl V fixed bin(31);
@@ -12,7 +201,8 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
         2 FLT float,
         2 BOOLV fixed bin(31),
         2 STRV pointer;
-    allocate UV set(H);
+    H = ucore_alloc_bytes(32);
+    if H = null() then return(null());
     UV.TYPE = 1;
     UV.INTV = V;
     UV.FLT = 0;
@@ -22,7 +212,7 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
   end UVariant_New_Int;
 
   UVariant_New_Float: procedure(V) returns(pointer);
-    dcl V float;
+    dcl V float bin(53);
     dcl H pointer;
     dcl 1 UV based(H),
         2 TYPE fixed bin(31),
@@ -30,7 +220,8 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
         2 FLT float,
         2 BOOLV fixed bin(31),
         2 STRV pointer;
-    allocate UV set(H);
+    H = ucore_alloc_bytes(32);
+    if H = null() then return(null());
     UV.TYPE = 2;
     UV.INTV = 0;
     UV.FLT = V;
@@ -48,7 +239,8 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
         2 FLT float,
         2 BOOLV fixed bin(31),
         2 STRV pointer;
-    allocate UV set(H);
+    H = ucore_alloc_bytes(32);
+    if H = null() then return(null());
     UV.TYPE = 3;
     UV.INTV = 0;
     UV.FLT = 0;
@@ -66,7 +258,8 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
         2 FLT float,
         2 BOOLV fixed bin(31),
         2 STRV pointer;
-    allocate UV set(H);
+    H = ucore_alloc_bytes(32);
+    if H = null() then return(null());
     UV.TYPE = 4;
     UV.INTV = 0;
     UV.FLT = 0;
@@ -74,6 +267,25 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
     UV.STRV = V;
     return(H);
   end UVariant_New_String;
+
+  UVariant_New_Pointer: procedure(V) returns(pointer);
+    dcl V pointer;
+    dcl H pointer;
+    dcl 1 UV based(H),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+    H = ucore_alloc_bytes(32);
+    if H = null() then return(null());
+    UV.TYPE = 5;
+    UV.INTV = 0;
+    UV.FLT = 0;
+    UV.BOOLV = 0;
+    UV.STRV = V;
+    return(H);
+  end UVariant_New_Pointer;
 
   UVariant_Type: procedure(H) returns(fixed bin(31));
     dcl H pointer;
@@ -100,36 +312,6 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
     return(UV.INTV);
   end UVariant_Int;
 
-  UVariant_Delete: procedure(H);
-    dcl H pointer;
-    dcl 1 UV based(H),
-        2 TYPE fixed bin(31),
-        2 INTV fixed bin(31),
-        2 FLT float,
-        2 BOOLV fixed bin(31),
-        2 STRV pointer;
-    if H = null() then return;
-    free UV;
-  end UVariant_Delete;
-
-  UVariant_New_Pointer: procedure(V) returns(pointer);
-    dcl V pointer;
-    dcl H pointer;
-    dcl 1 UV based(H),
-        2 TYPE fixed bin(31),
-        2 INTV fixed bin(31),
-        2 FLT float,
-        2 BOOLV fixed bin(31),
-        2 STRV pointer;
-    allocate UV set(H);
-    UV.TYPE = 5;
-    UV.INTV = 0;
-    UV.FLT = 0;
-    UV.BOOLV = 0;
-    UV.STRV = V;
-    return(H);
-  end UVariant_New_Pointer;
-
   UVariant_String: procedure(H) returns(pointer);
     dcl H pointer;
     dcl 1 UV based(H),
@@ -142,5 +324,268 @@ UVARIANT: package exports(UVariant_New_Int, UVariant_New_Float, UVariant_New_Boo
     if UV.TYPE ^= 4 then return(null());
     return(UV.STRV);
   end UVariant_String;
+
+  UVariant_Delete: procedure(H);
+    dcl H pointer;
+    if H = null() then return;
+    call ucore_free_bytes(H, 32);
+  end UVariant_Delete;
+
+  UVariant_To_Int: procedure(VALUE, OKP) returns(fixed bin(31));
+    dcl VALUE pointer;
+    dcl OKP pointer;
+    dcl OKV fixed bin(31);
+    dcl R fixed bin(31);
+    dcl F float bin(53);
+    dcl 1 UV based(VALUE),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+
+    OKV = 0;
+    R = 0;
+    if VALUE ^= null() then do;
+      if UV.TYPE = 1 then do;
+        R = UV.INTV;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 3 then do;
+        if UV.BOOLV ^= 0 then R = 1;
+        else R = 0;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 2 then do;
+        F = UV.FLT;
+        if F = F then do;
+          if F >= -2147483648.0 & F <= 2147483647.0 then do;
+            if F = floor(F) then do;
+              R = F;
+              OKV = 1;
+            end;
+          end;
+        end;
+      end;
+      else if UV.TYPE = 4 then do;
+        R = UVR_PARSE_INT(UV.STRV, addr(OKV));
+      end;
+    end;
+    call UVR_SET_OK(OKP, OKV);
+    if OKV = 0 then call uerror_set(-3);
+    return(R);
+  end UVariant_To_Int;
+
+  UVariant_To_Float: procedure(VALUE, OKP) returns(float bin(53));
+    dcl VALUE pointer;
+    dcl OKP pointer;
+    dcl OKV fixed bin(31);
+    dcl R float bin(53);
+    dcl 1 UV based(VALUE),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+
+    OKV = 0;
+    R = 0.0;
+    if VALUE ^= null() then do;
+      if UV.TYPE = 2 then do;
+        R = UV.FLT;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 1 then do;
+        R = UV.INTV;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 3 then do;
+        if UV.BOOLV ^= 0 then R = 1.0;
+        else R = 0.0;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 4 then do;
+        R = UVR_PARSE_FLT(UV.STRV, addr(OKV));
+      end;
+    end;
+    call UVR_SET_OK(OKP, OKV);
+    if OKV = 0 then call uerror_set(-3);
+    return(R);
+  end UVariant_To_Float;
+
+  UVariant_To_Bool: procedure(VALUE, OKP) returns(fixed bin(31));
+    dcl VALUE pointer;
+    dcl OKP pointer;
+    dcl OKV fixed bin(31);
+    dcl R fixed bin(31);
+    dcl F float bin(53);
+    dcl TMP char(4096) varying;
+    dcl TOK char(16) varying;
+    dcl SL fixed bin(31);
+    dcl P fixed bin(31);
+    dcl LASTP fixed bin(31);
+    dcl I fixed bin(31);
+    dcl K fixed bin(31);
+    dcl CH char(1);
+    dcl 1 UV based(VALUE),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+
+    OKV = 0;
+    R = 0;
+    if VALUE ^= null() then do;
+      if UV.TYPE = 3 then do;
+        if UV.BOOLV ^= 0 then R = 1;
+        else R = 0;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 1 then do;
+        if UV.INTV ^= 0 then R = 1;
+        else R = 0;
+        OKV = 1;
+      end;
+      else if UV.TYPE = 2 then do;
+        F = UV.FLT;
+        if F = F then do;
+          if F ^= 0.0 then R = 1;
+          else R = 0;
+          OKV = 1;
+        end;
+      end;
+      else if UV.TYPE = 4 then do;
+        if UV.STRV ^= null() then do;
+          SL = ustring_length(UV.STRV);
+          if SL > 0 & SL <= 4095 then do;
+            call ustring_copy_to(UV.STRV, TMP);
+            SL = length(TMP);
+            P = 1;
+            do while (P <= SL);
+              if UVR_IS_SPACE(substr(TMP, P, 1)) = 1 then P = P + 1;
+              else leave;
+            end;
+            LASTP = SL;
+            do while (LASTP >= P);
+              if UVR_IS_SPACE(substr(TMP, LASTP, 1)) = 1 then
+                LASTP = LASTP - 1;
+              else leave;
+            end;
+            if LASTP - P + 1 <= 16 then do;
+              TOK = '';
+              do I = P to LASTP;
+                CH = substr(TMP, I, 1);
+                K = index('ABCDEFGHIJKLMNOPQRSTUVWXYZ', CH);
+                if K > 0 then CH = substr('abcdefghijklmnopqrstuvwxyz', K, 1);
+                TOK = TOK || CH;
+              end;
+              if TOK = 'true' | TOK = '1' then do;
+                R = 1;
+                OKV = 1;
+              end;
+              else if TOK = 'false' | TOK = '0' then do;
+                R = 0;
+                OKV = 1;
+              end;
+            end;
+          end;
+        end;
+      end;
+    end;
+    call UVR_SET_OK(OKP, OKV);
+    if OKV = 0 then call uerror_set(-3);
+    return(R);
+  end UVariant_To_Bool;
+
+  UVariant_To_String: procedure(VALUE) returns(pointer);
+    dcl VALUE pointer;
+    dcl BUF char(64) varying;
+    dcl OUTS char(64) varying;
+    dcl P fixed bin(31);
+    dcl LASTP fixed bin(31);
+    dcl BL fixed bin(31);
+    dcl 1 UV based(VALUE),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+
+    if VALUE = null() then do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    if UV.TYPE = 4 then do;
+      if UV.STRV = null() then do;
+        call uerror_set(-3);
+        return(null());
+      end;
+      return(ustring_dup_handle(UV.STRV));
+    end;
+    if UV.TYPE = 3 then do;
+      if UV.BOOLV ^= 0 then return(ustring_from_utf8('true'));
+      return(ustring_from_utf8('false'));
+    end;
+    if UV.TYPE = 1 then put string(BUF) list(UV.INTV);
+    else if UV.TYPE = 2 then put string(BUF) list(UV.FLT);
+    else do;
+      call uerror_set(-3);
+      return(null());
+    end;
+    BL = length(BUF);
+    P = 1;
+    do while (P <= BL);
+      if UVR_IS_SPACE(substr(BUF, P, 1)) = 1 then P = P + 1;
+      else leave;
+    end;
+    LASTP = BL;
+    do while (LASTP >= P);
+      if UVR_IS_SPACE(substr(BUF, LASTP, 1)) = 1 then LASTP = LASTP - 1;
+      else leave;
+    end;
+    if P > LASTP then OUTS = '';
+    else OUTS = substr(BUF, P, LASTP - P + 1);
+    return(ustring_from_utf8(OUTS));
+  end UVariant_To_String;
+
+  UVariant_Can_Convert: procedure(VALUE, TARGET) returns(fixed bin(31));
+    dcl VALUE pointer;
+    dcl TARGET fixed bin(31);
+    dcl OKV fixed bin(31);
+    dcl IV fixed bin(31);
+    dcl BV fixed bin(31);
+    dcl FV float bin(53);
+    dcl 1 UV based(VALUE),
+        2 TYPE fixed bin(31),
+        2 INTV fixed bin(31),
+        2 FLT float,
+        2 BOOLV fixed bin(31),
+        2 STRV pointer;
+
+    if VALUE = null() then return(0);
+    OKV = 0;
+    if TARGET = 1 then do;
+      IV = UVariant_To_Int(VALUE, addr(OKV));
+      return(OKV);
+    end;
+    if TARGET = 2 then do;
+      FV = UVariant_To_Float(VALUE, addr(OKV));
+      return(OKV);
+    end;
+    if TARGET = 3 then do;
+      BV = UVariant_To_Bool(VALUE, addr(OKV));
+      return(OKV);
+    end;
+    if TARGET = 4 then do;
+      if UV.TYPE = 4 then do;
+        if UV.STRV = null() then return(0);
+        return(1);
+      end;
+      if UV.TYPE >= 1 & UV.TYPE <= 3 then return(1);
+      return(0);
+    end;
+    return(0);
+  end UVariant_Can_Convert;
 
 end UVARIANT;

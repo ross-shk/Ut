@@ -1,0 +1,67 @@
+/* t_utcore_application_args.pli — UApplication argument access and regression.
+   Prints PASS t_utcore_application_args on success. */
+T_UTCORE_APPLICATION_ARGS: procedure options(main);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  dcl APP pointer;
+  dcl A0 pointer;
+  dcl AI pointer;
+  dcl N fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utcore_application_args: unexpected condition');
+    stop;
+  end;
+
+  APP = UApplication_New();
+  if APP = null() then do;
+    put skip list('FAIL t_utcore_application_args: app null');
+    stop;
+  end;
+  N = UApplication_Argument_Count(APP);
+  if N < 1 then do;
+    put skip list('FAIL t_utcore_application_args: count lt 1');
+    stop;
+  end;
+  A0 = UApplication_Argument_At(APP, 0);
+  if A0 = null() | UString_Length(A0) <= 0 then do;
+    put skip list('FAIL t_utcore_application_args: arg0 empty');
+    stop;
+  end;
+  call UString_Delete(A0);
+
+  if N > 1 then do;
+    AI = UApplication_Argument_At(APP, 1);
+    if AI = null() then do;
+      put skip list('FAIL t_utcore_application_args: arg1 null');
+      stop;
+    end;
+    call UString_Delete(AI);
+  end;
+
+  if UApplication_Argument_At(APP, -1) ^= null() |
+     UApplication_Argument_At(APP, N) ^= null() |
+     UApplication_Argument_At(APP, N + 10) ^= null() |
+     UApplication_Argument_At(null(), 0) ^= null() then do;
+    put skip list('FAIL t_utcore_application_args: invalid index');
+    stop;
+  end;
+  if UApplication_Argument_Count(null()) ^= 0 then do;
+    put skip list('FAIL t_utcore_application_args: count null app');
+    stop;
+  end;
+
+  /* Regression: Process_Events with timeout 0 does no wait work. */
+  if UApplication_Process_Events(APP, 0) ^= 0 then do;
+    put skip list('FAIL t_utcore_application_args: process 0');
+    stop;
+  end;
+  call UApplication_Quit(APP);
+  if UApplication_Process_Events(APP, 50) ^= 0 then do;
+    put skip list('FAIL t_utcore_application_args: process after quit');
+    stop;
+  end;
+
+  call UApplication_Delete(APP);
+  put skip list('PASS t_utcore_application_args');
+end T_UTCORE_APPLICATION_ARGS;

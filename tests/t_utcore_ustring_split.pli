@@ -1,0 +1,139 @@
+/* t_utcore_ustring_split.pli — UString split and join with ownership.
+   Prints PASS t_utcore_ustring_split on success. */
+T_UTCORE_USTRING_SPLIT: procedure options(main);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  dcl S pointer;
+  dcl SEP pointer;
+  dcl L pointer;
+  dcl ITEM pointer;
+  dcl EXPECTED pointer;
+  dcl I fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utcore_ustring_split: unexpected condition');
+    stop;
+  end;
+
+  /* 'a,,b,' split on ',' with keepEmpty=1 -> ['a','','b','']. */
+  S = UString_From_Utf8('a,,b,');
+  SEP = UString_From_Utf8(',');
+  L = UString_Split(S, SEP, 1);
+  if L = null() | UList_Count(L) ^= 4 then do;
+    put skip list('FAIL t_utcore_ustring_split: keep count');
+    stop;
+  end;
+  ITEM = UList_At(L, 1);
+  EXPECTED = UString_From_Utf8('');
+  if ITEM = null() | EXPECTED = null() then do;
+    put skip list('FAIL t_utcore_ustring_split: null elem');
+    stop;
+  end;
+  if UString_Compare(ITEM, EXPECTED) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_split: elem 1 empty');
+    stop;
+  end;
+  call UString_Delete(EXPECTED);
+
+  /* Delete source before joining: elements must be independent owners. */
+  call UString_Delete(S);
+  S = null();
+  call UString_Delete(SEP);
+  SEP = UString_From_Utf8('|');
+  S = UString_Join(L, SEP);
+  EXPECTED = UString_From_Utf8('a||b|');
+  if S = null() | EXPECTED = null() then do;
+    put skip list('FAIL t_utcore_ustring_split: join ctor');
+    stop;
+  end;
+  if UString_Compare(S, EXPECTED) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_split: join bytes');
+    stop;
+  end;
+  call UString_Delete(S);
+  S = null();
+  call UString_Delete(EXPECTED);
+  call UString_Delete(SEP);
+  SEP = UString_From_Utf8(',');
+  do I = UList_Count(L) - 1 to 0 by -1;
+    ITEM = UList_At(L, I);
+    call UString_Delete(ITEM);
+  end;
+  call UList_Delete(L);
+
+  S = UString_From_Utf8('a,,b,');
+  L = UString_Split(S, SEP, 0);
+  if S = null() then do;
+    put skip list('FAIL t_utcore_ustring_split: s2 null');
+    stop;
+  end;
+  if L = null() | UList_Count(L) ^= 2 then do;
+    put skip list('FAIL t_utcore_ustring_split: drop count');
+    stop;
+  end;
+  call UString_Delete(S);
+  S = UString_Join(L, SEP);
+  EXPECTED = UString_From_Utf8('a,b');
+  if S = null() | EXPECTED = null() then do;
+    put skip list('FAIL t_utcore_ustring_split: join drop ctor');
+    stop;
+  end;
+  if UString_Compare(S, EXPECTED) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_split: join drop');
+    stop;
+  end;
+  call UString_Delete(S);
+  S = null();
+  call UString_Delete(EXPECTED);
+  do I = UList_Count(L) - 1 to 0 by -1;
+    call UString_Delete(UList_At(L, I));
+  end;
+  call UList_Delete(L);
+
+  /* Empty input with keepEmpty=1 yields one owned empty string. */
+  S = UString_From_Utf8('');
+  L = UString_Split(S, SEP, 1);
+  if L = null() | UList_Count(L) ^= 1 then do;
+    put skip list('FAIL t_utcore_ustring_split: empty keep1');
+    stop;
+  end;
+  call UString_Delete(UList_At(L, 0));
+  call UList_Delete(L);
+  call UString_Delete(S);
+  S = null();
+
+  /* Empty separator splits into one owned byte string per byte. */
+  S = UString_From_Utf8('xy');
+  call UString_Delete(SEP);
+  SEP = UString_From_Utf8('');
+  L = UString_Split(S, SEP, 1);
+  if L = null() | UList_Count(L) ^= 2 then do;
+    put skip list('FAIL t_utcore_ustring_split: byte split');
+    stop;
+  end;
+  EXPECTED = UString_From_Utf8('y');
+  if UString_Compare(UList_At(L, 1), EXPECTED) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_split: byte split 1');
+    stop;
+  end;
+  call UString_Delete(EXPECTED);
+  do I = UList_Count(L) - 1 to 0 by -1;
+    call UString_Delete(UList_At(L, I));
+  end;
+  call UList_Delete(L);
+
+  /* Join empty list gives empty owned string. */
+  call UString_Delete(S);
+  S = null();
+  L = UList_New();
+  S = UString_Join(L, SEP);
+  if S = null() | UString_Length(S) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_split: join empty list');
+    stop;
+  end;
+  call UString_Delete(S);
+  call UList_Delete(L);
+
+  call UString_Delete(SEP);
+  put skip list('PASS t_utcore_ustring_split');
+end T_UTCORE_USTRING_SPLIT;

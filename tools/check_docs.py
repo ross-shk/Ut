@@ -25,6 +25,7 @@ GUIDES = (
     "PLAN.md",
     "CHANGELOG.md",
     "plans/REFINEMENT.md",
+    "plans/QT5-EXPANSION.md",
 )
 EXTERNAL_COMPILER_LINK = re.compile(
     r"^(?:\.\./examples/|\./guides/builtins\.md$|"

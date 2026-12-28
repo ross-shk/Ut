@@ -1,0 +1,139 @@
+/* t_utcore_ustring_alloc.pli — dynamic string capacity, failure safety,
+   and UMem_Stats balance. Prints PASS t_utcore_ustring_alloc on success. */
+T_UTCORE_USTRING_ALLOC: procedure options(main);
+  %xinclude gen_utcore_ids;
+  dcl UString_From_Utf8 entry(char(*) varying) returns(pointer) external;
+  dcl UString_Delete entry(pointer) external;
+  dcl UString_Length entry(pointer) returns(fixed bin(31)) external;
+  dcl UString_Append entry(pointer, char(*) varying)
+      returns(fixed bin(31)) external;
+  dcl UString_Copy_To entry(pointer, char(*) varying) external;
+  dcl UCore_Set_Alloc_Fail entry(fixed bin(31)) external;
+  dcl UError_Last entry() returns(fixed bin(31)) external;
+  dcl UMem_Stats entry(pointer, pointer) external;
+
+  dcl S pointer;
+  dcl REF pointer;
+  dcl BIG char(4096) varying;
+  dcl BUF char(4096) varying;
+  dcl I fixed bin(31);
+  dcl K fixed bin(31);
+  dcl RC fixed bin(31);
+  dcl BO fixed bin(31);
+  dcl BB fixed bin(31);
+  dcl AO fixed bin(31);
+  dcl AB fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utcore_ustring_alloc: unexpected condition');
+    stop;
+  end;
+
+  BIG = '';
+  K = 0;
+  do I = 1 to 2500;
+    K = K + 1;
+    if K > 3 then K = 1;
+    if K = 1 then
+      BIG = BIG || 'a';
+    else if K = 2 then
+      BIG = BIG || 'b';
+    else
+      BIG = BIG || 'z';
+  end;
+
+  call UMem_Stats(addr(BO), addr(BB));
+  S = UString_From_Utf8('');
+  if S = null() then do;
+    put skip list('FAIL t_utcore_ustring_alloc: null empty');
+    stop;
+  end;
+  if UString_Length(S) ^= 0 then do;
+    put skip list('FAIL t_utcore_ustring_alloc: empty length');
+    stop;
+  end;
+  if UString_Append(S, BIG) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_ustring_alloc: append beyond 1024');
+    stop;
+  end;
+  if UString_Length(S) ^= 2500 then do;
+    put skip list('FAIL t_utcore_ustring_alloc: grown length');
+    stop;
+  end;
+  BUF = '';
+  call UString_Copy_To(S, BUF);
+  if substr(BUF, 1, 2500) ^= substr(BIG, 1, 2500) then do;
+    put skip list('FAIL t_utcore_ustring_alloc: grown bytes');
+    stop;
+  end;
+  call UString_Delete(S);
+  S = null();
+
+  /* Growth failure must leave old bytes intact. */
+  REF = UString_From_Utf8('seed');
+  if REF = null() then do;
+    put skip list('FAIL t_utcore_ustring_alloc: null ref');
+    stop;
+  end;
+  call UCore_Set_Alloc_Fail(1);
+  RC = UString_Append(REF, BIG);
+  call UCore_Set_Alloc_Fail(0);
+  if RC ^= UErr_Out_Of_Memory then do;
+    put skip list('FAIL t_utcore_ustring_alloc: expected oom rc');
+    stop;
+  end;
+  if UError_Last() ^= UErr_Out_Of_Memory then do;
+    put skip list('FAIL t_utcore_ustring_alloc: expected oom last');
+    stop;
+  end;
+  if UString_Length(REF) ^= 4 then do;
+    put skip list('FAIL t_utcore_ustring_alloc: oom changed length');
+    stop;
+  end;
+  BUF = '';
+  call UString_Copy_To(REF, BUF);
+  if substr(BUF, 1, 4) ^= 'seed' then do;
+    put skip list('FAIL t_utcore_ustring_alloc: oom changed bytes');
+    stop;
+  end;
+
+  /* Constructor failure injection returns NULL and leaks nothing. */
+  call UCore_Set_Alloc_Fail(1);
+  S = UString_From_Utf8('will fail');
+  call UCore_Set_Alloc_Fail(0);
+  if S ^= null() then do;
+    call UString_Delete(S);
+    S = null();
+    put skip list('FAIL t_utcore_ustring_alloc: expected null ctor');
+    stop;
+  end;
+  if UError_Last() ^= UErr_Out_Of_Memory then do;
+    put skip list('FAIL t_utcore_ustring_alloc: ctor oom last');
+    stop;
+  end;
+  call UString_Delete(REF);
+
+  S = UString_From_Utf8(BIG);
+  if S = null() then do;
+    put skip list('FAIL t_utcore_ustring_alloc: null direct big');
+    stop;
+  end;
+  if UString_Length(S) ^= 2500 then do;
+    put skip list('FAIL t_utcore_ustring_alloc: direct big length');
+    stop;
+  end;
+  BUF = '';
+  call UString_Copy_To(S, BUF);
+  if substr(BUF, 1, 2500) ^= substr(BIG, 1, 2500) then do;
+    put skip list('FAIL t_utcore_ustring_alloc: direct big bytes');
+    stop;
+  end;
+  call UString_Delete(S);
+
+  call UMem_Stats(addr(AO), addr(AB));
+  if AO ^= BO | AB ^= BB then do;
+    put skip list('FAIL t_utcore_ustring_alloc: memory baseline');
+    stop;
+  end;
+  put skip list('PASS t_utcore_ustring_alloc');
+end T_UTCORE_USTRING_ALLOC;

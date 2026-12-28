@@ -9,7 +9,9 @@ contract, and UTF-8 byte strings. Does not own widgets, painting, or PAL backend
 defined there. Do not add a public procedure without a spec entry and a test.
 
 ## Dependencies
-- `platform/pal` — PAL is dependency-free; utcore does not call it yet.
+- `platform/pal` — PAL is dependency-free; utcore event loop and timers call PAL
+  clock/event primitives (`PAL_NOW_MS`, `PAL_POLL_EVENT`, `PAL_WAIT_EVENT`), and
+  argument access uses `src/utcore/ucore_shim.c`.
 - Platform: linux, macos, windows, headless.
 
 ## Invariants

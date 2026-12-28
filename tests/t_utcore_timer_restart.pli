@@ -1,0 +1,169 @@
+/* t_utcore_timer_restart.pli — UTimer restart, deadlines, overrun policy.
+   Prints PASS t_utcore_timer_restart on success. */
+TRE: package exports(TRE_RESET, TRE_BUMP, TRE_COUNT, TRE_SENDER, TRE_RECV);
+  dcl TRE_CNT fixed bin(31) static initial(0);
+  dcl TRE_SND pointer static;
+  dcl TRE_RCV pointer static;
+
+  TRE_RESET: procedure();
+    TRE_CNT = 0;
+    TRE_SND = null();
+    TRE_RCV = null();
+  end TRE_RESET;
+
+  TRE_BUMP: procedure(SND, RCV);
+    dcl SND pointer;
+    dcl RCV pointer;
+    TRE_CNT = TRE_CNT + 1;
+    TRE_SND = SND;
+    TRE_RCV = RCV;
+  end TRE_BUMP;
+
+  TRE_COUNT: procedure() returns(fixed bin(31));
+    return(TRE_CNT);
+  end TRE_COUNT;
+
+  TRE_SENDER: procedure() returns(pointer);
+    return(TRE_SND);
+  end TRE_SENDER;
+
+  TRE_RECV: procedure() returns(pointer);
+    return(TRE_RCV);
+  end TRE_RECV;
+end TRE;
+
+RE_TIMEOUT: procedure(RECEIVER, SENDER, ARGS);
+  dcl RECEIVER pointer;
+  dcl SENDER pointer;
+  dcl ARGS pointer;
+  dcl TRE_BUMP entry(pointer, pointer) external;
+  call TRE_BUMP(SENDER, RECEIVER);
+end RE_TIMEOUT;
+
+T_UTCORE_TIMER_RESTART: procedure options(main);
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+  dcl pal_wait_event entry(pointer, fixed bin(31)) returns(fixed bin(31)) external;
+  dcl APP pointer;
+  dcl T pointer;
+  dcl EVBUF char(64);
+  dcl RV fixed bin(31) initial(7);
+  dcl RECV pointer;
+  dcl TRE_RESET entry() external;
+  dcl TRE_COUNT entry() returns(fixed bin(31)) external;
+  dcl TRE_SENDER entry() returns(pointer) external;
+  dcl TRE_RECV entry() returns(pointer) external;
+  dcl RE_TIMEOUT entry(pointer, pointer, pointer);
+
+  RECV = addr(RV);
+  on error begin;
+    put skip list('FAIL t_utcore_timer_restart: unexpected condition');
+    stop;
+  end;
+
+  APP = UApplication_New();
+  T = UTimer_New(100, 0);
+  if APP = null() | T = null() then do;
+    put skip list('FAIL t_utcore_timer_restart: ctor');
+    stop;
+  end;
+  call TRE_RESET();
+  if UTimer_Timeout_Connect(T, RECV, RE_TIMEOUT) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_timer_restart: connect');
+    stop;
+  end;
+  /* Connect alone must not arm the timer. */
+  if UTimer_Active(T) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_restart: connect armed');
+    stop;
+  end;
+  call UApplication_Process_Events(APP, 0);
+  if TRE_COUNT() ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_restart: inactive fired');
+    stop;
+  end;
+
+  call UTimer_Start(T);
+  call pal_wait_event(addr(EVBUF), 30);
+  if UTimer_Remaining(T) ^= 70 then do;
+    put skip list('FAIL t_utcore_timer_restart: pre restart rem');
+    stop;
+  end;
+  if UTimer_Restart(T) ^= UErr_None then do;
+    put skip list('FAIL t_utcore_timer_restart: restart rc');
+    stop;
+  end;
+  if UTimer_Active(T) ^= 1 | UTimer_Remaining(T) ^= 100 then do;
+    put skip list('FAIL t_utcore_timer_restart: post restart rem');
+    stop;
+  end;
+  call pal_wait_event(addr(EVBUF), 60);
+  if UTimer_Remaining(T) ^= 40 then do;
+    put skip list('FAIL t_utcore_timer_restart: rem 40');
+    stop;
+  end;
+  call UApplication_Process_Events(APP, 0);
+  if TRE_COUNT() ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_restart: early fire');
+    stop;
+  end;
+  call pal_wait_event(addr(EVBUF), 40);
+  call UApplication_Process_Events(APP, 0);
+  if TRE_COUNT() ^= 1 then do;
+    put skip list('FAIL t_utcore_timer_restart: due count');
+    stop;
+  end;
+  if TRE_SENDER() ^= T | TRE_RECV() ^= RECV then do;
+    put skip list('FAIL t_utcore_timer_restart: cb args');
+    stop;
+  end;
+  if UTimer_Active(T) ^= 1 | UTimer_Remaining(T) ^= 100 then do;
+    put skip list('FAIL t_utcore_timer_restart: repeat next');
+    stop;
+  end;
+
+  /* Overrun by 350ms: emit once and schedule next interval, no storm. */
+  call pal_wait_event(addr(EVBUF), 350);
+  if UTimer_Remaining(T) ^= 0 then do;
+    put skip list('FAIL t_utcore_timer_restart: overdue rem');
+    stop;
+  end;
+  call UApplication_Process_Events(APP, 0);
+  if TRE_COUNT() ^= 2 | UTimer_Remaining(T) ^= 100 then do;
+    put skip list('FAIL t_utcore_timer_restart: overrun once');
+    stop;
+  end;
+
+  /* Set_Interval while running takes effect on next fire. */
+  call UTimer_Set_Interval(T, 50);
+  if UTimer_Interval(T) ^= 50 | UTimer_Remaining(T) ^= 100 then do;
+    put skip list('FAIL t_utcore_timer_restart: set_iv immediate');
+    stop;
+  end;
+  call pal_wait_event(addr(EVBUF), 100);
+  call UApplication_Process_Events(APP, 0);
+  if TRE_COUNT() ^= 3 | UTimer_Remaining(T) ^= 50 then do;
+    put skip list('FAIL t_utcore_timer_restart: next iv applied');
+    stop;
+  end;
+
+  call UTimer_Stop(T);
+  if UTimer_Remaining(T) ^= -1 then do;
+    put skip list('FAIL t_utcore_timer_restart: stop rem');
+    stop;
+  end;
+  call pal_wait_event(addr(EVBUF), 200);
+  call UApplication_Process_Events(APP, 0);
+  if TRE_COUNT() ^= 3 then do;
+    put skip list('FAIL t_utcore_timer_restart: stopped fired');
+    stop;
+  end;
+  if UTimer_Restart(null()) = UErr_None then do;
+    put skip list('FAIL t_utcore_timer_restart: restart null');
+    stop;
+  end;
+
+  call UTimer_Delete(T);
+  call UApplication_Delete(APP);
+  put skip list('PASS t_utcore_timer_restart');
+end T_UTCORE_TIMER_RESTART;
