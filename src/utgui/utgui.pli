@@ -5,7 +5,13 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     UBrush_New, UBrush_Delete, UBrush_Color, UBrush_Set_Color,
     UImage_New, UImage_Delete, UImage_Width, UImage_Height, UImage_Stride, UImage_Bits, UImage_Fill, UImage_Save_Ppm,
     UPainter_Begin, UPainter_End, UPainter_Set_Pen, UPainter_Set_Brush, UPainter_Set_Font, UPainter_Set_Clip_Rect, UPainter_Translate, UPainter_Fill_Rect, UPainter_Draw_Rect, UPainter_Draw_Line, UPainter_Draw_Image, UPainter_Draw_Text,
+    UPainter_Save, UPainter_Restore, UPainter_Clip_Enabled,
+    UPainter_Set_Opacity, UPainter_Opacity, UPainter_Scale,
+    UPainter_Draw_Lines, UPainter_Draw_Polyline, UPainter_Draw_Polygon,
+    UPainter_Draw_Ellipse, UPainter_Draw_Rounded_Rect,
     UText_Width, UText_Height, UText_Ascent, UText_Descent);
+
+  %xinclude gen_utcore_types;
 
   dcl PAL_TEXT_MEASURE entry(char(*) varying, fixed bin(31)) returns(fixed bin(31)) external;
   dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), char(*) varying, fixed bin(31), fixed bin(31)) external;
@@ -547,22 +553,289 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     return(0);
   end UImage_Save_Ppm;
 
-  /* Painter */
+  /* Painter — private record layout. Template used via like. */
+  dcl 1 UPAINTER_REC static,
+      2 TAG fixed bin(31),
+      2 IMAGE pointer,
+      2 PEN pointer,
+      2 BRUSH pointer,
+      2 FONT pointer,
+      2 CLIP_X fixed bin(31),
+      2 CLIP_Y fixed bin(31),
+      2 CLIP_W fixed bin(31),
+      2 CLIP_H fixed bin(31),
+      2 TRANS_X fixed bin(31),
+      2 TRANS_Y fixed bin(31),
+      2 CLIP_ENABLED fixed bin(31),
+      2 OPACITY float bin(53),
+      2 M11 float bin(53),
+      2 M12 float bin(53),
+      2 M21 float bin(53),
+      2 M22 float bin(53),
+      2 STACK pointer;
+
+  dcl 1 USAVE_REC static,
+      2 NEXT pointer,
+      2 PEN pointer,
+      2 BRUSH pointer,
+      2 FONT pointer,
+      2 CLIP_X fixed bin(31),
+      2 CLIP_Y fixed bin(31),
+      2 CLIP_W fixed bin(31),
+      2 CLIP_H fixed bin(31),
+      2 CLIP_ENABLED fixed bin(31),
+      2 TRANS_X fixed bin(31),
+      2 TRANS_Y fixed bin(31),
+      2 OPACITY float bin(53),
+      2 M11 float bin(53),
+      2 M12 float bin(53),
+      2 M21 float bin(53),
+      2 M22 float bin(53);
+
+  dcl ucore_alloc_bytes entry(fixed bin(31)) returns(pointer) external;
+  dcl ucore_free_bytes entry(pointer, fixed bin(31)) external;
+
+  UTGUI_RND32: procedure(V) returns(fixed bin(31));
+    dcl V float bin(53);
+    if V >= 0.0 then return(floor(V + 0.5));
+    return(ceil(V - 0.5));
+  end UTGUI_RND32;
+
+  UTGUI_PUT_DEV: procedure(P, DX, DY, COLOR);
+    dcl P pointer;
+    dcl DX fixed bin(31);
+    dcl DY fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl IM pointer;
+    dcl DP pointer;
+    dcl 1 UI based(IM),
+        2 ITAG fixed bin(31),
+        2 IW fixed bin(31),
+        2 IH fixed bin(31),
+        2 IS fixed bin(31),
+        2 IBITS pointer;
+    dcl PIXELS(1) fixed bin(31) based(DP);
+    dcl OP float bin(53);
+    dcl A fixed bin(31);
+    dcl IA fixed bin(31);
+    dcl SR fixed bin(31);
+    dcl SG fixed bin(31);
+    dcl SB fixed bin(31);
+    dcl DR fixed bin(31);
+    dcl DG fixed bin(31);
+    dcl DB fixed bin(31);
+    dcl OLD fixed bin(31);
+
+    if P = null() then return;
+    IM = UP.IMAGE;
+    if IM = null() then return;
+    DP = UI.IBITS;
+    if DP = null() then return;
+    if DX < 0 | DY < 0 | DX >= UI.IW | DY >= UI.IH then return;
+    if UP.CLIP_ENABLED ^= 0 then do;
+      if DX < UP.CLIP_X | DY < UP.CLIP_Y then return;
+      if DX >= (UP.CLIP_X + UP.CLIP_W) |
+         DY >= (UP.CLIP_Y + UP.CLIP_H) then return;
+    end;
+    OP = UP.OPACITY;
+    if OP <= 0.0 then return;
+    if OP >= 1.0 then do;
+      PIXELS(DY * UI.IW + DX + 1) = COLOR;
+      return;
+    end;
+    A = floor(OP * 255.0 + 0.5);
+    IA = 255 - A;
+    SR = mod(COLOR / 65536, 256);
+    SG = mod(COLOR / 256, 256);
+    SB = mod(COLOR, 256);
+    OLD = PIXELS(DY * UI.IW + DX + 1);
+    DR = mod(OLD / 65536, 256);
+    DG = mod(OLD / 256, 256);
+    DB = mod(OLD, 256);
+    PIXELS(DY * UI.IW + DX + 1) =
+        ((SR * A + DR * IA) / 255) * 65536 +
+        ((SG * A + DG * IA) / 255) * 256 +
+        ((SB * A + DB * IA) / 255);
+  end UTGUI_PUT_DEV;
+
+  UTGUI_LINE_DEV: procedure(P, X1D, Y1D, X2D, Y2D);
+    dcl P pointer;
+    dcl X1D fixed bin(31);
+    dcl Y1D fixed bin(31);
+    dcl X2D fixed bin(31);
+    dcl Y2D fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl X1 fixed bin(31);
+    dcl Y1 fixed bin(31);
+    dcl X2 fixed bin(31);
+    dcl Y2 fixed bin(31);
+    dcl DX fixed bin(63);
+    dcl DY fixed bin(63);
+    dcl SX fixed bin(31);
+    dcl SY fixed bin(31);
+    dcl ERR fixed bin(63);
+    dcl E2 fixed bin(63);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl PENP pointer;
+    dcl 1 PN based(PENP),
+        2 PTAG fixed bin(31),
+        2 PCOL fixed bin(31),
+        2 PWID fixed bin(31);
+
+    if P = null() then return;
+    PENP = UP.PEN;
+    COLOR = 0;
+    if PENP ^= null() then COLOR = PN.PCOL;
+    X1 = X1D; Y1 = Y1D; X2 = X2D; Y2 = Y2D;
+    DX = abs(X2 - X1);
+    DY = -abs(Y2 - Y1);
+    if X1 < X2 then SX = 1; else SX = -1;
+    if Y1 < Y2 then SY = 1; else SY = -1;
+    ERR = DX + DY;
+    do while (1 = 1);
+      call UTGUI_PUT_DEV(P, X1, Y1, COLOR);
+      if X1 = X2 & Y1 = Y2 then leave;
+      E2 = 2 * ERR;
+      if E2 >= DY then do;
+        ERR = ERR + DY;
+        X1 = X1 + SX;
+      end;
+      if E2 <= DX then do;
+        ERR = ERR + DX;
+        Y1 = Y1 + SY;
+      end;
+    end;
+  end UTGUI_LINE_DEV;
+
+  UTGUI_TLX: procedure(P, LX) returns(float bin(53));
+    dcl P pointer;
+    dcl LX float bin(53);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    return(UP.M11 * LX + UP.TRANS_X);
+  end UTGUI_TLX;
+
+  UTGUI_TLY: procedure(P, LY) returns(float bin(53));
+    dcl P pointer;
+    dcl LY float bin(53);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    return(UP.M22 * LY + UP.TRANS_Y);
+  end UTGUI_TLY;
+
+  UTGUI_RR_IN: procedure(LX, LY, X0, Y0, W, H, RX, RY, INS) returns(fixed bin(31));
+    dcl LX float bin(53); dcl LY float bin(53);
+    dcl X0 float bin(53); dcl Y0 float bin(53);
+    dcl W float bin(53); dcl H float bin(53);
+    dcl RX float bin(53); dcl RY float bin(53);
+    dcl INS float bin(53);
+    dcl L float bin(53); dcl T float bin(53);
+    dcl R float bin(53); dcl B float bin(53);
+    dcl CRX float bin(53); dcl CRY float bin(53);
+    dcl CX float bin(53); dcl CY float bin(53);
+    dcl DX float bin(53); dcl DY float bin(53);
+
+    if W - 2 * INS <= 0.0 | H - 2 * INS <= 0.0 then return(0);
+    L = X0 + INS; T = Y0 + INS;
+    R = X0 + W - INS; B = Y0 + H - INS;
+    if LX < L | LX >= R | LY < T | LY >= B then return(0);
+    CRX = RX - INS;
+    if CRX < 0.0 then CRX = 0.0;
+    if CRX > (R - L) / 2 then CRX = (R - L) / 2;
+    CRY = RY - INS;
+    if CRY < 0.0 then CRY = 0.0;
+    if CRY > (B - T) / 2 then CRY = (B - T) / 2;
+    if LX >= L + CRX & LX <= R - CRX then return(1);
+    if LY >= T + CRY & LY <= B - CRY then return(1);
+    if LX < L + CRX then CX = L + CRX; else CX = R - CRX;
+    if LY < T + CRY then CY = T + CRY; else CY = B - CRY;
+    if CRX <= 0.0 | CRY <= 0.0 then return(1);
+    DX = (LX - CX) / CRX;
+    DY = (LY - CY) / CRY;
+    if DX * DX + DY * DY <= 1.0 then return(1);
+    return(0);
+  end UTGUI_RR_IN;
+
+  UTGUI_DRAW_RR: procedure(P, X, Y, W, H, RX, RY);
+    dcl P pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl RX float bin(53); dcl RY float bin(53);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl IM pointer;
+    dcl 1 UI based(IM),
+        2 ITAG fixed bin(31),
+        2 IW fixed bin(31),
+        2 IH fixed bin(31),
+        2 IS fixed bin(31),
+        2 IBITS pointer;
+    dcl M11 float bin(53); dcl M22 float bin(53);
+    dcl TX float bin(53); dcl TY float bin(53);
+    dcl BR pointer;
+    dcl 1 UB based(BR),
+        2 BTAG fixed bin(31),
+        2 BCOL fixed bin(31);
+    dcl PENP pointer;
+    dcl 1 PN based(PENP),
+        2 PTAG fixed bin(31),
+        2 PCOL fixed bin(31);
+    dcl BCOL fixed bin(31); dcl PCOL fixed bin(31);
+    dcl HASB fixed bin(31);
+    dcl DX0 fixed bin(31); dcl DX1 fixed bin(31);
+    dcl DY0 fixed bin(31); dcl DY1 fixed bin(31);
+    dcl DX fixed bin(31); dcl DY fixed bin(31);
+    dcl FX0 float bin(53); dcl FX1 float bin(53);
+    dcl FY0 float bin(53); dcl FY1 float bin(53);
+    dcl LX float bin(53); dcl LY float bin(53);
+    dcl TMP float bin(53);
+    dcl INSET float bin(53);
+
+    if P = null() then return;
+    if W <= 0 | H <= 0 then return;
+    IM = UP.IMAGE;
+    if IM = null() then return;
+    if UI.IBITS = null() then return;
+    M11 = UP.M11; M22 = UP.M22;
+    if M11 = 0.0 | M22 = 0.0 then return;
+    TX = UP.TRANS_X; TY = UP.TRANS_Y;
+    BR = UP.BRUSH;
+    HASB = 0; BCOL = 0;
+    if BR ^= null() then do;
+      HASB = 1;
+      BCOL = UB.BCOL;
+    end;
+    PENP = UP.PEN;
+    PCOL = 0;
+    if PENP ^= null() then PCOL = PN.PCOL;
+
+    FX0 = UTGUI_TLX(P, X); FX1 = UTGUI_TLX(P, X + W);
+    FY0 = UTGUI_TLY(P, Y); FY1 = UTGUI_TLY(P, Y + H);
+    if FX0 > FX1 then do; TMP = FX0; FX0 = FX1; FX1 = TMP; end;
+    if FY0 > FY1 then do; TMP = FY0; FY0 = FY1; FY1 = TMP; end;
+    DX0 = floor(FX0); if DX0 < 0 then DX0 = 0;
+    DY0 = floor(FY0); if DY0 < 0 then DY0 = 0;
+    DX1 = floor(FX1) + 1; if DX1 >= UI.IW then DX1 = UI.IW;
+    DY1 = floor(FY1) + 1; if DY1 >= UI.IH then DY1 = UI.IH;
+    INSET = 1.0 / abs(M11);
+    if 1.0 / abs(M22) > INSET then INSET = 1.0 / abs(M22);
+
+    do DY = DY0 to DY1 - 1;
+      do DX = DX0 to DX1 - 1;
+        LX = (DX + 0.5 - TX) / M11;
+        LY = (DY + 0.5 - TY) / M22;
+        if UTGUI_RR_IN(LX, LY, X, Y, W, H, RX, RY, 0.0) = 1 then do;
+          if UTGUI_RR_IN(LX, LY, X, Y, W, H, RX, RY, INSET) = 0 then
+            call UTGUI_PUT_DEV(P, DX, DY, PCOL);
+          else if HASB = 1 then
+            call UTGUI_PUT_DEV(P, DX, DY, BCOL);
+        end;
+      end;
+    end;
+  end UTGUI_DRAW_RR;
+
   UPainter_Begin: procedure(IM) returns(pointer);
     dcl IM pointer;
     dcl H pointer;
-    dcl 1 UP based(H),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
+    dcl 1 UP based(H) like UPAINTER_REC;
     allocate UP set(H);
     UP.TAG = 14;
     UP.IMAGE = IM;
@@ -575,179 +848,226 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     UP.CLIP_H = 0;
     UP.TRANS_X = 0;
     UP.TRANS_Y = 0;
+    UP.CLIP_ENABLED = 0;
+    UP.OPACITY = 1.0;
+    UP.M11 = 1.0;
+    UP.M12 = 0.0;
+    UP.M21 = 0.0;
+    UP.M22 = 1.0;
+    UP.STACK = null();
     return(H);
   end UPainter_Begin;
 
   UPainter_End: procedure(P);
     dcl P pointer;
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
-    if P ^= null() then free UP;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl NP pointer;
+    dcl NEXTNP pointer;
+    dcl 1 SN based(NP) like USAVE_REC;
+    if P = null() then return;
+    NP = UP.STACK;
+    do while (NP ^= null());
+      NEXTNP = SN.NEXT;
+      call ucore_free_bytes(NP, 104);
+      NP = NEXTNP;
+    end;
+    UP.STACK = null();
+    free UP;
   end UPainter_End;
 
   UPainter_Set_Pen: procedure(P, PEN);
-    dcl P pointer;
-    dcl PEN pointer;
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN2 pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
-    if P ^= null() then UP.PEN2 = PEN;
+    dcl P pointer; dcl PEN pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P ^= null() then UP.PEN = PEN;
   end UPainter_Set_Pen;
 
   UPainter_Set_Brush: procedure(P, BRUSH);
-    dcl P pointer;
-    dcl BRUSH pointer;
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN pointer,
-        2 BRUSH2 pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
-    if P ^= null() then UP.BRUSH2 = BRUSH;
+    dcl P pointer; dcl BRUSH pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P ^= null() then UP.BRUSH = BRUSH;
   end UPainter_Set_Brush;
 
   UPainter_Set_Font: procedure(P, FONT);
-    dcl P pointer;
-    dcl FONT pointer;
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT2 pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
-    if P ^= null() then UP.FONT2 = FONT;
+    dcl P pointer; dcl FONT pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P ^= null() then UP.FONT = FONT;
   end UPainter_Set_Font;
 
   UPainter_Set_Clip_Rect: procedure(P, X, Y, W, H);
     dcl P pointer;
-    dcl X fixed bin(31); dcl Y fixed bin(31); dcl W fixed bin(31); dcl H fixed bin(31);
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X2 fixed bin(31),
-        2 CLIP_Y2 fixed bin(31),
-        2 CLIP_W2 fixed bin(31),
-        2 CLIP_H2 fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
-    if P ^= null() then do;
-      UP.CLIP_X2 = X; UP.CLIP_Y2 = Y; UP.CLIP_W2 = W; UP.CLIP_H2 = H;
-    end;
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P = null() then return;
+    UP.CLIP_X = X + UP.TRANS_X;
+    UP.CLIP_Y = Y + UP.TRANS_Y;
+    UP.CLIP_W = W;
+    UP.CLIP_H = H;
+    if W < 0 | H < 0 then UP.CLIP_ENABLED = 0;
+    else UP.CLIP_ENABLED = 1;
   end UPainter_Set_Clip_Rect;
 
   UPainter_Translate: procedure(P, DX, DY);
-    dcl P pointer;
-    dcl DX fixed bin(31); dcl DY fixed bin(31);
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X2 fixed bin(31),
-        2 TRANS_Y2 fixed bin(31);
+    dcl P pointer; dcl DX fixed bin(31); dcl DY fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
     if P ^= null() then do;
-      UP.TRANS_X2 = UP.TRANS_X2 + DX;
-      UP.TRANS_Y2 = UP.TRANS_Y2 + DY;
+      UP.TRANS_X = UP.TRANS_X + DX;
+      UP.TRANS_Y = UP.TRANS_Y + DY;
     end;
   end UPainter_Translate;
 
-  /* helper to get image pointer from painter */
-  /* Fill rect */
+  UPainter_Save: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl NP pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl 1 SN based(NP) like USAVE_REC;
+    if P = null() then return(-3);
+    NP = ucore_alloc_bytes(104);
+    if NP = null() then return(-1);
+    SN.NEXT = UP.STACK;
+    SN.PEN = UP.PEN;
+    SN.BRUSH = UP.BRUSH;
+    SN.FONT = UP.FONT;
+    SN.CLIP_X = UP.CLIP_X;
+    SN.CLIP_Y = UP.CLIP_Y;
+    SN.CLIP_W = UP.CLIP_W;
+    SN.CLIP_H = UP.CLIP_H;
+    SN.CLIP_ENABLED = UP.CLIP_ENABLED;
+    SN.TRANS_X = UP.TRANS_X;
+    SN.TRANS_Y = UP.TRANS_Y;
+    SN.OPACITY = UP.OPACITY;
+    SN.M11 = UP.M11;
+    SN.M12 = UP.M12;
+    SN.M21 = UP.M21;
+    SN.M22 = UP.M22;
+    UP.STACK = NP;
+    return(0);
+  end UPainter_Save;
+
+  UPainter_Restore: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl NP pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl 1 SN based(NP) like USAVE_REC;
+    if P = null() then return(-3);
+    NP = UP.STACK;
+    if NP = null() then return(-6);
+    UP.PEN = SN.PEN;
+    UP.BRUSH = SN.BRUSH;
+    UP.FONT = SN.FONT;
+    UP.CLIP_X = SN.CLIP_X;
+    UP.CLIP_Y = SN.CLIP_Y;
+    UP.CLIP_W = SN.CLIP_W;
+    UP.CLIP_H = SN.CLIP_H;
+    UP.CLIP_ENABLED = SN.CLIP_ENABLED;
+    UP.TRANS_X = SN.TRANS_X;
+    UP.TRANS_Y = SN.TRANS_Y;
+    UP.OPACITY = SN.OPACITY;
+    UP.M11 = SN.M11;
+    UP.M12 = SN.M12;
+    UP.M21 = SN.M21;
+    UP.M22 = SN.M22;
+    UP.STACK = SN.NEXT;
+    call ucore_free_bytes(NP, 104);
+    return(0);
+  end UPainter_Restore;
+
+  UPainter_Clip_Enabled: procedure(P) returns(fixed bin(31));
+    dcl P pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P = null() then return(0);
+    if UP.CLIP_ENABLED ^= 0 then return(1);
+    return(0);
+  end UPainter_Clip_Enabled;
+
+  UPainter_Set_Opacity: procedure(P, OPACITY) returns(fixed bin(31));
+    dcl P pointer;
+    dcl OPACITY float bin(53);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P = null() then return(-3);
+    if not (OPACITY >= 0.0 & OPACITY <= 1.0) then return(-3);
+    UP.OPACITY = OPACITY;
+    return(0);
+  end UPainter_Set_Opacity;
+
+  UPainter_Opacity: procedure(P) returns(float bin(53));
+    dcl P pointer;
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P = null() then return(1.0);
+    return(UP.OPACITY);
+  end UPainter_Opacity;
+
+  UPainter_Scale: procedure(P, SX, SY) returns(fixed bin(31));
+    dcl P pointer;
+    dcl SX float bin(53); dcl SY float bin(53);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    if P = null() then return(-3);
+    if not (SX > -1e29 & SX < 1e29 & SY > -1e29 & SY < 1e29) then return(-3);
+    UP.M11 = UP.M11 * SX;
+    UP.M22 = UP.M22 * SY;
+    return(0);
+  end UPainter_Scale;
+
   UPainter_Fill_Rect: procedure(P, X, Y, W, H);
     dcl P pointer;
-    dcl X fixed bin(31); dcl Y fixed bin(31); dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
     dcl IM pointer;
-    dcl DP pointer;
-    dcl IW fixed bin(31);
-    dcl IH fixed bin(31);
-    dcl COLOR fixed bin(31);
-    dcl XX fixed bin(31);
-    dcl YY fixed bin(31);
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE2 pointer,
-        2 PEN pointer,
-        2 BRUSH2 pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
     dcl 1 UI based(IM),
-        2 TAG2 fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 STRIDE2 fixed bin(31),
-        2 BITS2 pointer;
-    dcl 1 UB based(BRUSH2),
-        2 TAGB fixed bin(31),
-        2 COLORB fixed bin(31);
-    dcl PIXELS(1) fixed bin(31) based(DP);
-    dcl BRUSH2 pointer;
+        2 ITAG fixed bin(31),
+        2 IW fixed bin(31),
+        2 IH fixed bin(31),
+        2 IS fixed bin(31),
+        2 IBITS pointer;
+    dcl BR pointer;
+    dcl 1 UB based(BR),
+        2 BTAG fixed bin(31),
+        2 BCOL fixed bin(31);
+    dcl COLOR fixed bin(31);
+    dcl M11 float bin(53); dcl M22 float bin(53);
+    dcl TX float bin(53); dcl TY float bin(53);
+    dcl DX0 fixed bin(31); dcl DX1 fixed bin(31);
+    dcl DY0 fixed bin(31); dcl DY1 fixed bin(31);
+    dcl DX fixed bin(31); dcl DY fixed bin(31);
+    dcl FX0 float bin(53); dcl FX1 float bin(53);
+    dcl FY0 float bin(53); dcl FY1 float bin(53);
+    dcl LX float bin(53); dcl LY float bin(53);
+    dcl TMP float bin(53);
+
     if P = null() then return;
-    IM = UP.IMAGE2;
-    if IM = null() then return;
-    DP = UI.BITS2;
-    if DP = null() then return;
-    IW = UI.WIDTH2;
-    IH = UI.HEIGHT2;
-    BRUSH2 = UP.BRUSH2;
-    if BRUSH2 = null() then COLOR = 0;
-    else COLOR = UB.COLORB;
-    do YY = 0 to H - 1;
-      do XX = 0 to W - 1;
-        if X + XX + UP.TRANS_X >= 0 & X + XX + UP.TRANS_X < IW &
-           Y + YY + UP.TRANS_Y >= 0 & Y + YY + UP.TRANS_Y < IH then
-          PIXELS((Y + YY + UP.TRANS_Y) * IW + (X + XX + UP.TRANS_X) + 1) = COLOR;
+    if W <= 0 | H <= 0 then return;
+    IM = UP.IMAGE;
+    if IM = null() | UI.IBITS = null() then return;
+    M11 = UP.M11; M22 = UP.M22;
+    if M11 = 0.0 | M22 = 0.0 then return;
+    TX = UP.TRANS_X; TY = UP.TRANS_Y;
+    BR = UP.BRUSH;
+    COLOR = 0;
+    if BR ^= null() then COLOR = UB.BCOL;
+    FX0 = UTGUI_TLX(P, X); FX1 = UTGUI_TLX(P, X + W);
+    FY0 = UTGUI_TLY(P, Y); FY1 = UTGUI_TLY(P, Y + H);
+    if FX0 > FX1 then do; TMP = FX0; FX0 = FX1; FX1 = TMP; end;
+    if FY0 > FY1 then do; TMP = FY0; FY0 = FY1; FY1 = TMP; end;
+    DX0 = floor(FX0); if DX0 < 0 then DX0 = 0;
+    DY0 = floor(FY0); if DY0 < 0 then DY0 = 0;
+    DX1 = floor(FX1); if DX1 >= UI.IW then DX1 = UI.IW;
+    DY1 = floor(FY1); if DY1 >= UI.IH then DY1 = UI.IH;
+    do DY = DY0 to DY1 - 1;
+      do DX = DX0 to DX1 - 1;
+        LX = (DX + 0.5 - TX) / M11;
+        LY = (DY + 0.5 - TY) / M22;
+        if LX >= X & LX < X + W & LY >= Y & LY < Y + H then
+          call UTGUI_PUT_DEV(P, DX, DY, COLOR);
       end;
     end;
   end UPainter_Fill_Rect;
 
   UPainter_Draw_Rect: procedure(P, X, Y, W, H);
     dcl P pointer;
-    dcl X fixed bin(31); dcl Y fixed bin(31); dcl W fixed bin(31); dcl H fixed bin(31);
-    /* draw four lines using pen color */
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl W fixed bin(31); dcl H fixed bin(31);
+    if W <= 0 | H <= 0 then return;
     call UPainter_Draw_Line(P, X, Y, X + W - 1, Y);
     call UPainter_Draw_Line(P, X, Y, X, Y + H - 1);
     call UPainter_Draw_Line(P, X + W - 1, Y, X + W - 1, Y + H - 1);
@@ -756,78 +1076,17 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
 
   UPainter_Draw_Line: procedure(P, X1, Y1, X2, Y2);
     dcl P pointer;
-    dcl X1 fixed bin(31); dcl Y1 fixed bin(31); dcl X2 fixed bin(31); dcl Y2 fixed bin(31);
-    dcl IM pointer;
-    dcl DP pointer;
-    dcl IW fixed bin(31);
-    dcl IH fixed bin(31);
-    dcl COLOR fixed bin(31);
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE2 pointer,
-        2 PEN2 pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
-    dcl 1 UI based(IM),
-        2 TAG2 fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 STRIDE2 fixed bin(31),
-        2 BITS2 pointer;
-    dcl 1 UPEN based(PEN2),
-        2 TAGP fixed bin(31),
-        2 COLORP fixed bin(31),
-        2 WIDTHP fixed bin(31);
-    dcl PIXELS(1) fixed bin(31) based(DP);
-    dcl PEN2 pointer;
-    dcl X fixed bin(31);
-    dcl Y fixed bin(31);
-    dcl DX fixed bin(31);
-    dcl DY fixed bin(31);
-    dcl SX fixed bin(31);
-    dcl SY fixed bin(31);
-    dcl ERR fixed bin(31);
-    dcl E2 fixed bin(31);
+    dcl X1 fixed bin(31); dcl Y1 fixed bin(31);
+    dcl X2 fixed bin(31); dcl Y2 fixed bin(31);
+    dcl FX1 float bin(53); dcl FY1 float bin(53);
+    dcl FX2 float bin(53); dcl FY2 float bin(53);
     if P = null() then return;
-    IM = UP.IMAGE2;
-    if IM = null() then return;
-    DP = UI.BITS2;
-    if DP = null() then return;
-    IW = UI.WIDTH2;
-    IH = UI.HEIGHT2;
-    PEN2 = UP.PEN2;
-    if PEN2 = null() then COLOR = 0;
-    else COLOR = UPEN.COLORP;
-    /* Bresenham */
-    X = X1 + UP.TRANS_X;
-    Y = Y1 + UP.TRANS_Y;
-    DX = abs(X2 - X1);
-    DY = abs(Y2 - Y1);
-    if X1 < X2 then SX = 1; else SX = -1;
-    if Y1 < Y2 then SY = 1; else SY = -1;
-    if DX > DY then ERR = DX / 2; else ERR = -DY / 2;
-    /* simple: iterate steps */
-    /* Use DDA-ish */
-    begin;
-      dcl STEPS fixed bin(31);
-      dcl I fixed bin(31);
-      dcl CX fixed bin(31);
-      dcl CY fixed bin(31);
-      if abs(X2-X1) > abs(Y2-Y1) then STEPS = abs(X2-X1); else STEPS = abs(Y2-Y1);
-      if STEPS = 0 then STEPS = 1;
-      do I = 0 to STEPS;
-        CX = X1 + UP.TRANS_X + (X2 - X1) * I / STEPS;
-        CY = Y1 + UP.TRANS_Y + (Y2 - Y1) * I / STEPS;
-        if CX >= 0 & CX < IW & CY >= 0 & CY < IH then
-          PIXELS(CY * IW + CX + 1) = COLOR;
-      end;
-    end;
+    FX1 = UTGUI_TLX(P, X1); FY1 = UTGUI_TLY(P, Y1);
+    FX2 = UTGUI_TLX(P, X2); FY2 = UTGUI_TLY(P, Y2);
+    if abs(FX1) > 1e8 | abs(FX2) > 1e8 |
+       abs(FY1) > 1e8 | abs(FY2) > 1e8 then return;
+    call UTGUI_LINE_DEV(P, UTGUI_RND32(FX1), UTGUI_RND32(FY1),
+                        UTGUI_RND32(FX2), UTGUI_RND32(FY2));
   end UPainter_Draw_Line;
 
   UPainter_Draw_Image: procedure(P, SRC, X, Y);
@@ -835,32 +1094,19 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     dcl SRC pointer;
     dcl X fixed bin(31); dcl Y fixed bin(31);
     dcl IM pointer;
-    dcl DP pointer;
     dcl SP pointer;
-    dcl IW fixed bin(31);
-    dcl IH fixed bin(31);
-    dcl SW fixed bin(31);
-    dcl SH fixed bin(31);
-    dcl XX fixed bin(31);
-    dcl YY fixed bin(31);
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE2 pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
+    dcl DP pointer;
+    dcl IW fixed bin(31); dcl IH fixed bin(31);
+    dcl SW fixed bin(31); dcl SH fixed bin(31);
+    dcl XX fixed bin(31); dcl YY fixed bin(31);
+    dcl DX fixed bin(31); dcl DY fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
     dcl 1 UI based(IM),
-        2 TAG2 fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 STRIDE2 fixed bin(31),
-        2 BITS2 pointer;
+        2 ITAG fixed bin(31),
+        2 IW2 fixed bin(31),
+        2 IH2 fixed bin(31),
+        2 IS2 fixed bin(31),
+        2 IBITS pointer;
     dcl 1 US based(SRC),
         2 TAGS fixed bin(31),
         2 WIDTHS fixed bin(31),
@@ -869,22 +1115,25 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
         2 BITSS pointer;
     dcl PIXELS(1) fixed bin(31) based(DP);
     dcl SPIXELS(1) fixed bin(31) based(SP);
+
     if P = null() then return;
-    IM = UP.IMAGE2;
+    IM = UP.IMAGE;
     if IM = null() | SRC = null() then return;
-    DP = UI.BITS2;
+    DP = UI.IBITS;
     SP = US.BITSS;
     if DP = null() | SP = null() then return;
-    IW = UI.WIDTH2;
-    IH = UI.HEIGHT2;
-    SW = US.WIDTHS;
-    SH = US.HEIGHTS;
+    IW = UI.IW2; IH = UI.IH2;
+    SW = US.WIDTHS; SH = US.HEIGHTS;
     do YY = 0 to SH - 1;
       do XX = 0 to SW - 1;
-        if X + XX + UP.TRANS_X >= 0 & X + XX + UP.TRANS_X < IW &
-           Y + YY + UP.TRANS_Y >= 0 & Y + YY + UP.TRANS_Y < IH then
-          PIXELS((Y + YY + UP.TRANS_Y) * IW + (X + XX + UP.TRANS_X) + 1) =
-            SPIXELS(YY * SW + XX + 1);
+        DX = X + XX + UP.TRANS_X;
+        DY = Y + YY + UP.TRANS_Y;
+        if DX >= 0 & DX < IW & DY >= 0 & DY < IH then do;
+          if UP.CLIP_ENABLED = 0 |
+             (DX >= UP.CLIP_X & DX < UP.CLIP_X + UP.CLIP_W &
+              DY >= UP.CLIP_Y & DY < UP.CLIP_Y + UP.CLIP_H) then
+            PIXELS(DY * IW + DX + 1) = SPIXELS(YY * SW + XX + 1);
+        end;
       end;
     end;
   end UPainter_Draw_Image;
@@ -895,36 +1144,212 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     dcl X fixed bin(31); dcl Y fixed bin(31);
     dcl IM pointer;
     dcl DP pointer;
-    dcl IW fixed bin(31);
-    dcl IH fixed bin(31);
-    dcl IS fixed bin(31);
-    dcl 1 UP based(P),
-        2 TAG fixed bin(31),
-        2 IMAGE2 pointer,
-        2 PEN pointer,
-        2 BRUSH pointer,
-        2 FONT pointer,
-        2 CLIP_X fixed bin(31),
-        2 CLIP_Y fixed bin(31),
-        2 CLIP_W fixed bin(31),
-        2 CLIP_H fixed bin(31),
-        2 TRANS_X fixed bin(31),
-        2 TRANS_Y fixed bin(31);
+    dcl IW fixed bin(31); dcl IH fixed bin(31); dcl IS fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
     dcl 1 UI based(IM),
-        2 TAG2 fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 STRIDE2 fixed bin(31),
-        2 BITS2 pointer;
+        2 ITAG fixed bin(31),
+        2 IW2 fixed bin(31),
+        2 IH2 fixed bin(31),
+        2 IS2 fixed bin(31),
+        2 IBITS pointer;
     if P = null() then return;
-    IM = UP.IMAGE2;
+    IM = UP.IMAGE;
     if IM = null() then return;
-    DP = UI.BITS2;
-    IW = UI.WIDTH2;
-    IH = UI.HEIGHT2;
-    IS = UI.STRIDE2;
+    DP = UI.IBITS;
+    IW = UI.IW2; IH = UI.IH2; IS = UI.IS2;
     call PAL_TEXT_DRAW(DP, IW, IH, IS, TEXT, X + UP.TRANS_X, Y + UP.TRANS_Y);
   end UPainter_Draw_Text;
+
+  UPainter_Draw_Lines: procedure(P, POINTS, COUNT) returns(fixed bin(31));
+    dcl P pointer;
+    dcl POINTS pointer;
+    dcl COUNT fixed bin(31);
+    dcl 1 PA(65536) based(POINTS) like UPOINT;
+    dcl I fixed bin(31);
+    dcl FX1 float bin(53); dcl FY1 float bin(53);
+    dcl FX2 float bin(53); dcl FY2 float bin(53);
+    if P = null() then return(-3);
+    if COUNT < 0 | mod(COUNT, 2) ^= 0 then return(-3);
+    if COUNT = 0 then return(0);
+    if POINTS = null() | COUNT > 65536 then return(-3);
+    do I = 1 to COUNT - 1 by 2;
+      FX1 = UTGUI_TLX(P, PA(I).X); FY1 = UTGUI_TLY(P, PA(I).Y);
+      FX2 = UTGUI_TLX(P, PA(I + 1).X); FY2 = UTGUI_TLY(P, PA(I + 1).Y);
+      if abs(FX1) > 1e8 | abs(FX2) > 1e8 |
+         abs(FY1) > 1e8 | abs(FY2) > 1e8 then return(-5);
+      call UTGUI_LINE_DEV(P, UTGUI_RND32(FX1), UTGUI_RND32(FY1),
+                          UTGUI_RND32(FX2), UTGUI_RND32(FY2));
+    end;
+    return(0);
+  end UPainter_Draw_Lines;
+
+  UPainter_Draw_Polyline: procedure(P, POINTS, COUNT) returns(fixed bin(31));
+    dcl P pointer;
+    dcl POINTS pointer;
+    dcl COUNT fixed bin(31);
+    dcl 1 PA(65536) based(POINTS) like UPOINT;
+    dcl I fixed bin(31);
+    dcl FX1 float bin(53); dcl FY1 float bin(53);
+    dcl FX2 float bin(53); dcl FY2 float bin(53);
+    if P = null() then return(-3);
+    if COUNT < 0 then return(-3);
+    if COUNT <= 1 then return(0);
+    if POINTS = null() | COUNT > 65536 then return(-3);
+    do I = 1 to COUNT - 1;
+      FX1 = UTGUI_TLX(P, PA(I).X); FY1 = UTGUI_TLY(P, PA(I).Y);
+      FX2 = UTGUI_TLX(P, PA(I + 1).X); FY2 = UTGUI_TLY(P, PA(I + 1).Y);
+      if abs(FX1) > 1e8 | abs(FX2) > 1e8 |
+         abs(FY1) > 1e8 | abs(FY2) > 1e8 then return(-5);
+      call UTGUI_LINE_DEV(P, UTGUI_RND32(FX1), UTGUI_RND32(FY1),
+                          UTGUI_RND32(FX2), UTGUI_RND32(FY2));
+    end;
+    return(0);
+  end UPainter_Draw_Polyline;
+
+  UTGUI_POLY_IN: procedure(POINTS, COUNT, LX, LY) returns(fixed bin(31));
+    dcl POINTS pointer;
+    dcl COUNT fixed bin(31);
+    dcl LX float bin(53); dcl LY float bin(53);
+    dcl 1 PA(65536) based(POINTS) like UPOINT;
+    dcl I fixed bin(31); dcl J fixed bin(31);
+    dcl XI float bin(53); dcl YI float bin(53);
+    dcl XJ float bin(53); dcl YJ float bin(53);
+    dcl XIN float bin(53);
+    dcl CROSS fixed bin(31);
+    CROSS = 0;
+    do I = 1 to COUNT;
+      J = mod(I, COUNT) + 1;
+      XI = PA(I).X; YI = PA(I).Y;
+      XJ = PA(J).X; YJ = PA(J).Y;
+      if (YI <= LY & YJ > LY) | (YJ <= LY & YI > LY) then do;
+        XIN = XI + (LY - YI) * (XJ - XI) / (YJ - YI);
+        if XIN > LX then CROSS = CROSS + 1;
+      end;
+    end;
+    if mod(CROSS, 2) = 1 then return(1);
+    return(0);
+  end UTGUI_POLY_IN;
+
+  UPainter_Draw_Polygon: procedure(P, POINTS, COUNT) returns(fixed bin(31));
+    dcl P pointer;
+    dcl POINTS pointer;
+    dcl COUNT fixed bin(31);
+    dcl 1 PA(65536) based(POINTS) like UPOINT;
+    dcl I fixed bin(31); dcl J fixed bin(31);
+    dcl 1 UP based(P) like UPAINTER_REC;
+    dcl IM pointer;
+    dcl 1 UI based(IM),
+        2 ITAG fixed bin(31),
+        2 IW fixed bin(31),
+        2 IH fixed bin(31),
+        2 IS fixed bin(31),
+        2 IBITS pointer;
+    dcl BR pointer;
+    dcl 1 UB based(BR),
+        2 BTAG fixed bin(31),
+        2 BCOL fixed bin(31);
+    dcl PENP pointer;
+    dcl 1 PN based(PENP),
+        2 PTAG fixed bin(31),
+        2 PCOL fixed bin(31);
+    dcl BCOL fixed bin(31); dcl PCOL fixed bin(31);
+    dcl DX0 fixed bin(31); dcl DX1 fixed bin(31);
+    dcl DY0 fixed bin(31); dcl DY1 fixed bin(31);
+    dcl DX fixed bin(31); dcl DY fixed bin(31);
+    dcl MNX float bin(53); dcl MXX float bin(53);
+    dcl MNY float bin(53); dcl MXY float bin(53);
+    dcl M11 float bin(53); dcl M22 float bin(53);
+    dcl TX float bin(53); dcl TY float bin(53);
+    dcl LX float bin(53); dcl LY float bin(53);
+    dcl FX1 float bin(53); dcl FY1 float bin(53);
+    dcl FX2 float bin(53); dcl FY2 float bin(53);
+
+    if P = null() then return(-3);
+    if COUNT < 0 then return(-3);
+    if COUNT = 0 then return(0);
+    if POINTS = null() | COUNT > 65536 then return(-3);
+    IM = UP.IMAGE;
+    if IM = null() | UI.IBITS = null() then return(0);
+    M11 = UP.M11; M22 = UP.M22;
+    TX = UP.TRANS_X; TY = UP.TRANS_Y;
+    BR = UP.BRUSH;
+    BCOL = 0;
+    if BR ^= null() then BCOL = UB.BCOL;
+    PENP = UP.PEN;
+    PCOL = 0;
+    if PENP ^= null() then PCOL = PN.PCOL;
+
+    if COUNT >= 3 & BR ^= null() & M11 ^= 0.0 & M22 ^= 0.0 then do;
+      MNX = PA(1).X; MXX = PA(1).X;
+      MNY = PA(1).Y; MXY = PA(1).Y;
+      do I = 2 to COUNT;
+        if PA(I).X < MNX then MNX = PA(I).X;
+        if PA(I).X > MXX then MXX = PA(I).X;
+        if PA(I).Y < MNY then MNY = PA(I).Y;
+        if PA(I).Y > MXY then MXY = PA(I).Y;
+      end;
+      FX1 = UTGUI_TLX(P, MNX); FX2 = UTGUI_TLX(P, MXX);
+      FY1 = UTGUI_TLY(P, MNY); FY2 = UTGUI_TLY(P, MXY);
+      if FX1 > FX2 then do; LX = FX1; FX1 = FX2; FX2 = LX; end;
+      if FY1 > FY2 then do; LY = FY1; FY1 = FY2; FY2 = LY; end;
+      DX0 = floor(FX1); if DX0 < 0 then DX0 = 0;
+      DY0 = floor(FY1); if DY0 < 0 then DY0 = 0;
+      DX1 = floor(FX2) + 1; if DX1 >= UI.IW then DX1 = UI.IW;
+      DY1 = floor(FY2) + 1; if DY1 >= UI.IH then DY1 = UI.IH;
+      do DY = DY0 to DY1 - 1;
+        do DX = DX0 to DX1 - 1;
+          LX = (DX + 0.5 - TX) / M11;
+          LY = (DY + 0.5 - TY) / M22;
+          if UTGUI_POLY_IN(POINTS, COUNT, LX, LY) = 1 then
+            call UTGUI_PUT_DEV(P, DX, DY, BCOL);
+        end;
+      end;
+    end;
+
+    if COUNT = 1 then do;
+      FX1 = UTGUI_TLX(P, PA(1).X); FY1 = UTGUI_TLY(P, PA(1).Y);
+      call UTGUI_PUT_DEV(P, UTGUI_RND32(FX1), UTGUI_RND32(FY1), PCOL);
+    end;
+    else do;
+      do I = 1 to COUNT;
+        J = mod(I, COUNT) + 1;
+        FX1 = UTGUI_TLX(P, PA(I).X); FY1 = UTGUI_TLY(P, PA(I).Y);
+        FX2 = UTGUI_TLX(P, PA(J).X); FY2 = UTGUI_TLY(P, PA(J).Y);
+        if abs(FX1) > 1e8 | abs(FX2) > 1e8 |
+           abs(FY1) > 1e8 | abs(FY2) > 1e8 then return(-5);
+        call UTGUI_LINE_DEV(P, UTGUI_RND32(FX1), UTGUI_RND32(FY1),
+                            UTGUI_RND32(FX2), UTGUI_RND32(FY2));
+      end;
+    end;
+    return(0);
+  end UPainter_Draw_Polygon;
+
+  UPainter_Draw_Ellipse: procedure(P, X, Y, W, H) returns(fixed bin(31));
+    dcl P pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl RX float bin(53);
+    if P = null() then return(-3);
+    if W <= 0 | H <= 0 then return(0);
+    RX = W / 2.0;
+    call UTGUI_DRAW_RR(P, X, Y, W, H, RX, H / 2.0);
+    return(0);
+  end UPainter_Draw_Ellipse;
+
+  UPainter_Draw_Rounded_Rect: procedure(P, X, Y, W, H, RX, RY) returns(fixed bin(31));
+    dcl P pointer;
+    dcl X fixed bin(31); dcl Y fixed bin(31);
+    dcl W fixed bin(31); dcl H fixed bin(31);
+    dcl RX float bin(53); dcl RY float bin(53);
+    dcl CRX float bin(53); dcl CRY float bin(53);
+    if P = null() then return(-3);
+    if not (RX >= 0.0 & RX < 1e29 & RY >= 0.0 & RY < 1e29) then return(-3);
+    if W <= 0 | H <= 0 then return(0);
+    CRX = RX; if CRX > W / 2.0 then CRX = W / 2.0;
+    CRY = RY; if CRY > H / 2.0 then CRY = H / 2.0;
+    call UTGUI_DRAW_RR(P, X, Y, W, H, CRX, CRY);
+    return(0);
+  end UPainter_Draw_Rounded_Rect;
 
   /* Text metrics */
   UText_Width: procedure(TEXT, SIZE) returns(fixed bin(31));

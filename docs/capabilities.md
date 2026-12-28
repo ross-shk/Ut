@@ -9,7 +9,7 @@ implementation is complete.
 | Module / backend | Implementation state | Headless runtime evidence | Native build evidence | Native runtime evidence | API stability |
 |---|---|---|---|---|---|
 | utcore | implemented | 34/34 passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
-| utgui | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
+| utgui | implemented | covered by headless suite (7/7 utgui tests passed incl. painter save/restore, clip, opacity, primitives) | PL/I syntax checked | not exercised | stable |
 | utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 30/30 passed in headless suite | PL/I syntax checked | not exercised | stable |
 | utnetwork | experimental HTTP/TLS behavior | lifetime smoke only; no HTTP response or TLS proof | PL/I syntax checked; C shim linked in tests | not exercised | GET experimental; socket/error contracts still need review |

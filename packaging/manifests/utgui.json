@@ -15,7 +15,10 @@
     "tests/golden/utgui_basic.ppm",
     "tests/t_stress_windows.pli",
     "tests/t_utgui_basic.pli",
+    "tests/t_utgui_draw_primitives.pli",
     "tests/t_utgui_golden.pli",
+    "tests/t_utgui_painter_clip.pli",
+    "tests/t_utgui_painter_state.pli",
     "tests/t_utgui_ppm.pli"
   ],
   "schemaVersion": 1,

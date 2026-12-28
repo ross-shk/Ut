@@ -6638,6 +6638,12 @@
       "type": "int32",
       "value": -5,
       "description": "Arithmetic result or index is outside the representable range."
+    },
+    {
+      "name": "UErr_Invalid_State",
+      "type": "int32",
+      "value": -6,
+      "description": "Operation is invalid in the current object state (e.g. painter restore stack underflow)."
     }
   ],
   "link": {

@@ -19,6 +19,7 @@ UERROR: package exports(UError_Last, UError_Set, UError_Text);
     if CODE = -3 then return('UErr_Invalid_Argument');
     if CODE = -4 then return('UErr_No_Slot');
     if CODE = -5 then return('UErr_Out_Of_Range');
+    if CODE = -6 then return('UErr_Invalid_State');
     return('UERR_UNKNOWN');
   end UError_Text;
 

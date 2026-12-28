@@ -1,1805 +1,2313 @@
 {
-    "schemaVersion": 1,
-    "module": "utgui",
-    "version": "0.1.0",
-    "description": "Geometry, colors, fonts, painting, images. v1.1 adds font style attributes (underline, strikeout).",
-    "dependencies": [
-        "utcore"
-    ],
-    "platforms": [
+  "schemaVersion": 1,
+  "module": "utgui",
+  "version": "0.1.0",
+  "description": "Geometry, colors, fonts, painting, images. v1.1 adds font style attributes (underline, strikeout).",
+  "dependencies": [
+    "utcore"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "headless"
+  ],
+  "types": [
+    {
+      "name": "UColor",
+      "kind": "value",
+      "fields": [
+        {
+          "name": "red",
+          "type": "int32"
+        },
+        {
+          "name": "green",
+          "type": "int32"
+        },
+        {
+          "name": "blue",
+          "type": "int32"
+        },
+        {
+          "name": "alpha",
+          "type": "int32"
+        }
+      ],
+      "description": "Color value template.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UFont",
+      "kind": "handle",
+      "tag": 10,
+      "destructor": "UFont_Delete",
+      "parentOwned": false,
+      "description": "Font handle.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UPen",
+      "kind": "handle",
+      "tag": 11,
+      "destructor": "UPen_Delete",
+      "parentOwned": false,
+      "description": "Pen handle.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UBrush",
+      "kind": "handle",
+      "tag": 12,
+      "destructor": "UBrush_Delete",
+      "parentOwned": false,
+      "description": "Brush handle.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UImage",
+      "kind": "handle",
+      "tag": 13,
+      "destructor": "UImage_Delete",
+      "parentOwned": false,
+      "description": "Raster image handle.",
+      "since": "0.1.0"
+    },
+    {
+      "name": "UPainter",
+      "kind": "handle",
+      "tag": 14,
+      "destructor": "UPainter_End",
+      "parentOwned": false,
+      "description": "Painter handle.",
+      "since": "0.1.0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "UColor_Rgb",
+      "summary": "UColor_Rgb",
+      "params": [
+        {
+          "name": "red",
+          "type": "int32"
+        },
+        {
+          "name": "green",
+          "type": "int32"
+        },
+        {
+          "name": "blue",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
         "linux",
         "macos",
         "windows",
         "headless"
-    ],
-    "types": [
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Pack RGB into 0xAARRGGBB with alpha 255.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UColor_Rgba",
+      "summary": "UColor_Rgba",
+      "params": [
         {
-            "name": "UColor",
-            "kind": "value",
-            "fields": [
-                {
-                    "name": "red",
-                    "type": "int32"
-                },
-                {
-                    "name": "green",
-                    "type": "int32"
-                },
-                {
-                    "name": "blue",
-                    "type": "int32"
-                },
-                {
-                    "name": "alpha",
-                    "type": "int32"
-                }
-            ],
-            "description": "Color value template.",
-            "since": "0.1.0"
+          "name": "red",
+          "type": "int32"
         },
         {
-            "name": "UFont",
-            "kind": "handle",
-            "tag": 10,
-            "destructor": "UFont_Delete",
-            "parentOwned": false,
-            "description": "Font handle.",
-            "since": "0.1.0"
+          "name": "green",
+          "type": "int32"
         },
         {
-            "name": "UPen",
-            "kind": "handle",
-            "tag": 11,
-            "destructor": "UPen_Delete",
-            "parentOwned": false,
-            "description": "Pen handle.",
-            "since": "0.1.0"
+          "name": "blue",
+          "type": "int32"
         },
         {
-            "name": "UBrush",
-            "kind": "handle",
-            "tag": 12,
-            "destructor": "UBrush_Delete",
-            "parentOwned": false,
-            "description": "Brush handle.",
-            "since": "0.1.0"
-        },
-        {
-            "name": "UImage",
-            "kind": "handle",
-            "tag": 13,
-            "destructor": "UImage_Delete",
-            "parentOwned": false,
-            "description": "Raster image handle.",
-            "since": "0.1.0"
-        },
-        {
-            "name": "UPainter",
-            "kind": "handle",
-            "tag": 14,
-            "destructor": "UPainter_End",
-            "parentOwned": false,
-            "description": "Painter handle.",
-            "since": "0.1.0"
+          "name": "alpha",
+          "type": "int32"
         }
-    ],
-    "procedures": [
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Pack RGBA into 0xAARRGGBB.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UColor_Red",
+      "summary": "UColor_Red",
+      "params": [
         {
-            "name": "UColor_Rgb",
-            "summary": "UColor_Rgb",
-            "params": [
-                {
-                    "name": "red",
-                    "type": "int32"
-                },
-                {
-                    "name": "green",
-                    "type": "int32"
-                },
-                {
-                    "name": "blue",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Pack RGB into 0xAARRGGBB with alpha 255.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UColor_Rgba",
-            "summary": "UColor_Rgba",
-            "params": [
-                {
-                    "name": "red",
-                    "type": "int32"
-                },
-                {
-                    "name": "green",
-                    "type": "int32"
-                },
-                {
-                    "name": "blue",
-                    "type": "int32"
-                },
-                {
-                    "name": "alpha",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Pack RGBA into 0xAARRGGBB.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UColor_Red",
-            "summary": "UColor_Red",
-            "params": [
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Red component.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UColor_Green",
-            "summary": "UColor_Green",
-            "params": [
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Green component.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UColor_Blue",
-            "summary": "UColor_Blue",
-            "params": [
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Blue component.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UColor_Alpha",
-            "summary": "UColor_Alpha",
-            "params": [
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Alpha component.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_New",
-            "summary": "UFont_New",
-            "params": [
-                {
-                    "name": "family",
-                    "type": "string",
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "pointSize",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "UFont*",
-                "nullable": true,
-                "ownership": "owned"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Create font.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Delete",
-            "summary": "UFont_Delete",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "transferred"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Delete font.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Family",
-            "summary": "UFont_Family",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "string"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Font family.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Set_Family",
-            "summary": "UFont_Set_Family",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "family",
-                    "type": "string",
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set font family.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Point_Size",
-            "summary": "UFont_Point_Size",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Point size.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Set_Point_Size",
-            "summary": "UFont_Set_Point_Size",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "pointSize",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set point size.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Weight",
-            "summary": "UFont_Weight",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Weight.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Set_Weight",
-            "summary": "UFont_Set_Weight",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "weight",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set weight.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Italic",
-            "summary": "UFont_Italic",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "bool"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Italic flag.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Set_Italic",
-            "summary": "UFont_Set_Italic",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "italic",
-                    "type": "bool"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set italic.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPen_New",
-            "summary": "UPen_New",
-            "params": [
-                {
-                    "name": "color",
-                    "type": "int32"
-                },
-                {
-                    "name": "width",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "UPen*",
-                "nullable": true,
-                "ownership": "owned"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Create pen.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPen_Delete",
-            "summary": "UPen_Delete",
-            "params": [
-                {
-                    "name": "pen",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "transferred"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Delete pen.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPen_Color",
-            "summary": "UPen_Color",
-            "params": [
-                {
-                    "name": "pen",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Pen color.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPen_Set_Color",
-            "summary": "UPen_Set_Color",
-            "params": [
-                {
-                    "name": "pen",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set pen color.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPen_Width",
-            "summary": "UPen_Width",
-            "params": [
-                {
-                    "name": "pen",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Pen width.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPen_Set_Width",
-            "summary": "UPen_Set_Width",
-            "params": [
-                {
-                    "name": "pen",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "width",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set pen width.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UBrush_New",
-            "summary": "UBrush_New",
-            "params": [
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "UBrush*",
-                "nullable": true,
-                "ownership": "owned"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Create brush.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UBrush_Delete",
-            "summary": "UBrush_Delete",
-            "params": [
-                {
-                    "name": "brush",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "transferred"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Delete brush.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UBrush_Color",
-            "summary": "UBrush_Color",
-            "params": [
-                {
-                    "name": "brush",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Brush color.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UBrush_Set_Color",
-            "summary": "UBrush_Set_Color",
-            "params": [
-                {
-                    "name": "brush",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set brush color.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_New",
-            "summary": "UImage_New",
-            "params": [
-                {
-                    "name": "width",
-                    "type": "int32"
-                },
-                {
-                    "name": "height",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "UImage*",
-                "nullable": true,
-                "ownership": "owned"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Create image.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Delete",
-            "summary": "UImage_Delete",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "transferred"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Delete image.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Width",
-            "summary": "UImage_Width",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Image width.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Height",
-            "summary": "UImage_Height",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Image height.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Stride",
-            "summary": "UImage_Stride",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Image stride in bytes.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Bits",
-            "summary": "UImage_Bits",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "pointer",
-                "ownership": "borrowed"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Image pixel pointer.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Fill",
-            "summary": "UImage_Fill",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "color",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Fill image.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UImage_Save_Ppm",
-            "summary": "UImage_Save_Ppm",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "path",
-                    "type": "string",
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Save image as PPM.",
-            "tests": [
-                "t_utgui_basic",
-                "t_utgui_ppm",
-                "t_utgui_golden"
-            ]
-        },
-        {
-            "name": "UPainter_Begin",
-            "summary": "UPainter_Begin",
-            "params": [
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "UPainter*",
-                "nullable": true,
-                "ownership": "owned"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Begin painting.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_End",
-            "summary": "UPainter_End",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "transferred"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "End painting.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Set_Pen",
-            "summary": "UPainter_Set_Pen",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "pen",
-                    "type": "pointer",
-                    "nullable": true,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set pen.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Set_Brush",
-            "summary": "UPainter_Set_Brush",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "brush",
-                    "type": "pointer",
-                    "nullable": true,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set brush.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Set_Font",
-            "summary": "UPainter_Set_Font",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": true,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set font.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Set_Clip_Rect",
-            "summary": "UPainter_Set_Clip_Rect",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "x",
-                    "type": "int32"
-                },
-                {
-                    "name": "y",
-                    "type": "int32"
-                },
-                {
-                    "name": "w",
-                    "type": "int32"
-                },
-                {
-                    "name": "h",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Set clip rect.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Translate",
-            "summary": "UPainter_Translate",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "dx",
-                    "type": "int32"
-                },
-                {
-                    "name": "dy",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Translate.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Fill_Rect",
-            "summary": "UPainter_Fill_Rect",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "x",
-                    "type": "int32"
-                },
-                {
-                    "name": "y",
-                    "type": "int32"
-                },
-                {
-                    "name": "w",
-                    "type": "int32"
-                },
-                {
-                    "name": "h",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Fill rect.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Draw_Rect",
-            "summary": "UPainter_Draw_Rect",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "x",
-                    "type": "int32"
-                },
-                {
-                    "name": "y",
-                    "type": "int32"
-                },
-                {
-                    "name": "w",
-                    "type": "int32"
-                },
-                {
-                    "name": "h",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Draw rect.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Draw_Line",
-            "summary": "UPainter_Draw_Line",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "x1",
-                    "type": "int32"
-                },
-                {
-                    "name": "y1",
-                    "type": "int32"
-                },
-                {
-                    "name": "x2",
-                    "type": "int32"
-                },
-                {
-                    "name": "y2",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Draw line.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Draw_Image",
-            "summary": "UPainter_Draw_Image",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "image",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "x",
-                    "type": "int32"
-                },
-                {
-                    "name": "y",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Draw image.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UPainter_Draw_Text",
-            "summary": "UPainter_Draw_Text",
-            "params": [
-                {
-                    "name": "painter",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "text",
-                    "type": "string",
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "x",
-                    "type": "int32"
-                },
-                {
-                    "name": "y",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Draw text.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UText_Width",
-            "summary": "UText_Width",
-            "params": [
-                {
-                    "name": "text",
-                    "type": "string",
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "size",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Text width.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UText_Height",
-            "summary": "UText_Height",
-            "params": [
-                {
-                    "name": "text",
-                    "type": "string",
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "size",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Text height.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UText_Ascent",
-            "summary": "UText_Ascent",
-            "params": [
-                {
-                    "name": "text",
-                    "type": "string",
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "size",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Text ascent.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UText_Descent",
-            "summary": "UText_Descent",
-            "params": [
-                {
-                    "name": "text",
-                    "type": "string",
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "size",
-                    "type": "int32"
-                }
-            ],
-            "returns": {
-                "type": "int32"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "0.1.0",
-            "stability": "stable",
-            "semantics": "Text descent.",
-            "tests": [
-                "t_utgui_basic"
-            ]
-        },
-        {
-            "name": "UFont_Underline",
-            "summary": "Return font underline flag.",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "bool"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "1.1.0",
-            "stability": "stable",
-            "semantics": "Returns 1 if the font has underline set, otherwise 0.",
-            "tests": [
-                "t_utgui_font_style"
-            ]
-        },
-        {
-            "name": "UFont_Set_Underline",
-            "summary": "Set font underline flag.",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "underline",
-                    "type": "bool"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "1.1.0",
-            "stability": "stable",
-            "semantics": "Sets the font underline flag.",
-            "tests": [
-                "t_utgui_font_style"
-            ]
-        },
-        {
-            "name": "UFont_Strikeout",
-            "summary": "Return font strikeout flag.",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                }
-            ],
-            "returns": {
-                "type": "bool"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "1.1.0",
-            "stability": "stable",
-            "semantics": "Returns 1 if the font has strikeout set, otherwise 0.",
-            "tests": [
-                "t_utgui_font_style"
-            ]
-        },
-        {
-            "name": "UFont_Set_Strikeout",
-            "summary": "Set font strikeout flag.",
-            "params": [
-                {
-                    "name": "font",
-                    "type": "pointer",
-                    "nullable": false,
-                    "ownership": "borrowed"
-                },
-                {
-                    "name": "strikeout",
-                    "type": "bool"
-                }
-            ],
-            "returns": {
-                "type": "void"
-            },
-            "thread": "gui",
-            "platforms": [
-                "linux",
-                "macos",
-                "windows",
-                "headless"
-            ],
-            "since": "1.1.0",
-            "stability": "stable",
-            "semantics": "Sets the font strikeout flag.",
-            "tests": [
-                "t_utgui_font_style"
-            ]
+          "name": "color",
+          "type": "int32"
         }
-    ],
-    "signals": [],
-    "properties": [],
-    "constants": [],
-    "events": []
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Red component.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UColor_Green",
+      "summary": "UColor_Green",
+      "params": [
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Green component.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UColor_Blue",
+      "summary": "UColor_Blue",
+      "params": [
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Blue component.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UColor_Alpha",
+      "summary": "UColor_Alpha",
+      "params": [
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Alpha component.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_New",
+      "summary": "UFont_New",
+      "params": [
+        {
+          "name": "family",
+          "type": "string",
+          "ownership": "borrowed"
+        },
+        {
+          "name": "pointSize",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "UFont*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create font.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Delete",
+      "summary": "UFont_Delete",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete font.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Family",
+      "summary": "UFont_Family",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "string"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Font family.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Set_Family",
+      "summary": "UFont_Set_Family",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "family",
+          "type": "string",
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set font family.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Point_Size",
+      "summary": "UFont_Point_Size",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Point size.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Set_Point_Size",
+      "summary": "UFont_Set_Point_Size",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "pointSize",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set point size.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Weight",
+      "summary": "UFont_Weight",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Weight.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Set_Weight",
+      "summary": "UFont_Set_Weight",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "weight",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set weight.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Italic",
+      "summary": "UFont_Italic",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Italic flag.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Set_Italic",
+      "summary": "UFont_Set_Italic",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "italic",
+          "type": "bool"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set italic.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPen_New",
+      "summary": "UPen_New",
+      "params": [
+        {
+          "name": "color",
+          "type": "int32"
+        },
+        {
+          "name": "width",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "UPen*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create pen.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPen_Delete",
+      "summary": "UPen_Delete",
+      "params": [
+        {
+          "name": "pen",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete pen.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPen_Color",
+      "summary": "UPen_Color",
+      "params": [
+        {
+          "name": "pen",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Pen color.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPen_Set_Color",
+      "summary": "UPen_Set_Color",
+      "params": [
+        {
+          "name": "pen",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set pen color.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPen_Width",
+      "summary": "UPen_Width",
+      "params": [
+        {
+          "name": "pen",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Pen width.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPen_Set_Width",
+      "summary": "UPen_Set_Width",
+      "params": [
+        {
+          "name": "pen",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "width",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set pen width.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UBrush_New",
+      "summary": "UBrush_New",
+      "params": [
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "UBrush*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create brush.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UBrush_Delete",
+      "summary": "UBrush_Delete",
+      "params": [
+        {
+          "name": "brush",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete brush.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UBrush_Color",
+      "summary": "UBrush_Color",
+      "params": [
+        {
+          "name": "brush",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Brush color.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UBrush_Set_Color",
+      "summary": "UBrush_Set_Color",
+      "params": [
+        {
+          "name": "brush",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set brush color.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_New",
+      "summary": "UImage_New",
+      "params": [
+        {
+          "name": "width",
+          "type": "int32"
+        },
+        {
+          "name": "height",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "UImage*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Create image.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Delete",
+      "summary": "UImage_Delete",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Delete image.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Width",
+      "summary": "UImage_Width",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Image width.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Height",
+      "summary": "UImage_Height",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Image height.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Stride",
+      "summary": "UImage_Stride",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Image stride in bytes.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Bits",
+      "summary": "UImage_Bits",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "ownership": "borrowed"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Image pixel pointer.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Fill",
+      "summary": "UImage_Fill",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "color",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Fill image.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UImage_Save_Ppm",
+      "summary": "UImage_Save_Ppm",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Save image as PPM.",
+      "tests": [
+        "t_utgui_basic",
+        "t_utgui_ppm",
+        "t_utgui_golden"
+      ]
+    },
+    {
+      "name": "UPainter_Begin",
+      "summary": "UPainter_Begin",
+      "params": [
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "UPainter*",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Begin painting.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_End",
+      "summary": "UPainter_End",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "transferred"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "End painting.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Set_Pen",
+      "summary": "UPainter_Set_Pen",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "pen",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set pen.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Set_Brush",
+      "summary": "UPainter_Set_Brush",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "brush",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set brush.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Set_Font",
+      "summary": "UPainter_Set_Font",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Set font.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Set_Clip_Rect",
+      "summary": "UPainter_Set_Clip_Rect",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        },
+        {
+          "name": "w",
+          "type": "int32"
+        },
+        {
+          "name": "h",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Sets a device-space clip rectangle at (x + current trans_x, y + current trans_y) of size w x h and enables clipping when w >= 0 and h >= 0 (w=0 or h=0 clips out all pixels). Passing w < 0 or h < 0 disables clipping. Existing state (including clip) is restored by UPainter_Restore. This function returns void; NULL() painter is a no-op.",
+      "tests": [
+        "t_utgui_basic",
+        "t_utgui_painter_clip"
+      ]
+    },
+    {
+      "name": "UPainter_Translate",
+      "summary": "UPainter_Translate",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "dx",
+          "type": "int32"
+        },
+        {
+          "name": "dy",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Adds (dx, dy) to the painter's translation (trans_x, trans_y). Combined with UPainter_Scale, a logical point (x, y) maps to device coordinates (round(m11 * x + trans_x), round(m22 * y + trans_y)) where m11/m22 are the current scale factors. NULL() painter is a no-op.",
+      "tests": [
+        "t_utgui_basic",
+        "t_utgui_painter_state"
+      ]
+    },
+    {
+      "name": "UPainter_Fill_Rect",
+      "summary": "UPainter_Fill_Rect",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        },
+        {
+          "name": "w",
+          "type": "int32"
+        },
+        {
+          "name": "h",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Fill rect.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Draw_Rect",
+      "summary": "UPainter_Draw_Rect",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        },
+        {
+          "name": "w",
+          "type": "int32"
+        },
+        {
+          "name": "h",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Draw rect.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Draw_Line",
+      "summary": "UPainter_Draw_Line",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x1",
+          "type": "int32"
+        },
+        {
+          "name": "y1",
+          "type": "int32"
+        },
+        {
+          "name": "x2",
+          "type": "int32"
+        },
+        {
+          "name": "y2",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Draw line.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Draw_Image",
+      "summary": "UPainter_Draw_Image",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "image",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Draw image.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UPainter_Draw_Text",
+      "summary": "UPainter_Draw_Text",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32"
+        },
+        {
+          "name": "y",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Draw text.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UText_Width",
+      "summary": "UText_Width",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "ownership": "borrowed"
+        },
+        {
+          "name": "size",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Text width.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UText_Height",
+      "summary": "UText_Height",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "ownership": "borrowed"
+        },
+        {
+          "name": "size",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Text height.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UText_Ascent",
+      "summary": "UText_Ascent",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "ownership": "borrowed"
+        },
+        {
+          "name": "size",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Text ascent.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UText_Descent",
+      "summary": "UText_Descent",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "ownership": "borrowed"
+        },
+        {
+          "name": "size",
+          "type": "int32"
+        }
+      ],
+      "returns": {
+        "type": "int32"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "0.1.0",
+      "stability": "stable",
+      "semantics": "Text descent.",
+      "tests": [
+        "t_utgui_basic"
+      ]
+    },
+    {
+      "name": "UFont_Underline",
+      "summary": "Return font underline flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns 1 if the font has underline set, otherwise 0.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UFont_Set_Underline",
+      "summary": "Set font underline flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "underline",
+          "type": "bool"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sets the font underline flag.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UFont_Strikeout",
+      "summary": "Return font strikeout flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Returns 1 if the font has strikeout set, otherwise 0.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UFont_Set_Strikeout",
+      "summary": "Set font strikeout flag.",
+      "params": [
+        {
+          "name": "font",
+          "type": "pointer",
+          "nullable": false,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "strikeout",
+          "type": "bool"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      },
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.1.0",
+      "stability": "stable",
+      "semantics": "Sets the font strikeout flag.",
+      "tests": [
+        "t_utgui_font_style"
+      ]
+    },
+    {
+      "name": "UPainter_Save",
+      "summary": "Push painter state onto its internal save stack.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0), UErr_Invalid_Argument on NULL() painter, or UErr_Out_Of_Memory."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "painter is NULL()."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Save node allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Pushes pen, brush, font (borrowed handle references), clip rectangle and enabled flag, opacity, and transform (translation and scale) onto a private stack. Pen/brush/font objects themselves are not copied; caller keeps them alive until restore. Returns UErr_None on success or UErr_Out_Of_Memory (-1) leaving stack unchanged.",
+      "tests": [
+        "t_utgui_painter_state"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Restore",
+      "summary": "Pop and restore the most recently saved painter state.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0), UErr_Invalid_Argument on NULL(), or UErr_Invalid_State on empty stack."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "painter is NULL()."
+        },
+        {
+          "code": "UErr_Invalid_State",
+          "description": "Save stack is empty."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Restores pen, brush, font references, clip rect/enabled flag, opacity, and transform from the top of the stack and pops it. Returns UErr_Invalid_State (-6) and leaves current state unchanged when no Save is outstanding.",
+      "tests": [
+        "t_utgui_painter_state"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Clip_Enabled",
+      "summary": "Query whether clipping is currently enabled.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "1 if clipping enabled, 0 if disabled or painter is NULL()."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns 1 when a clip rectangle is active and 0 otherwise (including NULL() painter).",
+      "tests": [
+        "t_utgui_painter_clip"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Set_Opacity",
+      "summary": "Set painter opacity for software raster fills and lines.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "opacity",
+          "type": "float64",
+          "description": "Opacity in [0.0, 1.0]."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) on success or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Sets opacity used by subsequent fill and line/ellipse/polygon primitives. Opacity 1.0 writes source pixels directly; opacity 0.0 leaves destination pixels unchanged; intermediate values blend integer channels as round((src*a + dst*(255-a))/255) with a = round(opacity*255). Rejects opacity outside [0, 1] or non-finite without changing state.",
+      "tests": [
+        "t_utgui_painter_state"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Opacity",
+      "summary": "Return current painter opacity.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "float64",
+        "description": "Current opacity (1.0 by default; 1.0 for NULL() painter)."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns current opacity in [0, 1]. Returns 1.0 for NULL() painter.",
+      "tests": [
+        "t_utgui_painter_state"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Scale",
+      "summary": "Scale painter coordinates by factors sx and sy.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "sx",
+          "type": "float64",
+          "description": "Horizontal scale factor."
+        },
+        {
+          "name": "sy",
+          "type": "float64",
+          "description": "Vertical scale factor."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) on success or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Post-multiplies the current scale factors: m11 = m11 * sx and m22 = m22 * sy. Logical coordinates map to device as (round(m11*x + trans_x), round(m22*y + trans_y)). Rejects non-finite or out-of-range (|v| >= 1e30) factors without changing transform.",
+      "tests": [
+        "t_utgui_painter_state"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Draw_Lines",
+      "summary": "Draw disconnected line segments from a point array.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "points",
+          "type": "pointer",
+          "description": "Pointer to array of UPoint values.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "count",
+          "type": "int32",
+          "description": "Number of UPoint elements (must be even >= 0)."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0), UErr_Invalid_Argument (-3), or UErr_Out_Of_Range (-5)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Draws count/2 disconnected segments (p[0]-p[1], p[2]-p[3], ...) with current pen color (0 if no pen), transform, clip, and opacity. count = 0 is a successful no-op. Odd count, negative count, or NULL() points with count > 0 returns -3 without drawing; count is 0 is no-op even when points is NULL().",
+      "tests": [
+        "t_utgui_draw_primitives"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Draw_Polyline",
+      "summary": "Draw a connected open polyline.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "points",
+          "type": "pointer",
+          "description": "Pointer to array of UPoint values.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "count",
+          "type": "int32",
+          "description": "Number of UPoint elements (>= 0)."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0), UErr_Invalid_Argument (-3), or UErr_Out_Of_Range (-5)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Draws open polyline segments p[i]-p[i+1] for i in 0..count-2 with current pen color, transform, clip, and opacity. Does not connect last point back to first. count 0 or 1 is a successful no-op. Negative count or NULL() points with count >= 2 returns -3.",
+      "tests": [
+        "t_utgui_draw_primitives"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Draw_Polygon",
+      "summary": "Draw and optionally fill a closed polygon.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "points",
+          "type": "pointer",
+          "description": "Pointer to array of UPoint values.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "count",
+          "type": "int32",
+          "description": "Number of vertices (>= 0)."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0), UErr_Invalid_Argument (-3), or UErr_Out_Of_Range (-5)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Draws closed polygon connecting p[count-1] back to p[0]. Interior is filled with current brush color using even-odd scanline rule when a brush is set (no fill when brush is NULL()), then outline edges are stroked with pen color (0 if no pen), honoring transform, clip, and opacity. count 0 is a no-op; count 1 draws a single pixel; count 2 strokes a segment. Negative count or NULL() points with count > 0 returns -3.",
+      "tests": [
+        "t_utgui_draw_primitives"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Draw_Ellipse",
+      "summary": "Draw an ellipse inscribed in a bounding rectangle.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32",
+          "description": "Bounding rect x."
+        },
+        {
+          "name": "y",
+          "type": "int32",
+          "description": "Bounding rect y."
+        },
+        {
+          "name": "w",
+          "type": "int32",
+          "description": "Bounding rect width."
+        },
+        {
+          "name": "h",
+          "type": "int32",
+          "description": "Bounding rect height."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Draws ellipse within logical rect (x, y, w, h) under current scale and translation: fills interior with brush color when brush is non-NULL(), and strokes boundary with pen color (0 when pen is NULL()), honoring clip and opacity. w <= 0 or h <= 0 is a successful no-op. NULL() painter returns -3.",
+      "tests": [
+        "t_utgui_draw_primitives"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UPainter_Draw_Rounded_Rect",
+      "summary": "Draw a rectangle with rounded corners.",
+      "params": [
+        {
+          "name": "painter",
+          "type": "pointer",
+          "description": "Painter handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32",
+          "description": "Rect x."
+        },
+        {
+          "name": "y",
+          "type": "int32",
+          "description": "Rect y."
+        },
+        {
+          "name": "w",
+          "type": "int32",
+          "description": "Rect width."
+        },
+        {
+          "name": "h",
+          "type": "int32",
+          "description": "Rect height."
+        },
+        {
+          "name": "rx",
+          "type": "float64",
+          "description": "Corner horizontal radius (>= 0)."
+        },
+        {
+          "name": "ry",
+          "type": "float64",
+          "description": "Corner vertical radius (>= 0)."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() painter, invalid count, or out-of-range/non-finite value."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Draws rounded rectangle with corner radii clamped to w/2 and h/2 respectively. Fills interior with brush color when brush is non-NULL() and strokes the rounded outline with pen color (0 when pen NULL()), honoring scale/translation transform, clip, and opacity. w <= 0 or h <= 0 is a no-op; negative or non-finite rx/ry or NULL() painter returns -3.",
+      "tests": [
+        "t_utgui_draw_primitives"
+      ],
+      "complexity": "O(1)"
+    }
+  ],
+  "signals": [],
+  "properties": [],
+  "constants": [],
+  "events": []
 }

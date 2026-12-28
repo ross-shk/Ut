@@ -1,0 +1,176 @@
+/* t_utgui_draw_primitives.pli — lines, polyline, polygon, ellipse, rounded rect.
+   Prints PASS t_utgui_draw_primitives on success. */
+T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utgui_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_types;
+  dcl IM pointer;
+  dcl P pointer;
+  dcl PEN pointer;
+  dcl BR pointer;
+  dcl BP pointer;
+  dcl PX(400) fixed bin(31) based(BP);
+  dcl 1 PTS(8) like UPOINT;
+  dcl C_LINE fixed bin(31);
+  dcl C_FILL fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utgui_draw_primitives: unexpected condition');
+    stop;
+  end;
+
+  C_LINE = UColor_Rgb(255, 0, 0);
+  C_FILL = UColor_Rgb(0, 200, 0);
+  IM = UImage_New(20, 20);
+  PEN = UPen_New(C_LINE, 1);
+  BR = UBrush_New(C_FILL);
+  P = UPainter_Begin(IM);
+  if IM = null() | P = null() then do;
+    put skip list('FAIL t_utgui_draw_primitives: ctor');
+    stop;
+  end;
+  BP = UImage_Bits(IM);
+  call UPainter_Set_Pen(P, PEN);
+  call UPainter_Set_Brush(P, BR);
+
+  /* Zero count no-op works with NULL() points. */
+  call UImage_Fill(IM, 0);
+  if UPainter_Draw_Lines(P, null(), 0) ^= 0 |
+     UPainter_Draw_Polyline(P, null(), 0) ^= 0 |
+     UPainter_Draw_Polygon(P, null(), 0) ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: zero count');
+    stop;
+  end;
+  if PX(1) ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: zero count drew');
+    stop;
+  end;
+
+  /* Draw_Lines: two disconnected horizontal segments, odd count rejected. */
+  PTS(1).X = 1; PTS(1).Y = 2;
+  PTS(2).X = 3; PTS(2).Y = 2;
+  PTS(3).X = 6; PTS(3).Y = 2;
+  PTS(4).X = 8; PTS(4).Y = 2;
+  if UPainter_Draw_Lines(P, addr(PTS), 3) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_draw_primitives: odd lines rc');
+    stop;
+  end;
+  if UPainter_Draw_Lines(P, null(), 4) ^= UErr_Invalid_Argument |
+     UPainter_Draw_Lines(null(), addr(PTS), 4) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_draw_primitives: null args');
+    stop;
+  end;
+  if UPainter_Draw_Lines(P, addr(PTS), 4) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_draw_primitives: lines rc');
+    stop;
+  end;
+  if PX(2*20 + 1 + 1) ^= C_LINE | PX(2*20 + 2 + 1) ^= C_LINE |
+     PX(2*20 + 4 + 1) ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: lines seg1');
+    stop;
+  end;
+  /* Gap between x=4 and x=5 must be empty (not connected). */
+  if PX(2*20 + 4 + 1) = C_LINE | PX(2*20 + 5 + 1) = C_LINE then do;
+    put skip list('FAIL t_utgui_draw_primitives: lines connected');
+    stop;
+  end;
+  if PX(2*20 + 6 + 1) ^= C_LINE | PX(2*20 + 8 + 1) ^= C_LINE then do;
+    put skip list('FAIL t_utgui_draw_primitives: lines seg2');
+    stop;
+  end;
+
+  /* Polyline remains open: triangle path without closing edge. */
+  call UImage_Fill(IM, 0);
+  call UPainter_Set_Brush(P, null());
+  PTS(1).X = 2; PTS(1).Y = 2;
+  PTS(2).X = 10; PTS(2).Y = 2;
+  PTS(3).X = 10; PTS(3).Y = 10;
+  PTS(4).X = 2; PTS(4).Y = 2;
+  if UPainter_Draw_Polyline(P, addr(PTS), 3) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_draw_primitives: polyline rc');
+    stop;
+  end;
+  if PX(2*20 + 2 + 1) ^= C_LINE | PX(2*20 + 10 + 1) ^= C_LINE then do;
+    put skip list('FAIL t_utgui_draw_primitives: polyline top');
+    stop;
+  end;
+  /* Closing edge from (10,10) to (2,2) would pass through (5,5); must be empty. */
+  if PX(5*20 + 5 + 1) = C_LINE then do;
+    put skip list('FAIL t_utgui_draw_primitives: polyline closed');
+    stop;
+  end;
+
+  /* Closed polygon: 3 vertices (2,2),(12,2),(12,12) -> closing diagonal drawn
+     and interior (10,4) filled with brush. */
+  call UImage_Fill(IM, 0);
+  call UPainter_Set_Brush(P, BR);
+  if UPainter_Draw_Polygon(P, addr(PTS), 3) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_draw_primitives: polygon rc');
+    stop;
+  end;
+  if PX(5*20 + 5 + 1) ^= C_LINE then do;
+    put skip list('FAIL t_utgui_draw_primitives: polygon closure');
+    stop;
+  end;
+  if PX(4*20 + 8 + 1) ^= C_FILL then do;
+    put skip list('FAIL t_utgui_draw_primitives: polygon fill');
+    stop;
+  end;
+  if PX(15*20 + 15 + 1) ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: polygon outside');
+    stop;
+  end;
+
+  /* Ellipse: interior filled, far corner outside. */
+  call UImage_Fill(IM, 0);
+  call UPainter_Set_Brush(P, BR);
+  if UPainter_Draw_Ellipse(P, 2, 2, 12, 10) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_draw_primitives: ellipse rc');
+    stop;
+  end;
+  if PX(7*20 + 8 + 1) ^= C_FILL then do;
+    put skip list('FAIL t_utgui_draw_primitives: ellipse center');
+    stop;
+  end;
+  if PX(2*20 + 2 + 1) = C_FILL then do;
+    put skip list('FAIL t_utgui_draw_primitives: ellipse corner');
+    stop;
+  end;
+  if UPainter_Draw_Ellipse(P, 0, 0, 0, 5) ^= UErr_None |
+     UPainter_Draw_Ellipse(null(), 0, 0, 4, 4) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_draw_primitives: ellipse args');
+    stop;
+  end;
+
+  /* Rounded rect: corner (0,0) with large radius stays unfilled while center fills. */
+  call UImage_Fill(IM, 0);
+  call UPainter_Set_Brush(P, BR);
+  if UPainter_Draw_Rounded_Rect(P, 1, 1, 16, 12, 5.0, 5.0) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_draw_primitives: rrect rc');
+    stop;
+  end;
+  if PX(6*20 + 8 + 1) ^= C_FILL then do;
+    put skip list('FAIL t_utgui_draw_primitives: rrect center');
+    stop;
+  end;
+  if PX(1*20 + 1 + 1) ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: rrect sharp corner');
+    stop;
+  end;
+  /* Mid edge must be painted (fill or outline). */
+  if PX(1*20 + 8 + 1) = 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: rrect top edge');
+    stop;
+  end;
+  if UPainter_Draw_Rounded_Rect(P, 1, 1, 16, 12, -1.0, 2.0) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_draw_primitives: rrect neg radius');
+    stop;
+  end;
+
+  call UPainter_End(P);
+  call UPen_Delete(PEN);
+  call UBrush_Delete(BR);
+  call UImage_Delete(IM);
+  put skip list('PASS t_utgui_draw_primitives');
+end T_UTGUI_DRAW_PRIMITIVES;
