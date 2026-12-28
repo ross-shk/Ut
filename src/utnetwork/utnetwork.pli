@@ -6,7 +6,12 @@ UTNETWORK: package exports(UTcpSocket_New, UTcpSocket_Connect,
     UTcpSocket_Write_Data, UTcpSocket_Read_Into,
     UTcpSocket_Bytes_Available, UTcpSocket_State, UTcpSocket_Error,
     UTcpSocket_Error_Text, UTcpSocket_Local_Port,
-    UTcpSocket_Peer_Port, UTcpSocket_Peer_Address);
+    UTcpSocket_Peer_Port, UTcpSocket_Peer_Address,
+    UNetworkAccessManager_Set_Timeout, UNetworkAccessManager_Timeout,
+    UNetworkAccessManager_Last_Status,
+    UNetworkAccessManager_Last_Error,
+    UNetworkAccessManager_Last_Error_Text,
+    UNetworkAccessManager_Get_Into);
 
    %xinclude gen_utnetwork_ids;
    %xinclude gen_utcore_ids;
@@ -40,6 +45,10 @@ UTNETWORK: package exports(UTcpSocket_New, UTcpSocket_Connect,
        returns(fixed bin(31)) options(linkage(system))
        external('utnet_peer_address');
 
+   dcl utnet_http_get_into entry(pointer, fixed bin(31), fixed bin(31),
+       pointer, fixed bin(31), fixed bin(31), pointer, fixed bin(31),
+       pointer) returns(fixed bin(31)) options(linkage(system))
+       external('utnet_http_get_into');
    dcl UError_Set entry(fixed bin(31)) external;
    dcl UError_Text entry(fixed bin(31)) returns(char(*) varying) external;
 
@@ -368,9 +377,16 @@ UTNETWORK: package exports(UTcpSocket_New, UTcpSocket_Connect,
    UNetworkAccessManager_New: procedure() returns(pointer);
      dcl M pointer;
      dcl 1 MGR based(M),
-         2 TAG2 fixed bin(31);
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
      allocate MGR set(M);
+     if M = null() then return(null());
      MGR.TAG2 = UObj_Tag_NetworkAccessManager;
+     MGR.TIMEOUT_MS = UNetworkAccessManager_Default_Timeout;
+     MGR.LAST_STATUS = 0;
+     MGR.LAST_ERROR = 0;
      return(M);
    end UNetworkAccessManager_New;
 
@@ -384,7 +400,10 @@ UTNETWORK: package exports(UTcpSocket_New, UTcpSocket_Connect,
      dcl FD fixed bin(31);
      dcl 1 C(*) char(1) based(CP);
      dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31);
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
      dcl U char(4096) varying;
      dcl HOST char(256) varying;
      dcl PATH char(1024) varying;
@@ -428,10 +447,173 @@ UTNETWORK: package exports(UTcpSocket_New, UTcpSocket_Connect,
    UNetworkAccessManager_Delete: procedure(MANAGER);
      dcl MANAGER pointer;
      dcl 1 MGR based(MANAGER),
-         2 TAG2 fixed bin(31);
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
      if MANAGER = null() then return;
      if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return;
      if MANAGER ^= null() then free MGR;
    end UNetworkAccessManager_Delete;
+
+   HTTP_FAIL: procedure(MANAGER, CODE) returns(fixed bin(31));
+     dcl MANAGER pointer;
+     dcl CODE fixed bin(31);
+     dcl 1 MGRF based(MANAGER),
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
+     if MANAGER ^= null() &
+        MGRF.TAG2 = UObj_Tag_NetworkAccessManager then do;
+       MGRF.LAST_ERROR = CODE;
+       MGRF.LAST_STATUS = 0;
+     end;
+     call UError_Set(CODE);
+     return(CODE);
+   end HTTP_FAIL;
+
+   UNetworkAccessManager_Set_Timeout: procedure(MANAGER, TIMEOUT_MS)
+       returns(fixed bin(31));
+     dcl MANAGER pointer;
+     dcl TIMEOUT_MS fixed bin(31);
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
+     if MANAGER = null() then return(0);
+     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return(0);
+     if TIMEOUT_MS < 0 then return(0);
+     if TIMEOUT_MS = 0 then MGR.TIMEOUT_MS =
+       UNetworkAccessManager_Default_Timeout;
+     else MGR.TIMEOUT_MS = TIMEOUT_MS;
+     return(1);
+   end UNetworkAccessManager_Set_Timeout;
+
+   UNetworkAccessManager_Timeout: procedure(MANAGER)
+       returns(fixed bin(31));
+     dcl MANAGER pointer;
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
+     if MANAGER = null() then return(UErr_Invalid_Argument);
+     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then
+       return(UErr_Invalid_Argument);
+     return(MGR.TIMEOUT_MS);
+   end UNetworkAccessManager_Timeout;
+
+   UNetworkAccessManager_Last_Status: procedure(MANAGER)
+       returns(fixed bin(31));
+     dcl MANAGER pointer;
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
+     if MANAGER = null() then return(0);
+     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then return(0);
+     return(MGR.LAST_STATUS);
+   end UNetworkAccessManager_Last_Status;
+
+   UNetworkAccessManager_Last_Error: procedure(MANAGER)
+       returns(fixed bin(31));
+     dcl MANAGER pointer;
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
+     if MANAGER = null() then return(UErr_Invalid_Argument);
+     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then
+       return(UErr_Invalid_Argument);
+     return(MGR.LAST_ERROR);
+   end UNetworkAccessManager_Last_Error;
+
+   UNetworkAccessManager_Last_Error_Text: procedure(MANAGER)
+       returns(char(*) varying);
+     dcl MANAGER pointer;
+     return(UError_Text(UNetworkAccessManager_Last_Error(MANAGER)));
+   end UNetworkAccessManager_Last_Error_Text;
+
+   UNetworkAccessManager_Get_Into: procedure(MANAGER, URL, BUFFER,
+       CAPACITY) returns(fixed bin(31));
+     dcl MANAGER pointer;
+     dcl URL char(*) varying;
+     dcl BUFFER pointer;
+     dcl CAPACITY fixed bin(31);
+     dcl 1 MGR based(MANAGER),
+         2 TAG2 fixed bin(31),
+         2 TIMEOUT_MS fixed bin(31),
+         2 LAST_STATUS fixed bin(31),
+         2 LAST_ERROR fixed bin(31);
+     dcl U char(4096) varying;
+     dcl AUTH char(2048) varying;
+     dcl HSTR char(256) varying;
+     dcl PST char(32) varying;
+     dcl PATH char(1024) varying;
+     dcl HB char(256);
+     dcl PB char(1024);
+     dcl PORT, CI, SL, I, RC, ST fixed bin(31);
+     if MANAGER = null() then
+       return(HTTP_FAIL(null(), UErr_Invalid_Argument));
+     if MGR.TAG2 ^= UObj_Tag_NetworkAccessManager then
+       return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+     if CAPACITY < 0 | (BUFFER = null() & CAPACITY > 0) then
+       return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+     if length(URL) < 7 | index(URL, 'http://') ^= 1 then
+       return(HTTP_FAIL(MANAGER, UErr_Unsupported_Scheme));
+     U = substr(URL, 8, length(URL) - 7);
+     SL = index(U, '/');
+     if SL = 0 then do;
+       AUTH = U;
+       PATH = '/';
+     end;
+     else do;
+       AUTH = substr(U, 1, SL - 1);
+       PATH = substr(U, SL, length(U) - SL + 1);
+     end;
+     CI = index(AUTH, ':');
+     if CI = 0 then do;
+       HSTR = AUTH;
+       PORT = 80;
+     end;
+     else do;
+       HSTR = substr(AUTH, 1, CI - 1);
+       PST = substr(AUTH, CI + 1, length(AUTH) - CI);
+       if length(PST) = 0 then
+         return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+       PORT = 0;
+       do I = 1 to length(PST);
+         if rank(substr(PST, I, 1)) < 48 |
+            rank(substr(PST, I, 1)) > 57 then
+           return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+         PORT = PORT * 10 + rank(substr(PST, I, 1)) - 48;
+         if PORT > 65535 then
+           return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+       end;
+       if PORT < 1 then
+         return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+     end;
+     if length(HSTR) < 1 | length(HSTR) > 255 |
+        length(PATH) > 1023 then
+       return(HTTP_FAIL(MANAGER, UErr_Invalid_Argument));
+     do I = 1 to length(HSTR);
+       substr(HB, I, 1) = substr(HSTR, I, 1);
+     end;
+     do I = 1 to length(PATH);
+       substr(PB, I, 1) = substr(PATH, I, 1);
+     end;
+     ST = 0;
+     RC = utnet_http_get_into(addr(HB), length(HSTR), PORT, addr(PB),
+         length(PATH), MGR.TIMEOUT_MS, BUFFER, CAPACITY, addr(ST));
+     MGR.LAST_STATUS = ST;
+     if RC < 0 then MGR.LAST_ERROR = RC;
+     else MGR.LAST_ERROR = 0;
+     call UError_Set(MGR.LAST_ERROR);
+     return(RC);
+   end UNetworkAccessManager_Get_Into;
 
 end UTNETWORK;

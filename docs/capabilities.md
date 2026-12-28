@@ -12,7 +12,7 @@ implementation is complete.
 | utgui | implemented | 11/11 utgui group tests passed (incl. painter save/restore, clip, opacity, primitives, and UImage pixel/copy/scale/mirror/metadata) | PL/I syntax checked | not exercised | stable |
 | utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | 29/29 utwidgets group tests passed (incl. line-edit state/selection/history, combo item editing, spin/progress format, widget focus/tips) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 37/37 passed in headless suite | PL/I syntax checked | not exercised | stable |
-| utnetwork | TCP sockets with exact binary I/O/state/error functions; HTTP GET remains synchronous string-based experimental | 4/4 utnetwork group tests passed on headless (lifetime smoke plus loopback binary NUL roundtrip, 64 KiB transfer, bounds, state/ports, refused connect, clean EOF/RST); no HTTP response or TLS proof yet | PL/I syntax checked; C shim linked and run in tests on Windows | TCP loopback fixtures run on Windows (127.0.0.1 only); public host not exercised | TCP functions stable; HTTP GET experimental; no TLS |
+| utnetwork | TCP sockets with exact binary I/O/state/error functions; HTTP `Get_Into` with timeout/status/error queries plus legacy string-based HTTP GET | 6/6 utnetwork group tests passed on headless on Windows (lifetime smoke, loopback binary TCP, 64 KiB transfer, bounds, state/ports, clean EOF/RST, HTTP 200/204/404/500, binary NUL bodies, exact/short capacity, close-delimited body, malformed headers, unsupported scheme, enforced timeout and post-timeout reuse); no HTTPS proof | PL/I syntax checked; C shim linked and run in tests on Windows | TCP and scripted raw-HTTP loopback fixtures run on Windows (127.0.0.1 only); public hosts and TLS not exercised | TCP functions stable; HTTP GET/`Get_Into` experimental; plain HTTP only (no TLS) |
 | utsq | experimental | covered by headless suite | PL/I syntax checked; C shim linked in tests | not exercised | experimental |
 | utxml | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
 | utopengl | experimental | partial scaffold tests; no rendering proof | PL/I syntax checked | not exercised | experimental |
@@ -195,7 +195,21 @@ geometry/GUI work) was implemented and verified on this Windows host:
   C shim under `utnet_test_*` and reset accepted sockets to blocking (Winsock
   `accept` inherits nonblocking mode). Measured on Windows headless:
   utnetwork group **4/4** passed twice (plus regression `t_utnetwork_basic`
-  inside group), `build.py --check` 30/30. Task 11 remains.
+  inside group), `build.py --check` 30/30.
+- Task 11 (`utnetwork` HTTP `Get_Into`, implemented 2026-12-28) added
+  `UErr_Buffer_Too_Small = -8`, `UErr_Timeout = -9`,
+  `UErr_Malformed_Response = -10`, and `UErr_Unsupported_Scheme = -11` (all with
+  `UError_Text` mappings), `UNetworkAccessManager_Default_Timeout = 5000`, and 6
+  experimental `UNetworkAccessManager` procedures: `Set_Timeout`, `Timeout`,
+  `Last_Status`, `Last_Error`, `Last_Error_Text`, and `Get_Into`. Timeout is
+  enforced with a monotonic clock and nonblocking connect/send/recv under
+  `select` deadlines in `utnetwork_shim.c`; no fake flag on blocking I/O. Body
+  framing covers Content-Length and connection-close only (Transfer-Encoding
+  returns `-10`), plain `http://` only (no HTTPS/TLS, redirects, chunked decode,
+  auth, cookies, or proxies). Legacy `UNetworkAccessManager_Get` is unchanged.
+  Measured on Windows headless: utnetwork group **6/6** passed twice; static
+  and backend gates recorded with the final expansion commit. All Qt 5
+  expansion plan tasks (0-11) are implemented.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are

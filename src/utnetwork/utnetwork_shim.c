@@ -324,8 +324,11 @@ typedef struct {
     volatile long conns;
     volatile long last_in_rc;
     volatile long loops;
-    int mode;          /* 0 = echo, 1 = close once */
+    int mode;          /* 0 = echo, 1 = close once, 2 = scripted HTTP */
     int reset_flag;
+    char *payload;
+    int payload_len;
+    int delay_ms;
 #ifdef _WIN32
     HANDLE thread;
 #else
@@ -421,6 +424,64 @@ static void ut_test_run(ut_test_srv *srv) {
                 if (utnet_write_data(c, tmp, n) != n) break;
             }
             ut_test_close_client(c);
+        } else if (srv->mode == 2) {
+            ut_test_set_recv_timeout(c, 5000);
+            char rq[16384];
+            int rn = 0;
+            int req_done = 0;
+            while (rn < (int)sizeof(rq) && !srv->stop_flag) {
+                int n;
+#ifdef _WIN32
+                n = (int)recv(UT_FD(c), rq + rn, (int)sizeof(rq) - rn, 0);
+#else
+                n = (int)recv(c, rq + rn, (int)sizeof(rq) - rn, 0);
+#endif
+                if (n <= 0) break;
+                int from = rn - 3;
+                if (from < 0) from = 0;
+                rn += n;
+                for (int k = from; k + 3 < rn; k++) {
+                    if (rq[k] == '\r' && rq[k+1] == '\n' &&
+                        rq[k+2] == '\r' && rq[k+3] == '\n') {
+                        req_done = 1;
+                        break;
+                    }
+                }
+                if (req_done) break;
+            }
+            if (srv->delay_ms > 0) {
+                long long d = ut_test_now_ms() + srv->delay_ms;
+                while (ut_test_now_ms() < d && !srv->stop_flag)
+                    utnet_test_sleep_ms(10);
+            }
+            if (!srv->stop_flag && srv->payload && srv->payload_len > 0) {
+                int sent = 0;
+                while (sent < srv->payload_len) {
+                    int n;
+#ifdef _WIN32
+                    n = (int)send(UT_FD(c), srv->payload + sent,
+                                  srv->payload_len - sent, 0);
+#else
+#ifdef MSG_NOSIGNAL
+                    n = (int)send(c, srv->payload + sent,
+                                  srv->payload_len - sent, MSG_NOSIGNAL);
+#else
+                    n = (int)send(c, srv->payload + sent,
+                                  srv->payload_len - sent, 0);
+#endif
+#endif
+                        if (n <= 0) break;
+                    sent += n;
+                }
+            }
+#ifdef _WIN32
+            shutdown(UT_FD(c), SD_SEND);
+#else
+            shutdown(c, SHUT_WR);
+#endif
+            utnet_test_sleep_ms(15);
+            ut_test_close_client(c);
+            return;
         } else {
             if (srv->reset_flag) {
                 struct linger lin;
@@ -452,7 +513,9 @@ static void *ut_test_posix_thread(void *arg) {
 }
 #endif
 
-static void *ut_test_server_start(int mode, int reset_flag) {
+static void *ut_test_server_start_ex(int mode, int reset_flag,
+                                     const void *payload, int payload_len,
+                                     int delay_ms) {
 #ifdef _WIN32
     ensure_wsa();
 #endif
@@ -494,6 +557,17 @@ static void *ut_test_server_start(int mode, int reset_flag) {
     srv->port = (int)ntohs(addr.sin_port);
     srv->mode = mode;
     srv->reset_flag = reset_flag;
+    if (payload_len > 0 && payload) {
+        srv->payload = (char *)malloc((size_t)payload_len);
+        if (!srv->payload) {
+            ut_test_close_client(fd);
+            free(srv);
+            return NULL;
+        }
+        memcpy(srv->payload, payload, (size_t)payload_len);
+    }
+    srv->payload_len = payload_len;
+    srv->delay_ms = delay_ms;
 #ifdef _WIN32
     srv->thread = CreateThread(NULL, 0, ut_test_win_thread, srv, 0, NULL);
     if (!srv->thread) {
@@ -509,6 +583,10 @@ static void *ut_test_server_start(int mode, int reset_flag) {
     }
 #endif
     return srv;
+}
+
+static void *ut_test_server_start(int mode, int reset_flag) {
+    return ut_test_server_start_ex(mode, reset_flag, NULL, 0, 0);
 }
 
 void *utnet_test_echo_server_start(void) {
@@ -532,6 +610,7 @@ void utnet_test_server_join(void *handle) {
     pthread_join(srv->thread, NULL);
 #endif
     ut_test_close_client(srv->listen_fd);
+    free(srv->payload);
     free(srv);
 }
 
@@ -560,3 +639,440 @@ int utnet_test_bytes_equal(const void *a, int ao, const void *b, int bo, int n) 
     return memcmp((const char *)a + ao, (const char *)b + bo, (size_t)n) == 0
                ? 1 : 0;
 }
+
+
+/* ---- Task 11: deadline-aware HTTP/1.x GET into caller buffer ----
+ * Error codes returned directly match utcore UErr_* constants:
+ * -3 UErr_Invalid_Argument, -7 UErr_Network, -8 UErr_Buffer_Too_Small,
+ * -9 UErr_Timeout, -10 UErr_Malformed_Response, -11 not produced here
+ * (scheme filtering is done in PL/I before calling this function).
+ */
+#ifdef _WIN32
+#define UT_HTTP_ERR() WSAGetLastError()
+#define UT_HTTP_AGAIN(e) ((e) == WSAEWOULDBLOCK)
+#define UT_HTTP_EINTR(e) ((e) == WSAEINTR)
+#define UT_HTTP_INPROG(e) ((e) == WSAEINPROGRESS || \
+                           (e) == WSAEWOULDBLOCK || (e) == WSAEINVAL)
+#else
+#define UT_HTTP_ERR() errno
+#define UT_HTTP_AGAIN(e) ((e) == EAGAIN || (e) == EWOULDBLOCK)
+#define UT_HTTP_EINTR(e) ((e) == EINTR)
+#define UT_HTTP_INPROG(e) ((e) == EINPROGRESS)
+#endif
+
+static int ut_http_wait_fd(int fd, int for_write, long long deadline) {
+    for (;;) {
+        long long rem = deadline - ut_test_now_ms();
+        if (rem <= 0) return -9;
+        struct timeval tv;
+        tv.tv_sec = (long)(rem / 1000LL);
+        tv.tv_usec = (long)((rem % 1000LL) * 1000LL);
+        fd_set rfds, wfds;
+        FD_ZERO(&rfds);
+        FD_ZERO(&wfds);
+        if (for_write) FD_SET(UT_FD(fd), &wfds);
+        else FD_SET(UT_FD(fd), &rfds);
+        int rc = select(fd + 1, for_write ? NULL : &rfds,
+                        for_write ? &wfds : NULL, NULL, &tv);
+        if (rc > 0) return 1;
+        if (rc == 0) continue;
+        int e = UT_HTTP_ERR();
+        if (UT_HTTP_EINTR(e)) continue;
+        return -7;
+    }
+}
+
+static int ut_http_connect(const char *host, int port, long long deadline,
+                           int *timed_out) {
+    *timed_out = 0;
+    struct addrinfo hints, *res = NULL, *ai;
+    char portstr[16];
+    snprintf(portstr, sizeof(portstr), "%d", port);
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    if (getaddrinfo(host, portstr, &hints, &res) != 0) return -1;
+    int connected = -1;
+    for (ai = res; ai != NULL; ai = ai->ai_next) {
+        if (ut_test_now_ms() >= deadline) {
+            *timed_out = 1;
+            break;
+        }
+        int sfd;
+#ifdef _WIN32
+        SOCKET raw = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+        sfd = (raw == INVALID_SOCKET) ? -1 : (int)raw;
+#else
+        sfd = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+#endif
+        if (sfd < 0) continue;
+        set_nonblock_fd(sfd);
+        int rc = connect(UT_FD(sfd), ai->ai_addr, (int)ai->ai_addrlen);
+        if (rc != 0) {
+            int e = UT_HTTP_ERR();
+            if (!UT_HTTP_INPROG(e) && !UT_HTTP_EINTR(e)) {
+                ut_test_close_client(sfd);
+                continue;
+            }
+            int w = 0;
+            for (;;) {
+                long long rem = deadline - ut_test_now_ms();
+                if (rem <= 0) {
+                    w = -9;
+                    break;
+                }
+                struct timeval tv;
+                tv.tv_sec = (long)(rem / 1000LL);
+                tv.tv_usec = (long)((rem % 1000LL) * 1000LL);
+                fd_set wfds, efds;
+                FD_ZERO(&wfds);
+                FD_ZERO(&efds);
+                FD_SET(UT_FD(sfd), &wfds);
+                FD_SET(UT_FD(sfd), &efds);
+                int src = select(sfd + 1, NULL, &wfds, &efds, &tv);
+                if (src > 0) {
+                    w = 1;
+                    break;
+                }
+                if (src == 0) {
+                    w = -9;
+                    break;
+                }
+                if (UT_HTTP_EINTR(UT_HTTP_ERR())) continue;
+                w = -7;
+                break;
+            }
+            if (w < 0) {
+                if (w == -9) *timed_out = 1;
+                ut_test_close_client(sfd);
+                if (*timed_out) break;
+                continue;
+            }
+            int soerr = 0;
+#ifdef _WIN32
+            int sl = (int)sizeof(soerr);
+#else
+            socklen_t sl = (socklen_t)sizeof(soerr);
+#endif
+            if (getsockopt(UT_FD(sfd), SOL_SOCKET, SO_ERROR,
+                           (char *)&soerr, &sl) != 0 || soerr != 0) {
+                ut_test_close_client(sfd);
+                continue;
+            }
+        }
+        connected = sfd;
+        break;
+    }
+    freeaddrinfo(res);
+    return connected;
+}
+
+static int ut_http_recv_once(int fd, unsigned char *dst, int maxn,
+                             long long deadline, int *eof_flag) {
+    *eof_flag = 0;
+    for (;;) {
+        int w = ut_http_wait_fd(fd, 0, deadline);
+        if (w < 0) return w;
+        int n;
+#ifdef _WIN32
+        n = (int)recv(UT_FD(fd), (char *)dst, maxn, 0);
+#else
+        n = (int)recv(fd, (char *)dst, (size_t)maxn, 0);
+#endif
+        if (n > 0) return n;
+        if (n == 0) {
+            *eof_flag = 1;
+            return 0;
+        }
+        int e = UT_HTTP_ERR();
+        if (UT_HTTP_AGAIN(e) || UT_HTTP_EINTR(e)) continue;
+        return -7;
+    }
+}
+
+static int ut_http_send_all(int fd, const char *data, int len,
+                            long long deadline) {
+    int off = 0;
+    while (off < len) {
+        int w = ut_http_wait_fd(fd, 1, deadline);
+        if (w < 0) return w;
+        int n;
+#ifdef _WIN32
+        n = (int)send(UT_FD(fd), data + off, len - off, 0);
+#else
+#ifdef MSG_NOSIGNAL
+        n = (int)send(fd, data + off, len - off, MSG_NOSIGNAL);
+#else
+        n = (int)send(fd, data + off, len - off, 0);
+#endif
+#endif
+        if (n > 0) {
+            off += n;
+            continue;
+        }
+        if (n < 0) {
+            int e = UT_HTTP_ERR();
+            if (UT_HTTP_AGAIN(e) || UT_HTTP_EINTR(e)) continue;
+        }
+        return -7;
+    }
+    return 0;
+}
+
+static int ut_ci_eq(const unsigned char *a, int alen, const char *lit) {
+    int i = 0;
+    while (lit[i]) {
+        if (i >= alen) return 0;
+        unsigned char c = a[i];
+        unsigned char l = (unsigned char)lit[i];
+        if (c >= 'A' && c <= 'Z') c = (unsigned char)(c + 32);
+        if (c != l) return 0;
+        i++;
+    }
+    return i == alen;
+}
+
+static int ut_find_crlf(const unsigned char *b, int start, int end) {
+    for (int i = start; i + 1 < end; i++) {
+        if (b[i] == '\r' && b[i + 1] == '\n') return i;
+    }
+    return -1;
+}
+
+int utnet_http_get_into(const char *host, int host_len, int port,
+                        const char *path, int path_len, int timeout_ms,
+                        void *buf, int cap, int *status_out) {
+    char host_c[256], path_c[1024];
+    if (status_out) *status_out = 0;
+    if (!host || !path || host_len < 1 || host_len > 255 ||
+        path_len < 1 || path_len > 1023 || cap < 0) return -3;
+    if (port < 1 || port > 65535) return -3;
+    memcpy(host_c, host, host_len);
+    host_c[host_len] = 0;
+    memcpy(path_c, path, path_len);
+    path_c[path_len] = 0;
+
+    int eff_timeout = timeout_ms > 0 ? timeout_ms : 5000;
+    long long deadline = ut_test_now_ms() + (long long)eff_timeout;
+
+    int timed_out = 0;
+    int fd = ut_http_connect(host_c, port, deadline, &timed_out);
+    if (fd < 0) return timed_out ? -9 : -7;
+
+    int hlen_extra = port != 80 ? 32 : 0;
+    int req_cap = host_len + path_len + hlen_extra + 128;
+    char *req = (char *)malloc((size_t)req_cap);
+    if (!req) {
+        ut_test_close_client(fd);
+        return -7;
+    }
+    int rn;
+    if (port != 80)
+        rn = snprintf(req, (size_t)req_cap,
+                      "GET %s HTTP/1.1\r\nHost: %s:%d\r\n"
+                      "Connection: close\r\n\r\n",
+                      path_c, host_c, port);
+    else
+        rn = snprintf(req, (size_t)req_cap,
+                      "GET %s HTTP/1.1\r\nHost: %s\r\n"
+                      "Connection: close\r\n\r\n",
+                      path_c, host_c);
+    if (rn < 0 || rn >= req_cap) {
+        free(req);
+        ut_test_close_client(fd);
+        return -3;
+    }
+    int src = ut_http_send_all(fd, req, rn, deadline);
+    free(req);
+    if (src < 0) {
+        ut_test_close_client(fd);
+        return src;
+    }
+
+    unsigned char hbuf[65536];
+    int total = 0;
+    int hdr_end = -1;
+    while (hdr_end < 0) {
+        if (total >= (int)sizeof(hbuf)) {
+            ut_test_close_client(fd);
+            return -10;
+        }
+        int chunk = (int)sizeof(hbuf) - total;
+        if (chunk > 4096) chunk = 4096;
+        int eof_flag = 0;
+        int n = ut_http_recv_once(fd, hbuf + total, chunk, deadline, &eof_flag);
+        if (n < 0) {
+            ut_test_close_client(fd);
+            return n;
+        }
+        if (eof_flag) {
+            /* EOF before complete header block = malformed response. */
+            ut_test_close_client(fd);
+            return -10;
+        }
+        int from = total - 3;
+        if (from < 0) from = 0;
+        total += n;
+        for (int k = from; k + 3 < total; k++) {
+            if (hbuf[k] == '\r' && hbuf[k+1] == '\n' &&
+                hbuf[k+2] == '\r' && hbuf[k+3] == '\n') {
+                hdr_end = k;
+                break;
+            }
+        }
+    }
+
+    int line_end = ut_find_crlf(hbuf, 0, hdr_end + 2);
+    if (line_end < 12 || memcmp(hbuf, "HTTP/1.", 7) != 0 ||
+        hbuf[7] < '0' || hbuf[7] > '9' || hbuf[8] != ' ' ||
+        hbuf[9] < '0' || hbuf[9] > '9' ||
+        hbuf[10] < '0' || hbuf[10] > '9' ||
+        hbuf[11] < '0' || hbuf[11] > '9') {
+        ut_test_close_client(fd);
+        return -10;
+    }
+    int status = (hbuf[9] - '0') * 100 + (hbuf[10] - '0') * 10 + (hbuf[11] - '0');
+    if (status_out) *status_out = status;
+
+    long long content_len = 0;
+    int has_cl = 0;
+    int pos = line_end + 2;
+    while (pos < hdr_end) {
+        int eol = ut_find_crlf(hbuf, pos, hdr_end);
+        if (eol < 0) eol = hdr_end;
+        int colon = -1;
+        for (int i = pos; i < eol; i++) {
+            if (hbuf[i] == ':') {
+                colon = i;
+                break;
+            }
+        }
+        if (colon > pos) {
+            int vs = colon + 1;
+            int ve = eol;
+            while (vs < ve && (hbuf[vs] == ' ' || hbuf[vs] == '\t')) vs++;
+            while (ve > vs && (hbuf[ve-1] == ' ' || hbuf[ve-1] == '\t')) ve--;
+            if (ut_ci_eq(hbuf + pos, colon - pos, "transfer-encoding")) {
+                ut_test_close_client(fd);
+                return -10;
+            }
+            if (ut_ci_eq(hbuf + pos, colon - pos, "content-length")) {
+                if (vs >= ve) {
+                    ut_test_close_client(fd);
+                    return -10;
+                }
+                long long v = 0;
+                for (int i = vs; i < ve; i++) {
+                    if (hbuf[i] < '0' || hbuf[i] > '9' ||
+                        v > 1000000000LL) {
+                        ut_test_close_client(fd);
+                        return -10;
+                    }
+                    v = v * 10 + (hbuf[i] - '0');
+                }
+                if (has_cl && v != content_len) {
+                    ut_test_close_client(fd);
+                    return -10;
+                }
+                content_len = v;
+                has_cl = 1;
+            }
+        }
+        pos = eol + 2;
+    }
+
+    int body_start = hdr_end + 4;
+    int already = total - body_start;
+    if (already < 0) already = 0;
+
+    if (has_cl) {
+        if (content_len > 67108864LL || content_len > (long long)cap) {
+            ut_test_close_client(fd);
+            return -8;
+        }
+        int need = (int)content_len;
+        char *bbuf = (char *)malloc(need > 0 ? (size_t)need : 1u);
+        if (!bbuf) {
+            ut_test_close_client(fd);
+            return -7;
+        }
+        int have = already < need ? already : need;
+        if (have > 0) memcpy(bbuf, hbuf + body_start, (size_t)have);
+        while (have < need) {
+            int eof_flag = 0;
+            int want = need - have;
+            if (want > 8192) want = 8192;
+            unsigned char tmp[8192];
+            int n = ut_http_recv_once(fd, tmp, want, deadline, &eof_flag);
+            if (n < 0) {
+                free(bbuf);
+                ut_test_close_client(fd);
+                return n;
+            }
+            if (eof_flag) {
+                free(bbuf);
+                ut_test_close_client(fd);
+                return -7;
+            }
+            memcpy(bbuf + have, tmp, (size_t)n);
+            have += n;
+        }
+        if (need > 0 && buf) memcpy(buf, bbuf, (size_t)need);
+        free(bbuf);
+        ut_test_close_client(fd);
+        return need;
+    }
+
+    /* Close-delimited body: buffer up to cap + 1 bytes only. */
+    size_t bcap = (size_t)cap + 1u;
+    char *bbuf = (char *)malloc(bcap);
+    if (!bbuf) {
+        ut_test_close_client(fd);
+        return -7;
+    }
+    int have = already < (int)bcap ? already : (int)bcap;
+    if (have > 0) memcpy(bbuf, hbuf + body_start, (size_t)have);
+    if (have > cap) {
+        free(bbuf);
+        ut_test_close_client(fd);
+        return -8;
+    }
+    for (;;) {
+        unsigned char tmp[4096];
+        int eof_flag = 0;
+        int n = ut_http_recv_once(fd, tmp, (int)sizeof(tmp), deadline, &eof_flag);
+        if (n < 0) {
+            free(bbuf);
+            ut_test_close_client(fd);
+            return n;
+        }
+        if (eof_flag) break;
+        if (have + n > (int)bcap) {
+            free(bbuf);
+            ut_test_close_client(fd);
+            return -8;
+        }
+        memcpy(bbuf + have, tmp, (size_t)n);
+        have += n;
+        if (have > cap) {
+            free(bbuf);
+            ut_test_close_client(fd);
+            return -8;
+        }
+    }
+    if (have > 0 && buf) memcpy(buf, bbuf, (size_t)have);
+    free(bbuf);
+    ut_test_close_client(fd);
+    return have;
+}
+
+void *utnet_test_http_server_start(const void *resp, int resp_len,
+                                   int delay_ms) {
+    if (resp_len < 0 || (resp_len > 0 && !resp)) return NULL;
+    return ut_test_server_start_ex(2, 0, resp, resp_len, delay_ms);
+}
+
+int utnet_test_clock_ms(void) {
+    return (int)(ut_test_now_ms() % 2000000000LL);
+}
+

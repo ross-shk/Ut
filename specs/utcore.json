@@ -6650,6 +6650,30 @@
       "type": "int32",
       "value": -7,
       "description": "Network transport, socket I/O, or peer protocol failure."
+    },
+    {
+      "name": "UErr_Buffer_Too_Small",
+      "type": "int32",
+      "value": -8,
+      "description": "Destination buffer capacity is smaller than the complete response body."
+    },
+    {
+      "name": "UErr_Timeout",
+      "type": "int32",
+      "value": -9,
+      "description": "Operation deadline expired before completion (connect, write, or read)."
+    },
+    {
+      "name": "UErr_Malformed_Response",
+      "type": "int32",
+      "value": -10,
+      "description": "HTTP status line or headers are malformed or incomplete, or framing is unsupported."
+    },
+    {
+      "name": "UErr_Unsupported_Scheme",
+      "type": "int32",
+      "value": -11,
+      "description": "URL scheme is not plain http:// (HTTPS/TLS and other schemes are unsupported)."
     }
   ],
   "link": {
