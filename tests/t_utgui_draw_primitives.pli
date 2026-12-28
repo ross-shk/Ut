@@ -20,6 +20,86 @@ T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
     stop;
   end;
 
+  /* Golden comparison: save rendered scene then byte-compare PPM files.
+     Golden files under tests/golden/ require visual review to change. */
+  save_cmp: procedure(IM, NAME) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl NAME char(*) varying;
+    dcl GP char(80) varying;
+    dcl RP char(80) varying;
+    dcl RC fixed bin(31);
+    dcl F pointer;
+    dcl PP pointer;
+    dcl MP pointer;
+    dcl PATHBUF(1) char(1) based(PP);
+    dcl MODEBUF(1) char(1) based(MP);
+    dcl GENP pointer;
+    dcl GOLDP pointer;
+    dcl GENBUF(1) char(1) based(GENP);
+    dcl GOLDBUF(1) char(1) based(GOLDP);
+    dcl GS fixed bin(31);
+    dcl RS fixed bin(31);
+    dcl N fixed bin(31);
+    dcl I fixed bin(31);
+    dcl fopen entry(pointer, pointer) returns(pointer)
+        options(linkage(system)) external('fopen');
+    dcl fclose entry(pointer) returns(fixed bin(31))
+        options(linkage(system)) external('fclose');
+    dcl fseek entry(pointer, fixed bin(31), fixed bin(31))
+        returns(fixed bin(31)) options(linkage(system)) external('fseek');
+    dcl ftell entry(pointer) returns(fixed bin(31))
+        options(linkage(system)) external('ftell');
+    dcl fread entry(pointer, fixed bin(31), fixed bin(31), pointer)
+        returns(fixed bin(31)) options(linkage(system)) external('fread');
+    GP = 'build/' || NAME || '.ppm';
+    RP = 'tests/golden/' || NAME || '.ppm';
+    RC = UImage_Save_Ppm(IM, GP);
+    if RC ^= 0 then return(1);
+    allocate PATHBUF(length(GP) + 1) set(PP);
+    do I = 1 to length(GP);
+      PATHBUF(I) = substr(GP, I, 1);
+    end;
+    PATHBUF(length(GP) + 1) = '00'x;
+    allocate MODEBUF(3) set(MP);
+    MODEBUF(1) = 'r'; MODEBUF(2) = 'b'; MODEBUF(3) = '00'x;
+    F = fopen(PP, MP);
+    if F = null() then return(2);
+    call fseek(F, 0, 2);
+    GS = ftell(F);
+    call fseek(F, 0, 0);
+    allocate GENBUF(GS) set(GENP);
+    N = fread(GENP, 1, GS, F);
+    call fclose(F);
+    free PATHBUF;
+    free MODEBUF;
+    if N ^= GS then return(2);
+    allocate PATHBUF(length(RP) + 1) set(PP);
+    do I = 1 to length(RP);
+      PATHBUF(I) = substr(RP, I, 1);
+    end;
+    PATHBUF(length(RP) + 1) = '00'x;
+    allocate MODEBUF(3) set(MP);
+    MODEBUF(1) = 'r'; MODEBUF(2) = 'b'; MODEBUF(3) = '00'x;
+    F = fopen(PP, MP);
+    if F = null() then return(3);
+    call fseek(F, 0, 2);
+    RS = ftell(F);
+    call fseek(F, 0, 0);
+    allocate GOLDBUF(RS) set(GOLDP);
+    N = fread(GOLDP, 1, RS, F);
+    call fclose(F);
+    free PATHBUF;
+    free MODEBUF;
+    if N ^= RS then return(3);
+    if GS ^= RS then return(4);
+    do I = 1 to GS;
+      if GENBUF(I) ^= GOLDBUF(I) then return(5);
+    end;
+    free GENBUF;
+    free GOLDBUF;
+    return(0);
+  end save_cmp;
+
   C_LINE = UColor_Rgb(255, 0, 0);
   C_FILL = UColor_Rgb(0, 200, 0);
   IM = UImage_New(20, 20);
@@ -80,6 +160,11 @@ T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
     stop;
   end;
 
+  if save_cmp(IM, 'utgui_draw_lines') ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: golden lines');
+    stop;
+  end;
+
   /* Polyline remains open: triangle path without closing edge. */
   call UImage_Fill(IM, 0);
   call UPainter_Set_Brush(P, null());
@@ -98,6 +183,11 @@ T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
   /* Closing edge from (10,10) to (2,2) would pass through (5,5); must be empty. */
   if PX(5*20 + 5 + 1) = C_LINE then do;
     put skip list('FAIL t_utgui_draw_primitives: polyline closed');
+    stop;
+  end;
+
+  if save_cmp(IM, 'utgui_draw_polyline') ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: golden polyline');
     stop;
   end;
 
@@ -122,6 +212,11 @@ T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
     stop;
   end;
 
+  if save_cmp(IM, 'utgui_draw_polygon') ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: golden polygon');
+    stop;
+  end;
+
   /* Ellipse: interior filled, far corner outside. */
   call UImage_Fill(IM, 0);
   call UPainter_Set_Brush(P, BR);
@@ -140,6 +235,11 @@ T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
   if UPainter_Draw_Ellipse(P, 0, 0, 0, 5) ^= UErr_None |
      UPainter_Draw_Ellipse(null(), 0, 0, 4, 4) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utgui_draw_primitives: ellipse args');
+    stop;
+  end;
+
+  if save_cmp(IM, 'utgui_draw_ellipse') ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: golden ellipse');
     stop;
   end;
 
@@ -165,6 +265,11 @@ T_UTGUI_DRAW_PRIMITIVES: procedure options(main);
   end;
   if UPainter_Draw_Rounded_Rect(P, 1, 1, 16, 12, -1.0, 2.0) ^= UErr_Invalid_Argument then do;
     put skip list('FAIL t_utgui_draw_primitives: rrect neg radius');
+    stop;
+  end;
+
+  if save_cmp(IM, 'utgui_draw_rounded_rect') ^= 0 then do;
+    put skip list('FAIL t_utgui_draw_primitives: golden rrect');
     stop;
   end;
 
