@@ -6644,6 +6644,12 @@
       "type": "int32",
       "value": -6,
       "description": "Operation is invalid in the current object state (e.g. painter restore stack underflow)."
+    },
+    {
+      "name": "UErr_Network",
+      "type": "int32",
+      "value": -7,
+      "description": "Network transport, socket I/O, or peer protocol failure."
     }
   ],
   "link": {

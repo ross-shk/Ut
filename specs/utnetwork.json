@@ -310,10 +310,320 @@
             "tests": [
                 "t_utnetwork_basic"
             ]
+        },
+        {
+            "name": "UTcpSocket_Write_Data",
+            "summary": "Write exact binary byte count to TCP socket.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "data",
+                    "type": "pointer",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Pointer to length source bytes; may be NULL() only when length is 0."
+                },
+                {
+                    "name": "length",
+                    "type": "int32",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Exact byte count to write; >= 0."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Byte count written (equals length on success), or negative UErr_* code."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Writes exactly length bytes from data via a native pointer/length shim (binary-safe: embedded NUL bytes are written, no terminator appended or read). Returns length on full success. Returns -3 (UErr_Invalid_Argument) when socket is NULL()/wrong tag, length < 0, or data is NULL() with length > 0; NULL() data is allowed only when length = 0. Returns 0 immediately for length = 0 after argument validation (even on unconnected socket). Returns -6 (UErr_Invalid_State) when socket FD < 0 (unconnected or locally closed). Returns -7 (UErr_Network) if the native write fails before all length bytes are written (partial bytes may already have reached the peer). On every call sets socket Error and UError_Last to the same code (0 on success); for NULL() socket sets UError_Last = -3. Synchronous blocking write loop handles short native send() calls internally.",
+            "tests": [
+                "t_utnetwork_socket_data",
+                "t_utnetwork_socket_errors"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Read_Into",
+            "summary": "Read at most capacity bytes into caller buffer.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                },
+                {
+                    "name": "buffer",
+                    "type": "pointer",
+                    "nullable": true,
+                    "ownership": "borrowed",
+                    "description": "Destination buffer pointer; may be NULL() only when capacity is 0."
+                },
+                {
+                    "name": "capacity",
+                    "type": "int32",
+                    "nullable": false,
+                    "ownership": "borrowed",
+                    "description": "Destination buffer size in bytes; >= 0."
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Exact bytes read (0..capacity), or negative UErr_* code."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Performs at most one native recv() into buffer for up to capacity bytes (binary-safe, writes no terminator, never touches more than capacity bytes). Returns exact byte count n in [0, capacity]. Returns 0 both for capacity = 0 (no native read performed; buffer may be NULL()) and for orderly peer EOF (recv returns 0); errors are always negative so EOF zero is distinguishable from failure. Returns -3 (UErr_Invalid_Argument) for NULL()/wrong-tag socket, capacity < 0, or NULL() buffer with capacity > 0. Returns -6 (UErr_Invalid_State) when socket FD < 0. Returns -7 (UErr_Network) on native recv() error. Sets socket Error and UError_Last to 0 when result >= 0 or the negative code on failure.",
+            "tests": [
+                "t_utnetwork_socket_data",
+                "t_utnetwork_socket_errors"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Bytes_Available",
+            "summary": "Query bytes immediately readable without blocking.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Readable byte count >= 0, or negative UErr_* code."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Queries native FIONREAD without consuming data. Returns count >= 0 on success, -3 (UErr_Invalid_Argument) for NULL()/wrong-tag socket, -6 (UErr_Invalid_State) when FD < 0 (unconnected or closed), or -7 (UErr_Network) when FIONREAD fails on an open fd. Sets socket Error (for non-null valid socket) and UError_Last to the returned code.",
+            "tests": [
+                "t_utnetwork_socket_state",
+                "t_utnetwork_socket_errors"
+            ]
+        },
+        {
+            "name": "UTcpSocket_State",
+            "summary": "Return current TCP connection state constant.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UTcpState_Unconnected (0) or UTcpState_Connected (1)."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns UTcpState_Connected (1) when socket is non-null with tag UObj_Tag_TcpSocket, FD >= 0, and native liveness probe succeeds (getpeername() plus zero-timeout select() with non-consuming MSG_PEEK so a peer FIN/close is detected without consuming data; getpeername alone still succeeds after peer FIN on Windows); otherwise returns UTcpState_Unconnected (0) (including NULL() handle, unconnected socket, after UTcpSocket_Close, or after peer disconnect). Pure query: does not modify socket Error or UError_Last.",
+            "tests": [
+                "t_utnetwork_socket_state"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Error",
+            "summary": "Return last error code recorded for socket.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "UErr_None (0), negative UErr_* code, or -3 for invalid socket handle."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns the socket's stored LAST_ERR field: initially UErr_None (0) on UTcpSocket_New, updated by UTcpSocket_Connect, Write, Write_Data, Read_Into, Bytes_Available, Local_Port, Peer_Port, and Peer_Address to 0 on success or the negative UErr_* code on failure. UTcpSocket_State and UTcpSocket_Error/Error_Text queries do not change it. Returns -3 (UErr_Invalid_Argument) for NULL() or wrong-tag socket.",
+            "tests": [
+                "t_utnetwork_socket_state",
+                "t_utnetwork_socket_errors"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Error_Text",
+            "summary": "Return human-readable name of socket last error.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "nullable": false,
+                "ownership": "owned",
+                "description": "Error code symbolic name string (never NULL())."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Returns UError_Text(UTcpSocket_Error(socket)), e.g. 'UErr_None', 'UErr_Invalid_Argument', 'UErr_Invalid_State', or 'UErr_Network'. For NULL() or invalid handle returns UError_Text(UErr_Invalid_Argument).",
+            "tests": [
+                "t_utnetwork_socket_errors"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Local_Port",
+            "summary": "Query local bound port of socket.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Local port >= 0 or negative UErr_* code."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Queries native getsockname(). Returns local port in [0, 65535] on success (0 before the OS assigns a port on an unconnected socket). Returns -3 (UErr_Invalid_Argument) for NULL()/wrong-tag socket, or -6 (UErr_Invalid_State) when FD < 0 or getsockname fails. Sets socket Error (for valid non-null socket) and UError_Last to the result.",
+            "tests": [
+                "t_utnetwork_socket_state"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Peer_Port",
+            "summary": "Query remote peer port of socket.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "int32",
+                "description": "Peer port >= 0 or negative UErr_* code."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Queries native getpeername(). Returns peer port in [0, 65535] on success. Returns -3 (UErr_Invalid_Argument) for NULL()/wrong-tag socket, or -6 (UErr_Invalid_State) when unconnected/closed (FD < 0 or getpeername fails). Sets socket Error (for valid non-null socket) and UError_Last to the result.",
+            "tests": [
+                "t_utnetwork_socket_state"
+            ]
+        },
+        {
+            "name": "UTcpSocket_Peer_Address",
+            "summary": "Query numeric IP address string of peer.",
+            "params": [
+                {
+                    "name": "socket",
+                    "type": "UTcpSocket*",
+                    "nullable": false,
+                    "ownership": "borrowed"
+                }
+            ],
+            "returns": {
+                "type": "string",
+                "nullable": false,
+                "ownership": "owned",
+                "description": "Numeric IP address string on success, or empty string on error (check UTcpSocket_Error)."
+            },
+            "thread": "any",
+            "platforms": [
+                "linux",
+                "macos",
+                "windows",
+                "headless"
+            ],
+            "since": "1.5.0",
+            "stability": "stable",
+            "semantics": "Queries native getpeername() and getnameinfo(NI_NUMERICHOST) into a caller-owned 64-byte buffer. Returns numeric IPv4 or IPv6 address text (e.g. '127.0.0.1') on success and sets socket Error = 0. Returns '' (never a valid IP address, so not an empty successful address) on failure: sets socket Error and UError_Last to -3 for NULL()/wrong-tag socket or -6 (UErr_Invalid_State) for unconnected/closed socket or native query failure. Output length is bounded to 63 bytes plus NUL internally; PL/I copies exact returned byte length without depending on a terminator.",
+            "tests": [
+                "t_utnetwork_socket_state"
+            ]
         }
     ],
     "signals": [],
     "properties": [],
-    "constants": [],
+    "constants": [
+        {
+            "name": "UTcpState_Unconnected",
+            "type": "int32",
+            "value": 0,
+            "description": "Socket has no live peer connection (new, closed, or peer disconnected)."
+        },
+        {
+            "name": "UTcpState_Connected",
+            "type": "int32",
+            "value": 1,
+            "description": "Socket has a live native peer connection (getpeername succeeds)."
+        }
+    ],
     "events": []
 }

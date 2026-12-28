@@ -1,0 +1,138 @@
+/* t_utnetwork_socket_errors.pli — error codes, refused connect, EOF. */
+T_UTNETWORK_SOCKET_ERRORS: procedure options(main);
+  %xinclude gen_utnetwork_ids;
+  %xinclude gen_utnetwork_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl utnet_test_echo_server_start entry() returns(pointer)
+      options(linkage(system)) external('utnet_test_echo_server_start');
+  dcl utnet_test_close_server_start entry(fixed bin(31)) returns(pointer)
+      options(linkage(system)) external('utnet_test_close_server_start');
+  dcl utnet_test_server_join entry(pointer)
+      options(linkage(system)) external('utnet_test_server_join');
+  dcl utnet_test_server_port entry(pointer) returns(fixed bin(31))
+      options(linkage(system)) external('utnet_test_server_port');
+  dcl utnet_test_sleep_ms entry(fixed bin(31))
+      options(linkage(system)) external('utnet_test_sleep_ms');
+
+  dcl S pointer;
+  dcl S2 pointer;
+  dcl S3 pointer;
+  dcl SRV pointer;
+  dcl PORT fixed bin(31);
+  dcl N fixed bin(31);
+  dcl B(64) char(1) static;
+
+  on error begin;
+    put skip list('FAIL t_utnetwork_socket_errors: condition');
+    stop;
+  end;
+
+  /* NULL() handle writes/reads fail with UErr_Invalid_Argument even len 0. */
+  if UTcpSocket_Write_Data(null(), null(), 0) ^= -3 |
+     UTcpSocket_Write_Data(null(), addr(B(1)), 1) ^= -3 |
+     UTcpSocket_Read_Into(null(), null(), 0) ^= -3 |
+     UError_Last() ^= -3 then do;
+    put skip list('FAIL null socket io errors');
+    stop;
+  end;
+
+  S = UTcpSocket_New();
+  if S = null() then do;
+    put skip list('FAIL socket new');
+    stop;
+  end;
+
+  /* Unconnected socket I/O fails with UErr_Invalid_State. */
+  if UTcpSocket_Write_Data(S, addr(B(1)), 4) ^= UErr_Invalid_State |
+     UTcpSocket_Error(S) ^= UErr_Invalid_State |
+     UTcpSocket_Error_Text(S) ^= 'UErr_Invalid_State' |
+     UTcpSocket_Read_Into(S, addr(B(1)), 4) ^= UErr_Invalid_State then do;
+    put skip list('FAIL unconnected io errors');
+    stop;
+  end;
+  /* Zero-length write succeeds after argument checks without a connection. */
+  if UTcpSocket_Write_Data(S, null(), 0) ^= 0 |
+     UTcpSocket_Error(S) ^= 0 then do;
+    put skip list('FAIL unconnected zero write');
+    stop;
+  end;
+
+  /* Invalid connect port rejected locally with UErr_Invalid_Argument. */
+  if UTcpSocket_Connect(S, '127.0.0.1', 0) ^= 0 |
+     UTcpSocket_Error(S) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL invalid port rejected');
+    stop;
+  end;
+
+  /* Connection refused to a closed loopback listener port. */
+  SRV = utnet_test_echo_server_start();
+  if SRV = null() then do;
+    put skip list('FAIL refused fixture start');
+    stop;
+  end;
+  PORT = utnet_test_server_port(SRV);
+  call utnet_test_server_join(SRV);
+  call utnet_test_sleep_ms(20);
+  if UTcpSocket_Connect(S, '127.0.0.1', PORT) ^= 0 |
+     UTcpSocket_State(S) ^= UTcpState_Unconnected |
+     UTcpSocket_Error(S) ^= UErr_Network |
+     UTcpSocket_Error_Text(S) ^= 'UErr_Network' then do;
+    put skip list('FAIL refused connect state/error');
+    stop;
+  end;
+
+  /* Orderly peer close: Read_Into returns 0 (EOF), not an error code. */
+  SRV = utnet_test_close_server_start(0);
+  if SRV = null() then do;
+    put skip list('FAIL close fixture start');
+    stop;
+  end;
+  PORT = utnet_test_server_port(SRV);
+  S2 = UTcpSocket_New();
+  if UTcpSocket_Connect(S2, '127.0.0.1', PORT) ^= 1 then do;
+    put skip list('FAIL close fixture connect');
+    stop;
+  end;
+  N = UTcpSocket_Read_Into(S2, addr(B(1)), 16);
+  if N ^= 0 | UTcpSocket_Error(S2) ^= UErr_None then do;
+    put skip list('FAIL clean eof read');
+    stop;
+  end;
+  call utnet_test_sleep_ms(50);
+  if UTcpSocket_State(S2) ^= UTcpState_Unconnected then do;
+    put skip list('FAIL eof peer state disconnected');
+    stop;
+  end;
+  call UTcpSocket_Delete(S2);
+  call utnet_test_server_join(SRV);
+
+  /* Abrupt RST peer close: read returns EOF or negative error, never hangs. */
+  SRV = utnet_test_close_server_start(1);
+  if SRV = null() then do;
+    put skip list('FAIL rst fixture start');
+    stop;
+  end;
+  PORT = utnet_test_server_port(SRV);
+  S3 = UTcpSocket_New();
+  if UTcpSocket_Connect(S3, '127.0.0.1', PORT) ^= 1 then do;
+    put skip list('FAIL rst fixture connect');
+    stop;
+  end;
+  call utnet_test_sleep_ms(80);
+  N = UTcpSocket_Read_Into(S3, addr(B(1)), 16);
+  if N > 0 then do;
+    put skip list('FAIL rst read returned data');
+    stop;
+  end;
+  if N < 0 & UTcpSocket_Error(S3) ^= UErr_Network then do;
+    put skip list('FAIL rst error code');
+    stop;
+  end;
+  call UTcpSocket_Delete(S3);
+  call utnet_test_server_join(SRV);
+
+  call UTcpSocket_Delete(S);
+  put skip list('PASS t_utnetwork_socket_errors');
+end T_UTNETWORK_SOCKET_ERRORS;

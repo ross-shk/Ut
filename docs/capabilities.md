@@ -12,7 +12,7 @@ implementation is complete.
 | utgui | implemented | 11/11 utgui group tests passed (incl. painter save/restore, clip, opacity, primitives, and UImage pixel/copy/scale/mirror/metadata) | PL/I syntax checked | not exercised | stable |
 | utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | 29/29 utwidgets group tests passed (incl. line-edit state/selection/history, combo item editing, spin/progress format, widget focus/tips) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 37/37 passed in headless suite | PL/I syntax checked | not exercised | stable |
-| utnetwork | experimental HTTP/TLS behavior | lifetime smoke only; no HTTP response or TLS proof | PL/I syntax checked; C shim linked in tests | not exercised | GET experimental; socket/error contracts still need review |
+| utnetwork | TCP sockets with exact binary I/O/state/error functions; HTTP GET remains synchronous string-based experimental | 4/4 utnetwork group tests passed on headless (lifetime smoke plus loopback binary NUL roundtrip, 64 KiB transfer, bounds, state/ports, refused connect, clean EOF/RST); no HTTP response or TLS proof yet | PL/I syntax checked; C shim linked and run in tests on Windows | TCP loopback fixtures run on Windows (127.0.0.1 only); public host not exercised | TCP functions stable; HTTP GET experimental; no TLS |
 | utsq | experimental | covered by headless suite | PL/I syntax checked; C shim linked in tests | not exercised | experimental |
 | utxml | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
 | utopengl | experimental | partial scaffold tests; no rendering proof | PL/I syntax checked | not exercised | experimental |
@@ -180,7 +180,22 @@ geometry/GUI work) was implemented and verified on this Windows host:
   model. Side-table entries are freed on widget destruction. Measured on
   Windows headless: utwidgets **29/29** (27/29 in initial group run plus the 2
   corrected test expectations re-run 1/1 each; product code unchanged after
-  group run), `build.py --check` 30/30. Tasks 10–11 remain.
+  group run), `build.py --check` 30/30.
+- Task 10 (`utnetwork` TCP, implemented 2026-12-28) added `UErr_Network = -7`
+  (with `UError_Text` mapping), `UTcpState_Unconnected`/`UTcpState_Connected`
+  constants, and 9 `UTcpSocket` procedures: `Write_Data`/`Read_Into` via plain
+  pointer/length C shim entry points (`utnet_write_data` loops short sends
+  with `MSG_NOSIGNAL`; `utnet_read_into` single `recv`, no terminator),
+  `Bytes_Available` (`FIONREAD`), `State` (liveness via `getpeername` +
+  zero-timeout `select`/`MSG_PEEK` so peer FIN is observed on Windows),
+  `Error`/`Error_Text` (`LAST_ERR` field + `UError_Text`), and
+  `Local_Port`/`Peer_Port`/`Peer_Address` (`getsockname`/`getpeername`/
+  `getnameinfo` `NI_NUMERICHOST`). Socket I/O stays synchronous/blocking; no
+  TLS/UDP/listeners/async signals added. Loopback fixture threads live in the
+  C shim under `utnet_test_*` and reset accepted sockets to blocking (Winsock
+  `accept` inherits nonblocking mode). Measured on Windows headless:
+  utnetwork group **4/4** passed twice (plus regression `t_utnetwork_basic`
+  inside group), `build.py --check` 30/30. Task 11 remains.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are

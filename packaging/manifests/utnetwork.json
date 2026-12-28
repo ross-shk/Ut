@@ -13,6 +13,9 @@
     "src/utnetwork/utnetwork.pli",
     "docs/api/utnetwork.md",
     "tests/t_utnetwork_basic.pli",
+    "tests/t_utnetwork_socket_data.pli",
+    "tests/t_utnetwork_socket_errors.pli",
+    "tests/t_utnetwork_socket_state.pli",
     "src/utnetwork/utnetwork_shim.c"
   ],
   "schemaVersion": 1,

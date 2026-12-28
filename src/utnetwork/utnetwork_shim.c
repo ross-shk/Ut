@@ -1,6 +1,7 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,9 +10,16 @@
 #include <string.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <time.h>
+#include <pthread.h>
+#include <sys/ioctl.h>
+#include <sys/time.h>
 #include <sys/socket.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <arpa/inet.h>
 #endif
 
 static int desc_len(const void *desc) { return *(const int *)desc; }
@@ -136,3 +144,419 @@ void utnet_close(int fd) {
 }
 
 void utnet_free(void *p) { free(p); }
+
+
+/* ---------- Task 10 exact-length socket operations ---------- */
+
+#ifdef _WIN32
+#define UT_FD(x) ((SOCKET)(x))
+#else
+#define UT_FD(x) (x)
+#endif
+
+static void set_nonblock_fd(int fd) {
+#ifdef _WIN32
+    u_long mode = 1;
+    ioctlsocket(UT_FD(fd), FIONBIO, &mode);
+#else
+    fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+#endif
+}
+
+
+int utnet_write_data(int fd, const void *data, int length) {
+    if (fd < 0 || length < 0 || (!data && length > 0)) return -1;
+    if (length == 0) return 0;
+    const char *p = (const char *)data;
+    int total = 0;
+    while (total < length) {
+        int flags = 0;
+#ifdef MSG_NOSIGNAL
+        flags = MSG_NOSIGNAL;
+#endif
+#ifdef _WIN32
+        int n = (int)send(UT_FD(fd), p + total, length - total, flags);
+#else
+        int n = (int)send(fd, p + total, length - total, flags);
+#endif
+        if (n < 0) {
+#ifndef _WIN32
+            if (errno == EINTR) continue;
+#endif
+            return -1;
+        }
+        if (n == 0) return -1;
+        total += n;
+    }
+    return total;
+}
+
+static int ut_net_last_native_err = 0;
+int utnet_test_last_native_err(void) { return ut_net_last_native_err; }
+
+int utnet_read_into(int fd, void *buffer, int capacity) {
+    if (fd < 0 || capacity < 0 || (!buffer && capacity > 0)) return -1;
+    if (capacity == 0) return 0;
+    for (;;) {
+#ifdef _WIN32
+        int n = (int)recv(UT_FD(fd), (char *)buffer, capacity, 0);
+#else
+        int n = (int)recv(fd, buffer, capacity, 0);
+#endif
+        if (n < 0) {
+#ifdef _WIN32
+            ut_net_last_native_err = (int)WSAGetLastError();
+            if (ut_net_last_native_err == WSAEINTR) continue;
+#else
+            ut_net_last_native_err = (int)errno;
+            if (errno == EINTR) continue;
+#endif
+            return -1;
+        }
+        ut_net_last_native_err = 0;
+        return n;
+    }
+}
+
+int utnet_bytes_available(int fd, int *available) {
+    if (fd < 0 || !available) return -1;
+#ifdef _WIN32
+    u_long n = 0;
+    if (ioctlsocket(UT_FD(fd), FIONREAD, &n) != 0) return -1;
+#else
+    unsigned long n = 0;
+    if (ioctl(fd, FIONREAD, &n) != 0) return -1;
+#endif
+    *available = (int)n;
+    return 0;
+}
+
+int utnet_socket_connected(int fd) {
+    if (fd < 0) return 0;
+    struct sockaddr_storage ss;
+#ifdef _WIN32
+    int slen = (int)sizeof(ss);
+#else
+    socklen_t slen = (socklen_t)sizeof(ss);
+#endif
+    if (getpeername(UT_FD(fd), (struct sockaddr *)&ss, &slen) != 0) return 0;
+    /* getpeername alone still succeeds after a peer FIN on Windows; probe
+       with zero-timeout select + MSG_PEEK without consuming data. */
+    fd_set rfds;
+    FD_ZERO(&rfds);
+    FD_SET(UT_FD(fd), &rfds);
+    struct timeval tv;
+    tv.tv_sec = 0;
+    tv.tv_usec = 0;
+    int sr = select(fd + 1, &rfds, NULL, NULL, &tv);
+    if (sr < 0) return 0;
+    if (sr == 0) return 1;
+    char probe = 0;
+    int n = (int)recv(UT_FD(fd), &probe, 1, MSG_PEEK);
+    if (n == 0) return 0;
+    if (n < 0) {
+#ifdef _WIN32
+        int e = WSAGetLastError();
+        if (e == WSAEWOULDBLOCK) return 1;
+#else
+        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) return 1;
+#endif
+        return 0;
+    }
+    return 1;
+}
+
+static int utnet_sock_port(int fd, int peer) {
+    if (fd < 0) return -1;
+    struct sockaddr_storage ss;
+#ifdef _WIN32
+    int slen = (int)sizeof(ss);
+#else
+    socklen_t slen = (socklen_t)sizeof(ss);
+#endif
+    int rc = peer ? getpeername(UT_FD(fd), (struct sockaddr *)&ss, &slen)
+                  : getsockname(UT_FD(fd), (struct sockaddr *)&ss, &slen);
+    if (rc != 0) return -1;
+    if (ss.ss_family == AF_INET)
+        return (int)ntohs(((struct sockaddr_in *)&ss)->sin_port);
+    if (ss.ss_family == AF_INET6)
+        return (int)ntohs(((struct sockaddr_in6 *)&ss)->sin6_port);
+    return -1;
+}
+
+int utnet_local_port(int fd) { return utnet_sock_port(fd, 0); }
+int utnet_peer_port(int fd) { return utnet_sock_port(fd, 1); }
+
+int utnet_peer_address(int fd, char *buf, int cap) {
+    if (!buf || cap <= 0) return -1;
+    buf[0] = 0;
+    if (fd < 0) return -1;
+    struct sockaddr_storage ss;
+#ifdef _WIN32
+    int slen = (int)sizeof(ss);
+#else
+    socklen_t slen = (socklen_t)sizeof(ss);
+#endif
+    if (getpeername(UT_FD(fd), (struct sockaddr *)&ss, &slen) != 0) return -1;
+    if (getnameinfo((struct sockaddr *)&ss, slen, buf, (socklen_t)cap,
+                    NULL, 0, NI_NUMERICHOST) != 0) return -1;
+    size_t n = strlen(buf);
+    if (n >= (size_t)cap) n = (size_t)cap - 1;
+    return (int)n;
+}
+
+/* ---------- Loopback fixtures for headless network tests ---------- */
+
+static void ut_test_set_blocking(int fd) {
+#ifdef _WIN32
+    u_long mode = 0;
+    ioctlsocket(UT_FD(fd), FIONBIO, &mode);
+#else
+    fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) & ~O_NONBLOCK);
+#endif
+}
+
+typedef struct {
+    int listen_fd;
+    volatile int stop_flag;
+    int port;
+    volatile long bytes_in;
+    volatile long conns;
+    volatile long last_in_rc;
+    volatile long loops;
+    int mode;          /* 0 = echo, 1 = close once */
+    int reset_flag;
+#ifdef _WIN32
+    HANDLE thread;
+#else
+    pthread_t thread;
+#endif
+} ut_test_srv;
+
+static long long ut_test_now_ms(void) {
+#ifdef _WIN32
+    return (long long)GetTickCount64();
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+#endif
+}
+
+void utnet_test_sleep_ms(int ms) {
+    if (ms <= 0) return;
+#ifdef _WIN32
+    Sleep((DWORD)ms);
+#else
+    struct timespec ts;
+    ts.tv_sec = ms / 1000;
+    ts.tv_nsec = (long)(ms % 1000) * 1000000L;
+    nanosleep(&ts, NULL);
+#endif
+}
+
+static void ut_test_set_recv_timeout(int fd, int ms) {
+#ifdef _WIN32
+    DWORD tv = (DWORD)ms;
+    setsockopt(UT_FD(fd), SOL_SOCKET, SO_RCVTIMEO,
+               (const char *)&tv, (int)sizeof(tv));
+#else
+    struct timeval tv;
+    tv.tv_sec = ms / 1000;
+    tv.tv_usec = (ms % 1000) * 1000;
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, (socklen_t)sizeof(tv));
+#endif
+}
+
+static void ut_test_close_client(int c) {
+#ifdef _WIN32
+    closesocket(UT_FD(c));
+#else
+    close(c);
+#endif
+}
+
+static void ut_test_run(ut_test_srv *srv) {
+    long long deadline = ut_test_now_ms() + 15000LL;
+    for (;;) {
+        if (srv->stop_flag) return;
+        if (srv->mode != 0 && ut_test_now_ms() > deadline) return;
+        struct sockaddr_storage ss;
+#ifdef _WIN32
+        int slen = (int)sizeof(ss);
+        SOCKET raw = accept((SOCKET)srv->listen_fd,
+                            (struct sockaddr *)&ss, &slen);
+        int c = (raw == INVALID_SOCKET) ? -1 : (int)raw;
+#else
+        socklen_t slen = (socklen_t)sizeof(ss);
+        int c = accept(srv->listen_fd, (struct sockaddr *)&ss, &slen);
+#endif
+        if (c < 0) {
+            utnet_test_sleep_ms(5);
+            continue;
+        }
+        ut_test_set_blocking(c);
+        srv->conns = srv->conns + 1;
+        if (srv->mode == 0) {
+            ut_test_set_recv_timeout(c, 5000);
+            for (;;) {
+                if (srv->stop_flag) break;
+                char tmp[4096];
+                int n;
+#ifdef _WIN32
+                n = (int)recv(UT_FD(c), tmp, (int)sizeof(tmp), 0);
+#else
+                n = (int)recv(c, tmp, (int)sizeof(tmp), 0);
+#endif
+                if (n <= 0) {
+#ifdef _WIN32
+                    srv->last_in_rc = (long)WSAGetLastError();
+#else
+                    srv->last_in_rc = (long)errno;
+#endif
+                    break;
+                }
+                srv->loops = srv->loops + 1;
+                srv->bytes_in = srv->bytes_in + (long)n;
+                if (utnet_write_data(c, tmp, n) != n) break;
+            }
+            ut_test_close_client(c);
+        } else {
+            if (srv->reset_flag) {
+                struct linger lin;
+                lin.l_onoff = 1;
+                lin.l_linger = 0;
+#ifdef _WIN32
+                setsockopt(UT_FD(c), SOL_SOCKET, SO_LINGER,
+                           (const char *)&lin, (int)sizeof(lin));
+#else
+                setsockopt(c, SOL_SOCKET, SO_LINGER,
+                           &lin, (socklen_t)sizeof(lin));
+#endif
+            }
+            ut_test_close_client(c);
+            return;
+        }
+    }
+}
+
+#ifdef _WIN32
+static DWORD WINAPI ut_test_win_thread(LPVOID arg) {
+    ut_test_run((ut_test_srv *)arg);
+    return 0;
+}
+#else
+static void *ut_test_posix_thread(void *arg) {
+    ut_test_run((ut_test_srv *)arg);
+    return NULL;
+}
+#endif
+
+static void *ut_test_server_start(int mode, int reset_flag) {
+#ifdef _WIN32
+    ensure_wsa();
+#endif
+    int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) return NULL;
+    int one = 1;
+    setsockopt(UT_FD(fd), SOL_SOCKET, SO_REUSEADDR,
+               (const char *)&one, (int)sizeof(one));
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = 0;
+    if (bind(UT_FD(fd), (struct sockaddr *)&addr, (int)sizeof(addr)) != 0) {
+        ut_test_close_client(fd);
+        return NULL;
+    }
+#ifdef _WIN32
+    int alen = (int)sizeof(addr);
+#else
+    socklen_t alen = (socklen_t)sizeof(addr);
+#endif
+    if (getsockname(UT_FD(fd), (struct sockaddr *)&addr, &alen) != 0) {
+        ut_test_close_client(fd);
+        return NULL;
+    }
+    if (listen(UT_FD(fd), 16) != 0) {
+        ut_test_close_client(fd);
+        return NULL;
+    }
+    set_nonblock_fd(fd);
+
+    ut_test_srv *srv = (ut_test_srv *)calloc(1, sizeof(ut_test_srv));
+    if (!srv) {
+        ut_test_close_client(fd);
+        return NULL;
+    }
+    srv->listen_fd = fd;
+    srv->port = (int)ntohs(addr.sin_port);
+    srv->mode = mode;
+    srv->reset_flag = reset_flag;
+#ifdef _WIN32
+    srv->thread = CreateThread(NULL, 0, ut_test_win_thread, srv, 0, NULL);
+    if (!srv->thread) {
+        ut_test_close_client(fd);
+        free(srv);
+        return NULL;
+    }
+#else
+    if (pthread_create(&srv->thread, NULL, ut_test_posix_thread, srv) != 0) {
+        ut_test_close_client(fd);
+        free(srv);
+        return NULL;
+    }
+#endif
+    return srv;
+}
+
+void *utnet_test_echo_server_start(void) {
+    return ut_test_server_start(0, 0);
+}
+
+void *utnet_test_close_server_start(int reset_flag) {
+    return ut_test_server_start(1, reset_flag ? 1 : 0);
+}
+
+void utnet_test_server_join(void *handle) {
+    if (!handle) return;
+    ut_test_srv *srv = (ut_test_srv *)handle;
+    srv->stop_flag = 1;
+#ifdef _WIN32
+    if (srv->thread) {
+        WaitForSingleObject(srv->thread, 20000);
+        CloseHandle(srv->thread);
+    }
+#else
+    pthread_join(srv->thread, NULL);
+#endif
+    ut_test_close_client(srv->listen_fd);
+    free(srv);
+}
+
+int utnet_test_server_port(void *handle) {
+    if (!handle) return -1;
+    return ((ut_test_srv *)handle)->port;
+}
+
+int utnet_test_server_stat(void *handle, int which) {
+    if (!handle) return -1;
+    ut_test_srv *srv = (ut_test_srv *)handle;
+    if (which == 2) return (int)srv->last_in_rc;
+    if (which == 3) return (int)srv->loops;
+    return (int)(which == 0 ? srv->bytes_in : srv->conns);
+}
+
+void utnet_test_fill_pattern(void *buf, int n) {
+    if (!buf || n <= 0) return;
+    unsigned char *p = (unsigned char *)buf;
+    for (int i = 0; i < n; i++) p[i] = (unsigned char)((i * 131 + 17) & 255);
+}
+
+int utnet_test_bytes_equal(const void *a, int ao, const void *b, int bo, int n) {
+    if (n < 0 || !a || !b) return 0;
+    if (n == 0) return 1;
+    return memcmp((const char *)a + ao, (const char *)b + bo, (size_t)n) == 0
+               ? 1 : 0;
+}

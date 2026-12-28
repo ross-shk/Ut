@@ -1,0 +1,107 @@
+/* t_utnetwork_socket_state.pli — state, ports, peer address queries. */
+T_UTNETWORK_SOCKET_STATE: procedure options(main);
+  %xinclude gen_utnetwork_ids;
+  %xinclude gen_utnetwork_api;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utcore_api;
+
+  dcl utnet_test_echo_server_start entry() returns(pointer)
+      options(linkage(system)) external('utnet_test_echo_server_start');
+  dcl utnet_test_server_join entry(pointer)
+      options(linkage(system)) external('utnet_test_server_join');
+  dcl utnet_test_server_port entry(pointer) returns(fixed bin(31))
+      options(linkage(system)) external('utnet_test_server_port');
+
+  dcl SRV pointer;
+  dcl S pointer;
+  dcl PORT fixed bin(31);
+  dcl LP fixed bin(31);
+  dcl TXT char(64) varying;
+
+  on error begin;
+    put skip list('FAIL t_utnetwork_socket_state: condition');
+    stop;
+  end;
+
+  S = UTcpSocket_New();
+  if S = null() then do;
+    put skip list('FAIL socket new');
+    stop;
+  end;
+  if UTcpSocket_State(S) ^= UTcpState_Unconnected |
+     UTcpSocket_Error(S) ^= UErr_None then do;
+    put skip list('FAIL initial state');
+    stop;
+  end;
+
+  /* Unconnected valid socket queries report UErr_Invalid_State. */
+  if UTcpSocket_Bytes_Available(S) ^= UErr_Invalid_State |
+     UTcpSocket_Error(S) ^= UErr_Invalid_State |
+     UTcpSocket_Local_Port(S) ^= UErr_Invalid_State |
+     UTcpSocket_Peer_Port(S) ^= UErr_Invalid_State |
+     UTcpSocket_Peer_Address(S) ^= '' |
+     UTcpSocket_Error(S) ^= UErr_Invalid_State |
+     UTcpSocket_Error_Text(S) ^= 'UErr_Invalid_State' then do;
+    put skip list('FAIL unconnected queries');
+    stop;
+  end;
+
+  /* NULL() handle contracts. */
+  if UTcpSocket_State(null()) ^= UTcpState_Unconnected |
+     UTcpSocket_Error(null()) ^= UErr_Invalid_Argument |
+     UTcpSocket_Error_Text(null()) ^= 'UErr_Invalid_Argument' |
+     UTcpSocket_Bytes_Available(null()) ^= UErr_Invalid_Argument |
+     UTcpSocket_Local_Port(null()) ^= UErr_Invalid_Argument |
+     UTcpSocket_Peer_Port(null()) ^= UErr_Invalid_Argument |
+     UTcpSocket_Peer_Address(null()) ^= '' then do;
+    put skip list('FAIL null socket queries');
+    stop;
+  end;
+
+  SRV = utnet_test_echo_server_start();
+  if SRV = null() then do;
+    put skip list('FAIL echo server start');
+    stop;
+  end;
+  PORT = utnet_test_server_port(SRV);
+
+  if UTcpSocket_Connect(S, '127.0.0.1', PORT) ^= 1 then do;
+    put skip list('FAIL connect');
+    stop;
+  end;
+  if UTcpSocket_State(S) ^= UTcpState_Connected then do;
+    put skip list('FAIL state connected');
+    stop;
+  end;
+  if UTcpSocket_Peer_Port(S) ^= PORT |
+     UTcpSocket_Peer_Address(S) ^= '127.0.0.1' |
+     UTcpSocket_Error(S) ^= UErr_None then do;
+    put skip list('FAIL peer port/address');
+    stop;
+  end;
+  LP = UTcpSocket_Local_Port(S);
+  if LP <= 0 | LP > 65535 | UTcpSocket_Error(S) ^= UErr_None then do;
+    put skip list('FAIL local port');
+    stop;
+  end;
+
+  /* Peer port query also answers 127.0.0.1 local peer address string. */
+  TXT = UTcpSocket_Peer_Address(S);
+  if TXT ^= '127.0.0.1' then do;
+    put skip list('FAIL peer address repeat');
+    stop;
+  end;
+
+  call UTcpSocket_Close(S);
+  if UTcpSocket_State(S) ^= UTcpState_Unconnected |
+     UTcpSocket_Peer_Port(S) ^= UErr_Invalid_State |
+     UTcpSocket_Local_Port(S) ^= UErr_Invalid_State |
+     UTcpSocket_Bytes_Available(S) ^= UErr_Invalid_State then do;
+    put skip list('FAIL closed state');
+    stop;
+  end;
+
+  call UTcpSocket_Delete(S);
+  call utnet_test_server_join(SRV);
+  put skip list('PASS t_utnetwork_socket_state');
+end T_UTNETWORK_SOCKET_STATE;
