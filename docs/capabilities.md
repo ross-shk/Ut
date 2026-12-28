@@ -8,8 +8,8 @@ implementation is complete.
 
 | Module / backend | Implementation state | Headless runtime evidence | Native build evidence | Native runtime evidence | API stability |
 |---|---|---|---|---|---|
-| utcore | implemented | 34/34 passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
-| utgui | implemented | covered by headless suite (7/7 utgui tests passed incl. painter save/restore, clip, opacity, primitives) | PL/I syntax checked | not exercised | stable |
+| utcore | implemented | 35/35 utcore group tests passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
+| utgui | implemented | 11/11 utgui group tests passed (incl. painter save/restore, clip, opacity, primitives, and UImage pixel/copy/scale/mirror/metadata) | PL/I syntax checked | not exercised | stable |
 | utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | covered by headless suite (95/95 total) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
 | utmodelview | implemented | 30/30 passed in headless suite | PL/I syntax checked | not exercised | stable |
 | utnetwork | experimental HTTP/TLS behavior | lifetime smoke only; no HTTP response or TLS proof | PL/I syntax checked; C shim linked in tests | not exercised | GET experimental; socket/error contracts still need review |
@@ -128,8 +128,21 @@ geometry/GUI work) was implemented and verified on this Windows host:
   and Cocoa. Spec lint (0 warnings), generated drift, API docs drift,
   `check_lowercase.py`, `check_docs.py`, `audit.py`, and package manifest/checksum
   checks all passed. `UTimer` PAL clock values are headless-clock measurements;
-  native GUI execution was not run for these additions, and Tasks 5–11 of the
-  plan remain unimplemented pending §8.2 review.
+  native GUI execution was not run for these additions.
+- Follow-on slices completed 2026-12-28 after user direction to proceed through
+  the remaining plan tasks: Task 5 (`UPoint`/`USize`/`URect` value operations,
+  half-open containment, canonical empty intersections, 64-bit intermediates),
+  Task 6 (`UPainter` save/restore stack, clip enablement enforced on raster
+  fill/line/image blits, software opacity blending, integer scale factor
+  composition, and line/poly/ellipse/rounded-rect primitives), and Task 7
+  (`UImage` pixel read/write via owned `UColor*` blocks, format/stride/size
+  queries, sub-rectangle `Copy` with zero-filled out-of-bounds pixels,
+  nearest-neighbor `Scaled` with Ignore/Keep/Keep_Expanding modes plus width/
+  height convenience scalers, `Mirrored`, and DPR/DPM metadata propagated by
+  copy/scale/mirror; `UColor_Delete` pairs with `UImage_Pixel_Color`).
+  `UImage` pixels remain packed 24-bit RGB in 32-bit words without alpha
+  (`UImage_Has_Alpha` returns 0). Measured on Windows: utcore 35/35, utgui 11/11,
+  and utwidgets 23/23 group tests passed (`--workers 2`). Tasks 8–11 remain.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are

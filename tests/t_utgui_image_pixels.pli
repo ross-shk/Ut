@@ -1,0 +1,116 @@
+/* t_utgui_image_pixels.pli — UImage pixel access, fill regression, format info.
+   Prints PASS t_utgui_image_pixels on success. */
+T_UTGUI_IMAGE_PIXELS: procedure options(main);
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utgui_api;
+  %xinclude gen_utgui_types;
+  %xinclude gen_utcore_ids;
+  dcl IM pointer;
+  dcl C1 pointer;
+  dcl C2 pointer;
+  dcl 1 V like UCOLOR;
+  dcl 1 V2 like UCOLOR;
+  dcl SZ fixed bin(63);
+
+  on error begin;
+    call UColor_Delete(C1);
+    put skip list('FAIL t_utgui_image_pixels: unexpected condition');
+    stop;
+  end;
+
+  IM = UImage_New(4, 3);
+  if IM = null() then do;
+    put skip list('FAIL t_utgui_image_pixels: ctor');
+    stop;
+  end;
+  if UImage_Is_Null(IM) ^= 0 | UImage_Is_Null(null()) ^= 1 then do;
+    put skip list('FAIL t_utgui_image_pixels: is_null');
+    stop;
+  end;
+  if UImage_Bytes_Per_Line(IM) ^= 16 |
+     UImage_Size_In_Bytes(IM) ^= 48 then do;
+    put skip list('FAIL t_utgui_image_pixels: stride/size');
+    stop;
+  end;
+  SZ = UImage_Size_In_Bytes(null());
+  if SZ ^= 0 | UImage_Bytes_Per_Line(null()) ^= 0 then do;
+    put skip list('FAIL t_utgui_image_pixels: null size');
+    stop;
+  end;
+  if UImage_Has_Alpha(IM) ^= 0 then do;
+    put skip list('FAIL t_utgui_image_pixels: has_alpha');
+    stop;
+  end;
+
+  call UImage_Fill(IM, UColor_Rgb(10, 20, 30));
+  C1 = UImage_Pixel_Color(IM, 0, 0);
+  if C1 = null() then do;
+    put skip list('FAIL t_utgui_image_pixels: pixel 0');
+    stop;
+  end;
+  begin;
+    dcl 1 PV based(C1) like UCOLOR;
+    if PV.RED ^= 10 | PV.GREEN ^= 20 | PV.BLUE ^= 30 | PV.ALPHA ^= 255 then do;
+      put skip list('FAIL t_utgui_image_pixels: pixel channels');
+      stop;
+    end;
+  end;
+  call UColor_Delete(C1);
+  C1 = null();
+
+  V.RED = 200;
+  V.GREEN = 100;
+  V.BLUE = 50;
+  V.ALPHA = 7;
+  if UImage_Set_Pixel_Color(IM, 3, 2, addr(V)) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_image_pixels: set pixel rc');
+    stop;
+  end;
+  C2 = UImage_Pixel_Color(IM, 3, 2);
+  if C2 = null() then do;
+    put skip list('FAIL t_utgui_image_pixels: get pixel 2');
+    stop;
+  end;
+  begin;
+    dcl 1 PV based(C2) like UCOLOR;
+    if PV.RED ^= 200 | PV.GREEN ^= 100 | PV.BLUE ^= 50 then do;
+      put skip list('FAIL t_utgui_image_pixels: roundtrip rgb');
+      stop;
+    end;
+  end;
+  call UColor_Delete(C2);
+  C2 = null();
+
+  /* Neighbor pixel untouched. */
+  C1 = UImage_Pixel_Color(IM, 2, 2);
+  begin;
+    dcl 1 PV based(C1) like UCOLOR;
+    if PV.RED ^= 10 | PV.GREEN ^= 20 | PV.BLUE ^= 30 then do;
+      put skip list('FAIL t_utgui_image_pixels: neighbor changed');
+      stop;
+    end;
+  end;
+  call UColor_Delete(C1);
+  C1 = null();
+
+  /* Out-of-range and NULL errors. */
+  if UImage_Pixel_Color(IM, -1, 0) ^= null() |
+     UImage_Pixel_Color(IM, 4, 0) ^= null() |
+     UImage_Pixel_Color(IM, 0, 3) ^= null() |
+     UImage_Pixel_Color(null(), 0, 0) ^= null() then do;
+    put skip list('FAIL t_utgui_image_pixels: oob not null');
+    stop;
+  end;
+  V.RED = 300;
+  if UImage_Set_Pixel_Color(IM, 0, 0, addr(V)) ^= UErr_Invalid_Argument |
+     UImage_Set_Pixel_Color(IM, 4, 0, addr(V2)) ^= UErr_Invalid_Argument |
+     UImage_Set_Pixel_Color(IM, 0, 0, null()) ^= UErr_Invalid_Argument |
+     UImage_Set_Pixel_Color(null(), 0, 0, addr(V)) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_image_pixels: bad set');
+    stop;
+  end;
+  call UColor_Delete(null());
+
+  call UImage_Delete(IM);
+  put skip list('PASS t_utgui_image_pixels');
+end T_UTGUI_IMAGE_PIXELS;

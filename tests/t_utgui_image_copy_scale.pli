@@ -1,0 +1,209 @@
+/* t_utgui_image_copy_scale.pli — copy, scale, mirror of UImage.
+   Prints PASS t_utgui_image_copy_scale on success. */
+T_UTGUI_IMAGE_COPY_SCALE: procedure options(main);
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utgui_api;
+  %xinclude gen_utgui_types;
+
+  dcl IM pointer;
+  dcl C pointer;
+  dcl T pointer;
+  dcl BP pointer;
+  dcl OP pointer;
+  dcl PX(400) fixed bin(31) based(BP);
+  dcl OPX(400) fixed bin(31) based(OP);
+  dcl X fixed bin(31);
+  dcl Y fixed bin(31);
+  dcl DX fixed bin(31);
+  dcl DY fixed bin(31);
+  dcl SX fixed bin(31);
+  dcl SY fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utgui_image_copy_scale: unexpected condition');
+    stop;
+  end;
+
+  IM = UImage_New(4, 2);
+  BP = UImage_Bits(IM);
+  do Y = 0 to 1;
+    do X = 0 to 3;
+      PX(Y * 4 + X + 1) = Y * 4 + X + 1;
+    end;
+  end;
+
+  /* Copy including out-of-bounds region zero-fills outside pixels. */
+  C = UImage_Copy(IM, 2, 1, 4, 2);
+  if C = null() | UImage_Width(C) ^= 4 | UImage_Height(C) ^= 2 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: copy dims');
+    stop;
+  end;
+  OP = UImage_Bits(C);
+  do Y = 0 to 1;
+    do X = 0 to 3;
+      if X <= 1 & Y = 0 then do;
+        if OPX(Y * 4 + X + 1) ^= 7 + X then do;
+          put skip list('FAIL t_utgui_image_copy_scale: copy src pixel');
+          stop;
+        end;
+      end;
+      else do;
+        if OPX(Y * 4 + X + 1) ^= 0 then do;
+          put skip list('FAIL t_utgui_image_copy_scale: copy pad');
+          stop;
+        end;
+      end;
+    end;
+  end;
+  if PX(1) ^= 1 | PX(8) ^= 8 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: source mutated');
+    stop;
+  end;
+  call UImage_Delete(C);
+
+  /* Exact nearest-neighbor 2x scale. */
+  C = UImage_Scaled(IM, 8, 4, UAspect_Ignore);
+  if C = null() | UImage_Width(C) ^= 8 | UImage_Height(C) ^= 4 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: scaled dims');
+    stop;
+  end;
+  OP = UImage_Bits(C);
+  do DY = 0 to 3;
+    do DX = 0 to 7;
+      SX = floor(DX * 4 / 8);
+      SY = floor(DY * 2 / 4);
+      if OPX(DY * 8 + DX + 1) ^= SY * 4 + SX + 1 then do;
+        put skip list('FAIL t_utgui_image_copy_scale: scaled px');
+        stop;
+      end;
+    end;
+  end;
+  call UImage_Delete(C);
+
+  /* Odd downscale 4x2 -> 3x3. */
+  C = UImage_Scaled(IM, 3, 3, UAspect_Ignore);
+  if C = null() then do;
+    put skip list('FAIL t_utgui_image_copy_scale: scaled 3x3 null');
+    stop;
+  end;
+  OP = UImage_Bits(C);
+  do DY = 0 to 2;
+    do DX = 0 to 2;
+      SX = floor(DX * 4 / 3);
+      SY = floor(DY * 2 / 3);
+      if OPX(DY * 3 + DX + 1) ^= SY * 4 + SX + 1 then do;
+        put skip list('FAIL t_utgui_image_copy_scale: downscale px');
+        stop;
+      end;
+    end;
+  end;
+  call UImage_Delete(C);
+
+  /* UAspect_Keep: source 4x2 into 3x3 fits to 3x1. */
+  C = UImage_Scaled(IM, 3, 3, UAspect_Keep);
+  if C = null() | UImage_Width(C) ^= 3 | UImage_Height(C) ^= 1 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: keep dims');
+    stop;
+  end;
+  OP = UImage_Bits(C);
+  if OPX(1) ^= 1 | OPX(2) ^= 2 | OPX(3) ^= 3 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: keep px');
+    stop;
+  end;
+  call UImage_Delete(C);
+
+  /* Keep_Expanding on 3x2 into 3x3 covers 5x3 (ceil(9/2) = 5). */
+  T = UImage_New(3, 2);
+  call UImage_Fill(T, 42);
+  C = UImage_Scaled(T, 3, 3, UAspect_Keep_Expanding);
+  if C = null() | UImage_Width(C) ^= 5 | UImage_Height(C) ^= 3 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: expanding dims');
+    stop;
+  end;
+  OP = UImage_Bits(C);
+  if OPX(1) ^= 42 | OPX(15) ^= 42 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: expanding px');
+    stop;
+  end;
+  call UImage_Delete(C);
+  call UImage_Delete(T);
+
+  /* Extreme aspect ratios in Keep mode. */
+  T = UImage_New(2, 100);
+  C = UImage_Scaled(T, 3, 3, UAspect_Keep);
+  if C = null() | UImage_Width(C) ^= 1 | UImage_Height(C) ^= 3 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: tall keep dims');
+    stop;
+  end;
+  call UImage_Delete(C);
+  call UImage_Delete(T);
+
+  T = UImage_New(4, 8);
+  C = UImage_Scaled(T, 4, 4, UAspect_Keep);
+  if C = null() | UImage_Width(C) ^= 2 | UImage_Height(C) ^= 4 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: tall4 keep dims');
+    stop;
+  end;
+  call UImage_Delete(C);
+  call UImage_Delete(T);
+
+  /* Width/height convenience scalers. */
+  C = UImage_Scaled_To_Width(IM, 8);
+  if C = null() | UImage_Width(C) ^= 8 | UImage_Height(C) ^= 4 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: to_width dims');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Scaled_To_Width(IM, 1);
+  if C = null() | UImage_Width(C) ^= 1 | UImage_Height(C) ^= 1 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: to_width 1x1');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Scaled_To_Height(IM, 4);
+  if C = null() | UImage_Width(C) ^= 8 | UImage_Height(C) ^= 4 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: to_height dims');
+    stop;
+  end;
+  call UImage_Delete(C);
+
+  /* Mirrored variants. */
+  C = UImage_Mirrored(IM, 1, 0);
+  OP = UImage_Bits(C);
+  if C = null() | OPX(1) ^= 4 | OPX(4) ^= 1 | OPX(5) ^= 8 | OPX(8) ^= 5
+     then do;
+    put skip list('FAIL t_utgui_image_copy_scale: mirror h');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Mirrored(IM, 0, 1);
+  OP = UImage_Bits(C);
+  if C = null() | OPX(1) ^= 5 | OPX(5) ^= 1 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: mirror v');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Mirrored(IM, 1, 1);
+  OP = UImage_Bits(C);
+  if C = null() | OPX(1) ^= 8 | OPX(5) ^= 4 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: mirror hv');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Mirrored(IM, 0, 0);
+  if C = null() | C = IM then do;
+    put skip list('FAIL t_utgui_image_copy_scale: mirror copy handle');
+    stop;
+  end;
+  OP = UImage_Bits(C);
+  OPX(1) = 999;
+  if PX(1) ^= 1 then do;
+    put skip list('FAIL t_utgui_image_copy_scale: mirror not deep');
+    stop;
+  end;
+  call UImage_Delete(C);
+
+  call UImage_Delete(IM);
+  put skip list('PASS t_utgui_image_copy_scale');
+end T_UTGUI_IMAGE_COPY_SCALE;

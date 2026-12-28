@@ -17,6 +17,10 @@
     "tests/t_utgui_basic.pli",
     "tests/t_utgui_draw_primitives.pli",
     "tests/t_utgui_golden.pli",
+    "tests/t_utgui_image_copy_scale.pli",
+    "tests/t_utgui_image_invalid.pli",
+    "tests/t_utgui_image_metadata.pli",
+    "tests/t_utgui_image_pixels.pli",
     "tests/t_utgui_painter_clip.pli",
     "tests/t_utgui_painter_state.pli",
     "tests/t_utgui_ppm.pli"

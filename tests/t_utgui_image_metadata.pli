@@ -1,0 +1,148 @@
+/* t_utgui_image_metadata.pli — UImage rect, DPR, and DPM metadata.
+   Prints PASS t_utgui_image_metadata on success. */
+T_UTGUI_IMAGE_METADATA: procedure options(main);
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utgui_api;
+  %xinclude gen_utcore_types;
+
+  dcl IM pointer;
+  dcl C pointer;
+  dcl 1 R like URECT;
+  dcl 1 R2 like URECT;
+  dcl BP pointer;
+  dcl PX(25) fixed bin(31) based(BP);
+
+  on error begin;
+    put skip list('FAIL t_utgui_image_metadata: unexpected condition');
+    stop;
+  end;
+
+  IM = UImage_New(5, 4);
+  if IM = null() then do;
+    put skip list('FAIL t_utgui_image_metadata: ctor');
+    stop;
+  end;
+  call UImage_Fill(IM, 12345);
+
+  if UImage_Rect(IM, addr(R)) ^= UErr_None then do;
+    put skip list('FAIL t_utgui_image_metadata: rect rc');
+    stop;
+  end;
+  if R.X ^= 0 | R.Y ^= 0 | R.WIDTH ^= 5 | R.HEIGHT ^= 4 then do;
+    put skip list('FAIL t_utgui_image_metadata: rect fields');
+    stop;
+  end;
+  R2 = R;
+  if UImage_Rect(null(), addr(R2)) ^= UErr_Invalid_Argument |
+     UImage_Rect(IM, null()) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_image_metadata: rect null rc');
+    stop;
+  end;
+  if R2.X ^= 0 | R2.WIDTH ^= 5 then do;
+    put skip list('FAIL t_utgui_image_metadata: rect modified');
+    stop;
+  end;
+
+  /* DPR defaults to 1.0, accepts positive finite values. */
+  if abs(UImage_Device_Pixel_Ratio(IM) - 1.0) > 0.000001 then do;
+    put skip list('FAIL t_utgui_image_metadata: dpr default');
+    stop;
+  end;
+  if UImage_Set_Device_Pixel_Ratio(IM, 2.5) ^= 0 then do;
+    put skip list('FAIL t_utgui_image_metadata: set dpr');
+    stop;
+  end;
+  if abs(UImage_Device_Pixel_Ratio(IM) - 2.5) > 0.000001 then do;
+    put skip list('FAIL t_utgui_image_metadata: dpr readback');
+    stop;
+  end;
+  if UImage_Set_Device_Pixel_Ratio(IM, 0.0) ^= UErr_Invalid_Argument |
+     UImage_Set_Device_Pixel_Ratio(IM, -1.0) ^= UErr_Invalid_Argument
+     then do;
+    put skip list('FAIL t_utgui_image_metadata: bad dpr rc');
+    stop;
+  end;
+  if abs(UImage_Device_Pixel_Ratio(IM) - 2.5) > 0.000001 then do;
+    put skip list('FAIL t_utgui_image_metadata: dpr clobbered');
+    stop;
+  end;
+
+  /* DPM defaults to 0 and accepts nonnegative values. */
+  if UImage_Dots_Per_Meter_X(IM) ^= 0 | UImage_Dots_Per_Meter_Y(IM) ^= 0
+     then do;
+    put skip list('FAIL t_utgui_image_metadata: dpm default');
+    stop;
+  end;
+  if UImage_Set_Dots_Per_Meter_X(IM, 2835) ^= 0 |
+     UImage_Set_Dots_Per_Meter_Y(IM, 5669) ^= 0 then do;
+    put skip list('FAIL t_utgui_image_metadata: set dpm');
+    stop;
+  end;
+  if UImage_Dots_Per_Meter_X(IM) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(IM) ^= 5669 then do;
+    put skip list('FAIL t_utgui_image_metadata: dpm readback');
+    stop;
+  end;
+  if UImage_Set_Dots_Per_Meter_X(IM, -1) ^= UErr_Invalid_Argument |
+     UImage_Set_Dots_Per_Meter_Y(IM, -5) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_image_metadata: neg dpm rc');
+    stop;
+  end;
+  if UImage_Dots_Per_Meter_X(IM) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(IM) ^= 5669 then do;
+    put skip list('FAIL t_utgui_image_metadata: dpm clobbered');
+    stop;
+  end;
+
+  /* Pixel buffer untouched by metadata setters. */
+  BP = UImage_Bits(IM);
+  if PX(1) ^= 12345 | PX(20) ^= 12345 then do;
+    put skip list('FAIL t_utgui_image_metadata: pixels altered');
+    stop;
+  end;
+
+  /* Copy, Scaled, and Mirrored propagate metadata. */
+  C = UImage_Copy(IM, 0, 0, 3, 2);
+  if C = null() |
+     abs(UImage_Device_Pixel_Ratio(C) - 2.5) > 0.000001 |
+     UImage_Dots_Per_Meter_X(C) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(C) ^= 5669 then do;
+    put skip list('FAIL t_utgui_image_metadata: copy metadata');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Scaled(IM, 10, 8, UAspect_Ignore);
+  if C = null() |
+     abs(UImage_Device_Pixel_Ratio(C) - 2.5) > 0.000001 |
+     UImage_Dots_Per_Meter_X(C) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(C) ^= 5669 then do;
+    put skip list('FAIL t_utgui_image_metadata: scaled metadata');
+    stop;
+  end;
+  call UImage_Delete(C);
+  C = UImage_Mirrored(IM, 1, 1);
+  if C = null() |
+     abs(UImage_Device_Pixel_Ratio(C) - 2.5) > 0.000001 |
+     UImage_Dots_Per_Meter_X(C) ^= 2835 |
+     UImage_Dots_Per_Meter_Y(C) ^= 5669 then do;
+    put skip list('FAIL t_utgui_image_metadata: mirror metadata');
+    stop;
+  end;
+  call UImage_Delete(C);
+
+  /* NULL() behavior. */
+  if UImage_Device_Pixel_Ratio(null()) ^= 0.0 |
+     UImage_Set_Device_Pixel_Ratio(null(), 1.0) ^= UErr_Invalid_Argument |
+     UImage_Dots_Per_Meter_X(null()) ^= 0 |
+     UImage_Dots_Per_Meter_Y(null()) ^= 0 |
+     UImage_Set_Dots_Per_Meter_X(null(), 10) ^= UErr_Invalid_Argument |
+     UImage_Set_Dots_Per_Meter_Y(null(), 10) ^= UErr_Invalid_Argument
+     then do;
+    put skip list('FAIL t_utgui_image_metadata: null handling');
+    stop;
+  end;
+
+  call UImage_Delete(IM);
+  put skip list('PASS t_utgui_image_metadata');
+end T_UTGUI_IMAGE_METADATA;

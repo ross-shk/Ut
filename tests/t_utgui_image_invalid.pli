@@ -1,0 +1,116 @@
+/* t_utgui_image_invalid.pli — UImage invalid args, overflow, OOM paths.
+   Prints PASS t_utgui_image_invalid on success. */
+T_UTGUI_IMAGE_INVALID: procedure options(main);
+  %xinclude gen_utgui_ids;
+  %xinclude gen_utcore_ids;
+  %xinclude gen_utgui_api;
+  %xinclude gen_utgui_types;
+
+  dcl IM pointer;
+  dcl C pointer;
+  dcl UCore_Set_Alloc_Fail entry(fixed bin(31)) external;
+  dcl UError_Last entry() returns(fixed bin(31)) external;
+  dcl UError_Set entry(fixed bin(31)) external;
+
+  on error begin;
+    call UCore_Set_Alloc_Fail(0);
+    put skip list('FAIL t_utgui_image_invalid: unexpected condition');
+    stop;
+  end;
+
+  IM = UImage_New(4, 4);
+  if IM = null() then do;
+    put skip list('FAIL t_utgui_image_invalid: ctor');
+    stop;
+  end;
+
+  /* Null safety across the whole surface. */
+  call UImage_Delete(null());
+  call UColor_Delete(null());
+  if UImage_Is_Null(null()) ^= 1 |
+     UImage_Bytes_Per_Line(null()) ^= 0 |
+     UImage_Size_In_Bytes(null()) ^= 0 |
+     UImage_Has_Alpha(null()) ^= 0 then do;
+    put skip list('FAIL t_utgui_image_invalid: null info');
+    stop;
+  end;
+  if UImage_Copy(null(), 0, 0, 2, 2) ^= null() |
+     UImage_Scaled(null(), 2, 2, UAspect_Ignore) ^= null() |
+     UImage_Scaled_To_Width(null(), 2) ^= null() |
+     UImage_Scaled_To_Height(null(), 2) ^= null() |
+     UImage_Mirrored(null(), 1, 0) ^= null() then do;
+    put skip list('FAIL t_utgui_image_invalid: null factories');
+    stop;
+  end;
+
+  /* Oversized allocations rejected via 64-bit guards before alloc. */
+  C = UImage_Copy(IM, 0, 0, 2000000000, 2000000000);
+  if C ^= null() then do;
+    put skip list('FAIL t_utgui_image_invalid: huge copy');
+    stop;
+  end;
+  C = UImage_Copy(IM, 0, 0, 2000000000, 1);
+  if C ^= null() then do;
+    put skip list('FAIL t_utgui_image_invalid: stride overflow');
+    stop;
+  end;
+  C = UImage_Scaled(IM, 2000000000, 2000000000, UAspect_Ignore);
+  if C ^= null() then do;
+    put skip list('FAIL t_utgui_image_invalid: huge scaled');
+    stop;
+  end;
+
+  /* Invalid target and mode arguments. */
+  if UImage_Copy(IM, 0, 0, -1, 2) ^= null() |
+     UImage_Copy(IM, 0, 0, 2, 0) ^= null() |
+     UImage_Scaled(IM, 0, 2, UAspect_Ignore) ^= null() |
+     UImage_Scaled(IM, 2, -1, UAspect_Ignore) ^= null() |
+     UImage_Scaled(IM, 2, 2, 99) ^= null() |
+     UImage_Scaled_To_Width(IM, 0) ^= null() |
+     UImage_Scaled_To_Height(IM, -3) ^= null() |
+     UImage_Mirrored(IM, 0, 0) = IM then do;
+    put skip list('FAIL t_utgui_image_invalid: bad dims/mode');
+    stop;
+  end;
+
+  /* Non-finite DPR rejected. */
+  if UImage_Set_Device_Pixel_Ratio(IM, 1.0e20) ^= UErr_Invalid_Argument
+     then do;
+    put skip list('FAIL t_utgui_image_invalid: huge dpr');
+    stop;
+  end;
+
+  /* Out-of-bounds Set_Pixel_Color leaves pixels intact. */
+  call UImage_Fill(IM, 77);
+  C = null();
+  if UImage_Set_Pixel_Color(IM, 4, 4, C) ^= UErr_Invalid_Argument then do;
+    put skip list('FAIL t_utgui_image_invalid: oob rc');
+    stop;
+  end;
+
+  /* Forced OOM in Pixel_Color returns NULL() and restores last error. */
+  call UError_Set(0);
+  call UCore_Set_Alloc_Fail(1);
+  C = UImage_Pixel_Color(IM, 1, 1);
+  call UCore_Set_Alloc_Fail(0);
+  if C ^= null() then do;
+    call UColor_Delete(C);
+    put skip list('FAIL t_utgui_image_invalid: oom not null');
+    stop;
+  end;
+  if UError_Last() ^= UErr_Out_Of_Memory then do;
+    put skip list('FAIL t_utgui_image_invalid: oom error code');
+    stop;
+  end;
+
+  /* Subsequent normal pixel fetch still works. */
+  C = UImage_Pixel_Color(IM, 1, 1);
+  if C = null() then do;
+    put skip list('FAIL t_utgui_image_invalid: post-oom fetch');
+    stop;
+  end;
+  call UColor_Delete(C);
+
+  call UImage_Delete(IM);
+  put skip list('PASS t_utgui_image_invalid');
+end T_UTGUI_IMAGE_INVALID;

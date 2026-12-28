@@ -885,7 +885,7 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Create image.",
+      "semantics": "Allocates an owned image of W x H pixels (packed 32-bit 0xRRGGBB, 4-byte stride, default DPR 1.0 and DPM 0). W = 0 or H = 0 allocates a header with NULL() pixel buffer (Is_Null = 1). Returns NULL() with UErr_Invalid_Argument for negative dimensions or pixel count above 67108864.",
       "tests": [
         "t_utgui_basic"
       ]
@@ -1058,9 +1058,10 @@
       ],
       "since": "0.1.0",
       "stability": "stable",
-      "semantics": "Fill image.",
+      "semantics": "Fills every pixel of a non-NULL() image with the packed RGB color (0xRRGGBB). NULL() image or image without pixel buffer is a no-op. Existing signature preserved; covered as regression by t_utgui_image_pixels.",
       "tests": [
-        "t_utgui_basic"
+        "t_utgui_basic",
+        "t_utgui_image_pixels"
       ]
     },
     {
@@ -2304,10 +2305,832 @@
         "t_utgui_draw_primitives"
       ],
       "complexity": "O(1)"
+    },
+    {
+      "name": "UColor_Delete",
+      "summary": "Free an owned UColor* value block returned by UImage_Pixel_Color.",
+      "params": [
+        {
+          "name": "color",
+          "type": "pointer",
+          "description": "Owned UColor value handle (may be NULL()).",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "void",
+        "description": "No return value."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Releases the 16-byte heap UColor block allocated by UImage_Pixel_Color. NULL() is a no-op. Only use with UColor* handles from UImage_Pixel_Color (packed int32 colors are not handles).",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Is_Null",
+      "summary": "Test whether an image is null or has no pixels.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "1 for NULL() image, nonpositive dimensions, or NULL() pixel buffer; otherwise 0."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns 1 when image is NULL(), width <= 0, height <= 0, or the pixel buffer pointer is NULL(), and 0 otherwise.",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Rect",
+      "summary": "Write the image rectangle (0, 0, width, height).",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "result",
+          "type": "pointer",
+          "description": "Output URect value pointer.",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) on success or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Writes URect with x = 0, y = 0, width = image width, and height = image height into result. Returns -3 and leaves result unchanged when image or result is NULL().",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Bytes_Per_Line",
+      "summary": "Return row stride in bytes.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "Stride in bytes (width * 4 for Ut images), or 0 for NULL()."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns the pixel row stride in bytes (4 bytes per packed RGB pixel, equal to UImage_Stride), or 0 for NULL().",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Size_In_Bytes",
+      "summary": "Return total pixel buffer size in bytes.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int64",
+        "description": "Stride * height in bytes (64-bit), or 0 for NULL() or nonpositive dimensions."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Computes stride * height using 64-bit arithmetic so large dimensions cannot overflow int32. Returns 0 for NULL() image or nonpositive stride/height.",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Has_Alpha",
+      "summary": "Report whether the image format has an alpha channel.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "0 (Ut UImage stores packed 24-bit RGB pixels without alpha)."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns 0 because Ut UImage buffers store packed 0xRRGGBB pixels with implicit alpha 255; returns 0 for NULL() as well. Documented format property, not an error.",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Pixel_Color",
+      "summary": "Return pixel at (x, y) as an owned UColor* value.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32",
+          "description": "Zero-based x coordinate."
+        },
+        {
+          "name": "y",
+          "type": "int32",
+          "description": "Zero-based y coordinate."
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "description": "Owned UColor* (free with UColor_Delete) or NULL() on error.",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Allocates a 16-byte UColor value struct matching generated UCOLOR fields (alpha = 255, red/green/blue from packed 0xRRGGBB pixel). Returns NULL() and sets last error UErr_Invalid_Argument (-3) for NULL() image or x/y outside [0, width) x [0, height), and UErr_Out_Of_Memory (-1) on allocation failure.",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Set_Pixel_Color",
+      "summary": "Set pixel at (x, y) from a UColor* value.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32",
+          "description": "Zero-based x coordinate."
+        },
+        {
+          "name": "y",
+          "type": "int32",
+          "description": "Zero-based y coordinate."
+        },
+        {
+          "name": "color",
+          "type": "pointer",
+          "description": "Source UColor value pointer (UCOLOR layout).",
+          "nullable": false,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "NULL() image/color, out-of-range coordinates, or channels outside 0..255."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Writes packed (red*65536 + green*256 + blue) into pixel (x, y), ignoring alpha field (image has no alpha channel). Returns -3 and sets last error on NULL() pointers, out-of-range coordinates, or channel values outside [0, 255]. Bypasses painter clip/opacity.",
+      "tests": [
+        "t_utgui_image_pixels"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Copy",
+      "summary": "Deep-copy a rectangular region into a new image.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Source image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "x",
+          "type": "int32",
+          "description": "Source rect x."
+        },
+        {
+          "name": "y",
+          "type": "int32",
+          "description": "Source rect y."
+        },
+        {
+          "name": "w",
+          "type": "int32",
+          "description": "Output width (> 0)."
+        },
+        {
+          "name": "h",
+          "type": "int32",
+          "description": "Output height (> 0)."
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "description": "New owned UImage* or NULL() on failure.",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Allocates a new image of exact size (w, h). Output pixel (dx, dy) samples source (x + dx, y + dy) when inside source bounds, and 0 (cleared transparent/black background) outside source bounds. Source is never mutated; DPR/DPM metadata is copied. Returns NULL() for NULL() source, w <= 0, h <= 0, or pixel/stride overflow.",
+      "tests": [
+        "t_utgui_image_copy_scale"
+      ],
+      "complexity": "O(w*h)"
+    },
+    {
+      "name": "UImage_Scaled",
+      "summary": "Scale image with aspect-ratio mode using nearest neighbor.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Source image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "description": "Target width (> 0)."
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "description": "Target height (> 0)."
+        },
+        {
+          "name": "aspect_mode",
+          "type": "int32",
+          "description": "UAspect_Ignore, UAspect_Keep, or UAspect_Keep_Expanding."
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "description": "New owned UImage* or NULL() on invalid dimensions/mode or allocation failure.",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Nearest-neighbor scaling. UAspect_Ignore produces exact width x height with source index sx = floor(dx * sw / out_w), sy = floor(dy * sh / out_h). UAspect_Keep fits inside target: if width*sh <= height*sw (64-bit) out is (width, max(1, sh*width/sw)) else (max(1, sw*height/sh), height). UAspect_Keep_Expanding covers target using ceiling for the free dimension (exact integer ceil). Metadata copied from source. Returns NULL() with -3 for NULL() source, nonpositive width/height, or unknown aspect_mode.",
+      "tests": [
+        "t_utgui_image_copy_scale"
+      ],
+      "complexity": "O(out_w*out_h)"
+    },
+    {
+      "name": "UImage_Scaled_To_Width",
+      "summary": "Scale image to given width preserving aspect ratio.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Source image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "description": "Target width (> 0)."
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "description": "New owned UImage* of size (width, max(1, sh*width/sw)) or NULL().",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Computes out_w = width and out_h = max(1, (sh*width) div sw) in 64-bit integer arithmetic, then performs exact nearest-neighbor scaling. Returns NULL() with UErr_Invalid_Argument for NULL() image, width <= 0, or nonpositive source dimensions.",
+      "tests": [
+        "t_utgui_image_copy_scale"
+      ],
+      "complexity": "O(width*out_h)"
+    },
+    {
+      "name": "UImage_Scaled_To_Height",
+      "summary": "Scale image to given height preserving aspect ratio.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Source image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "description": "Target height (> 0)."
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "description": "New owned UImage* of size (max(1, sw*height/sh), height) or NULL().",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Computes out_h = height and out_w = max(1, (sw*height) div sh) in 64-bit integer arithmetic, then performs exact nearest-neighbor scaling. Returns NULL() with UErr_Invalid_Argument for NULL() image, height <= 0, or nonpositive source dimensions.",
+      "tests": [
+        "t_utgui_image_copy_scale"
+      ],
+      "complexity": "O(out_w*height)"
+    },
+    {
+      "name": "UImage_Mirrored",
+      "summary": "Mirror image horizontally and/or vertically.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Source image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "horizontally",
+          "type": "bool",
+          "description": "Nonzero to flip left-right."
+        },
+        {
+          "name": "vertically",
+          "type": "bool",
+          "description": "Nonzero to flip top-bottom."
+        }
+      ],
+      "returns": {
+        "type": "pointer",
+        "description": "New owned UImage* of same dimensions or NULL().",
+        "nullable": true,
+        "ownership": "owned"
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        },
+        {
+          "code": "UErr_Out_Of_Memory",
+          "description": "Allocation failed."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Creates a new same-sized image with pixel (x, y) copied from source (horizontally ? sw-1-x : x, vertically ? sh-1-y : y). Both zero yields an independent deep copy. Metadata copied. Returns NULL() for NULL() source or source without pixel buffer.",
+      "tests": [
+        "t_utgui_image_copy_scale"
+      ],
+      "complexity": "O(sw*sh)"
+    },
+    {
+      "name": "UImage_Device_Pixel_Ratio",
+      "summary": "Return device pixel ratio metadata.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "float64",
+        "description": "Device pixel ratio (default 1.0), or 0.0 for NULL()."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns the image device pixel ratio metadata (default 1.0, preserved by Copy/Scaled/Mirrored), or 0.0 for NULL().",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Set_Device_Pixel_Ratio",
+      "summary": "Set device pixel ratio metadata.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "dpr",
+          "type": "float64",
+          "description": "Positive finite device pixel ratio."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Sets DPR metadata without altering pixel bytes or dimensions. Rejects dpr <= 0, non-finite, or >= 1e15 with -3 (last error set) and leaves metadata unchanged. Returns 0 on success.",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Dots_Per_Meter_X",
+      "summary": "Return horizontal resolution in dots per meter.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "Dots per meter X (default 0), or 0 for NULL()."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns horizontal dots-per-meter metadata (default 0, preserved by Copy/Scaled/Mirrored). Returns 0 for NULL().",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Dots_Per_Meter_Y",
+      "summary": "Return vertical resolution in dots per meter.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "Dots per meter Y (default 0), or 0 for NULL()."
+      },
+      "errors": [],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Returns vertical dots-per-meter metadata (default 0, preserved by Copy/Scaled/Mirrored). Returns 0 for NULL().",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Set_Dots_Per_Meter_X",
+      "summary": "Set horizontal resolution in dots per meter.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "dpm_x",
+          "type": "int32",
+          "description": "Nonnegative dots per meter."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Sets horizontal dots-per-meter metadata without altering pixel bytes. Negative dpm_x or NULL() image returns -3 and sets last error. Returns 0 on success.",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
+    },
+    {
+      "name": "UImage_Set_Dots_Per_Meter_Y",
+      "summary": "Set vertical resolution in dots per meter.",
+      "params": [
+        {
+          "name": "image",
+          "type": "UImage*",
+          "description": "Image handle.",
+          "nullable": true,
+          "ownership": "borrowed"
+        },
+        {
+          "name": "dpm_y",
+          "type": "int32",
+          "description": "Nonnegative dots per meter."
+        }
+      ],
+      "returns": {
+        "type": "int32",
+        "description": "UErr_None (0) or UErr_Invalid_Argument (-3)."
+      },
+      "errors": [
+        {
+          "code": "UErr_Invalid_Argument",
+          "description": "Invalid handle, coordinates, or dimensions."
+        }
+      ],
+      "thread": "gui",
+      "platforms": [
+        "linux",
+        "macos",
+        "windows",
+        "headless"
+      ],
+      "since": "1.5.0",
+      "stability": "stable",
+      "semantics": "Sets vertical dots-per-meter metadata without altering pixel bytes. Negative dpm_y or NULL() image returns -3 and sets last error. Returns 0 on success.",
+      "tests": [
+        "t_utgui_image_metadata"
+      ],
+      "complexity": "O(1)"
     }
   ],
   "signals": [],
   "properties": [],
-  "constants": [],
+  "constants": [
+    {
+      "name": "UAspect_Ignore",
+      "type": "int32",
+      "value": 0,
+      "description": "Scale to exact target width and height ignoring aspect ratio."
+    },
+    {
+      "name": "UAspect_Keep",
+      "type": "int32",
+      "value": 1,
+      "description": "Scale preserving aspect ratio to fit inside target bounds."
+    },
+    {
+      "name": "UAspect_Keep_Expanding",
+      "type": "int32",
+      "value": 2,
+      "description": "Scale preserving aspect ratio to cover target bounds."
+    }
+  ],
   "events": []
 }

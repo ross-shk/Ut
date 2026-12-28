@@ -4,6 +4,13 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     UPen_New, UPen_Delete, UPen_Color, UPen_Set_Color, UPen_Width, UPen_Set_Width,
     UBrush_New, UBrush_Delete, UBrush_Color, UBrush_Set_Color,
     UImage_New, UImage_Delete, UImage_Width, UImage_Height, UImage_Stride, UImage_Bits, UImage_Fill, UImage_Save_Ppm,
+    UColor_Delete, UImage_Is_Null, UImage_Rect, UImage_Bytes_Per_Line,
+    UImage_Size_In_Bytes, UImage_Has_Alpha, UImage_Pixel_Color,
+    UImage_Set_Pixel_Color, UImage_Copy, UImage_Scaled,
+    UImage_Scaled_To_Width, UImage_Scaled_To_Height, UImage_Mirrored,
+    UImage_Device_Pixel_Ratio, UImage_Set_Device_Pixel_Ratio,
+    UImage_Dots_Per_Meter_X, UImage_Dots_Per_Meter_Y,
+    UImage_Set_Dots_Per_Meter_X, UImage_Set_Dots_Per_Meter_Y,
     UPainter_Begin, UPainter_End, UPainter_Set_Pen, UPainter_Set_Brush, UPainter_Set_Font, UPainter_Set_Clip_Rect, UPainter_Translate, UPainter_Fill_Rect, UPainter_Draw_Rect, UPainter_Draw_Line, UPainter_Draw_Image, UPainter_Draw_Text,
     UPainter_Save, UPainter_Restore, UPainter_Clip_Enabled,
     UPainter_Set_Opacity, UPainter_Opacity, UPainter_Scale,
@@ -12,6 +19,19 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     UText_Width, UText_Height, UText_Ascent, UText_Descent);
 
   %xinclude gen_utcore_types;
+  %xinclude gen_utgui_types;
+
+  dcl UError_Set entry(fixed bin(31)) external;
+
+  dcl 1 UIMAGE_REC static,
+      2 TAG fixed bin(31),
+      2 WIDTH2 fixed bin(31),
+      2 HEIGHT2 fixed bin(31),
+      2 STRIDE2 fixed bin(31),
+      2 BITS2 pointer,
+      2 DPR float bin(53),
+      2 DPM_X fixed bin(31),
+      2 DPM_Y fixed bin(31);
 
   dcl PAL_TEXT_MEASURE entry(char(*) varying, fixed bin(31)) returns(fixed bin(31)) external;
   dcl PAL_TEXT_DRAW entry(pointer, fixed bin(31), fixed bin(31), fixed bin(31), char(*) varying, fixed bin(31), fixed bin(31)) external;
@@ -364,21 +384,31 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
   UImage_New: procedure(W, H) returns(pointer);
     dcl W fixed bin(31);
     dcl H fixed bin(31);
+    dcl W64 fixed bin(63);
+    dcl H64 fixed bin(63);
     dcl IM pointer;
     dcl DP pointer;
-    dcl 1 UI based(IM),
-        2 TAG fixed bin(31),
-        2 WIDTH2 fixed bin(31),
-        2 HEIGHT2 fixed bin(31),
-        2 STRIDE2 fixed bin(31),
-        2 BITS2 pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
     dcl PIXELS(1) fixed bin(31) based(DP);
+    W64 = W;
+    H64 = H;
+    if W64 < 0 | H64 < 0 | W64 > 536870911 | H64 > 536870911 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if W64 > 0 & H64 > 0 & W64 * H64 > 67108864 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
     allocate UI set(IM);
     UI.TAG = 13;
     UI.WIDTH2 = W;
     UI.HEIGHT2 = H;
     UI.STRIDE2 = W * 4;
     UI.BITS2 = null();
+    UI.DPR = 1.0;
+    UI.DPM_X = 0;
+    UI.DPM_Y = 0;
     if W > 0 & H > 0 then do;
       DP = null();
       allocate PIXELS(W * H) set(DP);
@@ -1375,5 +1405,490 @@ UTGUI: package exports(UColor_Rgb, UColor_Rgba, UColor_Red, UColor_Green, UColor
     dcl SIZE fixed bin(31);
     return(0);
   end UText_Descent;
+
+  UColor_Delete: procedure(C);
+    dcl C pointer;
+    if C ^= null() then call ucore_free_bytes(C, 16);
+  end UColor_Delete;
+
+  UImage_Is_Null: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then return(1);
+    if UI.WIDTH2 <= 0 | UI.HEIGHT2 <= 0 | UI.BITS2 = null() then return(1);
+    return(0);
+  end UImage_Is_Null;
+
+  UImage_Rect: procedure(IM, RESULT) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl RESULT pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    dcl 1 R based(RESULT) like URECT;
+    if IM = null() | RESULT = null() then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    R.X = 0;
+    R.Y = 0;
+    R.WIDTH = UI.WIDTH2;
+    R.HEIGHT = UI.HEIGHT2;
+    return(0);
+  end UImage_Rect;
+
+  UImage_Bytes_Per_Line: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then return(0);
+    return(UI.STRIDE2);
+  end UImage_Bytes_Per_Line;
+
+  UImage_Size_In_Bytes: procedure(IM) returns(fixed bin(63));
+    dcl IM pointer;
+    dcl S fixed bin(63);
+    dcl H fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then return(0);
+    S = UI.STRIDE2;
+    H = UI.HEIGHT2;
+    if S <= 0 | H <= 0 then return(0);
+    return(S * H);
+  end UImage_Size_In_Bytes;
+
+  UImage_Has_Alpha: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    return(0);
+  end UImage_Has_Alpha;
+
+  UImage_Pixel_Color: procedure(IM, X, Y) returns(pointer);
+    dcl IM pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl CP pointer;
+    dcl DP pointer;
+    dcl V fixed bin(63);
+    dcl IDX fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    dcl 1 PC based(CP) like UCOLOR;
+    dcl PX(1) fixed bin(31) based(DP);
+    if IM = null() then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if UI.BITS2 = null() | X < 0 | Y < 0 |
+       X >= UI.WIDTH2 | Y >= UI.HEIGHT2 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    CP = ucore_alloc_bytes(16);
+    if CP = null() then return(null());
+    DP = UI.BITS2;
+    IDX = Y;
+    IDX = IDX * UI.WIDTH2 + X + 1;
+    V = PX(IDX);
+    if V < 0 then V = V + 4294967296;
+    PC.ALPHA = 255;
+    PC.BLUE = mod(V, 256);
+    PC.GREEN = mod(floor(V / 256), 256);
+    PC.RED = floor(V / 65536);
+    return(CP);
+  end UImage_Pixel_Color;
+
+  UImage_Set_Pixel_Color: procedure(IM, X, Y, COLOR) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl COLOR pointer;
+    dcl DP pointer;
+    dcl IDX fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    dcl 1 PC based(COLOR) like UCOLOR;
+    dcl PX(1) fixed bin(31) based(DP);
+    if IM = null() | COLOR = null() then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    if UI.BITS2 = null() | X < 0 | Y < 0 |
+       X >= UI.WIDTH2 | Y >= UI.HEIGHT2 then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    if PC.RED < 0 | PC.RED > 255 | PC.GREEN < 0 | PC.GREEN > 255 |
+       PC.BLUE < 0 | PC.BLUE > 255 then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    DP = UI.BITS2;
+    IDX = Y;
+    IDX = IDX * UI.WIDTH2 + X + 1;
+    PX(IDX) = PC.RED * 65536 + PC.GREEN * 256 + PC.BLUE;
+    return(0);
+  end UImage_Set_Pixel_Color;
+
+  UTGUI_IMG_MAKE: procedure(W, H) returns(pointer);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl W64 fixed bin(63);
+    dcl H64 fixed bin(63);
+    dcl IM pointer;
+    W64 = W;
+    H64 = H;
+    if W64 <= 0 | H64 <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if W64 > 536870911 | H64 > 536870911 |
+       W64 * H64 > 67108864 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    IM = UImage_New(W, H);
+    if IM = null() then do;
+      call UError_Set(-1);
+      return(null());
+    end;
+    call UImage_Fill(IM, 0);
+    return(IM);
+  end UTGUI_IMG_MAKE;
+
+  UTGUI_IMG_COPY_META: procedure(SRC, DST);
+    dcl SRC pointer;
+    dcl DST pointer;
+    dcl 1 US based(SRC) like UIMAGE_REC;
+    dcl 1 UD based(DST) like UIMAGE_REC;
+    if SRC = null() | DST = null() then return;
+    UD.DPR = US.DPR;
+    UD.DPM_X = US.DPM_X;
+    UD.DPM_Y = US.DPM_Y;
+  end UTGUI_IMG_COPY_META;
+
+  UTGUI_IMG_SCALE_TO: procedure(IM, OW, OH) returns(pointer);
+    dcl IM pointer;
+    dcl OW fixed bin(31);
+    dcl OH fixed bin(31);
+    dcl OUT pointer;
+    dcl SDP pointer;
+    dcl DDP pointer;
+    dcl SW fixed bin(63);
+    dcl SH fixed bin(63);
+    dcl SX fixed bin(63);
+    dcl SY fixed bin(63);
+    dcl DX fixed bin(31);
+    dcl DY fixed bin(31);
+    dcl SRC_IDX fixed bin(63);
+    dcl DST_IDX fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    dcl 1 UO based(OUT) like UIMAGE_REC;
+    dcl SPX(1) fixed bin(31) based(SDP);
+    dcl DPX(1) fixed bin(31) based(DDP);
+    if IM = null() then return(null());
+    SW = UI.WIDTH2;
+    SH = UI.HEIGHT2;
+    OUT = UTGUI_IMG_MAKE(OW, OH);
+    if OUT = null() then return(null());
+    SDP = UI.BITS2;
+    DDP = UO.BITS2;
+    do DY = 0 to OH - 1;
+      SY = DY;
+      SY = floor(SY * SH / OH);
+      do DX = 0 to OW - 1;
+        SX = DX;
+        SX = floor(SX * SW / OW);
+        SRC_IDX = SY * SW + SX + 1;
+        DST_IDX = DY;
+        DST_IDX = DST_IDX * OW + DX + 1;
+        DPX(DST_IDX) = SPX(SRC_IDX);
+      end;
+    end;
+    call UTGUI_IMG_COPY_META(IM, OUT);
+    return(OUT);
+  end UTGUI_IMG_SCALE_TO;
+
+  UImage_Copy: procedure(IM, X, Y, W, H) returns(pointer);
+    dcl IM pointer;
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl W fixed bin(31);
+    dcl H fixed bin(31);
+    dcl OUT pointer;
+    dcl SDP pointer;
+    dcl DDP pointer;
+    dcl DX fixed bin(31);
+    dcl DY fixed bin(31);
+    dcl SX fixed bin(63);
+    dcl SY fixed bin(63);
+    dcl SW fixed bin(63);
+    dcl SH fixed bin(63);
+    dcl SRC_IDX fixed bin(63);
+    dcl DST_IDX fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    dcl 1 UO based(OUT) like UIMAGE_REC;
+    dcl SPX(1) fixed bin(31) based(SDP);
+    dcl DPX(1) fixed bin(31) based(DDP);
+    if IM = null() then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if UI.BITS2 = null() then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    OUT = UTGUI_IMG_MAKE(W, H);
+    if OUT = null() then return(null());
+    SDP = UI.BITS2;
+    DDP = UO.BITS2;
+    SW = UI.WIDTH2;
+    SH = UI.HEIGHT2;
+    do DY = 0 to H - 1;
+      SY = Y;
+      SY = SY + DY;
+      do DX = 0 to W - 1;
+        DST_IDX = DY;
+        DST_IDX = DST_IDX * W + DX + 1;
+        SX = X;
+        SX = SX + DX;
+        if SX >= 0 & SX < SW & SY >= 0 & SY < SH then do;
+          SRC_IDX = SY * SW + SX + 1;
+          DPX(DST_IDX) = SPX(SRC_IDX);
+        end;
+      end;
+    end;
+    call UTGUI_IMG_COPY_META(IM, OUT);
+    return(OUT);
+  end UImage_Copy;
+
+  UImage_Scaled: procedure(IM, WIDTH, HEIGHT, ASPECT_MODE) returns(pointer);
+    dcl IM pointer;
+    dcl WIDTH fixed bin(31);
+    dcl HEIGHT fixed bin(31);
+    dcl ASPECT_MODE fixed bin(31);
+    dcl OW64 fixed bin(63);
+    dcl OH64 fixed bin(63);
+    dcl OW32 fixed bin(31);
+    dcl OH32 fixed bin(31);
+    dcl W64 fixed bin(63);
+    dcl H64 fixed bin(63);
+    dcl SW fixed bin(63);
+    dcl SH fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if UI.BITS2 = null() | WIDTH <= 0 | HEIGHT <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    SW = UI.WIDTH2;
+    SH = UI.HEIGHT2;
+    if SW <= 0 | SH <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    W64 = WIDTH;
+    H64 = HEIGHT;
+    if ASPECT_MODE = 0 then do;
+      OW64 = W64;
+      OH64 = H64;
+    end;
+    else if ASPECT_MODE = 1 then do;
+      if W64 * SH <= H64 * SW then do;
+        OW64 = W64;
+        OH64 = floor(SH * W64 / SW);
+        if OH64 < 1 then OH64 = 1;
+      end;
+      else do;
+        OH64 = H64;
+        OW64 = floor(SW * H64 / SH);
+        if OW64 < 1 then OW64 = 1;
+      end;
+    end;
+    else if ASPECT_MODE = 2 then do;
+      if W64 * SH <= H64 * SW then do;
+        OH64 = H64;
+        OW64 = floor((SW * H64 + SH - 1) / SH);
+      end;
+      else do;
+        OW64 = W64;
+        OH64 = floor((SH * W64 + SW - 1) / SW);
+      end;
+    end;
+    else do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    if OW64 < 1 | OH64 < 1 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    OW32 = OW64;
+    OH32 = OH64;
+    return(UTGUI_IMG_SCALE_TO(IM, OW32, OH32));
+  end UImage_Scaled;
+
+  UImage_Scaled_To_Width: procedure(IM, WIDTH) returns(pointer);
+    dcl IM pointer;
+    dcl WIDTH fixed bin(31);
+    dcl OH64 fixed bin(63);
+    dcl OH32 fixed bin(31);
+    dcl W64 fixed bin(63);
+    dcl SW fixed bin(63);
+    dcl SH fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() | WIDTH <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    SW = UI.WIDTH2;
+    SH = UI.HEIGHT2;
+    if SW <= 0 | SH <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    W64 = WIDTH;
+    OH64 = floor(SH * W64 / SW);
+    if OH64 < 1 then OH64 = 1;
+    if OH64 > 2147483647 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    OH32 = OH64;
+    return(UTGUI_IMG_SCALE_TO(IM, WIDTH, OH32));
+  end UImage_Scaled_To_Width;
+
+  UImage_Scaled_To_Height: procedure(IM, HEIGHT) returns(pointer);
+    dcl IM pointer;
+    dcl HEIGHT fixed bin(31);
+    dcl OW64 fixed bin(63);
+    dcl OW32 fixed bin(31);
+    dcl H64 fixed bin(63);
+    dcl SW fixed bin(63);
+    dcl SH fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() | HEIGHT <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    SW = UI.WIDTH2;
+    SH = UI.HEIGHT2;
+    if SW <= 0 | SH <= 0 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    H64 = HEIGHT;
+    OW64 = floor(SW * H64 / SH);
+    if OW64 < 1 then OW64 = 1;
+    if OW64 > 2147483647 then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    OW32 = OW64;
+    return(UTGUI_IMG_SCALE_TO(IM, OW32, HEIGHT));
+  end UImage_Scaled_To_Height;
+
+  UImage_Mirrored: procedure(IM, HORIZONTALLY, VERTICALLY) returns(pointer);
+    dcl IM pointer;
+    dcl HORIZONTALLY fixed bin(31);
+    dcl VERTICALLY fixed bin(31);
+    dcl OUT pointer;
+    dcl SDP pointer;
+    dcl DDP pointer;
+    dcl SX fixed bin(63);
+    dcl SY fixed bin(63);
+    dcl SW fixed bin(63);
+    dcl SH fixed bin(63);
+    dcl X fixed bin(31);
+    dcl Y fixed bin(31);
+    dcl SRC_IDX fixed bin(63);
+    dcl DST_IDX fixed bin(63);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    dcl 1 UO based(OUT) like UIMAGE_REC;
+    dcl SPX(1) fixed bin(31) based(SDP);
+    dcl DPX(1) fixed bin(31) based(DDP);
+    if IM = null() | UI.BITS2 = null() then do;
+      call UError_Set(-3);
+      return(null());
+    end;
+    OUT = UTGUI_IMG_MAKE(UI.WIDTH2, UI.HEIGHT2);
+    if OUT = null() then return(null());
+    SDP = UI.BITS2;
+    DDP = UO.BITS2;
+    SW = UI.WIDTH2;
+    SH = UI.HEIGHT2;
+    do Y = 0 to UI.HEIGHT2 - 1;
+      if VERTICALLY ^= 0 then SY = SH - 1 - Y;
+      else SY = Y;
+      do X = 0 to UI.WIDTH2 - 1;
+        if HORIZONTALLY ^= 0 then SX = SW - 1 - X;
+        else SX = X;
+        SRC_IDX = SY * SW + SX + 1;
+        DST_IDX = Y;
+        DST_IDX = DST_IDX * SW + X + 1;
+        DPX(DST_IDX) = SPX(SRC_IDX);
+      end;
+    end;
+    call UTGUI_IMG_COPY_META(IM, OUT);
+    return(OUT);
+  end UImage_Mirrored;
+
+  UImage_Device_Pixel_Ratio: procedure(IM) returns(float bin(53));
+    dcl IM pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then return(0.0);
+    return(UI.DPR);
+  end UImage_Device_Pixel_Ratio;
+
+  UImage_Set_Device_Pixel_Ratio: procedure(IM, DPR) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl DPR float bin(53);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    if not (DPR > 0.0 & DPR < 1e15) then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    UI.DPR = DPR;
+    return(0);
+  end UImage_Set_Device_Pixel_Ratio;
+
+  UImage_Dots_Per_Meter_X: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then return(0);
+    return(UI.DPM_X);
+  end UImage_Dots_Per_Meter_X;
+
+  UImage_Dots_Per_Meter_Y: procedure(IM) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() then return(0);
+    return(UI.DPM_Y);
+  end UImage_Dots_Per_Meter_Y;
+
+  UImage_Set_Dots_Per_Meter_X: procedure(IM, DPM_X) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl DPM_X fixed bin(31);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() | DPM_X < 0 then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    UI.DPM_X = DPM_X;
+    return(0);
+  end UImage_Set_Dots_Per_Meter_X;
+
+  UImage_Set_Dots_Per_Meter_Y: procedure(IM, DPM_Y) returns(fixed bin(31));
+    dcl IM pointer;
+    dcl DPM_Y fixed bin(31);
+    dcl 1 UI based(IM) like UIMAGE_REC;
+    if IM = null() | DPM_Y < 0 then do;
+      call UError_Set(-3);
+      return(-3);
+    end;
+    UI.DPM_Y = DPM_Y;
+    return(0);
+  end UImage_Set_Dots_Per_Meter_Y;
 
 end UTGUI;
