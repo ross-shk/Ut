@@ -3,20 +3,46 @@
       Owner: utcore. Spec: specs/utcore.json. Tests:
       tests/t_utcore_uobject_*.pli. */
 
-
-
  UObject: package exports(UObject_New, UObject_Delete,
-   UObject_Tag, UMem_Stats,
-    UObject_Connect, UObject_Disconnect, UObject_Disconnect_All,
-      UObject_Emit,
-    UObject_Emit_Queued, UObject_Process_Queued,
-    UObject_Parent, UObject_Set_Parent, UObject_Object_Name,
-    UObject_Set_Object_Name, UObject_Register,
-      UObject_Unregister,
-    UObject_Abi_Version, UObject_Has_Capability,
-    UObject_Property_Get, UObject_Property_Set,
-      UObject_Property_Names,
-    UCore_Set_Alloc_Fail, UCore_Alloc_Bytes, UCore_Free_Bytes);
+   UObject_Tag, UMem_Stats, UObject_Connect, UObject_Disconnect,
+   UObject_Disconnect_All, UObject_Emit, UObject_Emit_Queued,
+   UObject_Process_Queued, UObject_Parent, UObject_Set_Parent,
+   UObject_Object_Name, UObject_Set_Object_Name,
+   UObject_Register, UObject_Unregister, UObject_Abi_Version,
+   UObject_Has_Capability, UObject_Property_Get,
+   UObject_Property_Set, UObject_Property_Names,
+   UCore_Set_Alloc_Fail, UCore_Alloc_Bytes, UCore_Free_Bytes);
+
+ %xinclude utcore_ids;
+
+  /* Private layouts shared by local based views through LIKE. */
+  dcl 1 object_shape,
+      2 tag fixed bin(31),
+      2 parent pointer,
+      2 first_child pointer,
+      2 next_sibling pointer,
+      2 first_conn pointer,
+      2 object_name char(64) varying;
+  dcl 1 conn_shape,
+      2 next_conn pointer,
+      2 receiver pointer,
+      2 signal_id fixed bin(31),
+      2 slot_index fixed bin(31),
+      2 disconnected fixed bin(31);
+  dcl 1 reg_shape,
+      2 object_handle pointer,
+      2 next_entry pointer;
+  dcl 1 prop_shape,
+      2 next_prop pointer,
+      2 owner pointer,
+      2 prop_name char(64) varying,
+      2 value_variant pointer;
+  dcl 1 queue_shape,
+      2 next_queued pointer,
+      2 sender pointer,
+      2 signal_id fixed bin(31),
+      2 args_ptr pointer,
+      2 args_bytes fixed bin(31);
 
   dcl USLOT_ALLOC entry() returns(fixed bin(31)) external;
   dcl USLOT_FREE entry(fixed bin(31)) external;
@@ -56,387 +82,316 @@
   dcl uemit_depth fixed bin(31) static initial(0);
   dcl ualloc_fail_count fixed bin(31) static initial(0);
 
+  /* Append child to the end of parent's child list. */
+  uobj_append_child: procedure(parent, child);
+    dcl parent pointer;
+    dcl child pointer;
+    dcl last_ptr pointer;
+    dcl 1 parent_view based(parent) like object_shape;
+    dcl 1 last_view based(last_ptr) like object_shape;
+
+    if parent = null() then return;
+    if parent_view.first_child = null() then
+      parent_view.first_child = child;
+    else do;
+      last_ptr = parent_view.first_child;
+      do while (last_view.next_sibling ^= null());
+        last_ptr = last_view.next_sibling;
+      end;
+      last_view.next_sibling = child;
+    end;
+  end uobj_append_child;
+
+  /* Unlink child from parent's child list without deleting it. */
+  uobj_unlink_child: procedure(parent, child);
+    dcl parent pointer;
+    dcl child pointer;
+    dcl child_ptr pointer;
+    dcl prev_child_ptr pointer;
+    dcl 1 parent_view based(parent) like object_shape;
+    dcl 1 child_view based(child_ptr) like object_shape;
+    dcl 1 prev_child_view based(prev_child_ptr) like object_shape;
+
+    if parent = null() then return;
+    prev_child_ptr = null();
+    child_ptr = parent_view.first_child;
+    do while (child_ptr ^= null());
+      if child_ptr = child then do;
+        if prev_child_ptr = null() then
+          parent_view.first_child = child_view.next_sibling;
+        else prev_child_view.next_sibling = child_view.next_sibling;
+        return;
+      end;
+      prev_child_ptr = child_ptr;
+      child_ptr = child_view.next_sibling;
+    end;
+  end uobj_unlink_child;
+
+  /* Remove the first matching object from the global registry. */
+  uobj_remove_reg: procedure(obj);
+    dcl obj pointer;
+    dcl reg_ptr pointer;
+    dcl prev_reg_ptr pointer;
+    dcl 1 reg_view based(reg_ptr) like reg_shape;
+    dcl 1 prev_reg_view based(prev_reg_ptr) like reg_shape;
+
+    prev_reg_ptr = null();
+    reg_ptr = uobj_reg_head;
+    do while (reg_ptr ^= null());
+      if reg_view.object_handle = obj then do;
+        if prev_reg_ptr = null() then
+          uobj_reg_head = reg_view.next_entry;
+        else prev_reg_view.next_entry = reg_view.next_entry;
+        free reg_ptr -> reg_view;
+        return;
+      end;
+      prev_reg_ptr = reg_ptr;
+      reg_ptr = reg_view.next_entry;
+    end;
+  end uobj_remove_reg;
+
+  /* Free all dynamic property records owned by obj. */
+  uobj_free_props: procedure(obj);
+    dcl obj pointer;
+    dcl prop_ptr pointer;
+    dcl prev_prop_ptr pointer;
+    dcl next_prop_ptr pointer;
+    dcl 1 prop_view based(prop_ptr) like prop_shape;
+    dcl 1 prev_prop_view based(prev_prop_ptr) like prop_shape;
+
+    prev_prop_ptr = null();
+    prop_ptr = uprop_head;
+    do while (prop_ptr ^= null());
+      next_prop_ptr = prop_view.next_prop;
+      if prop_view.owner = obj then do;
+        if prop_view.value_variant ^= null() then
+          call UVariant_Delete(prop_view.value_variant);
+        if prev_prop_ptr = null() then uprop_head = next_prop_ptr;
+        else prev_prop_view.next_prop = next_prop_ptr;
+        free prop_ptr -> prop_view;
+      end;
+      else prev_prop_ptr = prop_ptr;
+      prop_ptr = next_prop_ptr;
+    end;
+  end uobj_free_props;
+
+  /* Cancel queued signals sent by sender before it is destroyed. */
+  uobj_drop_queued_for: procedure(sender);
+    dcl sender pointer;
+    dcl queue_ptr pointer;
+    dcl prev_queue_ptr pointer;
+    dcl next_queue_ptr pointer;
+    dcl payload_ptr pointer;
+    dcl 1 queue_view based(queue_ptr) like queue_shape;
+    dcl 1 prev_queue_view based(prev_queue_ptr) like queue_shape;
+    dcl payload_data(1) char(1) based(payload_ptr);
+
+    prev_queue_ptr = null();
+    queue_ptr = uqueued_head;
+    do while (queue_ptr ^= null());
+      next_queue_ptr = queue_view.next_queued;
+      if queue_view.sender = sender then do;
+        /* Free only heap-owned copies, never borrowed pointers. */
+        if queue_view.args_bytes > 0 &
+           queue_view.args_ptr ^= null() then do;
+          payload_ptr = queue_view.args_ptr;
+          free payload_ptr -> payload_data;
+        end;
+        if prev_queue_ptr = null() then uqueued_head = next_queue_ptr;
+        else prev_queue_view.next_queued = next_queue_ptr;
+        if uqueued_tail = queue_ptr then uqueued_tail = prev_queue_ptr;
+        free queue_ptr -> queue_view;
+      end;
+      else prev_queue_ptr = queue_ptr;
+      queue_ptr = next_queue_ptr;
+    end;
+  end uobj_drop_queued_for;
+
+  /* Unlink connection records marked disconnected during an emit. */
+  uobj_sweep_conns: procedure(sender);
+    dcl sender pointer;
+    dcl conn_ptr pointer;
+    dcl prev_conn_ptr pointer;
+    dcl next_conn_ptr pointer;
+    dcl 1 sender_view based(sender) like object_shape;
+    dcl 1 conn_view based(conn_ptr) like conn_shape;
+    dcl 1 prev_conn_view based(prev_conn_ptr) like conn_shape;
+
+    prev_conn_ptr = null();
+    conn_ptr = sender_view.first_conn;
+    do while (conn_ptr ^= null());
+      next_conn_ptr = conn_view.next_conn;
+      if conn_view.disconnected ^= 0 then do;
+        if prev_conn_ptr = null() then
+          sender_view.first_conn = next_conn_ptr;
+        else prev_conn_view.next_conn = next_conn_ptr;
+        free conn_ptr -> conn_view;
+      end;
+      else prev_conn_ptr = conn_ptr;
+      conn_ptr = next_conn_ptr;
+    end;
+  end uobj_sweep_conns;
+
+  /* Dispatch a signal and sweep marked conns at outer depth. */
+  uobj_emit_now: procedure(sender, signal_id, args);
+    dcl sender pointer;
+    dcl signal_id fixed bin(31);
+    dcl args pointer;
+    dcl conn_ptr pointer;
+    dcl next_conn_ptr pointer;
+    dcl 1 sender_view based(sender) like object_shape;
+    dcl 1 conn_view based(conn_ptr) like conn_shape;
+
+    uemit_depth = uemit_depth + 1;
+    conn_ptr = sender_view.first_conn;
+    do while (conn_ptr ^= null());
+      /* Save next before invoking: callbacks may disconnect. */
+      next_conn_ptr = conn_view.next_conn;
+      if conn_view.disconnected = 0 &
+         conn_view.signal_id = signal_id then
+        call USLOT_INVOKE(conn_view.slot_index, conn_view.receiver,
+          sender, args);
+      conn_ptr = next_conn_ptr;
+    end;
+    if uemit_depth = 1 then call uobj_sweep_conns(sender);
+    uemit_depth = uemit_depth - 1;
+  end uobj_emit_now;
+
+  /* Return an owned copy of a UVariant, or NULL on unknown type/OOM. */
+  uobj_copy_variant: procedure(value) returns(pointer);
+    dcl value pointer;
+    dcl variant_type fixed bin(31);
+    dcl 1 variant_view based(value),
+        2 type_tag fixed bin(31),
+        2 int_val fixed bin(31),
+        2 float_val float,
+        2 bool_val fixed bin(31),
+        2 ptr_val pointer;
+
+    if value = null() then return(null());
+    variant_type = UVariant_Type(value);
+    if variant_type = 1 then
+      return(UVariant_New_Int(variant_view.int_val));
+    if variant_type = 2 then
+      return(UVariant_New_Float(variant_view.float_val));
+    if variant_type = 3 then
+      return(UVariant_New_Bool(variant_view.bool_val));
+    if variant_type = 4 then
+      return(UVariant_New_String(variant_view.ptr_val));
+    if variant_type = 5 then
+      return(UVariant_New_Pointer(variant_view.ptr_val));
+    return(null());
+  end uobj_copy_variant;
+
   UObject_New: procedure(parent) returns(pointer);
     dcl parent pointer;
-    dcl h pointer;
-    dcl pp pointer;
-    dcl lastp pointer;
-    dcl 1 uobj based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
-    dcl 1 up based(pp),
-        2 tag2 fixed bin(31),
-        2 parent3 pointer,
-        2 first_child2 pointer,
-        2 child_next2 pointer,
-        2 first_conn2 pointer,
-        2 name2 char(64) varying;
-    dcl 1 ul based(lastp),
-        2 tag3 fixed bin(31),
-        2 parent4 pointer,
-        2 first_child3 pointer,
-        2 child_next3 pointer,
-        2 first_conn3 pointer,
-        2 name3 char(64) varying;
+    dcl obj_ptr pointer;
+    dcl reg_ptr pointer;
+    dcl 1 obj_view based(obj_ptr) like object_shape;
+    dcl 1 reg_view based(reg_ptr) like reg_shape;
 
     if ualloc_fail_count > 0 then do;
       ualloc_fail_count = ualloc_fail_count - 1;
-      call UError_Set(-1);
+      call UError_Set(UErr_Out_Of_Memory);
       return(null());
     end;
     on error begin;
-      call UError_Set(-1);
+      call UError_Set(UErr_Out_Of_Memory);
       revert error;
     end;
-    allocate uobj set(h);
-    if h = null() then return(null());
+    allocate obj_view set(obj_ptr);
+    if obj_ptr = null() then return(null());
     umem_live_objects = umem_live_objects + 1;
     umem_live_bytes = umem_live_bytes + 128;
-    uobj.tag = 1;
-    uobj.parent2 = parent;
-    uobj.first_child = null();
-    uobj.child_next = null();
-    uobj.first_conn = null();
-    uobj.name = '';
- /* register in global object list */
-    begin;
-      dcl regp pointer;
-      dcl 1 ureg based(regp),
-          2 obj pointer,
-          2 next pointer;
-      allocate ureg set(regp);
-      ureg.obj = h;
-      ureg.next = uobj_reg_head;
-      uobj_reg_head = regp;
-    end;
-    if parent ^= null() then do;
-      pp = parent;
-      if up.first_child2 = null() then
-        up.first_child2 = h;
-      else do;
-        lastp = up.first_child2;
-        do while (ul.child_next3 ^= null());
-          lastp = ul.child_next3;
-        end;
-        ul.child_next3 = h;
-      end;
-    end;
-    return(h);
+    obj_view.tag = UObj_Tag_Object;
+    obj_view.parent = parent;
+    obj_view.first_child = null();
+    obj_view.next_sibling = null();
+    obj_view.first_conn = null();
+    obj_view.object_name = '';
+
+    /* Track in the global registry used by disconnect-all. */
+    allocate reg_view set(reg_ptr);
+    reg_view.object_handle = obj_ptr;
+    reg_view.next_entry = uobj_reg_head;
+    uobj_reg_head = reg_ptr;
+
+    call uobj_append_child(parent, obj_ptr);
+    return(obj_ptr);
   end UObject_New;
 
-  UObject_Delete: procedure(h) recursive;
-    dcl h pointer;
-    dcl cp pointer;
-    dcl next_cp pointer;
-    dcl ch pointer;
-    dcl next_ch pointer;
-    dcl pp pointer;
-    dcl prev pointer;
-    dcl cur pointer;
-    dcl 1 uobj based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
-    dcl 1 uconn based(cp),
-        2 next pointer,
-        2 receiver pointer,
-        2 signal_id2 fixed bin(31),
-        2 slot_index fixed bin(31),
-        2 flags fixed bin(31);
-    dcl 1 uc based(ch),
-        2 tag2 fixed bin(31),
-        2 parent3 pointer,
-        2 first_child2 pointer,
-        2 child_next2 pointer,
-        2 first_conn2 pointer,
-        2 name2 char(64) varying;
-    dcl 1 up based(pp),
-        2 tag3 fixed bin(31),
-        2 parent4 pointer,
-        2 first_child3 pointer,
-        2 child_next3 pointer,
-        2 first_conn3 pointer,
-        2 name3 char(64) varying;
-    dcl 1 uprev based(prev),
-        2 tagp fixed bin(31),
-        2 parentp pointer,
-        2 first_childp pointer,
-        2 child_nextp pointer,
-        2 first_connp pointer,
-        2 namep char(64) varying;
-    dcl 1 ucur based(cur),
-        2 tagc fixed bin(31),
-        2 parentc pointer,
-        2 first_childc pointer,
-        2 child_nextc pointer,
-        2 first_connc pointer,
-        2 namec char(64) varying;
+  UObject_Delete: procedure(object_ptr) recursive;
+    dcl object_ptr pointer;
+    dcl child_ptr pointer;
+    dcl next_child_ptr pointer;
+    dcl event_ptr pointer;
+    dcl 1 obj_view based(object_ptr) like object_shape;
+    dcl 1 child_view based(child_ptr) like object_shape;
+    dcl 1 event_args based(event_ptr),
+        2 object_handle pointer;
 
-    dcl ap pointer;
-    dcl 1 ua based(ap),
-        2 object pointer;
-    if h = null() then return;
+    if object_ptr = null() then return;
 
-    begin;
-      dcl qp pointer;
-      dcl prev_qp pointer;
-      dcl next_qp pointer;
-      dcl dp pointer;
-      dcl 1 qnode based(qp),
-          2 next pointer,
-          2 sender2 pointer,
-          2 signal_id2 fixed bin(31),
-          2 args2 pointer,
-          2 args_size2 fixed bin(31);
-      dcl 1 qprev based(prev_qp),
-          2 next2 pointer,
-          2 senderp2 pointer,
-          2 signal_idp2 fixed bin(31),
-          2 argsp2 pointer,
-          2 args_sizep2 fixed bin(31);
-      dcl c2(*) char(1) based(dp);
-      prev_qp = null();
-      qp = uqueued_head;
-      do while (qp ^= null());
-        next_qp = qnode.next;
-        if qnode.sender2 = h then do;
-          if qnode.args_size2 > 0 & qnode.args2 ^= null() then
-            do;
-            dp = qnode.args2;
-            free dp -> c2;
-          end;
-          if prev_qp = null() then
-            uqueued_head = next_qp;
-          else
-            qprev.next2 = next_qp;
-          if uqueued_tail = qp then
-            uqueued_tail = prev_qp;
-          free qp -> qnode;
-        end;
-        else
-          prev_qp = qp;
-        qp = next_qp;
-      end;
+    /* Order matters: queue purge, children, destroyed, disconnects. */
+    call uobj_drop_queued_for(object_ptr);
+
+    child_ptr = obj_view.first_child;
+    do while (child_ptr ^= null());
+      next_child_ptr = child_view.next_sibling;
+      call UObject_Delete(child_ptr);
+      child_ptr = next_child_ptr;
     end;
 
-    ch = uobj.first_child;
-    do while (ch ^= null());
-      next_ch = uc.child_next2;
-      call UObject_Delete(ch);
-      ch = next_ch;
-    end;
+    allocate event_args set(event_ptr);
+    event_args.object_handle = object_ptr;
+    call UObject_Emit(object_ptr, UObject_Sig_Destroyed, event_ptr);
+    free event_args;
 
-    allocate ua set(ap);
-    ua.object = h;
-    call UObject_Emit(h, 1, ap);
-    free ua;
-
-    call UObject_Disconnect_All(h);
-
-    pp = uobj.parent2;
-    if pp ^= null() then do;
-      prev = null();
-      cur = up.first_child3;
-      do while (cur ^= null());
-        if cur = h then do;
-          if prev = null() then
-            up.first_child3 = ucur.child_nextc;
-          else
-            uprev.child_nextp = ucur.child_nextc;
-          leave;
-        end;
-        prev = cur;
-        cur = ucur.child_nextc;
-      end;
-    end;
-
- /* unregister from global object list */
-    begin;
-      dcl curp pointer;
-      dcl prevp pointer;
-      dcl 1 ureg based(curp),
-          2 obj pointer,
-          2 next pointer;
-      dcl 1 upreg based(prevp),
-          2 objp pointer,
-          2 nextp pointer;
-      prevp = null();
-      curp = uobj_reg_head;
-      do while (curp ^= null());
-        if ureg.obj = h then do;
-          if prevp = null() then
-            uobj_reg_head = ureg.next;
-          else
-            upreg.nextp = ureg.next;
-          free ureg;
-          leave;
-        end;
-        prevp = curp;
-        curp = ureg.next;
-      end;
-    end;
-
- /* free property entries for this object */
-    begin;
-      dcl pprop pointer;
-      dcl prevpp pointer;
-      dcl nextpp pointer;
-      dcl vp pointer;
-      dcl 1 prop based(pprop),
-          2 next2 pointer,
-          2 obj2 pointer,
-          2 name2 char(64) varying,
-          2 variant2 pointer;
-      dcl 1 propprev based(prevpp),
-          2 next3 pointer,
-          2 objp2 pointer,
-          2 namep2 char(64) varying,
-          2 variantp2 pointer;
-      prevpp = null();
-      pprop = uprop_head;
-      do while (pprop ^= null());
-        nextpp = prop.next2;
-        if prop.obj2 = h then do;
-          vp = prop.variant2;
-          if vp ^= null() then call UVariant_Delete(vp);
-          if prevpp = null() then
-            uprop_head = nextpp;
-          else
-            propprev.next3 = nextpp;
-          free pprop -> prop;
-        end;
-        else
-          prevpp = pprop;
-        pprop = nextpp;
-      end;
-    end;
+    call UObject_Disconnect_All(object_ptr);
+    call uobj_unlink_child(obj_view.parent, object_ptr);
+    call uobj_remove_reg(object_ptr);
+    call uobj_free_props(object_ptr);
 
     umem_live_objects = umem_live_objects - 1;
     umem_live_bytes = umem_live_bytes - 128;
-    free uobj;
+    free obj_view;
   end UObject_Delete;
 
-  UObject_Tag: procedure(h) returns(fixed bin(31));
-    dcl h pointer;
-    dcl 1 uobj based(h),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
+  UObject_Tag: procedure(object_ptr) returns(fixed bin(31));
+    dcl object_ptr pointer;
+    dcl 1 obj_view based(object_ptr) like object_shape;
 
-    if h = null() then return(0);
-    return(uobj.tag);
+    if object_ptr = null() then return(0);
+    return(obj_view.tag);
   end UObject_Tag;
 
-  UObject_Parent: procedure(h) returns(pointer);
-    dcl h pointer;
-    dcl 1 uobj based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
+  UObject_Parent: procedure(object_ptr) returns(pointer);
+    dcl object_ptr pointer;
+    dcl 1 obj_view based(object_ptr) like object_shape;
 
-    if h = null() then return(null());
-    return(uobj.parent2);
+    if object_ptr = null() then return(null());
+    return(obj_view.parent);
   end UObject_Parent;
 
   UObject_Set_Parent: procedure(obj, parent) returns(fixed bin(
     31));
     dcl obj pointer;
     dcl parent pointer;
-    dcl old pointer;
-    dcl pp pointer;
-    dcl cur pointer;
-    dcl prev pointer;
-    dcl lastp pointer;
-    dcl 1 uo based(obj),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
-    dcl 1 up based(pp),
-        2 tag2 fixed bin(31),
-        2 parent3 pointer,
-        2 first_child2 pointer,
-        2 child_next2 pointer,
-        2 first_conn2 pointer,
-        2 name2 char(64) varying;
-    dcl 1 ucur based(cur),
-        2 tagc fixed bin(31),
-        2 parentc pointer,
-        2 first_childc pointer,
-        2 child_nextc pointer,
-        2 first_connc pointer,
-        2 namec char(64) varying;
-    dcl 1 uprev based(prev),
-        2 tagp fixed bin(31),
-        2 parentp pointer,
-        2 first_childp pointer,
-        2 child_nextp pointer,
-        2 first_connp pointer,
-        2 namep char(64) varying;
-    dcl 1 ul based(lastp),
-        2 tagl fixed bin(31),
-        2 parentl pointer,
-        2 first_childl pointer,
-        2 child_nextl pointer,
-        2 first_connl pointer,
-        2 namel char(64) varying;
+    dcl old_parent pointer;
+    dcl 1 obj_view based(obj) like object_shape;
 
-    if obj = null() then return(-3);
-    old = uo.parent2;
-    if old = parent then do;
-      uo.child_next = null();
-      return(0);
+    if obj = null() then return(UErr_Invalid_Argument);
+    old_parent = obj_view.parent;
+    if old_parent = parent then do;
+      obj_view.next_sibling = null();
+      return(UErr_None);
     end;
 
- /* remove from old parent */
-    if old ^= null() then do;
-      pp = old;
-      prev = null();
-      cur = up.first_child2;
-      do while (cur ^= null());
-        if cur = obj then do;
-          if prev = null() then
-            up.first_child2 = ucur.child_nextc;
-          else
-            uprev.child_nextp = ucur.child_nextc;
-          leave;
-        end;
-        prev = cur;
-        cur = ucur.child_nextc;
-      end;
-    end;
-
-    uo.parent2 = parent;
- /* append to new parent */
-    if parent ^= null() then do;
-      pp = parent;
-      if up.first_child2 = null() then
-        up.first_child2 = obj;
-      else do;
-        lastp = up.first_child2;
-        do while (ul.child_nextl ^= null());
-          lastp = ul.child_nextl;
-        end;
-        ul.child_nextl = obj;
-      end;
-    end;
-    uo.child_next = null();
-    return(0);
+    call uobj_unlink_child(old_parent, obj);
+    obj_view.parent = parent;
+    call uobj_append_child(parent, obj);
+    obj_view.next_sibling = null();
+    return(UErr_None);
   end UObject_Set_Parent;
 
   UObject_Connect: procedure(sender, signal_id, receiver, cb)
@@ -445,33 +400,22 @@
     dcl signal_id fixed bin(31);
     dcl receiver pointer;
     dcl cb entry(pointer, pointer, pointer) variable;
-    dcl cp pointer;
-    dcl n fixed bin(31);
-    dcl 1 uconn based(cp),
-        2 next pointer,
-        2 receiver2 pointer,
-        2 signal_id2 fixed bin(31),
-        2 slot_index fixed bin(31),
-        2 flags fixed bin(31);
-    dcl 1 uobj based(sender),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
+    dcl slot_id fixed bin(31);
+    dcl conn_ptr pointer;
+    dcl 1 conn_view based(conn_ptr) like conn_shape;
+    dcl 1 sender_view based(sender) like object_shape;
 
-    n = USLOT_ALLOC();
-    if n = 0 then return(-4);
-    call USLOT_SET(n, cb);
-    allocate uconn set(cp);
-    uconn.next = uobj.first_conn;
-    uconn.receiver2 = receiver;
-    uconn.signal_id2 = signal_id;
-    uconn.slot_index = n;
-    uconn.flags = 0;
-    uobj.first_conn = cp;
-    return(0);
+    slot_id = USLOT_ALLOC();
+    if slot_id = 0 then return(UErr_No_Slot);
+    call USLOT_SET(slot_id, cb);
+    allocate conn_view set(conn_ptr);
+    conn_view.next_conn = sender_view.first_conn;
+    conn_view.receiver = receiver;
+    conn_view.signal_id = signal_id;
+    conn_view.slot_index = slot_id;
+    conn_view.disconnected = 0;
+    sender_view.first_conn = conn_ptr;
+    return(UErr_None);
   end UObject_Connect;
 
   UObject_Disconnect: procedure(sender, signal_id, receiver)
@@ -479,72 +423,54 @@
     dcl sender pointer;
     dcl signal_id fixed bin(31);
     dcl receiver pointer;
-    dcl cp pointer;
-    dcl prev pointer;
-    dcl next_cp pointer;
-    dcl 1 uconn based(cp),
-        2 next pointer,
-        2 receiver2 pointer,
-        2 signal_id2 fixed bin(31),
-        2 slot_index fixed bin(31),
-        2 flags fixed bin(31);
-    dcl 1 uobj based(sender),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
-    dcl 1 ucprev based(prev),
-        2 next2 pointer,
-        2 receiverp pointer,
-        2 signal_idp fixed bin(31),
-        2 slot_indexp fixed bin(31),
-        2 flagsp fixed bin(31);
+    dcl conn_ptr pointer;
+    dcl prev_conn_ptr pointer;
+    dcl next_conn_ptr pointer;
+    dcl 1 sender_view based(sender) like object_shape;
+    dcl 1 conn_view based(conn_ptr) like conn_shape;
+    dcl 1 prev_conn_view based(prev_conn_ptr) like conn_shape;
 
-    if sender = null() then return(-3);
-    prev = null();
-    cp = uobj.first_conn;
-    do while (cp ^= null());
-      next_cp = uconn.next;
-      if (signal_id = 0 | uconn.signal_id2 = signal_id) &
-         (receiver = null() | uconn.receiver2 = receiver) then
+    if sender = null() then return(UErr_Invalid_Argument);
+    prev_conn_ptr = null();
+    conn_ptr = sender_view.first_conn;
+    do while (conn_ptr ^= null());
+      next_conn_ptr = conn_view.next_conn;
+      /* Zero signal_id or NULL receiver acts as a wildcard. */
+      if (signal_id = 0 | conn_view.signal_id = signal_id) &
+         (receiver = null() | conn_view.receiver = receiver) then
            do;
-        call USLOT_FREE(uconn.slot_index);
+        call USLOT_FREE(conn_view.slot_index);
+        /* Defer unlinking until active dispatch loops finish. */
         if uemit_depth > 0 then
-          uconn.flags = 1;
+          conn_view.disconnected = 1;
         else do;
-          if prev = null() then
-            uobj.first_conn = next_cp;
-          else
-            ucprev.next2 = next_cp;
-          free uconn;
+          if prev_conn_ptr = null() then
+            sender_view.first_conn = next_conn_ptr;
+          else prev_conn_view.next_conn = next_conn_ptr;
+          free conn_ptr -> conn_view;
         end;
       end;
-      else
-        prev = cp;
-      cp = next_cp;
+      else prev_conn_ptr = conn_ptr;
+      conn_ptr = next_conn_ptr;
     end;
-    return(0);
+    return(UErr_None);
   end UObject_Disconnect;
 
   UObject_Disconnect_All: procedure(obj);
     dcl obj pointer;
-    dcl curp pointer;
-    dcl 1 ureg based(curp),
-        2 o pointer,
-        2 next pointer;
-    dcl sender pointer;
+    dcl reg_ptr pointer;
+    dcl sender_ptr pointer;
+    dcl 1 reg_view based(reg_ptr) like reg_shape;
 
     if obj = null() then return;
     call UTimer_Disconnect_Receiver(obj);
     call UObject_Disconnect(obj, 0, null());
-    curp = uobj_reg_head;
-    do while (curp ^= null());
-      sender = ureg.o;
-      if sender ^= obj then
-        call UObject_Disconnect(sender, 0, obj);
-      curp = ureg.next;
+    reg_ptr = uobj_reg_head;
+    do while (reg_ptr ^= null());
+      sender_ptr = reg_view.object_handle;
+      if sender_ptr ^= obj then
+        call UObject_Disconnect(sender_ptr, 0, obj);
+      reg_ptr = reg_view.next_entry;
     end;
   end UObject_Disconnect_All;
 
@@ -552,140 +478,57 @@
     dcl sender pointer;
     dcl signal_id fixed bin(31);
     dcl args pointer;
-    dcl cp pointer;
-    dcl next_cp pointer;
-    dcl prev pointer;
-    dcl 1 ucprev based(prev),
-        2 next2 pointer,
-        2 receiverp pointer,
-        2 signal_idp fixed bin(31),
-        2 slot_indexp fixed bin(31),
-        2 flagsp fixed bin(31);
-    dcl 1 uconn based(cp),
-        2 next pointer,
-        2 receiver pointer,
-        2 signal_id2 fixed bin(31),
-        2 slot_index fixed bin(31),
-        2 flags fixed bin(31);
-    dcl 1 uobj based(sender),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
 
-    uemit_depth = uemit_depth + 1;
-    cp = uobj.first_conn;
-    do while (cp ^= null());
-      next_cp = uconn.next;
-      if uconn.flags = 0 & uconn.signal_id2 = signal_id then
-        call USLOT_INVOKE(uconn.slot_index, uconn.receiver,
-          sender, args);
-      cp = next_cp;
-    end;
-    if uemit_depth = 1 then do;
-      prev = null();
-    cp = uobj.first_conn;
-    do while (cp ^= null());
-      next_cp = uconn.next;
-      if uconn.flags = 1 then do;
-        if prev = null() then
-          uobj.first_conn = next_cp;
-        else
-          ucprev.next2 = next_cp;
-        free cp -> uconn;
-      end;
-      else
-        prev = cp;
-      cp = next_cp;
-    end;
-    end;
-    uemit_depth = uemit_depth - 1;
+    call uobj_emit_now(sender, signal_id, args);
   end UObject_Emit;
 
-  UObject_Object_Name: procedure(h) returns(char(*) varying);
-    dcl h pointer;
-    dcl 1 uobj based(h),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
+  UObject_Object_Name: procedure(object_ptr) returns(char(*)
+    varying);
+    dcl object_ptr pointer;
+    dcl 1 obj_view based(object_ptr) like object_shape;
 
-    if h = null() then return('');
-    return(uobj.name);
+    if object_ptr = null() then return('');
+    return(obj_view.object_name);
   end UObject_Object_Name;
 
-  UObject_Set_Object_Name: procedure(h, name) returns(fixed bin(
-    31));
-    dcl h pointer;
+  UObject_Set_Object_Name: procedure(object_ptr, name) returns(
+    fixed bin(31));
+    dcl object_ptr pointer;
     dcl name char(*) varying;
-    dcl 1 uobj based(h),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name2 char(64) varying;
+    dcl 1 obj_view based(object_ptr) like object_shape;
 
-    if h = null() then return(-3);
-    uobj.name2 = name;
-    return(0);
+    if object_ptr = null() then return(UErr_Invalid_Argument);
+    obj_view.object_name = name;
+    return(UErr_None);
   end UObject_Set_Object_Name;
 
   UObject_Register: procedure(obj);
     dcl obj pointer;
-    dcl regp pointer;
-    dcl 1 ureg based(regp),
-        2 obj2 pointer,
-        2 next pointer;
+    dcl reg_ptr pointer;
+    dcl 1 reg_view based(reg_ptr) like reg_shape;
 
     if obj = null() then return;
-    allocate ureg set(regp);
-    ureg.obj2 = obj;
-    ureg.next = uobj_reg_head;
-    uobj_reg_head = regp;
+    allocate reg_view set(reg_ptr);
+    reg_view.object_handle = obj;
+    reg_view.next_entry = uobj_reg_head;
+    uobj_reg_head = reg_ptr;
   end UObject_Register;
 
   UObject_Unregister: procedure(obj);
     dcl obj pointer;
-    dcl curp pointer;
-    dcl prevp pointer;
-    dcl 1 ureg based(curp),
-        2 obj2 pointer,
-        2 next pointer;
-    dcl 1 upreg based(prevp),
-        2 objp pointer,
-        2 nextp pointer;
 
-    prevp = null();
-    curp = uobj_reg_head;
-    do while (curp ^= null());
-      if ureg.obj2 = obj then do;
-        if prevp = null() then
-          uobj_reg_head = ureg.next;
-        else
-          upreg.nextp = ureg.next;
-        free ureg;
-        return;
-      end;
-      prevp = curp;
-      curp = ureg.next;
-    end;
+    call uobj_remove_reg(obj);
   end UObject_Unregister;
 
   UMem_Stats: procedure(live_objects, live_bytes);
     dcl live_objects pointer;
     dcl live_bytes pointer;
-    dcl lo fixed bin(31) based(live_objects);
-    dcl lb fixed bin(31) based(live_bytes);
+    dcl objects_out fixed bin(31) based(live_objects);
+    dcl bytes_out fixed bin(31) based(live_bytes);
 
-    if live_objects ^= null() then lo = umem_live_objects;
-    if live_bytes ^= null() then lb = umem_live_bytes;
+    if live_objects ^= null() then objects_out = umem_live_objects;
+    if live_bytes ^= null() then bytes_out = umem_live_bytes;
   end UMem_Stats;
-
 
   UObject_Emit_Queued: procedure(sender, signal_id, args,
     args_size);
@@ -693,121 +536,57 @@
     dcl signal_id fixed bin(31);
     dcl args pointer;
     dcl args_size fixed bin(31);
-    dcl qp pointer;
-    dcl tailp pointer;
-    dcl 1 tn based(tailp),
-        2 nextn pointer,
-        2 rest char(1);
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl 1 qnode based(qp),
-        2 next pointer,
-        2 sender2 pointer,
-        2 signal_id2 fixed bin(31),
-        2 args2 pointer,
-        2 args_size2 fixed bin(31);
-    dcl c(*) char(1) based(dp);
-    dcl s(*) char(1) based(args);
-    dcl j fixed bin(31);
+    dcl queue_ptr pointer;
+    dcl tail_ptr pointer;
+    dcl payload_ptr pointer;
+    dcl byte_index fixed bin(31);
+    dcl 1 queue_view based(queue_ptr) like queue_shape;
+    dcl 1 tail_next_view based(tail_ptr),
+        2 next_queued pointer;
+    dcl src_bytes(1) char(1) based(args);
+    dcl dst_bytes(1) char(1) based(payload_ptr);
 
-    allocate qnode set(qp);
-    qnode.next = null();
-    qnode.sender2 = sender;
-    qnode.signal_id2 = signal_id;
-    qnode.args_size2 = args_size;
+    allocate queue_view set(queue_ptr);
+    queue_view.next_queued = null();
+    queue_view.sender = sender;
+    queue_view.signal_id = signal_id;
+    queue_view.args_bytes = args_size;
     if args_size > 0 & args ^= null() then do;
-      allocate c(args_size) set(dp);
-      qnode.args2 = dp;
-      do j = 1 to args_size;
-        c(j) = s(j);
+      /* Deep-copy the argument bytes so caller storage can go away. */
+      allocate dst_bytes(args_size) set(payload_ptr);
+      queue_view.args_ptr = payload_ptr;
+      do byte_index = 1 to args_size;
+        dst_bytes(byte_index) = src_bytes(byte_index);
       end;
     end;
-    else qnode.args2 = args;
+    else queue_view.args_ptr = args;
 
-    if uqueued_tail = null() then do;
-      uqueued_head = qp;
-      uqueued_tail = qp;
-    end;
-    else do;
-      tailp = uqueued_tail;
-      tn.nextn = qp;
-      uqueued_tail = qp;
-    end;
+    if uqueued_tail = null() then uqueued_head = queue_ptr;
+    else tail_next_view.next_queued = queue_ptr;
+    uqueued_tail = queue_ptr;
   end UObject_Emit_Queued;
 
   UObject_Process_Queued: procedure();
-    dcl qp pointer;
-    dcl next_qp pointer;
-    dcl dp pointer;
-    dcl c(*) char(1) based(dp);
-    dcl 1 qnode based(qp),
-        2 next pointer,
-        2 sender2 pointer,
-        2 signal_id2 fixed bin(31),
-        2 args2 pointer,
-        2 args_size2 fixed bin(31);
-    dcl cp pointer;
-    dcl next_cp pointer;
-    dcl 1 uconn based(cp),
-        2 next pointer,
-        2 receiver pointer,
-        2 signal_id3 fixed bin(31),
-        2 slot_index fixed bin(31),
-        2 flags fixed bin(31);
-    dcl senderp pointer;
-    dcl prev pointer;
-    dcl 1 ucprev based(prev),
-        2 next2 pointer,
-        2 receiverp pointer,
-        2 signal_idp fixed bin(31),
-        2 slot_indexp fixed bin(31),
-        2 flagsp fixed bin(31);
-    dcl 1 uobj based(senderp),
-        2 tag fixed bin(31),
-        2 parent pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying;
+    dcl queue_ptr pointer;
+    dcl sender_ptr pointer;
+    dcl payload_ptr pointer;
+    dcl 1 queue_view based(queue_ptr) like queue_shape;
+    dcl payload_data(1) char(1) based(payload_ptr);
 
+    /* Delete purges queued sends, so senders stay alive here. */
     do while (uqueued_head ^= null());
-      qp = uqueued_head;
-      uqueued_head = qnode.next;
+      queue_ptr = uqueued_head;
+      uqueued_head = queue_view.next_queued;
       if uqueued_head = null() then uqueued_tail = null();
-      senderp = qnode.sender2;
-      uemit_depth = uemit_depth + 1;
-      cp = uobj.first_conn;
-      do while (cp ^= null());
-        next_cp = uconn.next;
-        if uconn.flags = 0 & uconn.signal_id3 = qnode.signal_id2
-          then
-          call USLOT_INVOKE(uconn.slot_index, uconn.receiver,
-            qnode.sender2, qnode.args2);
-        cp = next_cp;
+      sender_ptr = queue_view.sender;
+      call uobj_emit_now(sender_ptr, queue_view.signal_id,
+        queue_view.args_ptr);
+      if queue_view.args_bytes > 0 &
+         queue_view.args_ptr ^= null() then do;
+        payload_ptr = queue_view.args_ptr;
+        free payload_ptr -> payload_data;
       end;
-      if uemit_depth = 1 then do;
-        prev = null();
-      cp = uobj.first_conn;
-      do while (cp ^= null());
-        next_cp = uconn.next;
-        if uconn.flags = 1 then do;
-          if prev = null() then
-            uobj.first_conn = next_cp;
-          else
-            ucprev.next2 = next_cp;
-          free cp -> uconn;
-        end;
-        else
-          prev = cp;
-        cp = next_cp;
-      end;
-      end;
-      uemit_depth = uemit_depth - 1;
-      if qnode.args_size2 > 0 & qnode.args2 ^= null() then do;
-        dp = qnode.args2;
-        free dp -> c;
-      end;
-      free qp -> qnode;
+      free queue_ptr -> queue_view;
     end;
   end UObject_Process_Queued;
 
@@ -825,36 +604,14 @@
   UObject_Property_Get: procedure(obj, name) returns(pointer);
     dcl obj pointer;
     dcl name char(*) varying;
-    dcl pp pointer;
-    dcl vp pointer;
-    dcl vt fixed bin(31);
-    dcl 1 prop based(pp),
-        2 next2 pointer,
-        2 obj2 pointer,
-        2 name2 char(64) varying,
-        2 variant2 pointer;
-    dcl 1 sv based(vp),
-        2 stype fixed bin(31),
-        2 sintv fixed bin(31),
-        2 sflt float,
-        2 sboolv fixed bin(31),
-        2 sstrv pointer;
+    dcl prop_ptr pointer;
+    dcl 1 prop_view based(prop_ptr) like prop_shape;
 
-    pp = uprop_head;
-    do while (pp ^= null());
-      if prop.obj2 = obj & prop.name2 = name then do;
-        vp = prop.variant2;
-        if vp = null() then return(null());
-        vt = UVariant_Type(vp);
-        if vt = 1 then vp = UVariant_New_Int(sv.sintv);
-        else if vt = 2 then vp = UVariant_New_Float(sv.sflt);
-        else if vt = 3 then vp = UVariant_New_Bool(sv.sboolv);
-        else if vt = 4 then vp = UVariant_New_String(sv.sstrv);
-        else if vt = 5 then vp = UVariant_New_Pointer(sv.sstrv);
-        else vp = null();
-        return(vp);
-      end;
-      pp = prop.next2;
+    prop_ptr = uprop_head;
+    do while (prop_ptr ^= null());
+      if prop_view.owner = obj & prop_view.prop_name = name then
+        return(uobj_copy_variant(prop_view.value_variant));
+      prop_ptr = prop_view.next_prop;
     end;
     return(null());
   end UObject_Property_Get;
@@ -864,117 +621,79 @@
     dcl obj pointer;
     dcl name char(*) varying;
     dcl value pointer;
-    dcl pp pointer;
-    dcl prev pointer;
-    dcl vp pointer;
-    dcl vt fixed bin(31);
-    dcl 1 prop based(pp),
-        2 next2 pointer,
-        2 obj2 pointer,
-        2 name2 char(64) varying,
-        2 variant2 pointer;
-    dcl 1 propprev based(prev),
-        2 next3 pointer,
-        2 objp2 pointer,
-        2 namep2 char(64) varying,
-        2 variantp2 pointer;
-    dcl 1 sv based(value),
-        2 stype fixed bin(31),
-        2 sintv fixed bin(31),
-        2 sflt float,
-        2 sboolv fixed bin(31),
-        2 sstrv pointer;
+    dcl prop_ptr pointer;
+    dcl prev_prop_ptr pointer;
+    dcl 1 prop_view based(prop_ptr) like prop_shape;
+    dcl 1 prev_prop_view based(prev_prop_ptr) like prop_shape;
 
-    if obj = null() then return(-3);
-    if value = null() then return(-3);
+    if obj = null() | value = null() then
+      return(UErr_Invalid_Argument);
 
-    prev = null();
-    pp = uprop_head;
-    do while (pp ^= null());
-      if prop.obj2 = obj & prop.name2 = name then do;
-        vp = prop.variant2;
-        if vp ^= null() then call UVariant_Delete(vp);
-        vt = UVariant_Type(value);
-        if vt = 1 then prop.variant2 = UVariant_New_Int(sv.sintv);
-        else if vt = 2 then prop.variant2 = UVariant_New_Float(
-          sv.sflt);
-        else if vt = 3 then prop.variant2 = UVariant_New_Bool(sv.
-          sboolv);
-        else if vt = 4 then prop.variant2 = UVariant_New_String(
-          sv.sstrv);
-        else if vt = 5 then prop.variant2 = UVariant_New_Pointer
-          (sv.sstrv);
-        else prop.variant2 = null();
-        if prop.variant2 = null() then return(-1);
-        return(0);
+    prev_prop_ptr = null();
+    prop_ptr = uprop_head;
+    do while (prop_ptr ^= null());
+      if prop_view.owner = obj & prop_view.prop_name = name then do;
+        if prop_view.value_variant ^= null() then
+          call UVariant_Delete(prop_view.value_variant);
+        prop_view.value_variant = uobj_copy_variant(value);
+        if prop_view.value_variant = null() then
+          return(UErr_Out_Of_Memory);
+        return(UErr_None);
       end;
-      prev = pp;
-      pp = prop.next2;
+      prev_prop_ptr = prop_ptr;
+      prop_ptr = prop_view.next_prop;
     end;
 
-    allocate prop set(pp);
-    prop.next2 = null();
-    prop.obj2 = obj;
-    prop.name2 = name;
-    vt = UVariant_Type(value);
-    if vt = 1 then prop.variant2 = UVariant_New_Int(sv.sintv);
-    else if vt = 2 then prop.variant2 = UVariant_New_Float(sv.
-      sflt);
-    else if vt = 3 then prop.variant2 = UVariant_New_Bool(sv.
-      sboolv);
-    else if vt = 4 then prop.variant2 = UVariant_New_String(sv.
-      sstrv);
-    else if vt = 5 then prop.variant2 = UVariant_New_Pointer(sv.
-      sstrv);
-    else prop.variant2 = null();
-    if prop.variant2 = null() then do;
-      free pp -> prop;
-      return(-1);
+    /* New property names append at the tail to preserve order. */
+    allocate prop_view set(prop_ptr);
+    prop_view.next_prop = null();
+    prop_view.owner = obj;
+    prop_view.prop_name = name;
+    prop_view.value_variant = uobj_copy_variant(value);
+    if prop_view.value_variant = null() then do;
+      free prop_ptr -> prop_view;
+      return(UErr_Out_Of_Memory);
     end;
-    if prev = null() then
-      uprop_head = pp;
-    else
-      propprev.next3 = pp;
-    return(0);
+    if prev_prop_ptr = null() then uprop_head = prop_ptr;
+    else prev_prop_view.next_prop = prop_ptr;
+    return(UErr_None);
   end UObject_Property_Set;
 
   UObject_Property_Names: procedure(obj) returns(pointer);
     dcl obj pointer;
-    dcl pp pointer;
-    dcl us pointer;
-    dcl firstp fixed bin(31);
-    dcl 1 prop based(pp),
-        2 next2 pointer,
-        2 obj2 pointer,
-        2 name2 char(64) varying,
-        2 variant2 pointer;
+    dcl prop_ptr pointer;
+    dcl names_ptr pointer;
+    dcl first_name fixed bin(31);
+    dcl 1 prop_view based(prop_ptr) like prop_shape;
 
     if obj = null() then return(null());
-    us = UString_From_Utf8('');
-    if us = null() then return(null());
-    firstp = 1;
-    pp = uprop_head;
-    do while (pp ^= null());
-      if prop.obj2 = obj then do;
-        if firstp = 0 then do;
-          if UString_Append(us, ',') ^= 0 then do;
-            call UString_Delete(us);
+    names_ptr = UString_From_Utf8('');
+    if names_ptr = null() then return(null());
+    first_name = 1;
+    prop_ptr = uprop_head;
+    do while (prop_ptr ^= null());
+      if prop_view.owner = obj then do;
+        if first_name = 0 then do;
+          if UString_Append(names_ptr, ',') ^= 0 then do;
+            call UString_Delete(names_ptr);
             return(null());
           end;
         end;
-        if UString_Append(us, prop.name2) ^= 0 then do;
-          call UString_Delete(us);
+        if UString_Append(names_ptr, prop_view.prop_name) ^= 0 then
+          do;
+          call UString_Delete(names_ptr);
           return(null());
         end;
-        firstp = 0;
+        first_name = 0;
       end;
-      pp = prop.next2;
+      prop_ptr = prop_view.next_prop;
     end;
-    if firstp ^= 0 then do;
-      call UString_Delete(us);
+    /* Preserve the original NULL return when no names match. */
+    if first_name ^= 0 then do;
+      call UString_Delete(names_ptr);
       return(null());
     end;
-    return(us);
+    return(names_ptr);
   end UObject_Property_Names;
 
   UCore_Set_Alloc_Fail: procedure(count);
@@ -983,54 +702,53 @@
   end UCore_Set_Alloc_Fail;
 
   /* Internal byte-block allocator shared by utcore packages. Tracks
-     bytes
-     and object count symmetrically so cleanup restores UMem_Stats. */
-
-
+     bytes and object count symmetrically so UMem_Stats returns to
+     baseline after balanced frees. */
 
   UCore_Alloc_Bytes: procedure(bytes) returns(pointer);
     dcl bytes fixed bin(31);
-    dcl block pointer;
-    dcl alloc_n fixed bin(31);
-    dcl raw(1) char(1) based(block);
+    dcl block_ptr pointer;
+    dcl alloc_bytes fixed bin(31);
+    dcl raw_block(1) char(1) based(block_ptr);
 
     if bytes < 0 then do;
-      call UError_Set(-3);
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
     if ualloc_fail_count > 0 then do;
       ualloc_fail_count = ualloc_fail_count - 1;
-      call UError_Set(-1);
+      call UError_Set(UErr_Out_Of_Memory);
       return(null());
     end;
-    alloc_n = bytes;
-    if alloc_n < 1 then alloc_n = 1;
+    /* Allocate at least one byte so zero-byte blocks stay distinct. */
+    alloc_bytes = bytes;
+    if alloc_bytes < 1 then alloc_bytes = 1;
     begin;
       on error begin;
         revert error;
-        call UError_Set(-1);
+        call UError_Set(UErr_Out_Of_Memory);
         return(null());
       end;
-      allocate raw(alloc_n) set(block);
+      allocate raw_block(alloc_bytes) set(block_ptr);
     end;
-    if block = null() then do;
-      call UError_Set(-1);
+    if block_ptr = null() then do;
+      call UError_Set(UErr_Out_Of_Memory);
       return(null());
     end;
     umem_live_objects = umem_live_objects + 1;
     umem_live_bytes = umem_live_bytes + bytes;
-    return(block);
+    return(block_ptr);
   end UCore_Alloc_Bytes;
 
   UCore_Free_Bytes: procedure(block, bytes);
     dcl block pointer;
     dcl bytes fixed bin(31);
-    dcl raw(1) char(1) based(block);
+    dcl raw_block(1) char(1) based(block);
 
     if block = null() then return;
     if bytes > 0 then umem_live_bytes = umem_live_bytes - bytes;
     umem_live_objects = umem_live_objects - 1;
-    free raw;
+    free raw_block;
   end UCore_Free_Bytes;
 
  end UObject;
