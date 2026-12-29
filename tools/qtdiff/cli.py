@@ -8,7 +8,7 @@ import sys
 from typing import Sequence
 
 from .model import load_cases, validate_golden
-from .runner import run_qt_probe, update_golden
+from .runner import run_qt_probe, run_ut, update_golden
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES_DIR = ROOT / "tests" / "qt_diff" / "cases"
@@ -90,6 +90,16 @@ def command_verify_qt(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_run(args: argparse.Namespace) -> int:
+    try:
+        cases_path = _cases_path(args.domain, args.cases)
+        golden_path = _golden_path(args.domain, args.golden)
+        return run_ut(cases_path, golden_path, backend=args.backend, only=args.only)
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Qt reference-data differential testing for Ut"
@@ -115,6 +125,19 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--domain", default="core", help="case domain")
     verify.add_argument("--probe", required=True, help="path to qt_diff_qt executable")
     verify.set_defaults(handler=command_verify_qt)
+
+    run = subparsers.add_parser(
+        "run", help="compile and run Ut against committed Qt goldens"
+    )
+    run.add_argument("--domain", help="case domain (default: core)")
+    run.add_argument("--cases", help="override case-file path")
+    run.add_argument("--golden", help="override golden path")
+    run.add_argument(
+        "--backend", default="headless",
+        choices=["headless", "wayland", "cocoa", "win", "x11"],
+    )
+    run.add_argument("--only", help="run only this case ID")
+    run.set_defaults(handler=command_run)
 
     return parser
 

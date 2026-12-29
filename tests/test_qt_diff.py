@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from qtdiff.compare import compare_results  # noqa: E402
+from qtdiff.emit import emit_pli  # noqa: E402
 from qtdiff.model import load_cases, validate_golden  # noqa: E402
 from qtdiff.runner import update_golden  # noqa: E402
 
@@ -116,6 +117,173 @@ class QtProbeContractTests(JsonFixtureMixin, unittest.TestCase):
             validate_golden(golden, load_cases(cases_path))
             self.assertEqual(golden["producer"]["name"], "qt")
             self.assertEqual(golden["results"][0]["result"], {"kind": "int32", "value": 3})
+
+
+class EmitterTests(JsonFixtureMixin, unittest.TestCase):
+    def emit_with(self, op: str, args: dict, result: dict) -> str:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = self.write_json(root, "cases.json", {
+                "schema": 1,
+                "domain": "core",
+                "cases": [{"id": "case.id", "op": op, "args": args}],
+            })
+            cases = load_cases(path)
+            golden = {
+                "schema": 1, "domain": "core", "case_file_sha256": cases.sha256,
+                "producer": {"name": "qt", "version": "6.test"},
+                "results": [{"id": "case.id", "op": op, "result": result}],
+            }
+            return emit_pli(cases, golden)
+
+    def assert_rejected(self, op: str, args: dict, result: dict) -> None:
+        with self.assertRaises(ValueError):
+            self.emit_with(op, args, result)
+
+    def test_emits_utf8_bytes_and_qt_expected_offset(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = self.write_json(root, "cases.json", {
+                "schema": 1,
+                "domain": "core",
+                "cases": [{
+                    "id": "ustring.index_of.utf8",
+                    "op": "ustring.index_of",
+                    "args": {"haystack": "61c3a962", "needle": "c3a9", "from": 0},
+                }],
+            })
+            cases = load_cases(path)
+            golden = {
+                "schema": 1, "domain": "core", "case_file_sha256": cases.sha256,
+                "producer": {"name": "qt", "version": "6.test"},
+                "results": [{
+                    "id": "ustring.index_of.utf8", "op": "ustring.index_of",
+                    "result": {"kind": "int32", "value": 1},
+                }],
+            }
+            source = emit_pli(cases, golden)
+            self.assertIn("'61c3a962'x", source)
+            self.assertIn("UString_Index_Of", source)
+            self.assertIn("PASS ustring.index_of.utf8", source)
+            self.assertTrue(all(len(line) <= 72 for line in source.splitlines()))
+
+    def test_rejects_an_unknown_operation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = self.write_json(root, "cases.json", {
+                "schema": 1,
+                "domain": "core",
+                "cases": [{"id": "unknown", "op": "unknown.operation", "args": {}}],
+            })
+            cases = load_cases(path)
+            golden = {
+                "schema": 1, "domain": "core", "case_file_sha256": cases.sha256,
+                "producer": {"name": "qt", "version": "6.test"},
+                "results": [{"id": "unknown", "op": "unknown.operation", "result": {}}],
+            }
+            with self.assertRaisesRegex(ValueError, "no PL/I adapter"):
+                emit_pli(cases, golden)
+
+    def test_rejects_malformed_adapter_inputs_and_results(self) -> None:
+        index_args = {"haystack": "61", "needle": "61", "from": 0}
+        index_result = {"kind": "int32", "value": 0}
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "from": True}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "from": 1.5}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "from": "0"}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "from": 2 ** 31}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "haystack": "6"}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "haystack": "zz"}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {**index_args, "extra": 1}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             {"haystack": "61", "from": 0}, index_result)
+        self.assert_rejected("ustring.index_of",
+                             index_args, {"kind": "bytes", "hex": "61"})
+        self.assert_rejected("ustring.mid",
+                             {"source": "61", "pos": True, "count": 1},
+                             {"kind": "bytes", "hex": "61"})
+        self.assert_rejected("ustring.mid",
+                             {"source": "61", "pos": 0, "count": 2 ** 31},
+                             {"kind": "bytes", "hex": "61"})
+        self.assert_rejected("ustring.mid",
+                             {"source": "61", "pos": 0, "count": 1},
+                             {"kind": "bytes", "hex": "xyz"})
+        self.assert_rejected("ustring.mid",
+                             {"source": "61", "pos": 0, "count": 1},
+                             {"kind": "bytes"})
+        self.assert_rejected("urect.contains",
+                             {"rect": {"x": 0, "y": 0, "w": 1}, "px": 0, "py": 0},
+                             index_result)
+        self.assert_rejected("urect.contains",
+                             {"rect": {"x": False, "y": 0, "w": 1, "h": 1},
+                              "px": 0, "py": 0},
+                             index_result)
+        self.assert_rejected("urect.contains",
+                             {"rect": {"x": 0, "y": 0, "w": 1, "h": 1},
+                              "px": 0, "py": 0},
+                             {"kind": "rect", "rc": 0, "value": [0, 0, 1, 1]})
+        self.assert_rejected("urect.intersected",
+                             {"left": {"x": 0, "y": 0, "w": 1, "h": 1},
+                              "right": {"x": 0, "y": 0, "w": 1}},
+                             {"kind": "rect", "rc": 0, "value": [0, 0, 1, 1]})
+        self.assert_rejected("urect.intersected",
+                             {"left": {"x": 0, "y": 0, "w": 1, "h": 1},
+                              "right": {"x": 0, "y": 0, "w": 1, "h": 1}},
+                             {"kind": "rect", "rc": 0, "value": [0, 0, 1]})
+        self.assert_rejected("urect.intersected",
+                             {"left": {"x": 0, "y": 0, "w": 1, "h": 1},
+                              "right": {"x": 0, "y": 0, "w": 1, "h": 1}},
+                             {"kind": "rect", "rc": 0,
+                              "value": [0, 0, 1, "x"]})
+        self.assert_rejected("urect.intersected",
+                             {"left": {"x": 0, "y": 0, "w": 1, "h": 1},
+                              "right": {"x": 0, "y": 0, "w": 1, "h": 1}},
+                             {"kind": "rect", "rc": 0,
+                              "value": [0, 0, 1, 2 ** 31]})
+
+    def test_failure_paths_expose_expected_and_actual_values(self) -> None:
+        source = self.emit_with("ustring.index_of",
+                                {"haystack": "61", "needle": "61", "from": 0},
+                                {"kind": "int32", "value": 0})
+        self.assertIn("put skip list('expected ', 0, ' actual ', actual);", source)
+        source = self.emit_with("ustring.mid",
+                                {"source": "61", "pos": 0, "count": 1},
+                                {"kind": "bytes", "hex": "61"})
+        self.assertIn("UString_Length(expected)", source)
+        self.assertIn("UString_Length(actual)", source)
+        source = self.emit_with("urect.contains",
+                                {"rect": {"x": 0, "y": 0, "w": 2, "h": 2},
+                                 "px": 0, "py": 0},
+                                {"kind": "int32", "value": 1})
+        self.assertIn("put skip list('expected ', 1, ' actual ', actual);", source)
+        source = self.emit_with("urect.intersected",
+                                {"left": {"x": 0, "y": 0, "w": 2, "h": 2},
+                                 "right": {"x": 1, "y": 1, "w": 2, "h": 2}},
+                                {"kind": "rect", "rc": 0,
+                                 "value": [1, 1, 1, 1]})
+        self.assertIn("put skip list('expected rc ', 0, ' actual rc ', rc);",
+                      source)
+        self.assertIn("put skip list('actual origin ', out.x, out.y);", source)
+        self.assertIn("put skip list('actual size ', out.width, out.height);",
+                      source)
+
+
+
+class CuratedEmitterTests(unittest.TestCase):
+    def test_every_curated_case_fits_pli_margins(self) -> None:
+        cases = load_cases(ROOT / "tests/qt_diff/cases/core.json")
+        golden = json.loads(
+            (ROOT / "tests/qt_diff/golden/core.qt6.json").read_text(encoding="utf-8")
+        )
+        source = emit_pli(cases, golden)
+        oversized = [line for line in source.splitlines() if len(line) > 72]
+        self.assertEqual(oversized, [])
 
 
 class UpdateGoldenTests(JsonFixtureMixin, unittest.TestCase):
