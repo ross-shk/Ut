@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from qtdiff.compare import compare_results  # noqa: E402
+from qtdiff.model import load_cases, validate_golden  # noqa: E402
+
+
+class JsonFixtureMixin:
+    def write_json(self, root: Path, name: str, value: object) -> Path:
+        path = root / name
+        path.write_text(json.dumps(value), encoding="utf-8")
+        return path
+
+
+class ModelTests(JsonFixtureMixin, unittest.TestCase):
+    def valid_case_file(self, root: Path) -> Path:
+        return self.write_json(root, "cases.json", {
+            "schema": 1,
+            "domain": "core",
+            "cases": [{
+                "id": "ustring.index_of.ascii",
+                "op": "ustring.index_of",
+                "args": {"haystack": "6261", "needle": "61", "from": 0},
+            }],
+        })
+
+    def test_rejects_duplicate_ids_and_unknown_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            case = {"id": "x", "op": "urect.contains", "args": {}}
+            path = self.write_json(root, "duplicate.json", {
+                "schema": 1, "domain": "core", "cases": [case, case]
+            })
+            with self.assertRaisesRegex(ValueError, "duplicate case id"):
+                load_cases(path)
+
+            path = self.write_json(root, "unknown.json", {
+                "schema": 1, "domain": "core", "cases": [], "extra": True
+            })
+            with self.assertRaisesRegex(ValueError, "unknown case-file keys"):
+                load_cases(path)
+
+    def test_golden_must_match_input_hash_and_case_sequence(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = self.valid_case_file(root)
+            cases = load_cases(path)
+            golden = {
+                "schema": 1,
+                "domain": "core",
+                "case_file_sha256": cases.sha256,
+                "producer": {"name": "qt", "version": "6.test"},
+                "results": [{
+                    "id": "ustring.index_of.ascii",
+                    "op": "ustring.index_of",
+                    "result": {"kind": "int32", "value": 1},
+                }],
+            }
+            validate_golden(golden, cases)
+            broken = copy.deepcopy(golden)
+            broken["case_file_sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "stale golden"):
+                validate_golden(broken, cases)
+
+
+class CompareTests(unittest.TestCase):
+    def test_reports_case_id_and_structured_difference(self) -> None:
+        expected = {"results": [{
+            "id": "r", "op": "urect.intersected",
+            "result": {"kind": "rect", "rc": 0, "value": [5, 5, 5, 5]},
+        }]}
+        actual = {"results": [{
+            "id": "r", "op": "urect.intersected",
+            "result": {"kind": "rect", "rc": 0, "value": [5, 5, 4, 5]},
+        }]}
+        errors = compare_results(expected, actual)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("r", errors[0])
+        self.assertIn('[5, 5, 5, 5]', errors[0])
+        self.assertIn('[5, 5, 4, 5]', errors[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
