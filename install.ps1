@@ -56,6 +56,22 @@ function Get-ReleaseFile {
     Invoke-WebRequest -UseBasicParsing -Uri $Uri -OutFile $OutFile -ErrorAction Stop
 }
 
+function Get-Sha256Hex {
+    param([string]$Path)
+    $Stream = [IO.File]::OpenRead($Path)
+    try {
+        $Hasher = [Security.Cryptography.SHA256]::Create()
+        try {
+            $Hash = $Hasher.ComputeHash($Stream)
+        } finally {
+            $Hasher.Dispose()
+        }
+    } finally {
+        $Stream.Dispose()
+    }
+    return ([BitConverter]::ToString($Hash) -replace '-', '').ToLowerInvariant()
+}
+
 try {
     New-Item -ItemType Directory -Force -Path $Work | Out-Null
 
@@ -80,7 +96,7 @@ try {
             Write-Warning "no checksum entry for $Archive in release; skipping verification"
         } else {
             $Expected = ($ChecksumLine -split '\s+', 2)[0].ToLowerInvariant()
-            $Actual = (Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+            $Actual = Get-Sha256Hex -Path $ArchivePath
             if ($Actual -ne $Expected) {
                 throw "SHA-256 mismatch for ${Archive}: expected $Expected, got $Actual"
             }
@@ -90,8 +106,8 @@ try {
 
     Write-Host "==> Extracting to $Prefix ..."
     $Extract = Join-Path $Work "extract"
-    New-Item -ItemType Directory -Force -Path $Extract | Out-Null
-    Expand-Archive -LiteralPath $ArchivePath -DestinationPath $Extract -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($ArchivePath, $Extract)
 
     $IncludeSource = Join-Path $Extract "include/ut"
     $LibSource = Join-Path $Extract "lib"
