@@ -40,7 +40,7 @@ To choose another directory:
 curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix "$HOME/.local"
 ```
 
-Make sure to install Xcode Command Line Tools required by the Cocoa backend:
+The Cocoa backend needs the Xcode Command Line Tools:
 
 ```bash
 xcode-select --install
@@ -74,8 +74,8 @@ The [`ut_demo.pli`](examples/ut_demo.pli) example creates a visual window with
 text fields, buttons, checkboxes, a drop-down list, and a slider. Enter a name
 and choose the greeting options to see how the controls work together.
 
-Keep an Ut source checkout for the example. After installing Ut into the
-checkout's root directory, compile it for your platform.
+You need a Ut source checkout for this example. Install Ut into the
+checkout's root directory, then compile for your platform.
 
 macOS:
 
@@ -98,18 +98,16 @@ pli examples\ut_demo.pli -o ut_demo.exe `
   .\lib\win\libutall_win.a -L .\lib\win -luser32 -lgdi32 -lsqlite3 -lws2_32
 ```
 
-Then just run the produced `ut_demo` executable.
-
-Close the window to exit. A normal exit prints `PASS ut_demo`.
+Run `./ut_demo` (`.\ut_demo.exe` on Windows), then close the window to exit.
+A normal exit prints `PASS ut_demo`.
 
 The example uses `UApplication_New` to start the application, creates controls
 with constructors such as `ULabel_New` and `UPushButton_New`, and connects their
 signals to PL/I callbacks. Read the source alongside the
 [usage guide](docs/usage.md) to see how these pieces fit together.
 
-Native GUI support is still experimental. Only the native Windows
-`simple_gui` window has been verified so far; macOS and individual controls
-need further runtime testing. For a simpler non-visual start, run
+Beyond the Windows checks noted above, native GUI behavior is still
+experimental. For a non-visual start that works anywhere, build
 [`uobject_basic.pli`](examples/uobject_basic.pli) with the headless library.
 
 ## Build from source
