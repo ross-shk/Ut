@@ -2,65 +2,74 @@
       Owner: utcore. Spec: specs/utcore.json. Tests:
       tests/t_utcore_geometry.pli. */
 
-
-
  ugeometry: package exports(UPoint_Translated, USize_Scaled,
-   USize_Is_Empty,
-    URect_Contains, URect_Intersects, URect_Intersected,
-      URect_United,
-    URect_Translated, URect_Adjusted, URect_Center,
-      URect_Normalize);
+   USize_Is_Empty, URect_Contains, URect_Intersects,
+   URect_Intersected, URect_United, URect_Translated,
+   URect_Adjusted, URect_Center, URect_Normalize);
 
- %xinclude gen_utcore_types;
+ %xinclude utcore_types;
+ %xinclude utcore_ids;
 
   dcl UError_Set entry(fixed bin(31)) external;
 
-  geo_range_ok: procedure(v) returns(fixed bin(31));
-    dcl v fixed bin(63);
-    if v < -2147483648 | v > 2147483647 then return(0);
+  /* Check that a 64-bit intermediate fits in a signed 32-bit field. */
+  fits_int32: procedure(value) returns(fixed bin(31));
+    dcl value fixed bin(63);
+    if value < -2147483648 | value > 2147483647 then return(0);
     return(1);
-  end geo_range_ok;
+  end fits_int32;
 
-  geo_min64: procedure(a, b) returns(fixed bin(63));
-    dcl a fixed bin(63);
-    dcl b fixed bin(63);
-    if a < b then return(a);
-    return(b);
-  end geo_min64;
+  min_i64: procedure(left_val, right_val) returns(fixed bin(63));
+    dcl left_val fixed bin(63);
+    dcl right_val fixed bin(63);
+    if left_val < right_val then return(left_val);
+    return(right_val);
+  end min_i64;
 
-  geo_max64: procedure(a, b) returns(fixed bin(63));
-    dcl a fixed bin(63);
-    dcl b fixed bin(63);
-    if a > b then return(a);
-    return(b);
-  end geo_max64;
+  max_i64: procedure(left_val, right_val) returns(fixed bin(63));
+    dcl left_val fixed bin(63);
+    dcl right_val fixed bin(63);
+    if left_val > right_val then return(left_val);
+    return(right_val);
+  end max_i64;
 
-  UPoint_Translated: procedure(point, dx, dy, result) returns(
-    fixed bin(31));
+  /* A rectangle is non-empty only when both extents are positive. */
+  has_area: procedure(rect) returns(fixed bin(31));
+    dcl rect pointer;
+    dcl 1 rect_view based(rect) like URect;
+    if rect = null() then return(0);
+    if rect_view.width > 0 & rect_view.height > 0 then return(1);
+    return(0);
+  end has_area;
+
+  UPoint_Translated: procedure(point, dx, dy, result)
+    returns(fixed bin(31));
     dcl point pointer;
     dcl dx fixed bin(31);
     dcl dy fixed bin(31);
     dcl result pointer;
-    dcl nx fixed bin(63);
-    dcl ny fixed bin(63);
-    dcl 1 p based(point) like UPoint;
-    dcl 1 o based(result) like UPoint;
+    dcl new_x fixed bin(63);
+    dcl new_y fixed bin(63);
+    dcl 1 src_point based(point) like UPoint;
+    dcl 1 out_point based(result) like UPoint;
 
     if point = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    nx = dx;
-    nx = nx + p.x;
-    ny = dy;
-    ny = ny + p.y;
-    if geo_range_ok(nx) = 0 | geo_range_ok(ny) = 0 then do;
-      call UError_Set(-5);
-      return(-5);
+    /* Add in 64 bits so int32 coordinate addition cannot wrap. */
+    new_x = src_point.x;
+    new_x = new_x + dx;
+    new_y = src_point.y;
+    new_y = new_y + dy;
+    if fits_int32(new_x) = 0 | fits_int32(new_y) = 0 then do;
+      call UError_Set(UErr_Out_Of_Range);
+      return(UErr_Out_Of_Range);
     end;
-    o.x = nx;
-    o.y = ny;
-    return(0);
+    /* Store after validation so input and result may alias. */
+    out_point.x = new_x;
+    out_point.y = new_y;
+    return(UErr_None);
   end UPoint_Translated;
 
   USize_Scaled: procedure(size, factor, result) returns(fixed
@@ -68,38 +77,35 @@
     dcl size pointer;
     dcl factor fixed bin(31);
     dcl result pointer;
-    dcl nw fixed bin(63);
-    dcl nh fixed bin(63);
-    dcl sw fixed bin(63);
-    dcl sh fixed bin(63);
-    dcl wf fixed bin(63);
-    dcl 1 s based(size) like USize;
-    dcl 1 o based(result) like USize;
+    dcl new_width fixed bin(63);
+    dcl new_height fixed bin(63);
+    dcl 1 src_size based(size) like USize;
+    dcl 1 out_size based(result) like USize;
 
     if size = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    sw = s.width;
-    sh = s.height;
-    wf = factor;
-    nw = sw * wf;
-    nh = sh * wf;
-    if geo_range_ok(nw) = 0 | geo_range_ok(nh) = 0 then do;
-      call UError_Set(-5);
-      return(-5);
+    new_width = src_size.width;
+    new_width = new_width * factor;
+    new_height = src_size.height;
+    new_height = new_height * factor;
+    if fits_int32(new_width) = 0 | fits_int32(new_height) = 0 then
+      do;
+      call UError_Set(UErr_Out_Of_Range);
+      return(UErr_Out_Of_Range);
     end;
-    o.width = nw;
-    o.height = nh;
-    return(0);
+    out_size.width = new_width;
+    out_size.height = new_height;
+    return(UErr_None);
   end USize_Scaled;
 
   USize_Is_Empty: procedure(size) returns(fixed bin(31));
     dcl size pointer;
-    dcl 1 s based(size) like USize;
+    dcl 1 size_view based(size) like USize;
 
-    if size = null() then return(-3);
-    if s.width <= 0 | s.height <= 0 then return(1);
+    if size = null() then return(UErr_Invalid_Argument);
+    if size_view.width <= 0 | size_view.height <= 0 then return(1);
     return(0);
   end USize_Is_Empty;
 
@@ -107,166 +113,172 @@
     dcl rect pointer;
     dcl px fixed bin(31);
     dcl py fixed bin(31);
-    dcl x0 fixed bin(63);
-    dcl y0 fixed bin(63);
-    dcl x1 fixed bin(63);
-    dcl y1 fixed bin(63);
-    dcl qx fixed bin(63);
-    dcl qy fixed bin(63);
-    dcl 1 r based(rect) like URect;
+    dcl right_x fixed bin(63);
+    dcl bottom_y fixed bin(63);
+    dcl 1 rect_view based(rect) like URect;
 
-    if rect = null() then return(-3);
-    if r.width <= 0 | r.height <= 0 then return(0);
-    x0 = r.x;
-    y0 = r.y;
-    x1 = x0 + r.width;
-    y1 = y0 + r.height;
-    qx = px;
-    qy = py;
-    if qx >= x0 & qx < x1 & qy >= y0 & qy < y1 then return(1);
+    if rect = null() then return(UErr_Invalid_Argument);
+    if has_area(rect) = 0 then return(0);
+    /* Half-open interval: right and bottom edges lie outside. */
+    right_x = rect_view.x;
+    right_x = right_x + rect_view.width;
+    bottom_y = rect_view.y;
+    bottom_y = bottom_y + rect_view.height;
+    if px >= rect_view.x & px < right_x &
+       py >= rect_view.y & py < bottom_y then return(1);
     return(0);
   end URect_Contains;
 
-  URect_Intersects: procedure(r1p, r2p) returns(fixed bin(31));
-    dcl r1p pointer;
-    dcl r2p pointer;
-    dcl l fixed bin(63);
-    dcl t fixed bin(63);
-    dcl rr fixed bin(63);
-    dcl bb fixed bin(63);
-    dcl ax fixed bin(63);
-    dcl ay fixed bin(63);
-    dcl bx fixed bin(63);
-    dcl by fixed bin(63);
-    dcl 1 a based(r1p) like URect;
-    dcl 1 b based(r2p) like URect;
+  URect_Intersects: procedure(rect1, rect2) returns(fixed bin(31));
+    dcl rect1 pointer;
+    dcl rect2 pointer;
+    dcl left_x fixed bin(63);
+    dcl top_y fixed bin(63);
+    dcl right_x fixed bin(63);
+    dcl bottom_y fixed bin(63);
+    dcl end_x1 fixed bin(63);
+    dcl end_x2 fixed bin(63);
+    dcl end_y1 fixed bin(63);
+    dcl end_y2 fixed bin(63);
+    dcl 1 rect1_view based(rect1) like URect;
+    dcl 1 rect2_view based(rect2) like URect;
 
-    if r1p = null() | r2p = null() then return(-3);
-    if a.width <= 0 | a.height <= 0 | b.width <= 0 | b.height <=
-      0 then return(0);
-    ax = a.x;
-    ay = a.y;
-    bx = b.x;
-    by = b.y;
-    l = geo_max64(ax, bx);
-    t = geo_max64(ay, by);
-    rr = geo_min64(ax + a.width, bx + b.width);
-    bb = geo_min64(ay + a.height, by + b.height);
-    if l < rr & t < bb then return(1);
+    if rect1 = null() | rect2 = null() then
+      return(UErr_Invalid_Argument);
+    if has_area(rect1) = 0 | has_area(rect2) = 0 then return(0);
+    /* Compute far edges in 64 bits to avoid overflow near int32 max. */
+    end_x1 = rect1_view.x;
+    end_x1 = end_x1 + rect1_view.width;
+    end_y1 = rect1_view.y;
+    end_y1 = end_y1 + rect1_view.height;
+    end_x2 = rect2_view.x;
+    end_x2 = end_x2 + rect2_view.width;
+    end_y2 = rect2_view.y;
+    end_y2 = end_y2 + rect2_view.height;
+    left_x = max_i64(rect1_view.x, rect2_view.x);
+    top_y = max_i64(rect1_view.y, rect2_view.y);
+    right_x = min_i64(end_x1, end_x2);
+    bottom_y = min_i64(end_y1, end_y2);
+    /* Touching edges have zero overlap area. */
+    if left_x < right_x & top_y < bottom_y then return(1);
     return(0);
   end URect_Intersects;
 
-  URect_Intersected: procedure(r1p, r2p, result) returns(fixed
-    bin(31));
-    dcl r1p pointer;
-    dcl r2p pointer;
+  URect_Intersected: procedure(rect1, rect2, result)
+    returns(fixed bin(31));
+    dcl rect1 pointer;
+    dcl rect2 pointer;
     dcl result pointer;
-    dcl l fixed bin(63);
-    dcl t fixed bin(63);
-    dcl rr fixed bin(63);
-    dcl bb fixed bin(63);
-    dcl ax fixed bin(63);
-    dcl ay fixed bin(63);
-    dcl bx fixed bin(63);
-    dcl by fixed bin(63);
-    dcl 1 a based(r1p) like URect;
-    dcl 1 b based(r2p) like URect;
-    dcl 1 o based(result) like URect;
+    dcl left_x fixed bin(63);
+    dcl top_y fixed bin(63);
+    dcl right_x fixed bin(63);
+    dcl bottom_y fixed bin(63);
+    dcl end_x1 fixed bin(63);
+    dcl end_x2 fixed bin(63);
+    dcl end_y1 fixed bin(63);
+    dcl end_y2 fixed bin(63);
+    dcl 1 rect1_view based(rect1) like URect;
+    dcl 1 rect2_view based(rect2) like URect;
+    dcl 1 out_rect based(result) like URect;
 
-    if r1p = null() | r2p = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+    if rect1 = null() | rect2 = null() | result = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    ax = a.x;
-    ay = a.y;
-    bx = b.x;
-    by = b.y;
-    l = geo_max64(ax, bx);
-    t = geo_max64(ay, by);
-    rr = geo_min64(ax + a.width, bx + b.width);
-    bb = geo_min64(ay + a.height, by + b.height);
-    if a.width <= 0 | a.height <= 0 | b.width <= 0 | b.height <=
-      0 |
-       l >= rr | t >= bb then do;
-      o.x = 0;
-      o.y = 0;
-      o.width = 0;
-      o.height = 0;
-      return(0);
+    end_x1 = rect1_view.x;
+    end_x1 = end_x1 + rect1_view.width;
+    end_y1 = rect1_view.y;
+    end_y1 = end_y1 + rect1_view.height;
+    end_x2 = rect2_view.x;
+    end_x2 = end_x2 + rect2_view.width;
+    end_y2 = rect2_view.y;
+    end_y2 = end_y2 + rect2_view.height;
+    left_x = max_i64(rect1_view.x, rect2_view.x);
+    top_y = max_i64(rect1_view.y, rect2_view.y);
+    right_x = min_i64(end_x1, end_x2);
+    bottom_y = min_i64(end_y1, end_y2);
+    /* Return a canonical (0,0,0,0) rectangle when overlap is empty. */
+    if has_area(rect1) = 0 | has_area(rect2) = 0 |
+       left_x >= right_x | top_y >= bottom_y then do;
+      out_rect.x = 0;
+      out_rect.y = 0;
+      out_rect.width = 0;
+      out_rect.height = 0;
+      return(UErr_None);
     end;
-    o.x = l;
-    o.y = t;
-    o.width = rr - l;
-    o.height = bb - t;
-    return(0);
+    out_rect.x = left_x;
+    out_rect.y = top_y;
+    out_rect.width = right_x - left_x;
+    out_rect.height = bottom_y - top_y;
+    return(UErr_None);
   end URect_Intersected;
 
-  URect_United: procedure(r1p, r2p, result) returns(fixed bin(31));
-    dcl r1p pointer;
-    dcl r2p pointer;
+  URect_United: procedure(rect1, rect2, result) returns(fixed
+    bin(31));
+    dcl rect1 pointer;
+    dcl rect2 pointer;
     dcl result pointer;
-    dcl l fixed bin(63);
-    dcl t fixed bin(63);
-    dcl rr fixed bin(63);
-    dcl bb fixed bin(63);
-    dcl e1 fixed bin(31);
-    dcl e2 fixed bin(31);
-    dcl ax fixed bin(63);
-    dcl ay fixed bin(63);
-    dcl bx fixed bin(63);
-    dcl by fixed bin(63);
-    dcl 1 a based(r1p) like URect;
-    dcl 1 b based(r2p) like URect;
-    dcl 1 o based(result) like URect;
+    dcl left_x fixed bin(63);
+    dcl top_y fixed bin(63);
+    dcl right_x fixed bin(63);
+    dcl bottom_y fixed bin(63);
+    dcl end_x1 fixed bin(63);
+    dcl end_x2 fixed bin(63);
+    dcl end_y1 fixed bin(63);
+    dcl end_y2 fixed bin(63);
+    dcl 1 rect1_view based(rect1) like URect;
+    dcl 1 rect2_view based(rect2) like URect;
+    dcl 1 out_rect based(result) like URect;
 
-    if r1p = null() | r2p = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+    if rect1 = null() | rect2 = null() | result = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    e1 = 0;
-    e2 = 0;
-    if a.width <= 0 | a.height <= 0 then e1 = 1;
-    if b.width <= 0 | b.height <= 0 then e2 = 1;
-    if e1 = 1 & e2 = 1 then do;
-      o.x = a.x;
-      o.y = a.y;
-      o.width = a.width;
-      o.height = a.height;
-      return(0);
+    /* Ignore empty rects; if both empty, keep the first. */
+    if has_area(rect1) = 0 & has_area(rect2) = 0 then do;
+      out_rect.x = rect1_view.x;
+      out_rect.y = rect1_view.y;
+      out_rect.width = rect1_view.width;
+      out_rect.height = rect1_view.height;
+      return(UErr_None);
     end;
-    if e1 = 1 then do;
-      o.x = b.x;
-      o.y = b.y;
-      o.width = b.width;
-      o.height = b.height;
-      return(0);
+    if has_area(rect1) = 0 then do;
+      out_rect.x = rect2_view.x;
+      out_rect.y = rect2_view.y;
+      out_rect.width = rect2_view.width;
+      out_rect.height = rect2_view.height;
+      return(UErr_None);
     end;
-    if e2 = 1 then do;
-      o.x = a.x;
-      o.y = a.y;
-      o.width = a.width;
-      o.height = a.height;
-      return(0);
+    if has_area(rect2) = 0 then do;
+      out_rect.x = rect1_view.x;
+      out_rect.y = rect1_view.y;
+      out_rect.width = rect1_view.width;
+      out_rect.height = rect1_view.height;
+      return(UErr_None);
     end;
-    ax = a.x;
-    ay = a.y;
-    bx = b.x;
-    by = b.y;
-    l = geo_min64(ax, bx);
-    t = geo_min64(ay, by);
-    rr = geo_max64(ax + a.width, bx + b.width);
-    bb = geo_max64(ay + a.height, by + b.height);
-    if geo_range_ok(l) = 0 | geo_range_ok(t) = 0 |
-       geo_range_ok(rr - l) = 0 | geo_range_ok(bb - t) = 0 then
-         do;
-      call UError_Set(-5);
-      return(-5);
+    end_x1 = rect1_view.x;
+    end_x1 = end_x1 + rect1_view.width;
+    end_y1 = rect1_view.y;
+    end_y1 = end_y1 + rect1_view.height;
+    end_x2 = rect2_view.x;
+    end_x2 = end_x2 + rect2_view.width;
+    end_y2 = rect2_view.y;
+    end_y2 = end_y2 + rect2_view.height;
+    left_x = min_i64(rect1_view.x, rect2_view.x);
+    top_y = min_i64(rect1_view.y, rect2_view.y);
+    right_x = max_i64(end_x1, end_x2);
+    bottom_y = max_i64(end_y1, end_y2);
+    if fits_int32(left_x) = 0 | fits_int32(top_y) = 0 |
+       fits_int32(right_x - left_x) = 0 |
+       fits_int32(bottom_y - top_y) = 0 then do;
+      call UError_Set(UErr_Out_Of_Range);
+      return(UErr_Out_Of_Range);
     end;
-    o.x = l;
-    o.y = t;
-    o.width = rr - l;
-    o.height = bb - t;
-    return(0);
+    out_rect.x = left_x;
+    out_rect.y = top_y;
+    out_rect.width = right_x - left_x;
+    out_rect.height = bottom_y - top_y;
+    return(UErr_None);
   end URect_United;
 
   URect_Translated: procedure(rect, dx, dy, result) returns(
@@ -275,28 +287,28 @@
     dcl dx fixed bin(31);
     dcl dy fixed bin(31);
     dcl result pointer;
-    dcl nx fixed bin(63);
-    dcl ny fixed bin(63);
-    dcl 1 r based(rect) like URect;
-    dcl 1 o based(result) like URect;
+    dcl new_x fixed bin(63);
+    dcl new_y fixed bin(63);
+    dcl 1 rect_view based(rect) like URect;
+    dcl 1 out_rect based(result) like URect;
 
     if rect = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    nx = dx;
-    nx = nx + r.x;
-    ny = dy;
-    ny = ny + r.y;
-    if geo_range_ok(nx) = 0 | geo_range_ok(ny) = 0 then do;
-      call UError_Set(-5);
-      return(-5);
+    new_x = rect_view.x;
+    new_x = new_x + dx;
+    new_y = rect_view.y;
+    new_y = new_y + dy;
+    if fits_int32(new_x) = 0 | fits_int32(new_y) = 0 then do;
+      call UError_Set(UErr_Out_Of_Range);
+      return(UErr_Out_Of_Range);
     end;
-    o.x = nx;
-    o.y = ny;
-    o.width = r.width;
-    o.height = r.height;
-    return(0);
+    out_rect.x = new_x;
+    out_rect.y = new_y;
+    out_rect.width = rect_view.width;
+    out_rect.height = rect_view.height;
+    return(UErr_None);
   end URect_Translated;
 
   URect_Adjusted: procedure(rect, dx1, dy1, dx2, dy2, result)
@@ -307,100 +319,108 @@
     dcl dx2 fixed bin(31);
     dcl dy2 fixed bin(31);
     dcl result pointer;
-    dcl nx fixed bin(63);
-    dcl ny fixed bin(63);
-    dcl nw fixed bin(63);
-    dcl nh fixed bin(63);
-    dcl 1 r based(rect) like URect;
-    dcl 1 o based(result) like URect;
+    dcl new_x fixed bin(63);
+    dcl new_y fixed bin(63);
+    dcl new_width fixed bin(63);
+    dcl new_height fixed bin(63);
+    dcl 1 rect_view based(rect) like URect;
+    dcl 1 out_rect based(result) like URect;
 
     if rect = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    nx = dx1;
-    nx = nx + r.x;
-    ny = dy1;
-    ny = ny + r.y;
-    nw = dx2;
-    nw = nw - dx1 + r.width;
-    nh = dy2;
-    nh = nh - dy1 + r.height;
-    if geo_range_ok(nx) = 0 | geo_range_ok(ny) = 0 |
-       geo_range_ok(nw) = 0 | geo_range_ok(nh) = 0 then do;
-      call UError_Set(-5);
-      return(-5);
+    /* First delta moves origin; span delta grows size. */
+    new_x = rect_view.x;
+    new_x = new_x + dx1;
+    new_y = rect_view.y;
+    new_y = new_y + dy1;
+    new_width = rect_view.width;
+    new_width = new_width - dx1 + dx2;
+    new_height = rect_view.height;
+    new_height = new_height - dy1 + dy2;
+    if fits_int32(new_x) = 0 | fits_int32(new_y) = 0 |
+       fits_int32(new_width) = 0 | fits_int32(new_height) = 0 then
+         do;
+      call UError_Set(UErr_Out_Of_Range);
+      return(UErr_Out_Of_Range);
     end;
-    o.x = nx;
-    o.y = ny;
-    o.width = nw;
-    o.height = nh;
-    return(0);
+    out_rect.x = new_x;
+    out_rect.y = new_y;
+    out_rect.width = new_width;
+    out_rect.height = new_height;
+    return(UErr_None);
   end URect_Adjusted;
 
   URect_Center: procedure(rect, result) returns(fixed bin(31));
     dcl rect pointer;
     dcl result pointer;
-    dcl cx fixed bin(63);
-    dcl cy fixed bin(63);
-    dcl 1 r based(rect) like URect;
-    dcl 1 o based(result) like UPoint;
+    dcl center_x fixed bin(63);
+    dcl center_y fixed bin(63);
+    dcl 1 rect_view based(rect) like URect;
+    dcl 1 out_point based(result) like UPoint;
 
     if rect = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if r.width > 0 then cx = r.x + (r.width - 1) / 2;
-    else cx = r.x + r.width / 2;
-    if r.height > 0 then cy = r.y + (r.height - 1) / 2;
-    else cy = r.y + r.height / 2;
-    o.x = cx;
-    o.y = cy;
-    return(0);
+    /* Qt integer center: positive sizes use (size - 1) / 2. */
+    if rect_view.width > 0 then
+      center_x = rect_view.x + (rect_view.width - 1) / 2;
+    else center_x = rect_view.x + rect_view.width / 2;
+    if rect_view.height > 0 then
+      center_y = rect_view.y + (rect_view.height - 1) / 2;
+    else center_y = rect_view.y + rect_view.height / 2;
+    out_point.x = center_x;
+    out_point.y = center_y;
+    return(UErr_None);
   end URect_Center;
 
   URect_Normalize: procedure(rect, result) returns(fixed bin(31));
     dcl rect pointer;
     dcl result pointer;
-    dcl nx fixed bin(63);
-    dcl ny fixed bin(63);
-    dcl nw fixed bin(63);
-    dcl nh fixed bin(63);
-    dcl 1 r based(rect) like URect;
-    dcl 1 o based(result) like URect;
+    dcl norm_x fixed bin(63);
+    dcl norm_y fixed bin(63);
+    dcl norm_width fixed bin(63);
+    dcl norm_height fixed bin(63);
+    dcl 1 rect_view based(rect) like URect;
+    dcl 1 out_rect based(result) like URect;
 
     if rect = null() | result = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if r.width < 0 then do;
-      nw = r.width;
-      nx = nw + r.x;
-      nw = -nw;
-    end;
-    else do;
-      nx = r.x;
-      nw = r.width;
-    end;
-    if r.height < 0 then do;
-      nh = r.height;
-      ny = nh + r.y;
-      nh = -nh;
+    /* Flip negative extents so x/y become the minimum corner. */
+    if rect_view.width < 0 then do;
+      norm_width = rect_view.width;
+      norm_x = norm_width + rect_view.x;
+      /* Negate after widening so -2147483648 cannot wrap. */
+      norm_width = -norm_width;
     end;
     else do;
-      ny = r.y;
-      nh = r.height;
+      norm_x = rect_view.x;
+      norm_width = rect_view.width;
     end;
-    if geo_range_ok(nx) = 0 | geo_range_ok(ny) = 0 |
-       geo_range_ok(nw) = 0 | geo_range_ok(nh) = 0 then do;
-      call UError_Set(-5);
-      return(-5);
+    if rect_view.height < 0 then do;
+      norm_height = rect_view.height;
+      norm_y = norm_height + rect_view.y;
+      norm_height = -norm_height;
     end;
-    o.x = nx;
-    o.y = ny;
-    o.width = nw;
-    o.height = nh;
-    return(0);
+    else do;
+      norm_y = rect_view.y;
+      norm_height = rect_view.height;
+    end;
+    if fits_int32(norm_x) = 0 | fits_int32(norm_y) = 0 |
+       fits_int32(norm_width) = 0 |
+       fits_int32(norm_height) = 0 then do;
+      call UError_Set(UErr_Out_Of_Range);
+      return(UErr_Out_Of_Range);
+    end;
+    out_rect.x = norm_x;
+    out_rect.y = norm_y;
+    out_rect.width = norm_width;
+    out_rect.height = norm_height;
+    return(UErr_None);
   end URect_Normalize;
 
  end ugeometry;
