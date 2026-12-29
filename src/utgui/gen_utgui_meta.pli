@@ -2,7 +2,7 @@
    spec-sha256:
      cfa565d47e5857b61750f9fc877a2b71cc2ca94c5873f76cfd59c11bf2af6663
    generator-sha256:
-     5777a42c0875f6468eba632c1fe3ecd304784ee9437322b3eec2b00f1e7eb92b
+     36b2dbfe6644252254e86dd644fc89e469abb8a5d385f4628d564cd458c2b019
    do not edit. Regenerate: python3 tools/utpligen.py generate */
 
  UTGUI_META: package exports(UTGUI_PROC_COUNT, UTGUI_PROC_NAME,

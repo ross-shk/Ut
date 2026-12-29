@@ -2,7 +2,7 @@
    spec-sha256:
      c908d30242474433161fe3d491e6eb6916d04d5f9b02d8e09e6bf7de518be7cd
    generator-sha256:
-     5777a42c0875f6468eba632c1fe3ecd304784ee9437322b3eec2b00f1e7eb92b
+     36b2dbfe6644252254e86dd644fc89e469abb8a5d385f4628d564cd458c2b019
    do not edit. Regenerate: python3 tools/utpligen.py generate */
 
  UTPRINT_META: package exports(UTPRINT_PROC_COUNT, UTPRINT_PROC_NAME,

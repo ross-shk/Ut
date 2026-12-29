@@ -2,7 +2,7 @@
    spec-sha256:
      9bf10a0ad6d3e7560053aa48c9de8abba42237a15425554ac38363a538194208
    generator-sha256:
-     5777a42c0875f6468eba632c1fe3ecd304784ee9437322b3eec2b00f1e7eb92b
+     36b2dbfe6644252254e86dd644fc89e469abb8a5d385f4628d564cd458c2b019
    do not edit. Regenerate: python3 tools/utpligen.py generate */
 
  /* Templates only: dcl 1 a based(p) like <template>; */

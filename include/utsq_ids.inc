@@ -2,7 +2,7 @@
    spec-sha256:
      c5da39cf98621801cee1c900fa01ab195d0a9651e1e5ba72381c5d9d1326c553
    generator-sha256:
-     5777a42c0875f6468eba632c1fe3ecd304784ee9437322b3eec2b00f1e7eb92b
+     36b2dbfe6644252254e86dd644fc89e469abb8a5d385f4628d564cd458c2b019
    do not edit. Regenerate: python3 tools/utpligen.py generate */
 
  /* Type tags */
