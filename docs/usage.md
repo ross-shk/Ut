@@ -1,6 +1,6 @@
 # Ut usage guide
 
-Ut is a procedural Qt 3-style API written in PL/I. Applications include the
+Ut is a procedural Qt 5-style API written in PL/I. Applications include the
 generated headers, link the Ut modules, and call package-level procedures.
 Each module generates `<module>_ids.inc`, `<module>_api.inc`, and
 `<module>_types.inc`. Files under `src/*/gen_*.pli` are internal implementation

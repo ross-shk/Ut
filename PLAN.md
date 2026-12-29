@@ -1,4 +1,4 @@
-# Ut — A Qt 3–Style UI Toolkit for PL/I
+# Ut — A Qt 5–Style UI Toolkit for PL/I
 
 > **Revision note (2026-11-30).** This revision was checked against the actual `pli-llvm`
 > compiler. It fixes invalid PL/I syntax from the previous draft, replaces the unworkable
@@ -47,7 +47,7 @@ naming exceptions are unchanged. Apply this mapping to older drafts:
 are also written with the `U` prefix in Ut docs (e.g., `UCanvas`, `UWorkspace`) to maintain
 consistency, even though they refer to Qt features Ut does not implement.
 
-**Qt framework references** (Qt 3, Qt 6, Qt Core, Qt GUI, etc.) and **Qt module names**
+**Qt framework references** (Qt 5, Qt 6, Qt Core, Qt GUI, etc.) and **Qt module names**
 (Qt Widgets, Qt Network, etc.) remain unchanged — they refer to the actual Qt project.
 
 ## 0. How to use this plan
@@ -86,7 +86,7 @@ top of this plan.
 
 ## 1. What Ut is — and is not
 
-**Ut is** a Qt 3-style, procedural UI toolkit written in PL/I. It provides the familiar
+**Ut is** a Qt 5-style, procedural UI toolkit written in PL/I. It provides the familiar
 Qt concepts — objects, parent/child ownership, signals and slots, widgets, layouts, painting,
 timers, an event loop — through a flat, C-style API of free procedures over opaque handles.
 
@@ -95,9 +95,9 @@ timers, an event loop — through a flat, C-style API of free procedures over op
 - a binding to the Qt library (no Qt, no C++ ABI, no `moc`, no `Q_OBJECT`);
 - a Qt 6/QML/Quick implementation;
 - a C++ class library with PL/I wrappers;
-- a source-compatible reimplementation of every Qt 3 class.
+- a source-compatible reimplementation of every Qt 5 class.
 
-Qt 3 is the **API model**, not a runtime dependency. Qt 6 module names are used only to decide
+Qt 5 is the **API model**, not a runtime dependency. Qt 6 module names are used only to decide
 what is in scope and what is excluded. The library talks to the platform through a small PAL
 (Platform Abstraction Layer), described in §7.
 
@@ -343,7 +343,7 @@ This design:
 
 ### 3.5 Signals and slots
 
-Qt 3 signal/slot semantics, implemented without aggregate `ENTRY` variables:
+Qt 5 signal/slot semantics, implemented without aggregate `ENTRY` variables:
 
 - **One callback ABI for everything:**
   `ENTRY(POINTER receiver, POINTER sender, POINTER args) VARIABLE`.

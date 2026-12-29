@@ -42,7 +42,7 @@ naming exceptions are unchanged. Apply this mapping to older drafts:
 are also written with the `U` prefix in Ut docs (e.g., `UCanvas`, `UWorkspace`) to maintain
 consistency, even though they refer to Qt features Ut does not implement.
 
-**Qt framework references** (Qt 3, Qt 6, Qt Core, Qt GUI, etc.) and **Qt module names**
+**Qt framework references** (Qt 5, Qt 6, Qt Core, Qt GUI, etc.) and **Qt module names**
 (Qt Widgets, Qt Network, etc.) remain unchanged — they refer to the actual Qt project.
 
 ## 0. Purpose and scope
@@ -1941,7 +1941,7 @@ what to read, not as a checklist to paste into the root guide.
 
 ## Mission
 
-Implement a Qt 3-style, procedural UI toolkit in PL/I, following `PLAN.md`. The project has no
+Implement a Qt 5-style, procedural UI toolkit in PL/I, following `PLAN.md`. The project has no
 Qt dependency, no C++, no `moc`, and no C++ ABI. The only native code is the minimal C /
 Objective-C PAL shim, which never calls PL/I.
 

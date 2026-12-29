@@ -1,4 +1,4 @@
-# Ut: a Qt 3-style API for PL/I
+# Ut: a Qt 5-style API for PL/I
 
 Ut is an application framework written in PL/I. It provides objects, windows,
 controls, layouts, painting, database access, and other application tools. It

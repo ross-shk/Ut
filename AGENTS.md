@@ -11,7 +11,7 @@
 
 ## Design facts that change the work
 
-- Ut is a Qt 3–style procedural API in PL/I, not a Qt binding: no Qt, C++, `moc`, or C++ ABI. The only native code is a minimal C/Objective-C PAL shim; it never calls PL/I. PAL is poll-based.
+- Ut is a Qt 5–style procedural API in PL/I, not a Qt binding: no Qt, C++, `moc`, or C++ ABI. The only native code is a minimal C/Objective-C PAL shim; it never calls PL/I. PAL is poll-based.
 - Callbacks are scalar `ENTRY(POINTER, POINTER, POINTER) VARIABLE` slots (`USLOT_*`), never aggregate `ENTRY` (ADR-171) and never nested procedures.
 - Handles are opaque `POINTER`; strings are UTF-8 bytes (`UString_Length` returns bytes); no `stringz` in the v1 public type system.
 - v1: direct signals only, in-window menus; backends Wayland/Cocoa/WinAPI/X11/headless. Queued connections and native menu-bar toggling are implemented in v2; platform-native menu integration remains deferred. Phases use S/M/L relative sizes, not dates.
@@ -51,7 +51,7 @@ remain uppercase. When reading Qt documentation or older drafts, apply this mapp
 are also written with the `U` prefix in Ut docs (e.g., `UCanvas`, `UWorkspace`) to maintain
 consistency, even though they refer to Qt features Ut does not implement.
 
-**Qt framework references** (Qt 3, Qt 6, Qt Core, Qt GUI, etc.) and **Qt module names**
+**Qt framework references** (Qt 5, Qt 6, Qt Core, Qt GUI, etc.) and **Qt module names**
 (Qt Widgets, Qt Network, etc.) remain unchanged — they refer to the actual Qt project.
 
 ## Compiler and tool facts

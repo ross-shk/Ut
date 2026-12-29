@@ -19,7 +19,7 @@ Active Qt, Qt Bluetooth, Qt Canvas Painter, Qt CoAP, Qt Concurrent, Qt Graphs, Q
 Qt Core APIs that were in Qt 5 but not Qt 6.
 
 ## Deprecated Add-Ons
-Qt 3D → Qt Quick 3D; Qt Charts → Qt Graphs; Qt Data Visualization → Qt Graphs.
+Qt 5D → Qt Quick 3D; Qt Charts → Qt Graphs; Qt Data Visualization → Qt Graphs.
 
 ## Extension Modules
 Qt PDF, Qt WebEngine.
