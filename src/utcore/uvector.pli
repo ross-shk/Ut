@@ -33,14 +33,15 @@
 
   /* Reallocate to new_cap slots, zero-filling spare capacity. On
      allocation failure the original array is left unchanged. */
-  uvector_realloc: procedure(v, new_cap) returns(fixed bin(31));
-    dcl v pointer;
+  uvector_realloc: procedure(vector_ptr, new_cap) returns(fixed
+    bin(31));
+    dcl vector_ptr pointer;
     dcl new_cap fixed bin(31);
     dcl new_ptr pointer;
     dcl old_ptr pointer;
     dcl slot_index fixed bin(31);
     dcl old_cap fixed bin(31);
-    dcl 1 vec_view based(v) like vector_shape;
+    dcl 1 vec_view based(vector_ptr) like vector_shape;
     dcl new_items(1) pointer based(new_ptr);
     dcl old_items(1) pointer based(old_ptr);
 
@@ -75,11 +76,11 @@
   end uvector_realloc;
 
   /* Ensure capacity for at least needed slots, doubling if needed. */
-  uvector_ensure: procedure(v, needed) returns(fixed bin(31));
-    dcl v pointer;
+  uvector_ensure: procedure(vector_ptr, needed) returns(fixed bin(31));
+    dcl vector_ptr pointer;
     dcl needed fixed bin(31);
     dcl new_cap fixed bin(31);
-    dcl 1 vec_view based(v) like vector_shape;
+    dcl 1 vec_view based(vector_ptr) like vector_shape;
 
     if needed <= vec_view.capacity then return(UErr_None);
     new_cap = vec_view.capacity;
@@ -93,7 +94,7 @@
       end;
       new_cap = new_cap * 2;
     end;
-    return(uvector_realloc(v, new_cap));
+    return(uvector_realloc(vector_ptr, new_cap));
   end uvector_ensure;
 
   UVector_New: procedure() returns(pointer);
