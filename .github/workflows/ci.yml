@@ -59,3 +59,37 @@ jobs:
             build/test-logs/
             build/test-output/
             build/gen-check/
+
+  qt-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Qt reference dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ qt6-base-dev
+      - name: Install Ut Python test dependencies
+        run: python -m pip install -r tools/requirements.txt
+      - name: Build Qt reference probe
+        run: |
+          cmake -S tests/qt_diff/qt -B build/qt-diff/qt \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/qt-diff/qt --parallel
+      - name: Run Python and Qt probe contract tests
+        run: python tests/test_qt_diff.py
+        env:
+          UT_QT_PROBE: build/qt-diff/qt/qt_diff_qt
+      - name: Verify committed goldens against live Qt
+        run: |
+          python tools/qt_diff.py verify-qt \
+            --domain core --probe build/qt-diff/qt/qt_diff_qt
+      - name: Upload live Qt results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-reference-results
+          path: build/qt-diff/core/

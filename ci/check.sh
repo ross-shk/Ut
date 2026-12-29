@@ -83,6 +83,12 @@ echo "== compile =="
 echo "== tests =="
 "$PYTHON" tools/run_tests.py --backend headless
 
+echo "== Qt differential unit tests =="
+"$PYTHON" tests/test_qt_diff.py
+
+echo "== Qt differential goldens =="
+"$PYTHON" tools/qt_diff.py run --domain core --backend headless
+
 echo "== examples =="
 "$PYTHON" tools/build.py --target host --backend headless --config debug --examples
 

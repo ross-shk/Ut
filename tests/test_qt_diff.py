@@ -412,6 +412,16 @@ class CuratedEmitterTests(unittest.TestCase):
         self.assertEqual(oversized, [])
 
 
+class RepositoryGateTests(unittest.TestCase):
+    def test_headless_gate_runs_qt_goldens_after_unit_tests(self) -> None:
+        script = (ROOT / "ci" / "check.sh").read_text(encoding="utf-8")
+        ordinary = script.index("tools/run_tests.py --backend headless")
+        python_tests = script.index("tests/test_qt_diff.py")
+        differential = script.index("tools/qt_diff.py run --domain core")
+        self.assertGreater(python_tests, ordinary)
+        self.assertGreater(differential, python_tests)
+
+
 class UpdateGoldenTests(JsonFixtureMixin, unittest.TestCase):
     def test_rejected_provenance_change_leaves_golden_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
