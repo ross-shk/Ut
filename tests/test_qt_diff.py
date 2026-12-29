@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -88,6 +90,30 @@ class CompareTests(unittest.TestCase):
         self.assertIn("r", errors[0])
         self.assertIn('[5, 5, 5, 5]', errors[0])
         self.assertIn('[5, 5, 4, 5]', errors[0])
+
+
+class QtProbeContractTests(JsonFixtureMixin, unittest.TestCase):
+    def test_real_qt_probe_emits_input_hash_and_results(self) -> None:
+        probe = os.environ.get("UT_QT_PROBE")
+        if not probe:
+            self.skipTest("set UT_QT_PROBE to run the Qt probe contract")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cases_path = self.write_json(root, "cases.json", {
+                "schema": 1,
+                "domain": "core",
+                "cases": [{
+                    "id": "ustring.index_of.ascii",
+                    "op": "ustring.index_of",
+                    "args": {"haystack": "62616e616e61", "needle": "616e61", "from": 2},
+                }],
+            })
+            output = root / "golden.json"
+            subprocess.run([probe, str(cases_path), str(output)], check=True, timeout=30)
+            golden = json.loads(output.read_text(encoding="utf-8"))
+            validate_golden(golden, load_cases(cases_path))
+            self.assertEqual(golden["producer"]["name"], "qt")
+            self.assertEqual(golden["results"][0]["result"], {"kind": "int32", "value": 3})
 
 
 if __name__ == "__main__":
