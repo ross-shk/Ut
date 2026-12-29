@@ -76,6 +76,65 @@ class SchemaValidator:
             node = node[part]
         return node
 
+    def _matches(self, instance, schema, path: str) -> bool:
+        """Return True when instance produces no errors, stopping at the first."""
+        return next(self._check(instance, schema, path), None) is None
+
+    @staticmethod
+    def _item_key(item) -> str:
+        """Build a hashable representation for uniqueItems checks."""
+        if isinstance(item, dict):
+            return repr(sorted(item.items()))
+        return repr(item)
+
+    def _check_array(self, instance, schema, path: str):
+        if "minItems" in schema and len(instance) < schema["minItems"]:
+            yield f"{path}: array has fewer than {schema['minItems']} items"
+        if schema.get("uniqueItems"):
+            seen = set()
+            for item in instance:
+                key = self._item_key(item)
+                if key in seen:
+                    yield f"{path}: duplicate array item {item!r}"
+                    break
+                seen.add(key)
+        if "items" in schema:
+            for index, item in enumerate(instance):
+                yield from self._check(item, schema["items"], f"{path}[{index}]")
+
+    def _check_object(self, instance, schema, path: str):
+        for key in schema.get("required", []):
+            if key not in instance:
+                yield f"{path}: missing required field {key!r}"
+        properties = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            for key in instance:
+                if key not in properties:
+                    yield f"{path}: unknown field {key!r} (additionalProperties: false)"
+        for key, subschema in properties.items():
+            if key in instance:
+                yield from self._check(instance[key], subschema, f"{path}.{key}")
+
+    def _check_combinators(self, instance, schema, path: str):
+        for subschema in schema.get("allOf", []):
+            yield from self._check(instance, subschema, path)
+        if "anyOf" in schema:
+            branches = schema["anyOf"]
+            if not any(self._matches(instance, sub, path) for sub in branches):
+                yield f"{path}: no anyOf branch matched"
+        if "oneOf" in schema:
+            branches = schema["oneOf"]
+            matches = sum(1 for sub in branches if self._matches(instance, sub, path))
+            if matches != 1:
+                yield f"{path}: oneOf matched {matches} branches (expected 1)"
+        if "if" in schema:
+            branch_name = "then" if self._matches(instance, schema["if"], path) else "else"
+            branch = schema.get(branch_name)
+            if branch is not None:
+                yield from self._check(instance, branch, path)
+        if "not" in schema and self._matches(instance, schema["not"], path):
+            yield f"{path}: value matched a forbidden schema"
+
     def _check(self, instance, schema, path):
         if not isinstance(schema, dict):
             return
@@ -85,15 +144,16 @@ class SchemaValidator:
 
         if "type" in schema:
             expected = schema["type"]
-            options = expected if isinstance(expected, list) else [expected]
-            if not any(_is_type(instance, t) for t in options):
-                yield f"{path}: expected type {' or '.join(options)}, got {type(instance).__name__}"
+            expected_types = expected if isinstance(expected, list) else [expected]
+            if not any(_is_type(instance, kind) for kind in expected_types):
+                yield f"{path}: expected type {' or '.join(expected_types)}, got {type(instance).__name__}"
                 return
 
         if "const" in schema and instance != schema["const"]:
             yield f"{path}: expected constant {schema['const']!r}"
         if "enum" in schema:
-            if not any(instance == item and type(instance) is type(item) for item in schema["enum"]):
+            choices = schema["enum"]
+            if not any(instance == item and type(instance) is type(item) for item in choices):
                 yield f"{path}: value {instance!r} not in enum {schema['enum']!r}"
         if isinstance(instance, str):
             if "pattern" in schema and re.search(schema["pattern"], instance) is None:
@@ -104,51 +164,11 @@ class SchemaValidator:
             if "minimum" in schema and instance < schema["minimum"]:
                 yield f"{path}: value {instance} below minimum {schema['minimum']}"
         if isinstance(instance, list):
-            if "minItems" in schema and len(instance) < schema["minItems"]:
-                yield f"{path}: array has fewer than {schema['minItems']} items"
-            if schema.get("uniqueItems"):
-                seen = set()
-                for item in instance:
-                    key = repr(sorted(item.items())) if isinstance(item, dict) else repr(item)
-                    if key in seen:
-                        yield f"{path}: duplicate array item {item!r}"
-                        break
-                    seen.add(key)
-            if "items" in schema:
-                for i, item in enumerate(instance):
-                    yield from self._check(item, schema["items"], f"{path}[{i}]")
+            yield from self._check_array(instance, schema, path)
         if isinstance(instance, dict):
-            for key in schema.get("required", []):
-                if key not in instance:
-                    yield f"{path}: missing required field {key!r}"
-            properties = schema.get("properties", {})
-            if schema.get("additionalProperties") is False:
-                for key in instance:
-                    if key not in properties:
-                        yield f"{path}: unknown field {key!r} (additionalProperties: false)"
-            for key, subschema in properties.items():
-                if key in instance:
-                    yield from self._check(instance[key], subschema, f"{path}.{key}")
+            yield from self._check_object(instance, schema, path)
 
-        for sub in schema.get("allOf", []):
-            yield from self._check(instance, sub, path)
-        for sub in schema.get("anyOf", []):
-            if not list(self._check(instance, sub, path)):
-                break
-        else:
-            if "anyOf" in schema:
-                yield f"{path}: no anyOf branch matched"
-        if "oneOf" in schema:
-            matches = sum(1 for sub in schema["oneOf"] if not list(self._check(instance, sub, path)))
-            if matches != 1:
-                yield f"{path}: oneOf matched {matches} branches (expected 1)"
-        if "if" in schema:
-            conditional_ok = not list(self._check(instance, schema["if"], path))
-            branch = schema.get("then") if conditional_ok else schema.get("else")
-            if branch is not None:
-                yield from self._check(instance, branch, path)
-        if "not" in schema and not list(self._check(instance, schema["not"], path)):
-            yield f"{path}: value matched a forbidden schema"
+        yield from self._check_combinators(instance, schema, path)
 
 
 def validate_all(specs, schema) -> list[tuple[Spec, str]]:
@@ -457,12 +477,11 @@ def lint(specs, schema, root: Path) -> list[LintIssue]:
                               f"unsupported property type {prop.get('type')!r}", "Use a supported type."))
 
         # L028 — examples exist (compilation is checked by build.py in the gate).
-        for collection in ("procedures",):
-            for index, item in enumerate(data.get(collection, [])):
-                for example in item.get("examples", []):
-                    if not (root / example).is_file():
-                        add(LintIssue("L028", "error", w(f"{collection}[{index}].examples"),
-                                      f"missing example {example!r}", "Add the example file."))
+        for index, proc in enumerate(data.get("procedures", [])):
+            for example in proc.get("examples", []):
+                if not (root / example).is_file():
+                    add(LintIssue("L028", "error", w(f"procedures[{index}].examples"),
+                                  f"missing example {example!r}", "Add the example file."))
 
         # L029 — platform coverage for procedures.
         for index, proc in enumerate(data.get("procedures", [])):
