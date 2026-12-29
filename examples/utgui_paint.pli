@@ -1,0 +1,72 @@
+/* examples/utgui_paint.pli - software painter primitives.
+    Build with: pli examples/utgui_paint.pli -o utgui_paint.exe */
+utgui_paint: procedure options(main);
+
+%xinclude utgui_ids;
+%xinclude utgui_api;
+%xinclude utcore_ids;
+
+   dcl im pointer;
+   dcl p pointer;
+   dcl bp pointer;
+   dcl px(192) fixed bin(31) based(bp);
+   dcl br pointer;
+   dcl pen pointer;
+   dcl fnt pointer;
+   dcl c fixed bin(31);
+   dcl op float bin(53);
+
+   im = UImage_New(16, 12);
+   put skip list('utgui_paint: image created');
+
+   p = UPainter_Begin(im);
+   put skip list('utgui_paint: painter begun');
+
+   bp = UImage_Bits(im);
+   br = UBrush_New(UColor_Rgb(200, 100, 50));
+   pen = UPen_New(UColor_Rgb(10, 20, 30), 1);
+   fnt = UFont_New('Sans', 12);
+
+   call UPainter_Set_Brush(p, br);
+   call UPainter_Set_Pen(p, pen);
+   call UPainter_Set_Font(p, fnt);
+
+   call UImage_Fill(im, 0);
+   call UPainter_Fill_Rect(p, 2, 2, 4, 3);
+   put skip list('utgui_paint: fill rect drawn');
+
+   call UImage_Fill(im, 0);
+   call UPainter_Draw_Line(p, 0, 11, 15, 11);
+   put skip list('utgui_paint: line drawn');
+
+   call UImage_Fill(im, 0);
+   call UPainter_Save(p);
+   call UPainter_Set_Clip_Rect(p, 4, 4, 2, 2);
+   put skip list('utgui_paint: clip rect set');
+   call UPainter_Fill_Rect(p, 0, 0, 16, 12);
+   call UPainter_Restore(p);
+   put skip list('utgui_paint: save/restore with clip complete');
+
+   call UBrush_Set_Color(br, UColor_Rgb(255, 255, 255));
+   call UPainter_Set_Brush(p, br);
+   call UImage_Fill(im, 0);
+   call UPainter_Set_Opacity(p, 0.5);
+   call UPainter_Fill_Rect(p, 0, 0, 2, 2);
+   c = px(1);
+   op = UPainter_Opacity(p);
+   put skip list('utgui_paint: opacity blend: color red=',
+     UColor_Red(c), ' opacity=', op);
+   call UPainter_Set_Opacity(p, 1.0);
+
+   call UPainter_Draw_Text(p, 'Ut', 1, 1);
+   put skip list('utgui_paint: text drawn');
+   put skip list('utgui_paint: text metrics abcd: width=',
+     UText_Width('abcd', 8), ' height=', UText_Height('abcd', 8));
+
+   call UPainter_End(p);
+   call UFont_Delete(fnt);
+   call UPen_Delete(pen);
+   call UBrush_Delete(br);
+   call UImage_Delete(im);
+   put skip list('utgui_paint: painting complete');
+end utgui_paint;

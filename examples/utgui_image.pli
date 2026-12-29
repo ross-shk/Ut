@@ -1,0 +1,82 @@
+/* examples/utgui_image.pli - image pixels, copy, scale, mirror.
+    Build with: pli examples/utgui_image.pli -o utgui_image.exe */
+utgui_image: procedure options(main);
+
+%xinclude utgui_ids;
+%xinclude utgui_api;
+%xinclude utgui_types;
+%xinclude utcore_ids;
+
+   dcl im pointer;
+   dcl c pointer;
+   dcl pc pointer;
+   dcl bp pointer;
+   dcl px(8) fixed bin(31) based(bp);
+   dcl 1 v like UColor;
+   dcl 1 pv based(pc) like UColor;
+   dcl sz fixed bin(63);
+
+   im = UImage_New(4, 2);
+   put skip list('utgui_image: image created',
+     UImage_Width(im), 'x', UImage_Height(im));
+   sz = UImage_Size_In_Bytes(im);
+   put skip list('utgui_image: image size in bytes:', sz);
+
+   v.red = 10;
+   v.green = 20;
+   v.blue = 30;
+   v.alpha = 255;
+   call UImage_Set_Pixel_Color(im, 0, 0, addr(v));
+   v.red = 40;
+   v.green = 50;
+   v.blue = 60;
+   call UImage_Set_Pixel_Color(im, 1, 0, addr(v));
+   pc = UImage_Pixel_Color(im, 0, 0);
+   put skip list('utgui_image: pixel (0,0):',
+     pv.red, pv.green, pv.blue, pv.alpha);
+   call UColor_Delete(pc);
+   pc = null();
+
+   bp = UImage_Bits(im);
+   put skip list('utgui_image: pixel bits (1):', px(1),
+     ' (2):', px(2));
+
+   call UImage_Set_Pixel_Color(im, 9, 0, addr(v));
+   put skip list('utgui_image: out-of-bounds pixel set attempted');
+
+   c = UImage_Copy(im, 1, 0, 3, 2);
+   put skip list('utgui_image: copy created',
+     UImage_Width(c), 'x', UImage_Height(c));
+   pc = UImage_Pixel_Color(c, 0, 0);
+   put skip list('utgui_image: copy pixel (0,0):',
+     pv.red, pv.green, pv.blue);
+   call UColor_Delete(pc);
+   pc = null();
+   call UImage_Delete(c);
+
+   c = UImage_Scaled(im, 8, 4, UAspect_Ignore);
+   put skip list('utgui_image: scaled image',
+     UImage_Width(c), 'x', UImage_Height(c));
+   call UImage_Delete(c);
+   c = UImage_Scaled_To_Width(im, 8);
+   put skip list('utgui_image: scaled to width',
+     UImage_Width(c), 'x', UImage_Height(c));
+   call UImage_Delete(c);
+   c = UImage_Scaled_To_Height(im, 4);
+   put skip list('utgui_image: scaled to height',
+     UImage_Width(c), 'x', UImage_Height(c));
+   call UImage_Delete(c);
+
+   c = UImage_Mirrored(im, 1, 0);
+   put skip list('utgui_image: mirrored image',
+     UImage_Width(c), 'x', UImage_Height(c));
+   pc = UImage_Pixel_Color(c, 3, 0);
+   put skip list('utgui_image: mirror pixel (3,0):',
+     pv.red, pv.green, pv.blue);
+   call UColor_Delete(pc);
+   pc = null();
+   call UImage_Delete(c);
+
+   call UImage_Delete(im);
+   put skip list('utgui_image: image operations complete');
+end utgui_image;

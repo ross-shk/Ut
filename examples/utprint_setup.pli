@@ -1,0 +1,32 @@
+/* examples/utprint_setup.pli - printer setup and print calls.
+    Build with: pli examples/utprint_setup.pli -o utprint_setup.exe */
+utprint_setup: procedure options(main);
+
+%xinclude utprint_ids;
+%xinclude utprint_api;
+
+   dcl p pointer;
+   dcl w fixed bin(31);
+   dcl h fixed bin(31);
+   dcl rc fixed bin(31);
+
+   p = UPrinter_New();
+   put skip list('utprint_setup: printer created');
+
+   call UPrinter_Set_Page_Size(p, 2100, 2970);
+   w = 0;
+   h = 0;
+   call UPrinter_Page_Size(p, w, h);
+   put skip list('utprint_setup: page size:', w, 'x', h);
+
+   call UPrinter_Set_Resolution(p, 300);
+   rc = UPrinter_Resolution(p);
+   put skip list('utprint_setup: resolution:', rc);
+
+   rc = UPrinter_Print(p);
+   put skip list('utprint_setup: print result:', rc);
+
+   call UPrinter_Abort(p);
+   call UPrinter_Delete(p);
+   put skip list('utprint_setup: printer deleted');
+end utprint_setup;

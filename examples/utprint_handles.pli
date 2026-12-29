@@ -1,0 +1,44 @@
+/* examples/utprint_handles.pli - independent handles, null safety.
+    Build with: pli examples/utprint_handles.pli -o utprint_handles.exe */
+utprint_handles: procedure options(main);
+
+%xinclude utprint_ids;
+%xinclude utprint_api;
+
+   dcl p1 pointer;
+   dcl p2 pointer;
+   dcl w fixed bin(31);
+   dcl h fixed bin(31);
+
+   call UPrinter_Resolution(null());
+   put skip list('utprint_handles: null resolution handled');
+   call UPrinter_Print(null());
+   put skip list('utprint_handles: null print handled');
+   call UPrinter_Delete(null());
+   call UPrinter_Abort(null());
+   call UPrinter_Set_Page_Size(null(), 100, 200);
+   call UPrinter_Set_Resolution(null(), 150);
+   w = 0;
+   h = 0;
+   call UPrinter_Page_Size(null(), w, h);
+   put skip list('utprint_handles: null page size handled');
+
+   p1 = UPrinter_New();
+   p2 = UPrinter_New();
+   put skip list('utprint_handles: two printers created');
+
+   call UPrinter_Set_Page_Size(p1, 100, 200);
+   call UPrinter_Set_Page_Size(p2, 300, 400);
+   call UPrinter_Set_Resolution(p1, 150);
+   call UPrinter_Set_Resolution(p2, 600);
+   call UPrinter_Print(p1);
+   call UPrinter_Print(p2);
+   put skip list('utprint_handles: both printers printed');
+
+   call UPrinter_Delete(p1);
+   put skip list('utprint_handles: p1 deleted, p2 survives');
+   call UPrinter_Print(p2);
+   call UPrinter_Abort(p2);
+   call UPrinter_Delete(p2);
+   put skip list('utprint_handles: p2 deleted');
+end utprint_handles;

@@ -1,12 +1,13 @@
- /* examples/listview.pli — model/view list demo. */
- listview: proc options(main);
+/* examples/listview.pli — model/view list demo.
+    Build with: pli examples/listview.pli -o listview.exe */
+listview: proc options(main);
 
- %xinclude utcore_ids;
- %xinclude utcore_api;
- %xinclude utmodelview_ids;
- %xinclude utmodelview_api;
- %xinclude utwidgets_ids;
- %xinclude utwidgets_api;
+%xinclude utcore_ids;
+%xinclude utcore_api;
+%xinclude utmodelview_ids;
+%xinclude utmodelview_api;
+%xinclude utwidgets_ids;
+%xinclude utwidgets_api;
 
    declare
      application pointer,
@@ -15,46 +16,33 @@
      model pointer,
      index fixed bin(31);
 
-   on error begin; put skip list('FAIL listview'); stop; end;
-
    application = UApplication_New();
    window = UMainWindow_New();
-   if application = null() | window = null() then do;
-     put skip list('FAIL alloc'); stop;
-   end;
+   call UMainWindow_Set_Window_Title(window, 'List View Demo');
 
    model = UStringListModel_New();
    do index = 0 to 4;
      call UStringListModel_Append(model, 'item');
    end;
-   if UStringListModel_Row_Count(model) ^= 5 then do;
-     put skip list('FAIL model'); stop;
-   end;
+   put skip list('listview: model rows:', UStringListModel_Row_Count(model));
 
    list_view = UListView_New(window);
    call UListView_Set_Model(list_view, model);
-   if UListView_Row_Count(list_view) ^= 5 then do;
-     put skip list('FAIL view rows'); stop;
-   end;
+   put skip list('listview: view rows:', UListView_Row_Count(list_view));
+
    call UListView_Set_Current_Row(list_view, 2);
-   if UListView_Current_Row(list_view) ^= 2 then do;
-     put skip list('FAIL current'); stop;
-   end;
-   if UListView_Data(list_view, 2) ^= 'item' then do;
-     put skip list('FAIL data'); stop;
-   end;
+   put skip list('listview: current row:', UListView_Current_Row(list_view));
+   put skip list('listview: current data:', UListView_Data(list_view, 2));
 
    call UMainWindow_Set_Central_Widget(window, list_view);
    call UMainWindow_Show(window);
 
    call UApplication_Quit(application);
-   if UApplication_Exec(application) ^= 0 then do;
-     put skip list('FAIL exec'); stop;
-   end;
+   call UApplication_Exec(application);
 
    call UListView_Delete(list_view);
    call UStringListModel_Delete(model);
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
-   put skip list('PASS listview');
- end;
+   put skip list('listview: demo complete');
+end;

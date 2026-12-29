@@ -1,0 +1,44 @@
+/* examples/utsq_basic.pli - in-memory SQLite table and query.
+    Build with: pli examples/utsq_basic.pli -o utsq_basic.exe */
+utsq_basic: procedure options(main);
+
+%xinclude utsq_ids;
+%xinclude utsq_api;
+
+   dcl db pointer;
+   dcl q pointer;
+   dcl v char(64) varying;
+
+   db = USqlDatabase_Open(':memory:');
+   put skip list('utsq_basic: database opened');
+   q = USqlQuery_New(db);
+   put skip list('utsq_basic: query created');
+
+   call USqlQuery_Exec(q, 'CREATE TABLE items (name TEXT, qty INTEGER)');
+   put skip list('utsq_basic: table created');
+   call USqlQuery_Exec(q, 'INSERT INTO items (name, qty) VALUES (''bolt'', 4)');
+   call USqlQuery_Exec(q, 'INSERT INTO items (name, qty) VALUES (''nut'', 9)');
+   put skip list('utsq_basic: rows inserted');
+
+   call USqlQuery_Exec(q, 'SELECT name, qty FROM items ORDER BY name');
+   put skip list('utsq_basic: query executed, columns:',
+     USqlQuery_Column_Count(q));
+
+   call USqlQuery_Next(q);
+   v = USqlQuery_Column_Text(q, 0);
+   put skip list('utsq_basic: row 0 name:', v);
+   v = USqlQuery_Column_Text(q, 1);
+   put skip list('utsq_basic: row 0 qty:', v);
+
+   call USqlQuery_Next(q);
+   v = USqlQuery_Column_Text(q, 0);
+   put skip list('utsq_basic: row 1 name:', v);
+   call USqlQuery_Next(q);
+   put skip list('utsq_basic: end of results reached');
+
+   call USqlQuery_Delete(q);
+   call USqlDatabase_Close(db);
+   put skip list('utsq_basic: database closed');
+   call USqlDatabase_Delete(db);
+   put skip list('utsq_basic: database deleted');
+end utsq_basic;

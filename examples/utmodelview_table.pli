@@ -1,0 +1,77 @@
+/* examples/utmodelview_table.pli - table view over a 3x2 model.
+    Build with: pli examples/utmodelview_table.pli -o utmodelview_table.exe */
+utmodelview_table: procedure options(main);
+
+%xinclude utmodelview_ids;
+%xinclude utmodelview_api;
+
+   dcl tv pointer;
+   dcl sm pointer;
+   dcl sel pointer;
+   dcl h char(64) varying;
+   dcl rc fixed bin(31);
+
+   tv = UTableView_New(null());
+   sm = UStandardItemModel_New(3, 2);
+   put skip list('utmodelview_table: model and view created');
+   put skip list('utmodelview_table: model dims:',
+     UStandardItemModel_Row_Count(sm), 'x',
+     UStandardItemModel_Column_Count(sm));
+
+   call UStandardItemModel_Set_Data(sm, 0, 0, 'Ada');
+   call UStandardItemModel_Set_Data(sm, 0, 1, 'Engineer');
+   call UStandardItemModel_Set_Data(sm, 1, 0, 'Grace');
+   call UStandardItemModel_Set_Data(sm, 1, 1, 'Admiral');
+   call UStandardItemModel_Set_Data(sm, 2, 0, 'Linus');
+   call UStandardItemModel_Set_Data(sm, 2, 1, 'Maintainer');
+   call UStandardItemModel_Set_Header_Data(sm, 0,
+     UHeader_Horizontal, 'Name');
+   call UStandardItemModel_Set_Header_Data(sm, 1,
+     UHeader_Horizontal, 'Role');
+   call UStandardItemModel_Set_Header_Data(sm, 0,
+     UHeader_Vertical, 'Row 1');
+   put skip list('utmodelview_table: headers and data set');
+
+   call UTableView_Set_Model(tv, sm);
+   put skip list('utmodelview_table: view dims:',
+     UTableView_Row_Count(tv), 'x', UTableView_Column_Count(tv));
+   put skip list('utmodelview_table: data (0,0):', UTableView_Data(tv, 0, 0));
+   put skip list('utmodelview_table: data (2,1):', UTableView_Data(tv, 2, 1));
+
+   h = UTableView_Header_Data(tv, 0, UHeader_Horizontal);
+   put skip list('utmodelview_table: horizontal header:', h);
+   h = UTableView_Header_Data(tv, 0, UHeader_Vertical);
+   put skip list('utmodelview_table: vertical header:', h);
+
+   put skip list('utmodelview_table: default current:',
+     UTableView_Current_Row(tv), ',', UTableView_Current_Column(tv));
+   call UTableView_Set_Current_Cell(tv, 1, 1);
+   put skip list('utmodelview_table: current cell:',
+     UTableView_Current_Row(tv), ',', UTableView_Current_Column(tv));
+
+   sel = UTableView_Selection_Model(tv);
+   call UItemSelectionModel_Set_Selection_Mode(sel,
+     USelection_Multi);
+   call UTableView_Select_Row(tv, 1);
+   put skip list('utmodelview_table: selected count after row 1:',
+     UTableView_Selected_Count(tv));
+   call UTableView_Select_Row(tv, 2);
+   put skip list('utmodelview_table: selected count after row 2:',
+     UTableView_Selected_Count(tv));
+   call UTableView_Clear_Selection(tv);
+   put skip list('utmodelview_table: selected count after clear:',
+     UTableView_Selected_Count(tv));
+
+   rc = UTableView_Insert_Row(tv, 1);
+   put skip list('utmodelview_table: insert row, rows now:',
+     UTableView_Row_Count(tv),
+     ' data (1,0):', UTableView_Data(tv, 1, 0));
+   rc = UTableView_Remove_Row(tv, 1);
+   put skip list('utmodelview_table: remove row, rows now:',
+     UTableView_Row_Count(tv),
+     ' data (0,0):', UTableView_Data(tv, 0, 0));
+
+   call UStandardItemModel_Delete(sm);
+   call UTableView_Delete(tv);
+   put skip list('utmodelview_table: table demo complete');
+end utmodelview_table;

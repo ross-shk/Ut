@@ -1,0 +1,35 @@
+/* examples/utopengl_widget.pli - child OpenGL widgets and cleanup.
+    Build with: pli examples/utopengl_widget.pli -o utopengl_widget.exe */
+utopengl_widget: procedure options(main);
+
+%xinclude utcore_ids;
+%xinclude utcore_api;
+%xinclude utwidgets_api;
+%xinclude utopengl_ids;
+%xinclude utopengl_api;
+
+   dcl parent pointer;
+   dcl c1 pointer;
+   dcl c2 pointer;
+
+   parent = UWidget_New(null());
+   put skip list('utopengl_widget: parent widget created');
+
+   c1 = UOpenGLWidget_New(parent);
+   c2 = UOpenGLWidget_New(parent);
+   put skip list('utopengl_widget: child OpenGL widgets created');
+   put skip list('utopengl_widget: child tags:',
+     UObject_Tag(c1), ',', UObject_Tag(c2));
+   put skip list('utopengl_widget: child parents:',
+     UWidget_Parent(c1), ',', UWidget_Parent(c2));
+
+   call UOpengl_Make_Current(parent);
+   put skip list('utopengl_widget: plain parent make current handled');
+   call UOpengl_Make_Current(c1);
+   call UOpengl_Make_Current(c2);
+   put skip list('utopengl_widget: children made current');
+
+   call UWidget_Delete(parent);
+   call UWidget_Delete(null());
+   put skip list('utopengl_widget: cleanup complete');
+end utopengl_widget;

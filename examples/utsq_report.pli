@@ -1,0 +1,88 @@
+/* examples/utsq_report.pli - SQL join, aggregate, update, delete.
+    Build with: pli examples/utsq_report.pli -o utsq_report.exe */
+utsq_report: procedure options(main);
+
+%xinclude utsq_ids;
+%xinclude utsq_api;
+
+   dcl db pointer;
+   dcl q pointer;
+   dcl bad pointer;
+   dcl v char(64) varying;
+   dcl rows fixed bin(31);
+
+   db = USqlDatabase_Open(':memory:');
+   put skip list('utsq_report: database opened');
+   q = USqlQuery_New(db);
+   put skip list('utsq_report: query created');
+
+   call USqlQuery_Exec(q,
+     'CREATE TABLE dept (id INTEGER, name TEXT)');
+   call USqlQuery_Exec(q,
+     'CREATE TABLE emp (name TEXT, dept_id INTEGER, '
+     || 'salary INTEGER)');
+   put skip list('utsq_report: schema created');
+
+   call USqlQuery_Exec(q,
+     'INSERT INTO dept (id, name) VALUES (1, ''eng'')');
+   call USqlQuery_Exec(q,
+     'INSERT INTO dept (id, name) VALUES (2, ''ops'')');
+   call USqlQuery_Exec(q,
+     'INSERT INTO emp (name, dept_id, salary) VALUES '
+     || '(''ann'', 1, 100)');
+   call USqlQuery_Exec(q,
+     'INSERT INTO emp (name, dept_id, salary) VALUES '
+     || '(''bob'', 1, 150)');
+   call USqlQuery_Exec(q,
+     'INSERT INTO emp (name, dept_id, salary) VALUES '
+     || '(''cat'', 2, 80)');
+   put skip list('utsq_report: rows inserted');
+
+   call USqlQuery_Exec(q,
+     'SELECT d.name, COUNT(*), SUM(e.salary) FROM emp e '
+     || 'JOIN dept d ON d.id = e.dept_id '
+     || 'GROUP BY d.name ORDER BY d.name');
+   put skip list('utsq_report: aggregate query executed, columns:',
+     USqlQuery_Column_Count(q));
+
+   call USqlQuery_Next(q);
+   v = USqlQuery_Column_Text(q, 0);
+   put skip list('utsq_report: eng name:', v);
+   v = USqlQuery_Column_Text(q, 1);
+   put skip list('utsq_report: eng count:', v);
+   v = USqlQuery_Column_Text(q, 2);
+   put skip list('utsq_report: eng sum:', v);
+
+   call USqlQuery_Next(q);
+   v = USqlQuery_Column_Text(q, 0);
+   put skip list('utsq_report: ops name:', v);
+   v = USqlQuery_Column_Text(q, 2);
+   put skip list('utsq_report: ops sum:', v);
+   call USqlQuery_Next(q);
+   put skip list('utsq_report: end of aggregate results');
+
+   call USqlQuery_Exec(q,
+     'UPDATE emp SET salary = salary + 20 WHERE name = ''ann''');
+   put skip list('utsq_report: ann salary updated');
+   call USqlQuery_Exec(q, 'SELECT SUM(salary) FROM emp');
+   call USqlQuery_Next(q);
+   v = USqlQuery_Column_Text(q, 0);
+   put skip list('utsq_report: updated total salary:', v);
+
+   call USqlQuery_Exec(q,
+     'DELETE FROM emp WHERE salary < 100');
+   put skip list('utsq_report: low-salary rows deleted');
+   call USqlQuery_Exec(q, 'SELECT COUNT(*) FROM emp');
+   call USqlQuery_Next(q);
+   v = USqlQuery_Column_Text(q, 0);
+   put skip list('utsq_report: remaining rows:', v);
+
+   bad = USqlQuery_New(db);
+   rows = USqlQuery_Exec(bad, 'SELECT * FROM missing_table');
+   put skip list('utsq_report: invalid SQL exec returned:', rows);
+   call USqlQuery_Delete(bad);
+
+   call USqlQuery_Delete(q);
+   call USqlDatabase_Delete(db);
+   put skip list('utsq_report: report demo complete');
+end utsq_report;

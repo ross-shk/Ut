@@ -1,5 +1,6 @@
- /* examples/tabs.pli — in-window tabbed pages demo. */
- tabs: package exports(tabs_set_pages, tabs_switch_cb);
+/* examples/tabs.pli — in-window tabbed pages demo.
+    Build with: pli examples/tabs.pli -o tabs.exe */
+tabs: package exports(tabs_set_pages, tabs_switch_cb);
 
    declare
      UWidget_Show entry(pointer) external,
@@ -45,14 +46,14 @@
      end;
    end;
 
- end;
+end;
 
- tabsdemo: proc options(main);
+tabsdemo: proc options(main);
 
- %xinclude utcore_ids;
- %xinclude utcore_api;
- %xinclude utwidgets_ids;
- %xinclude utwidgets_api;
+%xinclude utcore_ids;
+%xinclude utcore_api;
+%xinclude utwidgets_ids;
+%xinclude utwidgets_api;
 
    declare
      tabs_set_pages entry(fixed bin(31), pointer, pointer,
@@ -73,13 +74,9 @@
      index fixed bin(31),
      callback entry(pointer, pointer, pointer) variable;
 
-   on error begin; put skip list('FAIL tabs'); stop; end;
-
    application = UApplication_New();
    window = UMainWindow_New();
-   if application = null() | window = null() then do;
-     put skip list('FAIL alloc'); stop;
-   end;
+   call UMainWindow_Set_Window_Title(window, 'Tab Demo');
 
    box_layout = UBoxlayout_New(window);
 
@@ -119,29 +116,27 @@
    call ULayout_Activate(box_layout);
 
    callback = tabs_switch_cb;
-   put skip list('callback assigned');
+   put skip list('tabs: callback assigned');
 
    call UObject_Connect(tab_0, UPushButton_Sig_Clicked,
      tab_0, callback);
-   put skip list('connected 0');
+   put skip list('tabs: connected 0');
    call UObject_Connect(tab_1, UPushButton_Sig_Clicked,
      tab_1, callback);
-   put skip list('connected 1');
+   put skip list('tabs: connected 1');
    call UObject_Connect(tab_2, UPushButton_Sig_Clicked,
      tab_2, callback);
-   put skip list('connected 2');
+   put skip list('tabs: connected 2');
 
    call UMainWindow_Set_Central_Widget(window, null());
    call UMainWindow_Show(window);
 
-   put skip list('before exec');
+   put skip list('tabs: before exec');
    call UApplication_Quit(application);
-   if UApplication_Exec(application) ^= 0 then do;
-     put skip list('FAIL exec'); stop;
-   end;
-   put skip list('after exec');
+   call UApplication_Exec(application);
+   put skip list('tabs: after exec');
 
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
-   put skip list('PASS tabs');
- end;
+   put skip list('tabs: demo complete');
+end;

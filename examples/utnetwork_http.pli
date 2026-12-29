@@ -1,0 +1,48 @@
+/* examples/utnetwork_http.pli - HTTP manager options and errors.
+    Build with: pli examples/utnetwork_http.pli -o utnetwork_http.exe */
+utnetwork_http: procedure options(main);
+
+%xinclude utnetwork_ids;
+%xinclude utnetwork_api;
+%xinclude utcore_ids;
+%xinclude utcore_api;
+
+   dcl m pointer;
+   dcl buf(64) char(1);
+
+   m = UNetworkAccessManager_New();
+   put skip list('utnetwork_http: manager created');
+   put skip list('utnetwork_http: default timeout:',
+     UNetworkAccessManager_Timeout(m));
+   put skip list('utnetwork_http: last status:',
+     UNetworkAccessManager_Last_Status(m));
+
+   call UNetworkAccessManager_Set_Timeout(m, 2500);
+   put skip list('utnetwork_http: timeout set to:',
+     UNetworkAccessManager_Timeout(m));
+   call UNetworkAccessManager_Set_Timeout(m, 0);
+   put skip list('utnetwork_http: timeout reset to:',
+     UNetworkAccessManager_Timeout(m));
+   call UNetworkAccessManager_Set_Timeout(m, -1);
+   put skip list('utnetwork_http: bad timeout handled:',
+     UNetworkAccessManager_Timeout(m));
+
+   call UNetworkAccessManager_Get_Into(m, 'https://127.0.0.1/x',
+     addr(buf(1)), 64);
+   put skip list('utnetwork_http: https rejected, last error:',
+     UNetworkAccessManager_Last_Error_Text(m));
+   call UNetworkAccessManager_Get_Into(m, 'ftp://example.com/a',
+     addr(buf(1)), 64);
+   put skip list('utnetwork_http: ftp rejected, last error:',
+     UNetworkAccessManager_Last_Error_Text(m));
+
+   call UNetworkAccessManager_Get_Into(m, 'http://127.0.0.1/',
+     null(), 10);
+   put skip list('utnetwork_http: invalid args handled');
+   call UNetworkAccessManager_Get_Into(null(), 'http://127.0.0.1/',
+     addr(buf(1)), 64);
+   put skip list('utnetwork_http: null handle handled');
+
+   call UNetworkAccessManager_Delete(m);
+   put skip list('utnetwork_http: manager deleted');
+end utnetwork_http;

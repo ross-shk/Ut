@@ -1,0 +1,51 @@
+/* examples/utmodelview_proxy.pli - sort/filter proxy over strings.
+    Build with: pli examples/utmodelview_proxy.pli -o utmodelview_proxy.exe */
+utmodelview_proxy: procedure options(main);
+
+%xinclude utmodelview_ids;
+%xinclude utmodelview_api;
+
+   dcl sl pointer;
+   dcl pm pointer;
+
+   sl = UStringListModel_New();
+   put skip list('utmodelview_proxy: source model created');
+   call UStringListModel_Append(sl, 'cherry');
+   call UStringListModel_Append(sl, 'apple');
+   call UStringListModel_Append(sl, 'banana');
+   call UStringListModel_Append(sl, 'date');
+   put skip list('utmodelview_proxy: rows:',
+     UStringListModel_Row_Count(sl));
+
+   pm = USortFilterProxyModel_New();
+   put skip list('utmodelview_proxy: proxy model created');
+   call USortFilterProxyModel_Set_Source_Model(pm, sl);
+   put skip list('utmodelview_proxy: unfiltered rows:',
+     USortFilterProxyModel_Row_Count(pm),
+     ' first:', USortFilterProxyModel_Data(pm, 0, 0));
+
+   call USortFilterProxyModel_Set_Filter_Text(pm, 'an');
+   put skip list('utmodelview_proxy: filtered ("an") rows:',
+     USortFilterProxyModel_Row_Count(pm),
+     ' first:', USortFilterProxyModel_Data(pm, 0, 0));
+
+   call USortFilterProxyModel_Set_Filter_Text(pm, 'a');
+   put skip list('utmodelview_proxy: refiltered ("a") rows:',
+     USortFilterProxyModel_Row_Count(pm));
+
+   call USortFilterProxyModel_Set_Sort(pm, 0, USort_Ascending);
+   put skip list('utmodelview_proxy: ascending order:',
+     USortFilterProxyModel_Data(pm, 0, 0),
+     USortFilterProxyModel_Data(pm, 1, 0),
+     USortFilterProxyModel_Data(pm, 2, 0));
+
+   call USortFilterProxyModel_Set_Sort(pm, 0, USort_Descending);
+   put skip list('utmodelview_proxy: descending order:',
+     USortFilterProxyModel_Data(pm, 0, 0),
+     USortFilterProxyModel_Data(pm, 1, 0),
+     USortFilterProxyModel_Data(pm, 2, 0));
+
+   call USortFilterProxyModel_Delete(pm);
+   call UStringListModel_Delete(sl);
+   put skip list('utmodelview_proxy: proxy demo complete');
+end utmodelview_proxy;

@@ -1,0 +1,46 @@
+/* examples/utxml_document.pli - document handles and error cases.
+    Build with: pli examples/utxml_document.pli -o utxml_document.exe */
+utxml_document: procedure options(main);
+
+%xinclude utxml_ids;
+%xinclude utxml_api;
+
+   dcl doc pointer;
+   dcl root pointer;
+
+   doc = UXmlDocument_New();
+   put skip list('utxml_document: document created');
+   put skip list('utxml_document: empty root:', UXmlDocument_Root_Element(doc));
+   call UXmlDocument_Delete(doc);
+
+   put skip list('utxml_document: mismatched parse:',
+     UXmlDocument_Parse('<root><child></root>'));
+   put skip list('utxml_document: empty parse:',
+     UXmlDocument_Parse(''));
+
+   doc = UXmlDocument_Parse('<root known="yes"/>');
+   put skip list('utxml_document: valid document parsed');
+   root = UXmlDocument_Root_Element(doc);
+   put skip list('utxml_document: root:', UXmlElement_Name(root));
+   put skip list('utxml_document: known attr:',
+     UXmlElement_Attribute(root, 'known'));
+   put skip list('utxml_document: missing attr:',
+     UXmlElement_Attribute(root, 'missing'));
+
+   put skip list('utxml_document: null name:', UXmlElement_Name(null()));
+   put skip list('utxml_document: null text:', UXmlElement_Text(null()));
+   put skip list('utxml_document: null child count:',
+     UXmlElement_Child_Count(null()));
+   put skip list('utxml_document: null first child:',
+     UXmlElement_First_Child(null()));
+   put skip list('utxml_document: null next sibling:',
+     UXmlElement_Next_Sibling(null()));
+   put skip list('utxml_document: null root:',
+     UXmlDocument_Root_Element(null()));
+   put skip list('utxml_document: null attr:',
+     UXmlElement_Attribute(null(), 'x'));
+
+   call UXmlDocument_Delete(doc);
+   call UXmlDocument_Delete(null());
+   put skip list('utxml_document: document demo complete');
+end utxml_document;

@@ -1,0 +1,44 @@
+/* examples/pal_window.pli - headless PAL window, theme, and text.
+    Build with: pli examples/pal_window.pli -o pal_window.exe */
+pal_window: procedure options(main);
+
+%xinclude pal_ids;
+%xinclude pal_api;
+
+   dcl w pointer;
+   dcl pixels char(16);
+   dcl i fixed bin(31);
+   dcl n fixed bin(31);
+
+   call PAL_INIT();
+   put skip list('pal_window: PAL initialized');
+
+   w = PAL_CREATE_WINDOW('Ut window', 320, 240,
+     UPAL_WINDOW_SHOWN);
+   put skip list('pal_window: window created');
+
+   call PAL_SHOW_WINDOW(w);
+   call PAL_SET_TITLE(w, 'Ut');
+   call PAL_PRESENT(addr(pixels), 2, 2, 2, w);
+   put skip list('pal_window: window shown and presented');
+
+   n = PAL_TEXT_MEASURE('abc', 10);
+   put skip list('pal_window: text measure for "abc":', n);
+
+   call PAL_TEXT_DRAW(addr(pixels), 2, 2, 2, 'abc', 0, 0);
+   put skip list('pal_window: text drawn');
+
+   do i = 0 to 8;
+     put skip list('pal_window: theme color', i, ':', PAL_THEME_COLOR(i));
+   end;
+   put skip list('pal_window: unknown color index 99:', PAL_THEME_COLOR(99));
+
+   do i = 1 to 3;
+     put skip list('pal_window: theme metric', i, ':', PAL_THEME_METRIC(i));
+   end;
+
+   call PAL_HIDE_WINDOW(w);
+   call PAL_DESTROY_WINDOW(w);
+   call PAL_QUIT();
+   put skip list('pal_window: window destroyed, PAL quit');
+end pal_window;

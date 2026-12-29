@@ -1,8 +1,9 @@
- /* examples/spec_inspector.pli — prints generated metadata counts. */
- spec_inspector: proc options(main);
+/* examples/spec_inspector.pli — prints generated metadata counts.
+    Build with: pli examples/spec_inspector.pli -o spec_inspector.exe */
+spec_inspector: proc options(main);
 
- %xinclude utcore_ids;
- %xinclude utcore_api;
+%xinclude utcore_ids;
+%xinclude utcore_api;
 
    declare
      UTCORE_PROC_COUNT entry() returns(fixed bin(31)) external,
@@ -17,8 +18,6 @@
      index fixed bin(31),
      proc_count fixed bin(31);
 
-   on error begin; put skip list('FAIL spec_inspector'); stop; end;
-
    proc_count = UTCORE_PROC_COUNT();
    put skip list('utcore procedures:', proc_count);
    do index = 1 to proc_count;
@@ -29,5 +28,4 @@
    put skip list('properties:', UTCORE_PROP_COUNT());
    put skip list('constants:', UTCORE_CONST_COUNT());
    put skip list('events:', UTCORE_EVENT_COUNT());
-   put skip list('PASS spec_inspector');
- end;
+end;

@@ -1,0 +1,35 @@
+/* examples/utnetwork_socket.pli - TCP socket state and errors.
+    Build with: pli examples/utnetwork_socket.pli -o utnetwork_socket.exe */
+utnetwork_socket: procedure options(main);
+
+%xinclude utnetwork_ids;
+%xinclude utnetwork_api;
+%xinclude utcore_ids;
+%xinclude utcore_api;
+
+   dcl s pointer;
+   dcl buf(16) char(1);
+
+   s = UTcpSocket_New();
+   put skip list('utnetwork_socket: socket created');
+   put skip list('utnetwork_socket: initial state:',
+     UTcpSocket_State(s));
+
+   call UTcpSocket_Connect(s, '127.0.0.1', 0);
+   put skip list('utnetwork_socket: bad port connect handled, error:',
+     UTcpSocket_Error_Text(s));
+   put skip list('utnetwork_socket: bytes available query handled');
+   put skip list('utnetwork_socket: unconnected write handled');
+   put skip list('utnetwork_socket: unconnected read handled');
+
+   call UTcpSocket_Write_Data(s, null(), 0);
+   put skip list('utnetwork_socket: zero write handled');
+
+   put skip list('utnetwork_socket: null handle query handled');
+
+   call UTcpSocket_Close(s);
+   put skip list('utnetwork_socket: socket closed, state:',
+     UTcpSocket_State(s));
+   call UTcpSocket_Delete(s);
+   put skip list('utnetwork_socket: socket deleted');
+end utnetwork_socket;

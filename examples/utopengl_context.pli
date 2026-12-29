@@ -1,0 +1,38 @@
+/* examples/utopengl_context.pli - OpenGL widget scaffold contract.
+    Build with: pli examples/utopengl_context.pli -o utopengl_context.exe */
+utopengl_context: procedure options(main);
+
+%xinclude utcore_ids;
+%xinclude utcore_api;
+%xinclude utwidgets_api;
+%xinclude utopengl_ids;
+%xinclude utopengl_api;
+
+   dcl w pointer;
+   dcl cp pointer;
+
+   w = UOpenGLWidget_New(null());
+   put skip list('utopengl_context: OpenGL widget created');
+   put skip list('utopengl_context: widget tag:',
+     UObject_Tag(w), ' (OpenGLWidget tag:', UObj_Tag_OpenGLWidget, ')');
+
+   call UOpengl_Make_Current(null());
+   put skip list('utopengl_context: null make current handled');
+   call UOpengl_Make_Current(w);
+   put skip list('utopengl_context: widget made current');
+
+   call UOpengl_Context_Current(null());
+   put skip list('utopengl_context: null current handled');
+   call UOpengl_Context_Current(w);
+   put skip list('utopengl_context: context current checked');
+
+   call UOpengl_Swap_Buffers(null());
+   call UOpengl_Swap_Buffers(w);
+   put skip list('utopengl_context: swap buffers handled');
+
+   cp = UOpengl_Get_Proc_Address('glClear');
+   put skip list('utopengl_context: glClear proc address:', cp);
+
+   call UWidget_Delete(w);
+   put skip list('utopengl_context: widget deleted');
+end utopengl_context;

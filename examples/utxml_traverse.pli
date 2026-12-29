@@ -1,0 +1,37 @@
+/* examples/utxml_traverse.pli - parse and traverse an XML tree.
+    Build with: pli examples/utxml_traverse.pli -o utxml_traverse.exe */
+utxml_traverse: procedure options(main);
+
+%xinclude utxml_ids;
+%xinclude utxml_api;
+
+   dcl (doc, root, child, node) pointer;
+   dcl text char(128) varying;
+
+   doc = UXmlDocument_Parse(
+     '<?xml version="1.0"?><catalog lang="en">' ||
+     '<book id="b1"><title>Guide</title></book>' ||
+     '<note>ready</note><empty/></catalog>');
+   put skip list('utxml_traverse: document parsed');
+
+   root = UXmlDocument_Root_Element(doc);
+   put skip list('utxml_traverse: root element:', UXmlElement_Name(root));
+
+   child = UXmlElement_First_Child(root);
+   put skip list('utxml_traverse: first child:', UXmlElement_Name(child));
+
+   node = UXmlElement_First_Child(child);
+   text = UXmlElement_Text(node);
+   put skip list('utxml_traverse: title text:', text);
+
+   node = UXmlElement_Next_Sibling(child);
+   text = UXmlElement_Text(node);
+   put skip list('utxml_traverse: note text:', text);
+
+   node = UXmlElement_Next_Sibling(node);
+   put skip list('utxml_traverse: empty element:', UXmlElement_Name(node),
+     ' children:', UXmlElement_Child_Count(node));
+
+   call UXmlDocument_Delete(doc);
+   put skip list('utxml_traverse: traversal complete');
+end utxml_traverse;

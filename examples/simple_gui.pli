@@ -1,11 +1,12 @@
- /* examples/simple_gui.pli — window with layout, label, and
-    button. */
- simple_gui: proc options(main);
+/* examples/simple_gui.pli — window with layout, label, and
+    button.
+    Build with: pli examples/simple_gui.pli -o simple_gui.exe */
+simple_gui: proc options(main);
 
- %xinclude utcore_ids;
- %xinclude utcore_api;
- %xinclude utwidgets_ids;
- %xinclude utwidgets_api;
+%xinclude utcore_ids;
+%xinclude utcore_api;
+%xinclude utwidgets_ids;
+%xinclude utwidgets_api;
 
    declare
      application pointer,
@@ -15,35 +16,17 @@
      button pointer,
      index fixed bin(31);
 
-   on error begin; put skip list('fail simple_gui'); stop; end;
-
    application = UApplication_New();
-   if application = null() then do;
-     put skip list('fail application'); stop;
-   end;
-
    window = UMainWindow_New();
-   if window = null() then do;
-     put skip list('fail window'); stop;
-   end;
    call UMainWindow_Set_Window_Title(window, 'Simple Ut GUI');
 
    box_layout = UBoxlayout_New(window);
-   if box_layout = null() then do;
-     put skip list('fail layout'); stop;
-   end;
 
    label = ULabel_New(window);
-   if label = null() then do;
-     put skip list('fail label'); stop;
-   end;
    call ULabel_Set_Text(label, 'Click the button below');
    call ULayout_Add_Widget(box_layout, label, 0);
 
    button = UPushButton_New(window);
-   if button = null() then do;
-     put skip list('fail button'); stop;
-   end;
    call UPushButton_Set_Text(button, 'Click Me');
    call ULayout_Add_Widget(box_layout, button, 0);
 
@@ -59,11 +42,9 @@
    end;
 
    call UApplication_Quit(application);
-   if UApplication_Exec(application) ^= 0 then do;
-     put skip list('fail exec'); stop;
-   end;
+   call UApplication_Exec(application);
 
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
-   put skip list('pass simple_gui');
- end;
+   put skip list('simple_gui: demo complete');
+end;

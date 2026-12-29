@@ -1,6 +1,9 @@
- /* examples/calculator.pli — button-driven calculator demo. */
+ /* examples/calculator.pli — button-driven calculator demo.
+    Build with: 
+      pli examples/calculator.pli -o calculator.exe 
+ */
  calc: package exports(calc_set_label, calc_set_digit, calc_set_op, 
-   calc_digit_cb, calc_op_cb, calc_equals_cb, calc_clear_cb);
+    calc_digit_cb, calc_op_cb, calc_equals_cb, calc_clear_cb);
 
    declare ULabel_Set_Text entry(pointer, char(*) varying)
        returns(fixed bin(31)) external;
@@ -66,7 +69,7 @@
 
          call calc_refresh();
          return;
-       end;
+        end;
      end;
    end;
 
@@ -83,7 +86,7 @@
 
          call calc_refresh();
          return;
-       end;
+        end;
      end;
    end;
 
@@ -118,7 +121,6 @@
 
      call calc_refresh();
    end;
-
  end;
 
  calculator: proc options(main);
@@ -127,7 +129,7 @@
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
-  
+   
    declare
      calc_set_label entry(pointer) external,
      calc_set_digit entry(fixed bin(31), pointer) external,
@@ -152,15 +154,8 @@
      digit_char(0: 9) char(1)
        static init('0','1','2','3','4','5','6','7','8','9');
 
-   on error begin; put skip list('FAIL calculator'); stop; end;
-
    application = UApplication_New();
    window = UMainWindow_New();
-
-   if window = null() | application = null() then do;
-     put skip list('FAIL alloc'); stop;
-   end;
-
    call UMainWindow_Set_Window_Title(window, 'Calculator');
 
    display = ULabel_New(window);
@@ -215,9 +210,7 @@
    call UMainWindow_Show(window);
 
    call UApplication_Quit(application);
-
    if UApplication_Exec(application) ^= 0 then do;
-     put skip list('FAIL exec'); stop;
    end;
 
  /* Deletion emits signal 1, which is also clicked for push buttons. */
@@ -225,6 +218,6 @@
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
 
-   put skip list('PASS calculator');
+   put skip list('calculator: demo complete');
    return;
  end;

@@ -164,15 +164,20 @@ need separate verification.
 
 | Module | What it provides |
 |---|---|
-| `utcore` | Objects, UTF-8 strings, containers, signals, timers, and event loops |
-| `utgui` | Colors, fonts, images, painters, pens, and text metrics |
-| `utwidgets` | Windows, controls, layouts, dialogs, and menus |
-| `utmodelview` | Item models, views, selections, and sort/filter proxies |
+| `pal` | Platform layer: windows, event queue, clock, text, and theme queries |
+| `ut-all` | Meta-package bundling all modules for installation; no API of its own |
+| `utcore` | Objects, UTF-8 strings, variants, containers, geometry, errors, signals, timers, and event loops |
+| `utgui` | Colors, fonts, images, pens, brushes, software painters, and text metrics |
+| `utmodelview` | Item models, list/table/tree views, selections, and sort/filter proxies |
 | `utnetwork` | TCP sockets and experimental blocking HTTP GET; no HTTPS/TLS |
+| `utopengl` | Experimental OpenGL widget/context scaffold; rendering is unverified |
+| `utprint` | Experimental printer handle API; document output is unverified |
 | `utsq` | Experimental SQLite databases and queries |
+| `utwidgets` | Windows, controls, layouts, dialogs, menus, actions, toolbars, and status bars |
 | `utxml` | XML parsing and element traversal |
-| `utopengl` | Experimental OpenGL scaffold; rendering is unverified |
-| `utprint` | Experimental printer API; document output is unverified |
+
+Every module in `specs/` has at least two examples in [`examples/`](examples/),
+and the headless example run compiles and executes them all.
 
 The JSON files in [`specs/`](specs/) define the public API. Generated headers
 and API references come from those files and should not be edited by hand.

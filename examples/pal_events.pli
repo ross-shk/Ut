@@ -1,0 +1,51 @@
+/* examples/pal_events.pli - event polling, injection, and waits.
+    Build with: pli examples/pal_events.pli -o pal_events.exe */
+pal_events: procedure options(main);
+
+%xinclude pal_ids;
+%xinclude pal_api;
+
+   dcl w pointer;
+   dcl evp pointer;
+   dcl ev_buf char(64);
+   dcl 1 evs based(evp),
+         2 evtype fixed bin(31),
+         2 evpad fixed bin(31),
+         2 evwindow pointer,
+         2 evx fixed bin(31),
+         2 evy fixed bin(31),
+         2 evkey fixed bin(31),
+         2 evbutton fixed bin(31);
+   dcl t0 fixed bin(63);
+   dcl t1 fixed bin(63);
+
+   call PAL_INIT();
+   put skip list('pal_events: PAL initialized');
+
+   w = PAL_CREATE_WINDOW('Ut events', 320, 240,
+     UPAL_WINDOW_HIDDEN);
+   put skip list('pal_events: window created');
+
+   evp = addr(ev_buf);
+   ev_buf = '';
+   call PAL_POLL_EVENT(evp);
+   put skip list('pal_events: initial poll drained');
+
+   call PAL_INJECT_EVENT(UEVENT_PAINT, w, 10, 20, 0, 0);
+   call PAL_POLL_EVENT(evp);
+   put skip list('pal_events: injected paint event polled');
+
+   call PAL_NOW_MS();
+   call PAL_WAIT_EVENT(evp, 0);
+   call PAL_INJECT_EVENT(UEVENT_KEY, w, 1, 2, 65, 0);
+   call PAL_WAIT_EVENT(evp, 50);
+   put skip list('pal_events: injected key event waited');
+
+   t1 = PAL_NOW_MS();
+   call PAL_WAIT_EVENT(evp, 25);
+   put skip list('pal_events: 25 ms timeout wait completed');
+
+   call PAL_DESTROY_WINDOW(w);
+   call PAL_QUIT();
+   put skip list('pal_events: cleanup done');
+end pal_events;
