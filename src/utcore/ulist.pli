@@ -2,205 +2,198 @@
       Owner: utcore. Spec: specs/utcore.json. Tests:
       tests/t_utcore_ulist*.pli. */
 
-
-
  UList: package exports(UList_New, UList_Delete, UList_Count,
-   UList_At,
-    UList_Append, UList_Remove, UList_Clear,
-    UList_Prepend, UList_Insert, UList_Replace, UList_Take_At,
-    UList_Take_First, UList_Take_Last, UList_First, UList_Last,
-    UList_Index_Of, UList_Last_Index_Of, UList_Contains,
-      UList_Count_Item,
-    UList_Remove_One, UList_Remove_All, UList_Move,
-      UList_Swap_Items,
-    UList_Mid);
+   UList_At, UList_Append, UList_Remove, UList_Clear,
+   UList_Prepend, UList_Insert, UList_Replace, UList_Take_At,
+   UList_Take_First, UList_Take_Last, UList_First, UList_Last,
+   UList_Index_Of, UList_Last_Index_Of, UList_Contains,
+   UList_Count_Item, UList_Remove_One, UList_Remove_All,
+   UList_Move, UList_Swap_Items, UList_Mid);
+
+ %xinclude utcore_ids;
+
+  /* Private header and node layouts used through LIKE overlays. */
+  dcl 1 list_shape,
+      2 count fixed bin(31),
+      2 head pointer,
+      2 tail pointer;
+  dcl 1 node_shape,
+      2 next_node pointer,
+      2 prev_node pointer,
+      2 item pointer;
+  dcl list_header_bytes fixed bin(31) static initial(24);
+  dcl list_node_bytes fixed bin(31) static initial(24);
 
   dcl UCore_Alloc_Bytes entry(fixed bin(31)) returns(pointer)
     external;
   dcl UCore_Free_Bytes entry(pointer, fixed bin(31)) external;
   dcl UError_Set entry(fixed bin(31)) external;
 
+  /* Return the node pointer at a 0-based index, or NULL if absent. */
   ulist_node_at: procedure(lh, index) returns(pointer);
     dcl lh pointer;
     dcl index fixed bin(31);
-    dcl cp pointer;
-    dcl i fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 n based(cp),
-        2 next pointer,
-        2 prev pointer,
-        2 item pointer;
+    dcl node_ptr pointer;
+    dcl position fixed bin(31);
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
     if lh = null() then return(null());
-    if index < 0 | index >= hdr.count then return(null());
-    cp = hdr.head;
-    i = 0;
-    do while (cp ^= null());
-      if i = index then return(cp);
-      i = i + 1;
-      cp = n.next;
+    if index < 0 | index >= list_view.count then return(null());
+    node_ptr = list_view.head;
+    position = 0;
+    do while (node_ptr ^= null());
+      if position = index then return(node_ptr);
+      position = position + 1;
+      node_ptr = node_view.next_node;
     end;
     return(null());
   end ulist_node_at;
 
-  ulist_set_prev: procedure(nodep, prevp);
-    dcl nodep pointer;
-    dcl prevp pointer;
-    dcl 1 n based(nodep),
-        2 next pointer,
-        2 prev pointer,
-        2 item pointer;
-    if nodep = null() then return;
-    n.prev = prevp;
-  end ulist_set_prev;
-
- /* Unlink node CP from list LH and free the node (not the item). */
-  ulist_unlink_free: procedure(lh, cp);
+  /* Splice a node between prev_ptr and next_ptr (NULL ends allowed). */
+  ulist_link_between: procedure(lh, node_ptr, prev_ptr, next_ptr);
     dcl lh pointer;
-    dcl cp pointer;
-    dcl prev pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 n based(cp),
-        2 next pointer,
-        2 prev pointer,
-        2 item pointer;
-    dcl 1 pn based(prev),
-        2 pnext pointer,
-        2 pprev pointer,
-        2 pitem pointer;
-    if lh = null() | cp = null() then return;
-    prev = n.prev;
-    if prev = null() then hdr.head = n.next;
-    else pn.pnext = n.next;
-    if n.next = null() then hdr.tail = prev;
-    else call ulist_set_prev(n.next, prev);
-    hdr.count = hdr.count - 1;
-    call UCore_Free_Bytes(cp, 24);
+    dcl node_ptr pointer;
+    dcl prev_ptr pointer;
+    dcl next_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+    dcl 1 prev_view based(prev_ptr) like node_shape;
+    dcl 1 next_view based(next_ptr) like node_shape;
+
+    node_view.prev_node = prev_ptr;
+    node_view.next_node = next_ptr;
+    if prev_ptr = null() then list_view.head = node_ptr;
+    else prev_view.next_node = node_ptr;
+    if next_ptr = null() then list_view.tail = node_ptr;
+    else next_view.prev_node = node_ptr;
+  end ulist_link_between;
+
+  /* Detach from the chain without changing count or freeing node. */
+  ulist_detach_node: procedure(lh, node_ptr);
+    dcl lh pointer;
+    dcl node_ptr pointer;
+    dcl prev_ptr pointer;
+    dcl next_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+    dcl 1 prev_view based(prev_ptr) like node_shape;
+    dcl 1 next_view based(next_ptr) like node_shape;
+
+    prev_ptr = node_view.prev_node;
+    next_ptr = node_view.next_node;
+    if prev_ptr = null() then list_view.head = next_ptr;
+    else prev_view.next_node = next_ptr;
+    if next_ptr = null() then list_view.tail = prev_ptr;
+    else next_view.prev_node = prev_ptr;
+    node_view.prev_node = null();
+    node_view.next_node = null();
+  end ulist_detach_node;
+
+  /* Unlink and free the node record; borrowed items are never freed. */
+  ulist_unlink_free: procedure(lh, node_ptr);
+    dcl lh pointer;
+    dcl node_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+
+    if lh = null() | node_ptr = null() then return;
+    call ulist_detach_node(lh, node_ptr);
+    list_view.count = list_view.count - 1;
+    call UCore_Free_Bytes(node_ptr, list_node_bytes);
   end ulist_unlink_free;
 
-  UList_New: procedure() returns(pointer);
+  /* Free all node records and reset header links without items. */
+  ulist_free_nodes: procedure(lh);
     dcl lh pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    lh = UCore_Alloc_Bytes(24);
-    if lh = null() then return(null());
-    hdr.count = 0;
-    hdr.head = null();
-    hdr.tail = null();
-    return(lh);
+    dcl node_ptr pointer;
+    dcl next_node_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
+    node_ptr = list_view.head;
+    do while (node_ptr ^= null());
+      next_node_ptr = node_view.next_node;
+      call UCore_Free_Bytes(node_ptr, list_node_bytes);
+      node_ptr = next_node_ptr;
+    end;
+    list_view.head = null();
+    list_view.tail = null();
+    list_view.count = 0;
+  end ulist_free_nodes;
+
+  UList_New: procedure() returns(pointer);
+    dcl list_ptr pointer;
+    dcl 1 list_view based(list_ptr) like list_shape;
+
+    list_ptr = UCore_Alloc_Bytes(list_header_bytes);
+    if list_ptr = null() then return(null());
+    list_view.count = 0;
+    list_view.head = null();
+    list_view.tail = null();
+    return(list_ptr);
   end UList_New;
 
   UList_Delete: procedure(lh);
     dcl lh pointer;
-    dcl cp pointer;
-    dcl next_cp pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 n based(cp),
-        2 next pointer,
-        2 prev pointer,
-        2 item pointer;
+    dcl 1 list_view based(lh) like list_shape;
+
     if lh = null() then return;
-    cp = hdr.head;
-    do while (cp ^= null());
-      next_cp = n.next;
-      call UCore_Free_Bytes(cp, 24);
-      cp = next_cp;
-    end;
-    call UCore_Free_Bytes(lh, 24);
+    call ulist_free_nodes(lh);
+    call UCore_Free_Bytes(lh, list_header_bytes);
   end UList_Delete;
 
   UList_Count: procedure(lh) returns(fixed bin(31));
     dcl lh pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
+    dcl 1 list_view based(lh) like list_shape;
     if lh = null() then return(0);
-    return(hdr.count);
+    return(list_view.count);
   end UList_Count;
 
   UList_At: procedure(lh, index) returns(pointer);
     dcl lh pointer;
     dcl index fixed bin(31);
-    dcl np pointer;
-    dcl 1 n based(np),
-        2 next pointer,
-        2 prev pointer,
-        2 item pointer;
-    np = ulist_node_at(lh, index);
-    if np = null() then return(null());
-    return(n.item);
+    dcl node_ptr pointer;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
+    node_ptr = ulist_node_at(lh, index);
+    if node_ptr = null() then return(null());
+    return(node_view.item);
   end UList_At;
 
   UList_Insert: procedure(lh, index, item) returns(fixed bin(31));
     dcl lh pointer;
     dcl index fixed bin(31);
     dcl item pointer;
-    dcl np pointer;
-    dcl cp pointer;
-    dcl prev pointer;
-    dcl k fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nn based(np),
-        2 nnext pointer,
-        2 nprev pointer,
-        2 nitem pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
-    dcl 1 pn based(prev),
-        2 pnext pointer,
-        2 pprev pointer,
-        2 pitem pointer;
+    dcl new_node_ptr pointer;
+    dcl next_node_ptr pointer;
+    dcl prev_node_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(new_node_ptr) like node_shape;
+    dcl 1 next_view based(next_node_ptr) like node_shape;
 
-    if lh = null() then return(-3);
-    if index < 0 | index > hdr.count then return(-3);
-    np = UCore_Alloc_Bytes(24);
-    if np = null() then return(-1);
-    nn.nitem = item;
+    if lh = null() then return(UErr_Invalid_Argument);
+    if index < 0 | index > list_view.count then
+      return(UErr_Invalid_Argument);
+    new_node_ptr = UCore_Alloc_Bytes(list_node_bytes);
+    if new_node_ptr = null() then return(UErr_Out_Of_Memory);
+    node_view.item = item;
 
- /* Position between PREV and CP (CP = node currently at INDEX). */
-    prev = null();
-    cp = hdr.head;
-    k = 0;
-    do while (k < index & cp ^= null());
-      prev = cp;
-      cp = nc.cnext;
-      k = k + 1;
-    end;
-    nn.nprev = prev;
-    nn.nnext = cp;
-    if prev = null() then hdr.head = np;
-    else pn.pnext = np;
-    if cp = null() then hdr.tail = np;
-    else call ulist_set_prev(cp, np);
-    hdr.count = hdr.count + 1;
-    return(0);
+    /* Position between prev and node currently at index. */
+    next_node_ptr = ulist_node_at(lh, index);
+    if next_node_ptr = null() then prev_node_ptr = list_view.tail;
+    else prev_node_ptr = next_view.prev_node;
+    call ulist_link_between(lh, new_node_ptr, prev_node_ptr,
+      next_node_ptr);
+    list_view.count = list_view.count + 1;
+    return(UErr_None);
   end UList_Insert;
 
   UList_Append: procedure(lh, item) returns(fixed bin(31));
     dcl lh pointer;
     dcl item pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    if lh = null() then return(-3);
-    return(UList_Insert(lh, hdr.count, item));
+    dcl 1 list_view based(lh) like list_shape;
+    if lh = null() then return(UErr_Invalid_Argument);
+    return(UList_Insert(lh, list_view.count, item));
   end UList_Append;
 
   UList_Prepend: procedure(lh, item) returns(fixed bin(31));
@@ -212,70 +205,48 @@
   UList_Remove: procedure(lh, index) returns(fixed bin(31));
     dcl lh pointer;
     dcl index fixed bin(31);
-    dcl cp pointer;
-    if lh = null() then return(-3);
-    cp = ulist_node_at(lh, index);
-    if cp = null() then return(-3);
-    call ulist_unlink_free(lh, cp);
-    return(0);
+    dcl node_ptr pointer;
+    if lh = null() then return(UErr_Invalid_Argument);
+    node_ptr = ulist_node_at(lh, index);
+    if node_ptr = null() then return(UErr_Invalid_Argument);
+    call ulist_unlink_free(lh, node_ptr);
+    return(UErr_None);
   end UList_Remove;
 
   UList_Clear: procedure(lh);
     dcl lh pointer;
-    dcl cp pointer;
-    dcl next_cp pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 n based(cp),
-        2 next pointer,
-        2 prev pointer,
-        2 item pointer;
     if lh = null() then return;
-    cp = hdr.head;
-    do while (cp ^= null());
-      next_cp = n.next;
-      call UCore_Free_Bytes(cp, 24);
-      cp = next_cp;
-    end;
-    hdr.head = null();
-    hdr.tail = null();
-    hdr.count = 0;
+    call ulist_free_nodes(lh);
   end UList_Clear;
 
   UList_Replace: procedure(lh, index, item) returns(fixed bin(31));
     dcl lh pointer;
     dcl index fixed bin(31);
     dcl item pointer;
-    dcl cp pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
-    cp = ulist_node_at(lh, index);
-    if cp = null() then return(-3);
-    nc.citem = item;
-    return(0);
+    dcl node_ptr pointer;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
+    node_ptr = ulist_node_at(lh, index);
+    if node_ptr = null() then return(UErr_Invalid_Argument);
+    node_view.item = item;
+    return(UErr_None);
   end UList_Replace;
 
   UList_Take_At: procedure(lh, index) returns(pointer);
     dcl lh pointer;
     dcl index fixed bin(31);
-    dcl cp pointer;
-    dcl it pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
-    cp = ulist_node_at(lh, index);
-    if cp = null() then do;
-      call UError_Set(-3);
+    dcl node_ptr pointer;
+    dcl item_ptr pointer;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
+    node_ptr = ulist_node_at(lh, index);
+    if node_ptr = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    it = nc.citem;
-    call ulist_unlink_free(lh, cp);
-    return(it);
+    item_ptr = node_view.item;
+    call ulist_unlink_free(lh, node_ptr);
+    return(item_ptr);
   end UList_Take_At;
 
   UList_Take_First: procedure(lh) returns(pointer);
@@ -285,15 +256,12 @@
 
   UList_Take_Last: procedure(lh) returns(pointer);
     dcl lh pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
+    dcl 1 list_view based(lh) like list_shape;
     if lh = null() then do;
-      call UError_Set(-3);
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(UList_Take_At(lh, hdr.count - 1));
+    return(UList_Take_At(lh, list_view.count - 1));
   end UList_Take_Last;
 
   UList_First: procedure(lh) returns(pointer);
@@ -304,12 +272,9 @@
 
   UList_Last: procedure(lh) returns(pointer);
     dcl lh pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
+    dcl 1 list_view based(lh) like list_shape;
     if lh = null() then return(null());
-    return(UList_At(lh, hdr.count - 1));
+    return(UList_At(lh, list_view.count - 1));
   end UList_Last;
 
   UList_Index_Of: procedure(lh, item, frompos) returns(fixed bin
@@ -317,26 +282,25 @@
     dcl lh pointer;
     dcl item pointer;
     dcl frompos fixed bin(31);
-    dcl cp pointer;
-    dcl i fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
-    if lh = null() | frompos < 0 | frompos > hdr.count then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl node_ptr pointer;
+    dcl position fixed bin(31);
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
+    if lh = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    cp = ulist_node_at(lh, frompos);
-    i = frompos;
-    do while (cp ^= null());
-      if nc.citem = item then return(i);
-      cp = nc.cnext;
-      i = i + 1;
+    if frompos < 0 | frompos > list_view.count then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    node_ptr = ulist_node_at(lh, frompos);
+    position = frompos;
+    do while (node_ptr ^= null());
+      if node_view.item = item then return(position);
+      node_ptr = node_view.next_node;
+      position = position + 1;
     end;
     return(-1);
   end UList_Index_Of;
@@ -346,28 +310,28 @@
     dcl lh pointer;
     dcl item pointer;
     dcl frompos fixed bin(31);
-    dcl startp fixed bin(31);
-    dcl cp pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
-    if lh = null() | frompos < 0 then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl start_pos fixed bin(31);
+    dcl node_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
+    if lh = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    startp = frompos;
-    if startp > hdr.count - 1 then startp = hdr.count - 1;
-    if startp < 0 then return(-1);
-    cp = ulist_node_at(lh, startp);
-    do while (cp ^= null());
-      if nc.citem = item then return(startp);
-      startp = startp - 1;
-      cp = nc.cprev;
+    if frompos < 0 then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    start_pos = frompos;
+    if start_pos > list_view.count - 1 then
+      start_pos = list_view.count - 1;
+    if start_pos < 0 then return(-1);
+    node_ptr = ulist_node_at(lh, start_pos);
+    do while (node_ptr ^= null());
+      if node_view.item = item then return(start_pos);
+      start_pos = start_pos - 1;
+      node_ptr = node_view.prev_node;
     end;
     return(-1);
   end UList_Last_Index_Of;
@@ -376,8 +340,8 @@
     dcl lh pointer;
     dcl item pointer;
     if lh = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
     if UList_Index_Of(lh, item, 0) >= 0 then return(1);
     return(0);
@@ -386,54 +350,42 @@
   UList_Count_Item: procedure(lh, item) returns(fixed bin(31));
     dcl lh pointer;
     dcl item pointer;
-    dcl cp pointer;
-    dcl cnt fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
+    dcl node_ptr pointer;
+    dcl match_count fixed bin(31);
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
     if lh = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    cnt = 0;
-    cp = hdr.head;
-    do while (cp ^= null());
-      if nc.citem = item then cnt = cnt + 1;
-      cp = nc.cnext;
+    match_count = 0;
+    node_ptr = list_view.head;
+    do while (node_ptr ^= null());
+      if node_view.item = item then match_count = match_count + 1;
+      node_ptr = node_view.next_node;
     end;
-    return(cnt);
+    return(match_count);
   end UList_Count_Item;
 
   UList_Remove_One: procedure(lh, item) returns(fixed bin(31));
     dcl lh pointer;
     dcl item pointer;
-    dcl cp pointer;
-    dcl nx pointer;
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
+    dcl node_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
     if lh = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    cp = hdr.head;
-    do while (cp ^= null());
-      nx = nc.cnext;
-      if nc.citem = item then do;
-        call ulist_unlink_free(lh, cp);
+    node_ptr = list_view.head;
+    do while (node_ptr ^= null());
+      if node_view.item = item then do;
+        call ulist_unlink_free(lh, node_ptr);
         return(1);
       end;
-      cp = nx;
+      node_ptr = node_view.next_node;
     end;
     return(0);
   end UList_Remove_One;
@@ -441,153 +393,120 @@
   UList_Remove_All: procedure(lh, item) returns(fixed bin(31));
     dcl lh pointer;
     dcl item pointer;
-    dcl cp pointer;
-    dcl nx pointer;
-    dcl cnt fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
+    dcl node_ptr pointer;
+    dcl next_node_ptr pointer;
+    dcl removed_count fixed bin(31);
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
+
     if lh = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    cnt = 0;
-    cp = hdr.head;
-    do while (cp ^= null());
-      nx = nc.cnext;
-      if nc.citem = item then do;
-        call ulist_unlink_free(lh, cp);
-        cnt = cnt + 1;
+    removed_count = 0;
+    node_ptr = list_view.head;
+    do while (node_ptr ^= null());
+      next_node_ptr = node_view.next_node;
+      if node_view.item = item then do;
+        call ulist_unlink_free(lh, node_ptr);
+        removed_count = removed_count + 1;
       end;
-      cp = nx;
+      node_ptr = next_node_ptr;
     end;
-    return(cnt);
+    return(removed_count);
   end UList_Remove_All;
 
   UList_Move: procedure(lh, frompos, topos) returns(fixed bin(31));
     dcl lh pointer;
     dcl frompos fixed bin(31);
     dcl topos fixed bin(31);
-    dcl mv pointer;
-    dcl cp pointer;
-    dcl prev pointer;
-    dcl k fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nm based(mv),
-        2 mnext pointer,
-        2 mprev pointer,
-        2 mitem pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
-    dcl 1 pn based(prev),
-        2 pnext pointer,
-        2 pprev pointer,
-        2 pitem pointer;
+    dcl move_node_ptr pointer;
+    dcl next_node_ptr pointer;
+    dcl prev_node_ptr pointer;
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 next_view based(next_node_ptr) like node_shape;
 
-    if lh = null() | frompos < 0 | frompos >= hdr.count |
-       topos < 0 | topos >= hdr.count then do;
-      call UError_Set(-3);
-      return(-3);
+    if lh = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if frompos = topos then return(0);
-    mv = ulist_node_at(lh, frompos);
- /* Detach MV without freeing node or changing count. */
-    prev = nm.mprev;
-    if prev = null() then hdr.head = nm.mnext;
-    else pn.pnext = nm.mnext;
-    if nm.mnext = null() then hdr.tail = prev;
-    else call ulist_set_prev(nm.mnext, prev);
+    if frompos < 0 | frompos >= list_view.count |
+       topos < 0 | topos >= list_view.count then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    if frompos = topos then return(UErr_None);
+    move_node_ptr = ulist_node_at(lh, frompos);
+    call ulist_detach_node(lh, move_node_ptr);
 
- /* Reinsert MV at position TOPOS in remaining chain. */
-    prev = null();
-    cp = hdr.head;
-    k = 0;
-    do while (k < topos & cp ^= null());
-      prev = cp;
-      cp = nc.cnext;
-      k = k + 1;
-    end;
-    nm.mprev = prev;
-    nm.mnext = cp;
-    if prev = null() then hdr.head = mv;
-    else pn.pnext = mv;
-    if cp = null() then hdr.tail = mv;
-    else call ulist_set_prev(cp, mv);
-    return(0);
+    /* Reinsert at topos in remaining chain without count changes. */
+    next_node_ptr = ulist_node_at(lh, topos);
+    if next_node_ptr = null() then prev_node_ptr = list_view.tail;
+    else prev_node_ptr = next_view.prev_node;
+    call ulist_link_between(lh, move_node_ptr, prev_node_ptr,
+      next_node_ptr);
+    return(UErr_None);
   end UList_Move;
 
   UList_Swap_Items: procedure(lh, i, j) returns(fixed bin(31));
     dcl lh pointer;
     dcl i fixed bin(31);
     dcl j fixed bin(31);
-    dcl nip pointer;
-    dcl njp pointer;
-    dcl tmp pointer;
-    dcl 1 ni based(nip),
-        2 inext pointer,
-        2 iprev pointer,
-        2 iitem pointer;
-    dcl 1 nj based(njp),
-        2 jnext pointer,
-        2 jprev pointer,
-        2 jitem pointer;
-    nip = ulist_node_at(lh, i);
-    njp = ulist_node_at(lh, j);
-    if nip = null() | njp = null() then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl node_i_ptr pointer;
+    dcl node_j_ptr pointer;
+    dcl temp_item pointer;
+    dcl 1 node_i_view based(node_i_ptr) like node_shape;
+    dcl 1 node_j_view based(node_j_ptr) like node_shape;
+
+    node_i_ptr = ulist_node_at(lh, i);
+    node_j_ptr = ulist_node_at(lh, j);
+    if node_i_ptr = null() | node_j_ptr = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    tmp = ni.iitem;
-    ni.iitem = nj.jitem;
-    nj.jitem = tmp;
-    return(0);
+    temp_item = node_i_view.item;
+    node_i_view.item = node_j_view.item;
+    node_j_view.item = temp_item;
+    return(UErr_None);
   end UList_Swap_Items;
 
   UList_Mid: procedure(lh, pos, len) returns(pointer);
     dcl lh pointer;
     dcl pos fixed bin(31);
     dcl len fixed bin(31);
-    dcl m pointer;
-    dcl cp pointer;
-    dcl k fixed bin(31);
-    dcl 1 hdr based(lh),
-        2 count fixed bin(31),
-        2 head pointer,
-        2 tail pointer;
-    dcl 1 nc based(cp),
-        2 cnext pointer,
-        2 cprev pointer,
-        2 citem pointer;
+    dcl slice_len fixed bin(31);
+    dcl out_list pointer;
+    dcl node_ptr pointer;
+    dcl copied fixed bin(31);
+    dcl 1 list_view based(lh) like list_shape;
+    dcl 1 node_view based(node_ptr) like node_shape;
 
-    if lh = null() | pos < 0 | pos > hdr.count | len < 0 then do;
-      call UError_Set(-3);
+    if lh = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    if len > hdr.count - pos then len = hdr.count - pos;
-    m = UList_New();
-    if m = null() then return(null());
-    cp = ulist_node_at(lh, pos);
-    k = 0;
-    do while (k < len & cp ^= null());
-      if UList_Append(m, nc.citem) ^= 0 then do;
-        call UList_Delete(m);
-        call UError_Set(-1);
+    if pos < 0 | pos > list_view.count | len < 0 then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(null());
+    end;
+    slice_len = len;
+    if slice_len > list_view.count - pos then
+      slice_len = list_view.count - pos;
+    /* Copy the borrowed pointers into a new list of its own. */
+    out_list = UList_New();
+    if out_list = null() then return(null());
+    node_ptr = ulist_node_at(lh, pos);
+    copied = 0;
+    do while (copied < slice_len & node_ptr ^= null());
+      if UList_Append(out_list, node_view.item) ^= 0 then do;
+        call UList_Delete(out_list);
+        call UError_Set(UErr_Out_Of_Memory);
         return(null());
       end;
-      cp = nc.cnext;
-      k = k + 1;
+      node_ptr = node_view.next_node;
+      copied = copied + 1;
     end;
-    return(m);
+    return(out_list);
   end UList_Mid;
 
  end UList;
