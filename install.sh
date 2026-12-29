@@ -120,13 +120,52 @@ tar -xzf "$TARBALL" -C "$EXTRACT"
 mkdir -p "$PREFIX/include" "$PREFIX/lib"
 cp -R "$EXTRACT/include/ut/." "$PREFIX/include/"
 cp -R "$EXTRACT/lib/." "$PREFIX/lib/"
-if [ -d "$EXTRACT/tools" ]; then
-    mkdir -p "$PREFIX/tools"
-    cp -R "$EXTRACT/tools/." "$PREFIX/tools/"
-fi
 if [ -d "$EXTRACT/examples" ]; then
     mkdir -p "$PREFIX/examples"
     cp -R "$EXTRACT/examples/." "$PREFIX/examples/"
+fi
+
+if [ "$OS_NAME" = "linux" ]; then
+    CRT_LIB_DIR=""
+    for d in /usr/lib/x86_64-linux-gnu /usr/lib64; do
+        if [ -f "$d/crt1.o" ] && [ -f "$d/libc.a" ] && [ -f "$d/libm.a" ]; then
+            CRT_LIB_DIR="$d"
+            break
+        fi
+    done
+    GCC_LIB_DIR=""
+    for d in /usr/lib/gcc/x86_64-linux-gnu/*; do
+        if [ -f "$d/libgcc.a" ] && [ -f "$d/libgcc_eh.a" ]; then GCC_LIB_DIR="$d"; fi
+    done
+    X11_A_DIR=""
+    for d in ${UT_STATIC_LIB_DIR:-} /usr/lib/x86_64-linux-gnu /usr/lib64; do
+        if [ -n "$d" ] && [ -f "$d/libX11.a" ] && [ -f "$d/libxcb.a" ] \
+            && [ -f "$d/libXau.a" ] && [ -f "$d/libXdmcp.a" ] && [ -f "$d/libsqlite3.a" ]; then
+            X11_A_DIR="$d"
+            break
+        fi
+    done
+    if [ -n "$CRT_LIB_DIR" ] && [ -n "$GCC_LIB_DIR" ] && [ -n "$X11_A_DIR" ]; then
+        LINK_SYSROOT="$PREFIX/lib/ut-static-sysroot/x86_64"
+        mkdir -p "$LINK_SYSROOT"
+        for f in crt1.o crti.o crtn.o libc.a libm.a; do
+            ln -sf "$CRT_LIB_DIR/$f" "$LINK_SYSROOT/$f"
+        done
+        ln -sf "$GCC_LIB_DIR/libgcc.a" "$LINK_SYSROOT/libpli_builtins-x86_64.a"
+        {
+            echo "GROUP ("
+            for a in "$X11_A_DIR/libX11.a" "$X11_A_DIR/libxcb.a" \
+                     "$X11_A_DIR/libXau.a" "$X11_A_DIR/libXdmcp.a" \
+                     "$X11_A_DIR/libsqlite3.a" "$CRT_LIB_DIR/libpthread.a" \
+                     "$CRT_LIB_DIR/libdl.a" "$GCC_LIB_DIR/libgcc.a" \
+                     "$GCC_LIB_DIR/libgcc_eh.a"; do
+                echo "  $a"
+            done
+            echo ")"
+        } > "$PREFIX/lib/ut-static-x11.ld"
+    else
+        echo "warning: static GUI link archives not all found; install libx11-dev libsqlite3-dev gcc and re-run install.sh" >&2
+    fi
 fi
 
 echo
@@ -134,11 +173,11 @@ echo "==> Ut v0.1 installed to $PREFIX"
 echo "    Headers: $PREFIX/include/"
 echo "    Libraries: $PREFIX/lib/"
 if [ "$OS_NAME" = "linux" ]; then
-    echo "    Install GUI link deps: build-essential libsqlite3-dev libcairo2 and libx11-dev"
-    echo "    (or libwayland-dev for Wayland)."
-    echo "    Then build a native GUI binary from $PREFIX:"
-    echo "      python3 tools/build_linux_gui.py examples/ut_demo.pli -o ut_demo --backend x11"
-    echo "      python3 tools/build_linux_gui.py examples/ut_demo.pli -o ut_demo --backend wayland"
+    echo "    Build a fully static self-contained X11 GUI binary (from $PREFIX):"
+    echo "      pli --sysroot $PREFIX/lib/ut-static-sysroot -I $PREFIX/include \\"
+    echo "        $PREFIX/examples/ut_demo.pli -o ut_demo \\"
+    echo "        $PREFIX/lib/x11/libutall_x11.a $PREFIX/lib/ut-static-x11.ld"
+    echo "    Verify self-contained: ldd ./ut_demo  (prints 'not a dynamic executable')"
 else
     echo "    Run from the install directory (pli searches ./include/):"
     echo "      pli examples/ut_demo.pli -o ut_demo -L ./lib/headless -lutall_headless && ./ut_demo"

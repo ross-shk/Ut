@@ -542,6 +542,9 @@ typedef struct x11_cairo_api {
 static x11_cairo_api g_x11_cairo;
 
 static int x11_load_cairo(void) {
+#ifdef UT_PAL_NO_DLOPEN
+    return 0;
+#else
     static int state = 0; /* 0 unknown, 1 loaded, -1 unavailable */
     void *sym;
     if (state != 0) return state == 1;
@@ -573,6 +576,7 @@ fail:
     dlclose(g_x11_cairo.lib);
     g_x11_cairo.lib = NULL;
     return 0;
+#endif
 }
 
 static void x11_cairo_draw_text(void *pixels, int width, int height,
