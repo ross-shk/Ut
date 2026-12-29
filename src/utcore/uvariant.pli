@@ -246,58 +246,58 @@
     return(value_ptr);
   end uvr_new_value;
 
-  UVariant_New_Int: procedure(v) returns(pointer);
-    dcl v fixed bin(31);
+  UVariant_New_Int: procedure(value) returns(pointer);
+    dcl value fixed bin(31);
     dcl value_ptr pointer;
     dcl 1 var_view based(value_ptr) like variant_shape;
 
     value_ptr = uvr_new_value(variant_type_int);
     if value_ptr = null() then return(null());
-    var_view.int_val = v;
+    var_view.int_val = value;
     return(value_ptr);
   end UVariant_New_Int;
 
-  UVariant_New_Float: procedure(v) returns(pointer);
-    dcl v float bin(53);
+  UVariant_New_Float: procedure(value) returns(pointer);
+    dcl value float bin(53);
     dcl value_ptr pointer;
     dcl 1 var_view based(value_ptr) like variant_shape;
 
     value_ptr = uvr_new_value(variant_type_float);
     if value_ptr = null() then return(null());
-    var_view.float_val = v;
+    var_view.float_val = value;
     return(value_ptr);
   end UVariant_New_Float;
 
-  UVariant_New_Bool: procedure(v) returns(pointer);
-    dcl v fixed bin(31);
+  UVariant_New_Bool: procedure(value) returns(pointer);
+    dcl value fixed bin(31);
     dcl value_ptr pointer;
     dcl 1 var_view based(value_ptr) like variant_shape;
 
     value_ptr = uvr_new_value(variant_type_bool);
     if value_ptr = null() then return(null());
-    var_view.bool_val = v;
+    var_view.bool_val = value;
     return(value_ptr);
   end UVariant_New_Bool;
 
-  UVariant_New_String: procedure(v) returns(pointer);
-    dcl v pointer;
+  UVariant_New_String: procedure(value) returns(pointer);
+    dcl value pointer;
     dcl value_ptr pointer;
     dcl 1 var_view based(value_ptr) like variant_shape;
 
     value_ptr = uvr_new_value(variant_type_string);
     if value_ptr = null() then return(null());
-    var_view.str_val = v;
+    var_view.str_val = value;
     return(value_ptr);
   end UVariant_New_String;
 
-  UVariant_New_Pointer: procedure(v) returns(pointer);
-    dcl v pointer;
+  UVariant_New_Pointer: procedure(value) returns(pointer);
+    dcl value pointer;
     dcl value_ptr pointer;
     dcl 1 var_view based(value_ptr) like variant_shape;
 
     value_ptr = uvr_new_value(variant_type_pointer);
     if value_ptr = null() then return(null());
-    var_view.str_val = v;
+    var_view.str_val = value;
     return(value_ptr);
   end UVariant_New_Pointer;
 
