@@ -257,11 +257,11 @@
     return(remaining_ms);
   end UTimer_Remaining;
 
-  UTimer_Timeout_Connect: procedure(timer, receiver, cb) returns
+  UTimer_Timeout_Connect: procedure(timer, receiver, callback) returns
     (fixed bin(31));
     dcl timer pointer;
     dcl receiver pointer;
-    dcl cb entry(pointer, pointer, pointer) variable;
+    dcl callback entry(pointer, pointer, pointer) variable;
     dcl slot_id fixed bin(31);
     dcl conn_ptr pointer;
     dcl 1 timer_view based(timer) like timer_shape;
@@ -286,7 +286,7 @@
     conn_view.slot_id = slot_id;
     conn_view.disconnected = 0;
     conn_view.pad = 0;
-    call USLOT_SET(slot_id, cb);
+    call USLOT_SET(slot_id, callback);
     timer_view.first_conn = conn_ptr;
     return(0);
   end UTimer_Timeout_Connect;
