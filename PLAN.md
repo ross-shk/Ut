@@ -38,7 +38,7 @@ naming exceptions are unchanged. Apply this mapping to older drafts:
 | Memory counters | private UMEM_* accessed via UMem_Stats | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
 | Signal constants | U*_Sig_* | `QPUSHBUTTON_SIG_CLICKED` → `UPushButton_Sig_Clicked` |
 | Source files | u*.pli | `qobject.pli` → `uobject.pli`, `qwidget.pli` → `uwidget.pli` |
-| Generated files | gen_ut* | `gen_qtcore_ids.inc` → `gen_utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
+| Generated files | Headers `<module>_*.inc`; internal sources `gen_ut*.pli` | `gen_qtcore_ids.inc` → `utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
 | Include files | ut*.inc | `qtpli.inc` → `utpli.inc` |
 | Test files | t_ut* | `t_qtcore_qobject_new` → `t_utcore_uobject_new` |
 | Preprocessor | utmoc | `qtmoc` → `utmoc` |
@@ -456,7 +456,7 @@ mechanical; a binary dispatch tree can replace it later without changing the API
 | Signal args template | Uppercase owner/signal plus `_ARGS` | `UPUSHBUTTON_CLICKED_ARGS` |
 | Package | uppercase, no underscores | `UTCORE`, `UTGUI`, `UTWIDGETS` |
 | Source file | lowercase | `uobject.pli`, `uwidget.pli` |
-| Generated file | `gen_<module>_<kind>.<ext>` | `include/gen_utcore_ids.inc` |
+| Generated header | `<module>_<kind>.inc` | `include/utcore_ids.inc` |
 | Test file | `t_<module>_<procedure>.pli` | `t_utcore_uobject_new.pli` |
 
 Public procedures use `POINTER` (never `PTR`). Parameters are declared in the procedure body.
@@ -748,10 +748,10 @@ returning from an ON-unit to avoid leaking the handler into the caller.
 <!-- ut-example: run -->
 ```pli
  hello: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
 
    dcl app pointer;
    dcl w pointer;
@@ -793,12 +793,12 @@ and checks the quit flag.
 Generated API includes use package-scope `INITIAL` constants, not `%DECLARE`/`%ACTIVATE`:
 
 ```pli
- /* include/gen_pal_ids.inc — GENERATED, do not edit */
+ /* include/pal_ids.inc — GENERATED, do not edit */
  dcl uevent_none fixed bin(31) initial(0);
  dcl UEVENT_PAINT fixed bin(31) initial(1);
  dcl UEVENT_RESIZE fixed bin(31) initial(2);
 
- /* include/gen_utcore_ids.inc — GENERATED, do not edit */
+ /* include/utcore_ids.inc — GENERATED, do not edit */
  dcl UObject_Sig_Destroyed fixed bin(31) initial(1);
  dcl UErr_None fixed bin(31) initial(0);
  dcl UErr_Out_Of_Memory fixed bin(31) initial(-1);
@@ -836,11 +836,11 @@ Xt/
     ut.inc                 # umbrella include for applications
     ut_types.inc           # public value types (URECT, UPOINT, USIZE, ...)
     ut_internal.inc        # internal shared declarations
-    gen_utcore_ids.inc gen_utcore_api.inc gen_utcore_types.inc
-    gen_utgui_ids.inc gen_utgui_api.inc gen_utgui_types.inc
-    gen_utwidgets_ids.inc gen_utwidgets_api.inc gen_utwidgets_types.inc
-    gen_utmodelview_ids.inc gen_utmodelview_api.inc gen_utmodelview_types.inc
-    gen_pal_ids.inc
+    utcore_ids.inc utcore_api.inc utcore_types.inc
+    utgui_ids.inc utgui_api.inc utgui_types.inc
+    utwidgets_ids.inc utwidgets_api.inc utwidgets_types.inc
+    utmodelview_ids.inc utmodelview_api.inc utmodelview_types.inc
+    pal_ids.inc
   src/
     utcore/
       uobject.pli ustring.pli uvariant.pli upoint.pli usize.pli urect.pli
@@ -935,7 +935,7 @@ The representative APIs below are examples, not a substitute for `specs/utcore.j
 | Application/timers | `UApplication_*`, `UTimer_*` | One application; GUI-thread event and timer processing. |
 | Errors/memory | `UError_Last`, `UError_Text`, `UError_Set`, `UMem_Stats` | Declared errors and private allocation counters. |
 
-PAL event IDs are generated in `gen_pal_ids.inc`; utcore does not export `UEVENT_TYPE`
+PAL event IDs are generated in `pal_ids.inc`; utcore does not export `UEVENT_TYPE`
 or other event-field accessors.
 
 ### 6.2 utgui
@@ -1045,7 +1045,7 @@ Expected size: 64 bytes on 64-bit targets. The C shim has a matching struct and
 ### 7.3 PAL procedures (PL/I API)
 
 ```pli
- /* Declarations generated in include/gen_pal_api.inc; parameter order
+ /* Declarations generated in include/pal_api.inc; parameter order
     is contractual. */
  dcl PAL_CREATE_WINDOW entry(char(*) varying, fixed bin(31),
    fixed bin(31),

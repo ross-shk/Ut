@@ -5,8 +5,8 @@
 
 
  t_utcore_ustring_split: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl s pointer;
   dcl sep pointer;
   dcl l pointer;

@@ -7,9 +7,9 @@
   ],
   "files": [
     "specs/utprint.json",
-    "include/gen_utprint_api.inc",
-    "include/gen_utprint_ids.inc",
-    "include/gen_utprint_types.inc",
+    "include/utprint_api.inc",
+    "include/utprint_ids.inc",
+    "include/utprint_types.inc",
     "src/utprint/gen_utprint_meta.pli",
     "src/utprint/utprint.pli",
     "docs/api/utprint.md",

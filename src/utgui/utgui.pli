@@ -32,8 +32,8 @@
     UPainter_Draw_Ellipse, UPainter_Draw_Rounded_Rect,
     UText_Width, UText_Height, UText_Ascent, UText_Descent);
 
- %xinclude gen_utcore_types;
- %xinclude gen_utgui_types;
+ %xinclude utcore_types;
+ %xinclude utgui_types;
 
   dcl UError_Set entry(fixed bin(31)) external;
 

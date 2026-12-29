@@ -1,7 +1,7 @@
  /* t_fuzz_xml.pli — fuzz XML parser with malformed inputs. */
  t_fuzz_xml: procedure options(main);
- %xinclude gen_utxml_ids;
- %xinclude gen_utxml_api;
+ %xinclude utxml_ids;
+ %xinclude utxml_api;
 
   dcl inputs(6) char(256) varying;
   dcl d pointer;

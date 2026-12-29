@@ -2,7 +2,7 @@
 
 ## What this repo is
 
-- Spec-driven workspace: `specs/` (schema + pal/utcore/utgui/utwidgets/utmodelview/utnetwork/utsq/utxml/utopengl/utprint/pal), `tools/` (generator, build, test harness, package manager, metrics), `ci/` gates, generated `include/gen_*` and `src/*/gen_*`, all modules implemented, `platform/pal.pli`, `tests/`, `examples/`.
+- Spec-driven workspace: `specs/` (schema + pal/utcore/utgui/utwidgets/utmodelview/utnetwork/utsq/utxml/utopengl/utprint/pal), `tools/` (generator, build, test harness, package manager, metrics), `ci/` gates, generated headers in `include/` and sources `src/*/gen_*`, all modules implemented, `platform/pal.pli`, `tests/`, `examples/`.
 - `PLAN.md` is the authoritative architecture/phase plan; `docs/compiler-baseline.md` retains the verified compiler evidence. `AI-IMPLEMENTATION.md` owns spec schema, generator, CI, docs generation, and agent workflow. Keep both in sync via `AI-IMPLEMENTATION.md` Appendix B.
 - v1.0 is a historical release record, not proof of current runtime readiness. Sources exist for all modules and backends, including the v2 self-hosting generator, queued connections, native menu-bar toggling, X11, ABI evolution, and package tooling. Current measured evidence is in `docs/capabilities.md`; native GUI execution is not implied by source presence or syntax checks.
 - Specs are the source of truth. Generated files are never hand-edited; fix the spec or generator and regenerate. `build/gen_manifest.json` is the committed drift record.
@@ -16,7 +16,7 @@
 - Handles are opaque `POINTER`; strings are UTF-8 bytes (`UString_Length` returns bytes); no `stringz` in the v1 public type system.
 - v1: direct signals only, in-window menus; backends Wayland/Cocoa/WinAPI/X11/headless. Queued connections and native menu-bar toggling are implemented in v2; platform-native menu integration remains deferred. Phases use S/M/L relative sizes, not dates.
 - Exclude Qt3-only APIs absent in Qt6 (QCanvas, QWorkspace, QMultiLineEdit, QIconSet, QPtrList/QPtrVector/QDict, old SIGNAL/SLOT macros, QStyle v1, QSocket); use the Qt6 replacements in `docs/qt6-modules.md`.
-- Generated names are fixed: `include/gen_<module>_{ids,api,types}.inc`, `include/gen_pal_ids.inc`, `src/utcore/gen_utcore_meta.pli`, `src/utcore/gen_utslots.pli`. There is no `gen_*_args.pli`.
+- Generated names are fixed: `include/<module>_{ids,api,types}.inc` (including `pal_ids.inc`), `src/utcore/gen_utcore_meta.pli`, `src/utcore/gen_utslots.pli`. There is no `gen_*_args.pli`.
 - Public API changes start in a spec; stable procedures need tests; constructors that can return `UErr_Out_Of_Memory` are nullable and document `NULL()` (L031). Generated constants use package-scope `INITIAL` and are never assigned (L033); `VALUE` is procedure-local only.
 
 ## Qt → Ut naming map
@@ -42,7 +42,7 @@ remain uppercase. When reading Qt documentation or older drafts, apply this mapp
 | Memory counters | private UMEM_* accessed via UMem_Stats | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
 | Signal constants | U*_Sig_* | `QPUSHBUTTON_SIG_CLICKED` → `UPushButton_Sig_Clicked` |
 | Source files | u*.pli | `qobject.pli` → `uobject.pli`, `qwidget.pli` → `uwidget.pli` |
-| Generated files | gen_ut* | `gen_qtcore_ids.inc` → `gen_utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
+| Generated files | Headers `<module>_*.inc`; internal sources `gen_ut*.pli` | `gen_qtcore_ids.inc` → `utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
 | Include files | ut*.inc | `qtpli.inc` → `utpli.inc` |
 | Test files | t_ut* | `t_qtcore_qobject_new` → `t_utcore_uobject_new` |
 | Preprocessor | utmoc | `qtmoc` → `utmoc` |

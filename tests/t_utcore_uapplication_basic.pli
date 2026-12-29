@@ -1,7 +1,7 @@
  /* t_utcore_uapplication_basic.pli — application smoke test. */
  t_utcore_uapplication_basic: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl app pointer;
   dcl rc fixed bin(31);
   on error begin; put skip list('FAIL app'); stop; end;

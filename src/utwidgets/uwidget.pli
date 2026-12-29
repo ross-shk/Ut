@@ -112,8 +112,8 @@
     UWidget_Set_Whats_This, UWidget_Whats_This,
       UWidget_Update_Rect);
 
- %xinclude gen_utwidgets_ids;
- %xinclude gen_pal_ids;
+ %xinclude utwidgets_ids;
+ %xinclude pal_ids;
 
   dcl mw_reg_head pointer static;
 

@@ -1,9 +1,9 @@
  /* t_utwidgets_basic.pli — utwidgets smoke test. */
  t_utwidgets_basic: procedure options(main);
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl w pointer;
   dcl b pointer;
   dcl l pointer;

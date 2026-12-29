@@ -102,7 +102,7 @@ class WindowsInstallerTests(unittest.TestCase):
     def _write_archive(self) -> None:
         payload = self.root / "payload"
         files = {
-            "include/ut/gen_utcore_ids.inc": "/* generated test header */\n",
+            "include/ut/utcore_ids.inc": "/* generated test header */\n",
             "lib/headless/libutall_headless.a": "headless library\n",
             "lib/win/libutall_win.a": "windows library\n",
         }
@@ -144,7 +144,7 @@ class WindowsInstallerTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         expected = {
-            "include/gen_utcore_ids.inc": "/* generated test header */\n",
+            "include/utcore_ids.inc": "/* generated test header */\n",
             "lib/headless/libutall_headless.a": "headless library\n",
             "lib/win/libutall_win.a": "windows library\n",
         }

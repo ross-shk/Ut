@@ -1,9 +1,9 @@
  /* t_utwidgets_native_menu.pli — native menu bar toggle. */
  t_utwidgets_native_menu: procedure options(main);
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl mw pointer;
   dcl mb pointer;

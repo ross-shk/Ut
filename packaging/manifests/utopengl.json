@@ -8,9 +8,9 @@
   ],
   "files": [
     "specs/utopengl.json",
-    "include/gen_utopengl_api.inc",
-    "include/gen_utopengl_ids.inc",
-    "include/gen_utopengl_types.inc",
+    "include/utopengl_api.inc",
+    "include/utopengl_ids.inc",
+    "include/utopengl_types.inc",
     "src/utopengl/gen_utopengl_meta.pli",
     "src/utopengl/utopengl.pli",
     "docs/api/utopengl.md",

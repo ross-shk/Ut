@@ -6687,9 +6687,9 @@
     "utcore"
   ],
   "generated": [
-    "include/gen_utcore_ids.inc",
-    "include/gen_utcore_api.inc",
-    "include/gen_utcore_types.inc",
+    "include/utcore_ids.inc",
+    "include/utcore_api.inc",
+    "include/utcore_types.inc",
     "src/utcore/gen_utcore_meta.pli",
     "src/utcore/gen_utslots.pli"
   ],

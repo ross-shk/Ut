@@ -3,11 +3,11 @@
 
 
  t_utmodelview_signals: procedure options(main);
- %xinclude gen_utmodelview_ids;
- %xinclude gen_utmodelview_api;
- %xinclude gen_utmodelview_types;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_api;
+ %xinclude utmodelview_types;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl signal_reset entry() external;
   dcl signal_record_data_changed entry(fixed bin(31), fixed bin(

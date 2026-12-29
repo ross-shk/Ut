@@ -1,7 +1,7 @@
  /* t_utsq_basic.pli — sql smoke test. */
  t_utsq_basic: procedure options(main);
- %xinclude gen_utsq_ids;
- %xinclude gen_utsq_api;
+ %xinclude utsq_ids;
+ %xinclude utsq_api;
 
   dcl db pointer;
   dcl q pointer;

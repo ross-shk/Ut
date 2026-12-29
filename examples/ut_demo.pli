@@ -137,10 +137,10 @@
  end ut_demo_state;
 
  ut_demo: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
 
   dcl ut_demo_init entry(pointer, pointer, pointer, pointer,
       pointer, pointer, pointer) external;

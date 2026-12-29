@@ -6,7 +6,7 @@
 
 
  t_utcore_ustring_alloc: procedure options(main);
- %xinclude gen_utcore_ids;
+ %xinclude utcore_ids;
   dcl UString_From_Utf8 entry(char(*) varying) returns(pointer)
     external;
   dcl UString_Delete entry(pointer) external;

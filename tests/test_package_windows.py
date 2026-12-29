@@ -27,7 +27,7 @@ class WindowsArchiveTests(unittest.TestCase):
             root = Path(temporary)
             staging = root / "staging"
             files = {
-                "include/ut/gen_utcore_ids.inc": b"header\n",
+                "include/ut/utcore_ids.inc": b"header\n",
                 "lib/headless/libutall_headless.a": b"headless\n",
                 "lib/win/libutall_win.a": b"windows\n",
             }

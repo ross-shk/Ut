@@ -8,9 +8,9 @@
   ],
   "files": [
     "specs/utmodelview.json",
-    "include/gen_utmodelview_api.inc",
-    "include/gen_utmodelview_ids.inc",
-    "include/gen_utmodelview_types.inc",
+    "include/utmodelview_api.inc",
+    "include/utmodelview_ids.inc",
+    "include/utmodelview_types.inc",
     "src/utmodelview/gen_utmodelview_meta.pli",
     "src/utmodelview/utmodelview.pli",
     "docs/api/utmodelview.md",

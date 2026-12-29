@@ -1,7 +1,7 @@
  /* t_utxml_basic.pli — xml smoke test. */
  t_utxml_basic: procedure options(main);
- %xinclude gen_utxml_ids;
- %xinclude gen_utxml_api;
+ %xinclude utxml_ids;
+ %xinclude utxml_api;
 
   dcl d pointer;
   dcl e pointer;

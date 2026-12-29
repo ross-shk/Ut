@@ -3,12 +3,12 @@
 
 
  t_utmodelview_view_insert_remove: procedure options(main);
- %xinclude gen_utmodelview_ids;
- %xinclude gen_utmodelview_api;
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl lv pointer;
   dcl tv pointer;

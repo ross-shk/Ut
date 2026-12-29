@@ -2,7 +2,7 @@
    spec-sha256:
      d632daad78f3eeed15918d6a6c6f8a7f60ee837ae14c038b7706e28cda9b449f
    generator-sha256:
-     d641f8986fc1b55da8035c218ea2ccc4900b191b246d29a9677cca5f9df6f851
+     5777a42c0875f6468eba632c1fe3ecd304784ee9437322b3eec2b00f1e7eb92b
    do not edit. Regenerate: python3 tools/utpligen.py generate */
 
  /* Callers only: do not include in the module that defines these

@@ -4,9 +4,9 @@
 
 
  t_utcore_geometry: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
- %xinclude gen_utcore_types;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utcore_types;
   dcl 1 p1 like UPoint;
   dcl 1 p2 like UPoint;
   dcl 1 s1 like USize;

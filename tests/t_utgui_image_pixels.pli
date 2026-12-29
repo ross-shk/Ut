@@ -5,10 +5,10 @@
 
 
  t_utgui_image_pixels: procedure options(main);
- %xinclude gen_utgui_ids;
- %xinclude gen_utgui_api;
- %xinclude gen_utgui_types;
- %xinclude gen_utcore_ids;
+ %xinclude utgui_ids;
+ %xinclude utgui_api;
+ %xinclude utgui_types;
+ %xinclude utcore_ids;
   dcl im pointer;
   dcl c1 pointer;
   dcl c2 pointer;

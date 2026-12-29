@@ -33,7 +33,7 @@ naming exceptions are unchanged. Apply this mapping to older drafts:
 | Memory counters | private UMEM_* accessed via UMem_Stats | `QMEM_LIVE_OBJECTS` → `UMEM_LIVE_OBJECTS` |
 | Signal constants | U*_Sig_* | `QPUSHBUTTON_SIG_CLICKED` → `UPushButton_Sig_Clicked` |
 | Source files | u*.pli | `qobject.pli` → `uobject.pli`, `qwidget.pli` → `uwidget.pli` |
-| Generated files | gen_ut* | `gen_qtcore_ids.inc` → `gen_utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
+| Generated files | Headers `<module>_*.inc`; internal sources `gen_ut*.pli` | `gen_qtcore_ids.inc` → `utcore_ids.inc`, `gen_qtslots.pli` → `gen_utslots.pli` |
 | Include files | ut*.inc | `qtpli.inc` → `utpli.inc` |
 | Test files | t_ut* | `t_qtcore_qobject_new` → `t_utcore_uobject_new` |
 | Preprocessor | utmoc | `qtmoc` → `utmoc` |
@@ -100,9 +100,9 @@ Xt/
     utpli.inc                   # umbrella include for applications
     utpli_types.inc             # public value-type templates
     utpli_internal.inc          # internal shared declarations (not public API)
-    gen_<module>_ids.inc        # GENERATED: INITIAL constants (package scope)
-    gen_<module>_api.inc        # GENERATED: EXTERNAL declarations (callers only)
-    gen_<module>_types.inc      # GENERATED: value/args templates
+    <module>_ids.inc          # GENERATED: INITIAL constants (package scope)
+    <module>_api.inc          # GENERATED: EXTERNAL declarations (callers only)
+    <module>_types.inc        # GENERATED: value/args templates
   src/
     utcore/
       AGENTS.md                 # module context
@@ -144,13 +144,14 @@ Xt/
 |---|---|---|---|
 | `specs/*.json` | source | yes | humans/agents |
 | `specs/spec.schema.json` | source | yes (versioned) | humans |
-| `include/gen_*_ids.inc` | generated | **no** | `utpligen` |
-| `include/gen_*_api.inc` | generated | **no** | `utpligen` |
-| `include/gen_*_types.inc` | generated | **no** | `utpligen` |
+| `include/*_ids.inc` | generated | **no** | `utpligen` |
+| `include/*_api.inc` | generated | **no** | `utpligen` |
+| `include/*_types.inc` | generated | **no** | `utpligen` |
 | `src/*/gen_utslots.pli` | generated | **no** | `utpligen` |
 | `src/*/gen_*_meta.pli` | generated | **no** | `utpligen` |
 | `docs/api/*.md` | generated | **no** | `utpligen` |
 | `build/gen_manifest.json` | generated | **no** | `utpligen` |
+| `include/utpli*.inc` | hand-written | yes | humans/agents |
 | `src/*/*.pli` (not `gen_`) | hand-written | yes | humans/agents |
 | `tests/*.pli` | hand-written | yes | humans/agents |
 | `platform/**/*.c`, `*.m` | hand-written | yes | humans/agents |
@@ -470,7 +471,7 @@ If a behavior cannot be stated precisely, the API is not ready.
 }
 ```
 
-- The generator emits a template in `gen_<module>_types.inc`:
+- The generator emits a template in `<module>_types.inc`:
   ```pli
   dcl 1 UPoint,
       2 x fixed bin(31),
@@ -499,7 +500,7 @@ If a behavior cannot be stated precisely, the API is not ready.
 ```
 
 - Enum constants are generated as `DCL <NAME> FIXED BIN(31) INITIAL(<value>);` in
-  `gen_<module>_ids.inc`. (`VALUE` is rejected on package-scope static storage; local constants
+  `<module>_ids.inc`. (`VALUE` is rejected on package-scope static storage; local constants
   may still use `VALUE`.)
 - Values are unique; names are unique across the module (the generator prefixes with the enum
   name only if needed; the linter rejects collisions).
@@ -549,7 +550,7 @@ utcore share one definition without a dependency cycle.
 ```
 
 - Event IDs are unique within the PAL module.
-- The generator emits `gen_pal_ids.inc`; `include/utpli.inc` includes it, so applications see
+- The generator emits `pal_ids.inc`; `include/utpli.inc` includes it, so applications see
   `UEVENT_*` constants.
 - Event payload fields use the private `PAL_EVENT` layout in backend code. Public applications
   receive widget/model signals; no public `UEVENT_TYPE` or `UEVENT_X` accessors exist.
@@ -572,9 +573,9 @@ utcore share one definition without a dependency cycle.
   "include": "include/utpli.inc",
   "owners": ["utcore"],
   "generated": [
-    "include/gen_utcore_ids.inc",
-    "include/gen_utcore_api.inc",
-    "include/gen_utcore_types.inc",
+    "include/utcore_ids.inc",
+    "include/utcore_api.inc",
+    "include/utcore_types.inc",
     "src/utcore/gen_utcore_meta.pli"
   ],
   "spec": "specs/utcore.json"
@@ -977,7 +978,7 @@ pointer, and a one-line fix.
 | L030 | No duplicate generated symbol across modules (global namespace). | Rename. |
 | L031 | A `_New` handle constructor that declares `UErr_Out_Of_Memory` has `returns.nullable: true` and documents `NULL()` on failure. | Set `nullable: true`; update semantics/tests. |
 | L032 | `void` procedures do not declare recoverable `errors` (warn; use `int32` or document fatal conditions). | Change the return type or remove the error. |
-| L033 | Generated constants from `gen_*_ids.inc` are never assigned in hand-written source (best-effort scan). | Use a local variable; generated constants are read-only by convention. |
+| L033 | Generated constants from `<module>_ids.inc` are never assigned in hand-written source (best-effort scan). | Use a local variable; generated constants are read-only by convention. |
 | L034 | Public handle/value type names match `^U[A-Za-z0-9_]+$` (`PAL_*` only in `pal.json`); value-type fields lower camel. | Rename the type or field. |
 
 L017, L018, and L020 are design/drift identifiers from the original checklist, not
@@ -1034,9 +1035,9 @@ and compares the listed files byte-for-byte. It ignores files not owned by the g
 
 | File | Contents | Consumers |
 |---|---|---|
-| `include/gen_<module>_ids.inc` | package-scope `INITIAL` constants: signal IDs, error codes, tags, enum values, PAL flags | all callers |
-| `include/gen_<module>_api.inc` | `DCL <PROC> ENTRY(...) ... EXTERNAL;` for public procedures | callers only (never the implementing module) |
-| `include/gen_<module>_types.inc` | value-type templates and signal-args templates | callers, implementations |
+| `include/<module>_ids.inc` | package-scope `INITIAL` constants: signal IDs, error codes, tags, enum values, PAL flags | all callers |
+| `include/<module>_api.inc` | `DCL <PROC> ENTRY(...) ... EXTERNAL;` for public procedures | callers only (never the implementing module) |
+| `include/<module>_types.inc` | value-type templates and signal-args templates | callers, implementations |
 | `src/<module>/gen_<module>_meta.pli` | introspection: procedure/signal/property names, kinds, IDs | `spec_inspector`, docs tests |
 | `src/utcore/gen_utslots.pli` | global scalar slot pool + `USLOT_ALLOC/FREE/SET/INVOKE` | utcore and all signal users |
 | `docs/api/<module>.md` | module API reference | humans, agents |
@@ -1045,12 +1046,12 @@ and compares the listed files byte-for-byte. It ignores files not owned by the g
 
 **Generated file ownership**
 
-- `gen_<module>_ids.inc` is safe to include anywhere.
-- `gen_<module>_api.inc` declares procedures `EXTERNAL`. **Do not include it in the module
+- `<module>_ids.inc` is safe to include anywhere.
+- `<module>_api.inc` declares procedures `EXTERNAL`. **Do not include it in the module
   that defines those procedures** — the compiler rejects a procedure that is both declared
   `EXTERNAL` and defined in the same block (verified; see `PLAN.md` §4.1). Callers include it
   at package scope or inside the calling procedure.
-- `gen_<module>_types.inc` contains templates only (no `BASED` locator). Callbacks overlay
+- `<module>_types.inc` contains templates only (no `BASED` locator). Callbacks overlay
   them locally with `DCL 1 A BASED(ARGS) LIKE <TEMPLATE>;`.
 - `gen_utslots.pli` is global and generated once, not per module. It exports a fixed
   `USLOT_MAX` (default 256); increase it in `specs/utcore.json` under a generator setting or a
@@ -1078,7 +1079,7 @@ and compares the listed files byte-for-byte. It ignores files not owned by the g
 | Error | `UErr_<Pascal_Snake>` | `UErr_No_Slot` |
 | Event | `UEVENT_<UPPER_SNAKE>` (unchanged PAL convention) | `UEVENT_PAINT` |
 | Enum constant | `U<Enum>_<Value>` | `UHeader_Horizontal` |
-| Generated file | `gen_<module>_<kind>.<ext>` | `gen_utcore_ids.inc` |
+| Generated header | `<module>_<kind>.inc` | `utcore_ids.inc` |
 | Meta procedure | `U<MODULE>_<KIND>_<VERB>` | `UTCORE_PROC_NAME` |
 
 Collisions across modules are lint errors (L030). If a collision is intentional (e.g., a
@@ -1117,7 +1118,7 @@ no unrelated diffs.
 
 ### 4.9 Generated examples (valid PL/I)
 
-**`include/gen_utcore_ids.inc`**
+**`include/utcore_ids.inc`**
 
 ```pli
  /* GENERATED by utpligen 0.1.0 from specs/utcore.json
@@ -1136,7 +1137,7 @@ no unrelated diffs.
 Generated IDs use `INITIAL` because the compiler rejects `VALUE` on package-scope static
 storage (P37). They are read-only by convention; lint rule L033 rejects assignments to them.
 
-**`include/gen_utcore_types.inc`**
+**`include/utcore_types.inc`**
 
 ```pli
  /* GENERATED — do not edit. */
@@ -1148,7 +1149,7 @@ storage (P37). They are read-only by convention; lint rule L033 rejects assignme
     2 object pointer;
 ```
 
-**`include/gen_utcore_api.inc`**
+**`include/utcore_api.inc`**
 
 ```pli
  /* GENERATED — callers only; do not include in utcore itself. */
@@ -1278,9 +1279,9 @@ release/follow-up work, not steps silently skipped by this script.
     "pal": "sha256:9ab2..."
   },
   "files": {
-    "include/gen_utcore_ids.inc": "sha256:...",
-    "include/gen_utcore_api.inc": "sha256:...",
-    "include/gen_utcore_types.inc": "sha256:...",
+    "include/utcore_ids.inc": "sha256:...",
+    "include/utcore_api.inc": "sha256:...",
+    "include/utcore_types.inc": "sha256:...",
     "src/utcore/gen_utcore_meta.pli": "sha256:...",
     "src/utcore/gen_utslots.pli": "sha256:..."
   }
@@ -1320,7 +1321,7 @@ The lint rules in §3.12 are not just schema checks. The most important semantic
   nullable return whose description documents `NULL()`.
 - **L033 generated-constant writes:** package-scope generated constants use `INITIAL` because
   the compiler rejects `VALUE` on static storage. The scan rejects assignments to names
-  declared in `gen_*_ids.inc`; use a local variable if a mutable copy is needed.
+  declared in `<module>_ids.inc`; use a local variable if a mutable copy is needed.
 
 ### 5.4 Definition and symbol checks
 
@@ -1760,7 +1761,7 @@ and the docs disagree, or when a construct is not in the baseline.
 5. Inspect the diff. Generated changes should be mechanical and expected. If a generated file
    contains a construct from the forbidden list (`PLAN.md` §2.3), fix the generator/spec, not
    the output.
-6. Do **not** include `gen_<module>_api.inc` in the module that defines those procedures.
+6. Do **not** include `<module>_api.inc` in the module that defines those procedures.
 
 ### 9.4 Implement
 
@@ -2801,7 +2802,7 @@ the linter (L001–L034).
 |---|---|---|
 | §1 Goals and non-goals | §0, §14 | Scope checks; milestone exits. |
 | §2 Verified compiler baseline and limitations | §1 P4–P5, §9.9, §10.5, §12 F06 | `docs/compiler-baseline.md`; forbidden-token gate; `BLOCKED` tests. |
-| §3 Architecture (objects, signals, PAL, memory, errors) | §3 type/spec model, §4 generator, §7 tests | Specs; `gen_*`; `USLOT_*`; PAL contract; stress tests. |
+| §3 Architecture (objects, signals, PAL, memory, errors) | §3 type/spec model, §4 generator, §7 tests | Specs; `<module>_*.inc`, `src/*/gen_*`; `USLOT_*`; PAL contract; stress tests. |
 | §4 PL/I idioms | §10.5 | Root `AGENTS.md`; review checklist; compile gate. |
 | §5 Module layout | §2.1, §3.8 | Directory contract; module `AGENTS.md`; dependency graph. |
 | §6 Build system and packaging | §8, §13.5 | `ci/check.sh`; manifest; release checklist. |

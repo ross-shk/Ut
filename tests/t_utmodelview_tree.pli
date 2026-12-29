@@ -1,11 +1,11 @@
  /* t_utmodelview_tree.pli — UTreeView test for utmodelview v1.3.0. */
  t_utmodelview_tree: procedure options(main);
- %xinclude gen_utmodelview_ids;
- %xinclude gen_utmodelview_api;
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl tv pointer;
   dcl sm pointer;

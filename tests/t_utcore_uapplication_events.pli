@@ -60,8 +60,8 @@
  end t_uapp_evt_state;
 
  t_utcore_uapplication_events: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
     31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;

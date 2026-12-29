@@ -116,8 +116,8 @@
       USortFilterProxyModel_Map_To_Source,
     USortFilterProxyModel_Map_From_Source);
 
- %xinclude gen_utmodelview_ids;
- %xinclude gen_utmodelview_types;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_types;
 
   dcl 1 usl_mv static,
       2 tag fixed bin(31), 2 parent2 pointer, 2 first_child
@@ -171,9 +171,9 @@
 
   dcl mv_meta_head pointer static;
 
- %xinclude gen_utcore_api;
- %xinclude gen_utgui_api;
- %xinclude gen_utwidgets_api;
+ %xinclude utcore_api;
+ %xinclude utgui_api;
+ %xinclude utwidgets_api;
 
   dcl view_reg_head pointer static;
 

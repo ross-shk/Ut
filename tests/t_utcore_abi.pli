@@ -1,7 +1,7 @@
  /* t_utcore_abi.pli — ABI version and capability queries. */
  t_utcore_abi: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   on error begin;
     put skip list('FAIL t_utcore_abi: unexpected condition');

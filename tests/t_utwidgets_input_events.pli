@@ -47,10 +47,10 @@
  end t_winput_state;
 
  t_utwidgets_input_events: procedure options(main);
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(
     31),
       fixed bin(31), fixed bin(31), fixed bin(31)) external;

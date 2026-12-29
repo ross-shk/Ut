@@ -43,12 +43,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(1) = root;
-   put list('===FILE:include/gen_pal_ids.inc===');
+   put list('===FILE:include/pal_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/pal.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_pal_api.inc===');
+   put list('===FILE:include/pal_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -57,7 +57,7 @@
    call emit_api(root, 'specs/pal.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_pal_types.inc===');
+   put list('===FILE:include/pal_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -82,12 +82,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(2) = root;
-   put list('===FILE:include/gen_utcore_ids.inc===');
+   put list('===FILE:include/utcore_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utcore.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utcore_api.inc===');
+   put list('===FILE:include/utcore_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -96,7 +96,7 @@
    call emit_api(root, 'specs/utcore.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utcore_types.inc===');
+   put list('===FILE:include/utcore_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -121,12 +121,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(3) = root;
-   put list('===FILE:include/gen_utgui_ids.inc===');
+   put list('===FILE:include/utgui_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utgui.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utgui_api.inc===');
+   put list('===FILE:include/utgui_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -135,7 +135,7 @@
    call emit_api(root, 'specs/utgui.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utgui_types.inc===');
+   put list('===FILE:include/utgui_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -160,12 +160,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(4) = root;
-   put list('===FILE:include/gen_utmodelview_ids.inc===');
+   put list('===FILE:include/utmodelview_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utmodelview.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utmodelview_api.inc===');
+   put list('===FILE:include/utmodelview_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -174,7 +174,7 @@
    call emit_api(root, 'specs/utmodelview.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utmodelview_types.inc===');
+   put list('===FILE:include/utmodelview_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -200,12 +200,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(5) = root;
-   put list('===FILE:include/gen_utnetwork_ids.inc===');
+   put list('===FILE:include/utnetwork_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utnetwork.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utnetwork_api.inc===');
+   put list('===FILE:include/utnetwork_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -214,7 +214,7 @@
    call emit_api(root, 'specs/utnetwork.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utnetwork_types.inc===');
+   put list('===FILE:include/utnetwork_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -239,12 +239,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(6) = root;
-   put list('===FILE:include/gen_utopengl_ids.inc===');
+   put list('===FILE:include/utopengl_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utopengl.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utopengl_api.inc===');
+   put list('===FILE:include/utopengl_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -253,7 +253,7 @@
    call emit_api(root, 'specs/utopengl.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utopengl_types.inc===');
+   put list('===FILE:include/utopengl_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -278,12 +278,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(7) = root;
-   put list('===FILE:include/gen_utprint_ids.inc===');
+   put list('===FILE:include/utprint_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utprint.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utprint_api.inc===');
+   put list('===FILE:include/utprint_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -292,7 +292,7 @@
    call emit_api(root, 'specs/utprint.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utprint_types.inc===');
+   put list('===FILE:include/utprint_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -317,12 +317,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(8) = root;
-   put list('===FILE:include/gen_utsq_ids.inc===');
+   put list('===FILE:include/utsq_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utsq.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utsq_api.inc===');
+   put list('===FILE:include/utsq_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -331,7 +331,7 @@
    call emit_api(root, 'specs/utsq.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utsq_types.inc===');
+   put list('===FILE:include/utsq_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -356,12 +356,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(9) = root;
-   put list('===FILE:include/gen_utwidgets_ids.inc===');
+   put list('===FILE:include/utwidgets_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utwidgets.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utwidgets_api.inc===');
+   put list('===FILE:include/utwidgets_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -370,7 +370,7 @@
    call emit_api(root, 'specs/utwidgets.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utwidgets_types.inc===');
+   put list('===FILE:include/utwidgets_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');
@@ -395,12 +395,12 @@
    call json_skip_ws(state_ptr);
    root = parse_value(state_ptr);
    mod_root(10) = root;
-   put list('===FILE:include/gen_utxml_ids.inc===');
+   put list('===FILE:include/utxml_ids.inc===');
    put skip;
    call emit_ids(root, 'specs/utxml.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utxml_api.inc===');
+   put list('===FILE:include/utxml_api.inc===');
    put skip;
    call emit_line(
      ' /* Callers only: do not include in the module t' ||
@@ -409,7 +409,7 @@
    call emit_api(root, 'specs/utxml.json');
    put list('===END===');
    put skip;
-   put list('===FILE:include/gen_utxml_types.inc===');
+   put list('===FILE:include/utxml_types.inc===');
    put skip;
    call emit_line(
      ' /* Templates only: dcl 1 a based(p) like <template>; */');

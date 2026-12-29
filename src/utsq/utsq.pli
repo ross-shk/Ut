@@ -6,7 +6,7 @@
     USqlQuery_Column_Count, USqlQuery_Column_Text,
       USqlQuery_Delete);
 
- %xinclude gen_utsq_ids;
+ %xinclude utsq_ids;
 
    dcl utsq_open entry(char(*) varying) returns(pointer)
        options(linkage(system)) external('utsq_open');

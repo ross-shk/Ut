@@ -20,7 +20,7 @@ defined there. Do not add a public procedure without a spec entry and a test.
 - Signals use the generated scalar slot pool (`USLOT_*`); never an aggregate `ENTRY`.
 - `UObject_Emit` saves the next connection pointer before invoking a callback.
 - Constructors that can fail are nullable and document `NULL()`.
-- Generated constants (`gen_utcore_ids.inc`) are read-only; use local copies if needed.
+- Generated constants (`utcore_ids.inc`) are read-only; use local copies if needed.
 - Error codes are explicit `UErr_*`; GUI-thread procedures stay on the event loop.
 - Destruction cancels queued sends and deletes children, emits `destroyed` once,
   disconnects inbound and outbound connections, then detaches, unregisters, and frees.

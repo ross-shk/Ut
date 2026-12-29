@@ -1,9 +1,9 @@
  /* t_utwidgets_groupbox.pli — utwidgets group box test. */
  t_utwidgets_groupbox: procedure options(main);
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl w pointer;
   dcl g pointer;
 

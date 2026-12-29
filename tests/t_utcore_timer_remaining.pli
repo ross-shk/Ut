@@ -5,8 +5,8 @@
 
 
  t_utcore_timer_remaining: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl PAL_WAIT_EVENT entry(pointer, fixed bin(31)) returns(fixed
     bin(31)) external;
   dcl PAL_NOW_MS entry() returns(fixed bin(63)) external;

@@ -5,10 +5,10 @@
 
 
  t_utgui_draw_primitives: procedure options(main);
- %xinclude gen_utgui_ids;
- %xinclude gen_utgui_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_types;
+ %xinclude utgui_ids;
+ %xinclude utgui_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_types;
   dcl im pointer;
   dcl p pointer;
   dcl pen pointer;

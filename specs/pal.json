@@ -282,9 +282,9 @@
     { "name": "UEVENT_CLOSE", "id": 7, "description": "The window was requested to close." }
   ],
   "generated": [
-    "include/gen_pal_ids.inc",
-    "include/gen_pal_api.inc",
-    "include/gen_pal_types.inc",
+    "include/pal_ids.inc",
+    "include/pal_api.inc",
+    "include/pal_types.inc",
     "src/pal/gen_pal_meta.pli"
   ],
   "spec": "specs/pal.json"

@@ -6,9 +6,9 @@
   ],
   "files": [
     "docs/api/utgui.md",
-    "include/gen_utgui_api.inc",
-    "include/gen_utgui_ids.inc",
-    "include/gen_utgui_types.inc",
+    "include/utgui_api.inc",
+    "include/utgui_ids.inc",
+    "include/utgui_types.inc",
     "specs/utgui.json",
     "src/utgui/gen_utgui_meta.pli",
     "src/utgui/utgui.pli",

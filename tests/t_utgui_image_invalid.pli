@@ -5,10 +5,10 @@
 
 
  t_utgui_image_invalid: procedure options(main);
- %xinclude gen_utgui_ids;
- %xinclude gen_utcore_ids;
- %xinclude gen_utgui_api;
- %xinclude gen_utgui_types;
+ %xinclude utgui_ids;
+ %xinclude utcore_ids;
+ %xinclude utgui_api;
+ %xinclude utgui_types;
 
   dcl im pointer;
   dcl c pointer;

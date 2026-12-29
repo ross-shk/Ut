@@ -371,9 +371,9 @@ def build_files(model: Model, root: Path, gen_sha: str, slots: int) -> dict[str,
     """Return every generated code file as relpath -> bytes, sorted by relpath."""
     files = {}
     for module in model.specs:
-        files[f"include/gen_{module}_ids.inc"] = ids_inc(model, module, gen_sha)
-        files[f"include/gen_{module}_api.inc"] = api_inc(model, module, gen_sha)
-        files[f"include/gen_{module}_types.inc"] = types_inc(model, module, gen_sha)
+        files[f"include/{module}_ids.inc"] = ids_inc(model, module, gen_sha)
+        files[f"include/{module}_api.inc"] = api_inc(model, module, gen_sha)
+        files[f"include/{module}_types.inc"] = types_inc(model, module, gen_sha)
         files[f"src/{module}/gen_{module}_meta.pli"] = meta_pli(model, module, gen_sha, slots)
     files["src/utcore/gen_utslots.pli"] = slots_pli(model, gen_sha, slots)
     return {path: files[path] for path in sorted(files)}

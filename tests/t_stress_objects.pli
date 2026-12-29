@@ -3,8 +3,8 @@
 
 
  t_stress_objects: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl h pointer;
   dcl c pointer;

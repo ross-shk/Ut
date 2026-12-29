@@ -3,10 +3,10 @@
 
 
  t_utnetwork_socket_state: procedure options(main);
- %xinclude gen_utnetwork_ids;
- %xinclude gen_utnetwork_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utnetwork_ids;
+ %xinclude utnetwork_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl utnet_test_echo_server_start entry() returns(pointer)
       options(linkage(system)) external(

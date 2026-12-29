@@ -12,7 +12,7 @@
 
 - This is a **plan only**. Do not implement these tasks until the owner asks for execution.
 - Add functions only to types already present in `specs/*.json`. Do not add public types, modules, widgets, dialogs, scene graphs, document object models, animation systems, or platform frameworks.
-- Specs are authoritative. Never hand-edit `include/gen_*`, `src/*/gen_*`, or `build/gen_manifest.json`.
+- Specs are authoritative. Never hand-edit generated `include/<module>_{ids,api,types}.inc`, `src/*/gen_*`, or `build/gen_manifest.json`.
 - Public names use `UType_Method`; errors use `UErr_*`; constants use existing generated-constant rules. PAL keeps `PAL_*` and `UEVENT_*` names.
 - Handles remain opaque `POINTER`s. Strings remain UTF-8 with byte lengths. Indexes remain zero-based unless an existing Ut API explicitly uses another convention.
 - Callbacks remain scalar `ENTRY(POINTER, POINTER, POINTER) VARIABLE` values through `USLOT_*`; no aggregate `ENTRY`, nested callback, or C-to-PL/I call.
@@ -65,7 +65,7 @@ The network work is deliberately conservative: improve the existing `UTcpSocket`
 
 | Area | Modify | Add tests | Generated outputs, never hand-edited |
 | --- | --- | --- | --- |
-| Strings | `specs/utcore.json`, `src/utcore/ustring.pli` | `tests/t_utcore_ustring_search.pli`, `t_utcore_ustring_edit.pli`, `t_utcore_ustring_split.pli` | `include/gen_utcore_*.inc`, `src/utcore/gen_utcore_meta.pli` |
+| Strings | `specs/utcore.json`, `src/utcore/ustring.pli` | `tests/t_utcore_ustring_search.pli`, `t_utcore_ustring_edit.pli`, `t_utcore_ustring_split.pli` | `include/utcore_*.inc`, `src/utcore/gen_utcore_meta.pli` |
 | Containers/variants | `specs/utcore.json`, `src/utcore/ulist.pli`, `uvector.pli`, `umap.pli`, `uvariant.pli` | Focused `tests/t_utcore_*.pli` files | Same utcore generated outputs |
 | Time/application | `specs/utcore.json`, `src/utcore/utimer.pli`, `uapplication.pli`, `platform/pal.pli` only if needed | `tests/t_utcore_timer_remaining.pli`, `t_utcore_timer_singleshot.pli` | utcore/PAL generated metadata |
 | Geometry | `specs/utcore.json`, a focused existing utcore package or `uvariant.pli` is **not** appropriate; add `src/utcore/ugeometry.pli` as an implementation file only | `tests/t_utcore_geometry.pli` | utcore generated outputs |

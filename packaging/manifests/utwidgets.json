@@ -7,9 +7,9 @@
   ],
   "files": [
     "docs/api/utwidgets.md",
-    "include/gen_utwidgets_api.inc",
-    "include/gen_utwidgets_ids.inc",
-    "include/gen_utwidgets_types.inc",
+    "include/utwidgets_api.inc",
+    "include/utwidgets_ids.inc",
+    "include/utwidgets_types.inc",
     "specs/utwidgets.json",
     "src/utwidgets/gen_utwidgets_meta.pli",
     "src/utwidgets/uwidget.pli",

@@ -17,7 +17,7 @@ constants use `U*` and events `UEVENT_*`. Public changes start in the spec.
 - `platform/pal.pli` defines the headless scaffold only; no OS libraries are linked in v1.
 - C interop uses `OPTIONS(LINKAGE(SYSTEM))` and `EXTERNAL('ExactName')`; never `OPTIONS(ASM)`
   or `ENTRY('name')`.
-- Event IDs come from `gen_pal_ids.inc`; never hard-code a duplicate in product code.
+- Event IDs come from `pal_ids.inc`; never hard-code a duplicate in product code.
 - Headless timing is a deterministic counter, not wall-clock time.
 
 ## Public procedures

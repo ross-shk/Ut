@@ -15,8 +15,8 @@
     UNetworkAccessManager_Last_Error_Text,
     UNetworkAccessManager_Get_Into);
 
- %xinclude gen_utnetwork_ids;
- %xinclude gen_utcore_ids;
+ %xinclude utnetwork_ids;
+ %xinclude utcore_ids;
 
    dcl utnet_connect entry(char(*) varying, fixed bin(31))
      returns(fixed bin(31))

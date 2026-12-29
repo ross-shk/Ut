@@ -1,7 +1,7 @@
  /* examples/spec_inspector.pli — prints generated metadata counts. */
  spec_inspector: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl UTCORE_PROC_COUNT entry() returns(fixed bin(31)) external;
   dcl UTCORE_SIG_COUNT entry() returns(fixed bin(31)) external;

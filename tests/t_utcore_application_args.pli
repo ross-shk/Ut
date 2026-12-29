@@ -5,8 +5,8 @@
 
 
  t_utcore_application_args: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl app pointer;
   dcl a0 pointer;
   dcl ai pointer;

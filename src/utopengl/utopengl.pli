@@ -4,8 +4,8 @@
      UOpengl_Swap_Buffers, UOpengl_Context_Current,
        UOpengl_Get_Proc_Address);
 
- %xinclude gen_utopengl_ids;
- %xinclude gen_utwidgets_api;
+ %xinclude utopengl_ids;
+ %xinclude utwidgets_api;
 
    dcl ugl_make_current entry(pointer) returns(fixed bin(31))
        options(linkage(system)) external('ugl_make_current');

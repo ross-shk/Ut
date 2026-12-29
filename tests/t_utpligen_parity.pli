@@ -5,9 +5,9 @@
    by tools/utpligen_parity.py in ci/check.sh. */
 
  t_utpligen_parity: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
- %xinclude gen_utcore_types;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utcore_types;
 
   dcl h pointer;
 

@@ -1,25 +1,26 @@
  /* utpli.inc — umbrella include for applications.
     Include it inside a procedure body: %xinclude utpli;
-    Does not include gen_*_api.inc; callers include those explicitly. */
+    Does not include <module>_api.inc; callers include those
+    explicitly. */
 
 
 
- %xinclude gen_pal_ids;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_types;
- %xinclude gen_utgui_ids;
- %xinclude gen_utgui_types;
- %xinclude gen_utmodelview_ids;
- %xinclude gen_utmodelview_types;
- %xinclude gen_utnetwork_ids;
- %xinclude gen_utnetwork_types;
- %xinclude gen_utopengl_ids;
- %xinclude gen_utopengl_types;
- %xinclude gen_utprint_ids;
- %xinclude gen_utprint_types;
- %xinclude gen_utsq_ids;
- %xinclude gen_utsq_types;
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_types;
- %xinclude gen_utxml_ids;
- %xinclude gen_utxml_types;
+ %xinclude pal_ids;
+ %xinclude utcore_ids;
+ %xinclude utcore_types;
+ %xinclude utgui_ids;
+ %xinclude utgui_types;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_types;
+ %xinclude utnetwork_ids;
+ %xinclude utnetwork_types;
+ %xinclude utopengl_ids;
+ %xinclude utopengl_types;
+ %xinclude utprint_ids;
+ %xinclude utprint_types;
+ %xinclude utsq_ids;
+ %xinclude utsq_types;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_types;
+ %xinclude utxml_ids;
+ %xinclude utxml_types;

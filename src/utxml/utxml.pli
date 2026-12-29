@@ -7,7 +7,7 @@
       UXmlElement_Attribute,
     UXmlElement_Child_Count);
 
- %xinclude gen_utxml_ids;
+ %xinclude utxml_ids;
 
    UXmlDocument_New: procedure() returns(pointer);
      dcl d pointer;

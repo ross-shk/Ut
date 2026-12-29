@@ -6,9 +6,9 @@
   ],
   "files": [
     "specs/utnetwork.json",
-    "include/gen_utnetwork_api.inc",
-    "include/gen_utnetwork_ids.inc",
-    "include/gen_utnetwork_types.inc",
+    "include/utnetwork_api.inc",
+    "include/utnetwork_ids.inc",
+    "include/utnetwork_types.inc",
     "src/utnetwork/gen_utnetwork_meta.pli",
     "src/utnetwork/utnetwork.pli",
     "docs/api/utnetwork.md",

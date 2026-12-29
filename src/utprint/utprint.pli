@@ -7,7 +7,7 @@
      UPrinter_Set_Resolution, UPrinter_Resolution,
      UPrinter_Print, UPrinter_Abort);
 
- %xinclude gen_utprint_ids;
+ %xinclude utprint_ids;
 
    dcl upr_set_page_size entry(pointer, fixed bin(31), fixed bin
      (31))

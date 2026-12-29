@@ -14,8 +14,8 @@
  end on_cb;
 
  t_stress_signals: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl tcb_reset entry() external;
   dcl tcb_get entry() returns(fixed bin(31)) external;

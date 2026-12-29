@@ -5,8 +5,8 @@
 
 
  t_utcore_ulist_edit: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl l pointer;
   dcl e pointer;
   dcl m pointer;

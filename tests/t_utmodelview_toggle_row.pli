@@ -3,10 +3,10 @@
 
 
  t_utmodelview_toggle_row: procedure options(main);
- %xinclude gen_utmodelview_ids;
- %xinclude gen_utmodelview_api;
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
 
   dcl signal_reset entry() external;
   dcl signal_record_selection_changed entry(fixed bin(31), fixed

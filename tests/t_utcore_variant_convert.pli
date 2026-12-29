@@ -4,8 +4,8 @@
 
 
  t_utcore_variant_convert: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl v pointer;
   dcl f pointer;
   dcl b pointer;

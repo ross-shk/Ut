@@ -1,7 +1,7 @@
  /* t_utcore_uobject_unregister.pli */
  t: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
   dcl h pointer;
   h = UObject_New(null());
   call UObject_Register(h);

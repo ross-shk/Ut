@@ -6,9 +6,9 @@
   ],
   "files": [
     "docs/api/utxml.md",
-    "include/gen_utxml_api.inc",
-    "include/gen_utxml_ids.inc",
-    "include/gen_utxml_types.inc",
+    "include/utxml_api.inc",
+    "include/utxml_ids.inc",
+    "include/utxml_types.inc",
     "specs/utxml.json",
     "src/utxml/gen_utxml_meta.pli",
     "src/utxml/utxml.pli",

@@ -33,10 +33,10 @@
  end tabs;
 
  tabsdemo: procedure options(main);
- %xinclude gen_utcore_ids;
- %xinclude gen_utcore_api;
- %xinclude gen_utwidgets_ids;
- %xinclude gen_utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
 
   dcl tabs_set_pages entry(fixed bin(31), pointer, pointer,
     pointer, pointer, pointer, pointer) external;

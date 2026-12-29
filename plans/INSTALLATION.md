@@ -69,9 +69,9 @@ Install Ut under a versioned prefix:
     utpli-config
   include/
     ut/
-      gen_utcore_ids.inc
-      gen_utcore_api.inc
-      gen_utcore_types.inc
+      utcore_ids.inc
+      utcore_api.inc
+      utcore_types.inc
       ...
   lib/
     ut/
@@ -105,7 +105,7 @@ should install a wrapper named `pli` that adds it. Prefer a wrapper or
 
 Each module becomes an installable package containing:
 
-- generated headers (`gen_<module>_*.inc`);
+- generated headers (`<module>_*.inc`);
 - module implementation (`.pli`);
 - prebuilt static/shared libraries for each backend;
 - C shim objects/libraries for native dependencies;

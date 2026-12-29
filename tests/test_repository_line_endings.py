@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class RepositoryLineEndingTests(unittest.TestCase):
     def test_generated_text_files_are_pinned_to_lf(self) -> None:
         paths = (
-            "include/gen_utcore_ids.inc",
+            "include/utcore_ids.inc",
             "src/utcore/gen_utcore_meta.pli",
             "docs/api/utcore.md",
         )

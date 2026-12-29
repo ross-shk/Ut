@@ -6,9 +6,9 @@
   ],
   "files": [
     "docs/api/utsq.md",
-    "include/gen_utsq_api.inc",
-    "include/gen_utsq_ids.inc",
-    "include/gen_utsq_types.inc",
+    "include/utsq_api.inc",
+    "include/utsq_ids.inc",
+    "include/utsq_types.inc",
     "specs/utsq.json",
     "src/utsq/gen_utsq_meta.pli",
     "src/utsq/utsq.pli",

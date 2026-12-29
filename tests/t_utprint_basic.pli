@@ -1,7 +1,7 @@
  /* t_utprint_basic.pli — printing smoke test. */
  t_utprint_basic: procedure options(main);
- %xinclude gen_utprint_ids;
- %xinclude gen_utprint_api;
+ %xinclude utprint_ids;
+ %xinclude utprint_api;
    dcl p pointer;
    dcl rc fixed bin(31);
    dcl w fixed bin(31);
