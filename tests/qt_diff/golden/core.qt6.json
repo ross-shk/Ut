@@ -1,0 +1,105 @@
+{
+    "case_file_sha256": "edb867d9685007ceba6922588e15e38563c16b66200a13cd3e59a634f10c3a59",
+    "domain": "core",
+    "producer": {
+        "architecture": "x86_64",
+        "name": "qt",
+        "os": "Ubuntu 24.04.5 LTS",
+        "version": "6.4.2"
+    },
+    "results": [
+        {
+            "id": "ustring.index_of.ascii-overlap",
+            "op": "ustring.index_of",
+            "result": {
+                "kind": "int32",
+                "value": 3
+            }
+        },
+        {
+            "id": "ustring.index_of.utf8-byte-offset",
+            "op": "ustring.index_of",
+            "result": {
+                "kind": "int32",
+                "value": 3
+            }
+        },
+        {
+            "id": "ustring.index_of.empty-needle",
+            "op": "ustring.index_of",
+            "result": {
+                "kind": "int32",
+                "value": 4
+            }
+        },
+        {
+            "id": "ustring.index_of.embedded-nul",
+            "op": "ustring.index_of",
+            "result": {
+                "kind": "int32",
+                "value": 2
+            }
+        },
+        {
+            "id": "ustring.mid.split-utf8-sequence",
+            "op": "ustring.mid",
+            "result": {
+                "hex": "c3",
+                "kind": "bytes"
+            }
+        },
+        {
+            "id": "ustring.mid.clamped-count",
+            "op": "ustring.mid",
+            "result": {
+                "hex": "6c6f",
+                "kind": "bytes"
+            }
+        },
+        {
+            "id": "urect.contains.right-bottom-exclusive",
+            "op": "urect.contains",
+            "result": {
+                "kind": "int32",
+                "value": 0
+            }
+        },
+        {
+            "id": "urect.contains.last-inside-point",
+            "op": "urect.contains",
+            "result": {
+                "kind": "int32",
+                "value": 1
+            }
+        },
+        {
+            "id": "urect.intersected.positive-overlap",
+            "op": "urect.intersected",
+            "result": {
+                "kind": "rect",
+                "rc": 0,
+                "value": [
+                    5,
+                    5,
+                    5,
+                    5
+                ]
+            }
+        },
+        {
+            "id": "urect.intersected.touching-edges",
+            "op": "urect.intersected",
+            "result": {
+                "kind": "rect",
+                "rc": 0,
+                "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            }
+        }
+    ],
+    "schema": 1
+}

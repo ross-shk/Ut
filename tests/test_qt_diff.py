@@ -9,12 +9,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from qtdiff.compare import compare_results  # noqa: E402
 from qtdiff.model import load_cases, validate_golden  # noqa: E402
+from qtdiff.runner import update_golden  # noqa: E402
 
 
 class JsonFixtureMixin:
@@ -114,6 +116,52 @@ class QtProbeContractTests(JsonFixtureMixin, unittest.TestCase):
             validate_golden(golden, load_cases(cases_path))
             self.assertEqual(golden["producer"]["name"], "qt")
             self.assertEqual(golden["results"][0]["result"], {"kind": "int32", "value": 3})
+
+
+class UpdateGoldenTests(JsonFixtureMixin, unittest.TestCase):
+    def test_rejected_provenance_change_leaves_golden_unchanged(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cases_path = self.write_json(root, "cases.json", {
+                "schema": 1,
+                "domain": "core",
+                "cases": [{
+                    "id": "ustring.index_of.ascii",
+                    "op": "ustring.index_of",
+                    "args": {"haystack": "6261", "needle": "61", "from": 0},
+                }],
+            })
+            cases = load_cases(cases_path)
+            golden_path = self.write_json(root, "golden.json", {
+                "schema": 1,
+                "domain": "core",
+                "case_file_sha256": cases.sha256,
+                "producer": {"name": "qt", "version": "6.old"},
+                "results": [{
+                    "id": "ustring.index_of.ascii",
+                    "op": "ustring.index_of",
+                    "result": {"kind": "int32", "value": 0},
+                }],
+            })
+            before = golden_path.read_bytes()
+            candidate = root / "candidate.json"
+            generated = {
+                "schema": 1,
+                "domain": "core",
+                "case_file_sha256": cases.sha256,
+                "producer": {"name": "qt", "version": "6.new"},
+                "results": [{
+                    "id": "ustring.index_of.ascii",
+                    "op": "ustring.index_of",
+                    "result": {"kind": "int32", "value": 0},
+                }],
+            }
+            with mock.patch("qtdiff.runner.run_qt_probe", return_value=generated):
+                with self.assertRaisesRegex(RuntimeError, "provenance changed"):
+                    update_golden(Path("qt_diff_qt"), cases_path, golden_path,
+                                  candidate)
+            self.assertEqual(golden_path.read_bytes(), before)
+            self.assertFalse(candidate.exists())
 
 
 if __name__ == "__main__":
