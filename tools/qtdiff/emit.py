@@ -31,6 +31,165 @@ def _rect(value: Any, label: str) -> dict[str, int]:
     return {key: int32(value[key], key) for key in ("x", "y", "w", "h")}
 
 
+IMAGE_MAX_PIXELS = 16 * 1024 * 1024
+
+
+def _image_input(value: Any, label: str) -> tuple[int, int, list[int]]:
+    if not isinstance(value, dict) or set(value) != {"width", "height", "pixels"}:
+        raise ValueError(f"invalid image input for {label}")
+    width = int32(value["width"], "image width")
+    height = int32(value["height"], "image height")
+    if width <= 0 or height <= 0:
+        raise ValueError(f"image dimensions must be positive for {label}")
+    count = width * height
+    if count > IMAGE_MAX_PIXELS:
+        raise ValueError(f"image exceeds the 16-megapixel limit for {label}")
+    pixels = value["pixels"]
+    if not isinstance(pixels, list) or len(pixels) != count:
+        raise ValueError(f"invalid image pixel count for {label}")
+    validated: list[int] = []
+    for index, pixel in enumerate(pixels):
+        value_int = int32(pixel, f"pixel {index}")
+        if value_int < 0 or value_int > 0x00FFFFFF:
+            raise ValueError(f"pixel {index} is outside the 24-bit RGB range")
+        validated.append(value_int)
+    return width, height, validated
+
+
+def _image_result(result: Any, case_id: str) -> tuple[int, int, list[int]]:
+    if (not isinstance(result, dict)
+            or set(result) != {"kind", "width", "height", "pixels"}
+            or result.get("kind") != "image"):
+        raise ValueError(f"invalid image result for {case_id}")
+    width = int32(result["width"], "expected image width")
+    height = int32(result["height"], "expected image height")
+    if width <= 0 or height <= 0:
+        raise ValueError(f"invalid expected image dimensions for {case_id}")
+    count = width * height
+    if count > IMAGE_MAX_PIXELS:
+        raise ValueError(f"expected image exceeds the 16-megapixel limit for {case_id}")
+    pixels = result["pixels"]
+    if not isinstance(pixels, list) or len(pixels) != count:
+        raise ValueError(f"invalid expected image pixel count for {case_id}")
+    validated: list[int] = []
+    for index, pixel in enumerate(pixels):
+        value_int = int32(pixel, f"expected pixel {index}")
+        if value_int < 0 or value_int > 0x00FFFFFF:
+            raise ValueError(f"expected pixel {index} is outside the 24-bit RGB range")
+        validated.append(value_int)
+    return width, height, validated
+
+
+def _emit_image(case: Case, source: tuple[int, int, list[int]],
+                expression: str, expected: tuple[int, int, list[int]]) -> str:
+    width, height, source_pixels = source
+    out_width, out_height, out_pixels = expected
+    source_lines = "\n".join(
+        f"      source_pixels({index}) = {value};"
+        for index, value in enumerate(source_pixels, start=1)
+    )
+    pixel_chunks: list[str] = []
+    for index, value in enumerate(out_pixels, start=1):
+        pixel_chunks.append(f"""        if actual_pixels({index}) ^= {value} then do;
+          put skip list(
+            'FAIL {case.id}:',
+            ' pixel {index}');
+          put skip list('expected ', {value},
+            ' actual ', actual_pixels({index}));
+          failures = failures + 1;
+        end;""")
+    pixels = "\n".join(pixel_chunks)
+    return f"""  begin;
+    dcl src pointer;
+    dcl actual pointer;
+    dcl bits pointer;
+    dcl out_bits pointer;
+    dcl source_pixels(1) fixed bin(31) based(bits);
+    dcl actual_pixels(1) fixed bin(31) based(out_bits);
+    dcl before fixed bin(31);
+    before = failures;
+    src = null();
+    actual = null();
+    src = UImage_New({width}, {height});
+    if src = null() then do;
+      put skip list(
+        'FAIL {case.id}:',
+        ' source constructor');
+      failures = failures + 1;
+    end;
+    else do;
+      bits = UImage_Bits(src);
+{source_lines}
+      actual = {expression};
+      if actual = null() then do;
+        put skip list(
+          'FAIL {case.id}:',
+          ' result constructor');
+        failures = failures + 1;
+      end;
+      else do;
+        if UImage_Width(actual) ^= {out_width} |
+           UImage_Height(actual) ^= {out_height} then do;
+          put skip list(
+            'FAIL {case.id}:',
+            ' dimensions');
+          failures = failures + 1;
+        end;
+        out_bits = UImage_Bits(actual);
+{pixels}
+      end;
+    end;
+    if actual ^= null() then call UImage_Delete(actual);
+    if src ^= null() then call UImage_Delete(src);
+    if failures = before then
+      put skip list('PASS {case.id}');
+  end;"""
+
+
+def emit_copy(case: Case, result: dict[str, Any]) -> str:
+    args = case.args
+    if (set(args) != {"source", "x", "y", "w", "h"}
+            or not isinstance(result, dict)
+            or result.get("kind") != "image"):
+        raise ValueError(f"invalid copy adapter data for {case.id}")
+    source = _image_input(args["source"], case.id)
+    x = int32(args["x"], "x")
+    y = int32(args["y"], "y")
+    width = int32(args["w"], "w")
+    height = int32(args["h"], "h")
+    if width <= 0 or height <= 0:
+        raise ValueError(f"copy dimensions must be positive for {case.id}")
+    if width * height > IMAGE_MAX_PIXELS:
+        raise ValueError(f"copy output exceeds the 16-megapixel limit for {case.id}")
+    expected = _image_result(result, case.id)
+    if expected[0] != width or expected[1] != height:
+        raise ValueError(f"copy result dimensions differ for {case.id}")
+    return _emit_image(
+        case, source, f"UImage_Copy(src, {x}, {y}, {width}, {height})", expected
+    )
+
+
+def emit_mirrored(case: Case, result: dict[str, Any]) -> str:
+    args = case.args
+    if (set(args) != {"source", "horizontal", "vertical"}
+            or not isinstance(result, dict)
+            or result.get("kind") != "image"):
+        raise ValueError(f"invalid mirrored adapter data for {case.id}")
+    source = _image_input(args["source"], case.id)
+    horizontal = int32(args["horizontal"], "horizontal")
+    vertical = int32(args["vertical"], "vertical")
+    if horizontal not in (0, 1) or vertical not in (0, 1):
+        raise ValueError(f"mirror flags must be boolean for {case.id}")
+    expected = _image_result(result, case.id)
+    if expected[0] != source[0] or expected[1] != source[1]:
+        raise ValueError(f"mirrored result dimensions differ for {case.id}")
+    return _emit_image(
+        case, source,
+        f"UImage_Mirrored(src, {horizontal}, {vertical})",
+        expected,
+    )
+
+
 def emit_index_of(case: Case, result: dict[str, Any]) -> str:
     args = case.args
     if (set(args) != {"haystack", "needle", "from"}
@@ -188,6 +347,8 @@ HANDLERS: dict[str, Callable[[Case, dict[str, Any]], str]] = {
     "ustring.mid": emit_mid,
     "urect.contains": emit_contains,
     "urect.intersected": emit_intersected,
+    "uimage.copy": emit_copy,
+    "uimage.mirrored": emit_mirrored,
 }
 
 
@@ -200,6 +361,8 @@ def emit_pli(case_file: CaseFile, golden: dict[str, Any]) -> str:
         " %xinclude utcore_ids;",
         " %xinclude utcore_api;",
         " %xinclude utcore_types;",
+        " %xinclude utgui_ids;",
+        " %xinclude utgui_api;",
         "  dcl failures fixed bin(31) initial(0);",
         "  on error begin;",
         f"    put skip list('FAIL qt_diff_{case_file.domain}: condition');",

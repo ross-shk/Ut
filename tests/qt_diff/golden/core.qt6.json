@@ -1,5 +1,5 @@
 {
-    "case_file_sha256": "edb867d9685007ceba6922588e15e38563c16b66200a13cd3e59a634f10c3a59",
+    "case_file_sha256": "322a09d8dd88d53beba8eb9b4d0ad274bb2ca0cff1508546b8ff3b4d42b2873e",
     "domain": "core",
     "producer": {
         "architecture": "x86_64",
@@ -98,6 +98,38 @@
                     0,
                     0
                 ]
+            }
+        },
+        {
+            "id": "uimage.copy.zero-filled-out-of-bounds",
+            "op": "uimage.copy",
+            "result": {
+                "height": 2,
+                "kind": "image",
+                "pixels": [
+                    65280,
+                    0,
+                    0,
+                    16776960,
+                    0,
+                    0
+                ],
+                "width": 3
+            }
+        },
+        {
+            "id": "uimage.mirrored.horizontal-vertical",
+            "op": "uimage.mirrored",
+            "result": {
+                "height": 2,
+                "kind": "image",
+                "pixels": [
+                    16776960,
+                    255,
+                    65280,
+                    16711680
+                ],
+                "width": 2
             }
         }
     ],

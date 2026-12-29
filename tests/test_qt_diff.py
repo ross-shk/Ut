@@ -109,6 +109,20 @@ class QtProbeContractTests(JsonFixtureMixin, unittest.TestCase):
                     "id": "ustring.index_of.ascii",
                     "op": "ustring.index_of",
                     "args": {"haystack": "62616e616e61", "needle": "616e61", "from": 2},
+                }, {
+                    "id": "uimage.copy.out-of-bounds",
+                    "op": "uimage.copy",
+                    "args": {
+                        "source": {
+                            "width": 2,
+                            "height": 2,
+                            "pixels": [16711680, 65280, 255, 16776960],
+                        },
+                        "x": 1,
+                        "y": 0,
+                        "w": 3,
+                        "h": 2,
+                    },
                 }],
             })
             output = root / "golden.json"
@@ -117,6 +131,12 @@ class QtProbeContractTests(JsonFixtureMixin, unittest.TestCase):
             validate_golden(golden, load_cases(cases_path))
             self.assertEqual(golden["producer"]["name"], "qt")
             self.assertEqual(golden["results"][0]["result"], {"kind": "int32", "value": 3})
+            self.assertEqual(golden["results"][1]["result"], {
+                "kind": "image",
+                "width": 3,
+                "height": 2,
+                "pixels": [65280, 0, 0, 16776960, 0, 0],
+            })
 
 
 class EmitterTests(JsonFixtureMixin, unittest.TestCase):
@@ -273,6 +293,112 @@ class EmitterTests(JsonFixtureMixin, unittest.TestCase):
         self.assertIn("put skip list('actual size ', out.width, out.height);",
                       source)
 
+    def test_emits_image_operations_and_rejects_malformed_image_data(self) -> None:
+        source = {
+            "width": 2,
+            "height": 2,
+            "pixels": [16711680, 65280, 255, 16776960],
+        }
+        result = {
+            "kind": "image", "width": 3, "height": 2,
+            "pixels": [65280, 0, 0, 16776960, 0, 0],
+        }
+        emitted = self.emit_with(
+            "uimage.copy",
+            {"source": source, "x": 1, "y": 0, "w": 3, "h": 2},
+            result,
+        )
+        self.assertIn("UImage_Copy(src, 1, 0, 3, 2)", emitted)
+        self.assertIn("UImage_New(2, 2)", emitted)
+        self.assertIn("source_pixels(1) = 16711680;", emitted)
+        self.assertIn("PASS case.id", emitted)
+        self.assertTrue(all(len(line) <= 72 for line in emitted.splitlines()))
+
+        mirror_source = {
+            "width": 2, "height": 2,
+            "pixels": [16711680, 65280, 255, 16776960],
+        }
+        mirrored = self.emit_with(
+            "uimage.mirrored",
+            {"source": mirror_source, "horizontal": 1, "vertical": 1},
+            {
+                "kind": "image", "width": 2, "height": 2,
+                "pixels": [16776960, 255, 65280, 16711680],
+            },
+        )
+        self.assertIn("UImage_Mirrored(src, 1, 1)", mirrored)
+        self.assertIn("%xinclude utgui_ids;", mirrored)
+
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": source, "x": 0, "y": 0, "w": 2, "h": 2, "extra": 1},
+            result,
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": {**source, "width": True}, "x": 0, "y": 0, "w": 2, "h": 2},
+            result,
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": {**source, "pixels": [0, 0, 0]}, "x": 0, "y": 0, "w": 2, "h": 2},
+            result,
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": {**source, "pixels": [0, 0, 0, 2 ** 24]},
+             "x": 0, "y": 0, "w": 2, "h": 2},
+            result,
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": {"width": 5000, "height": 5000, "pixels": []},
+             "x": 0, "y": 0, "w": 2, "h": 2},
+            result,
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": source, "x": 1.5, "y": 0, "w": 2, "h": 2},
+            result,
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": source, "x": 0, "y": 0, "w": 3, "h": 2},
+            {**result, "width": 2},
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": source, "x": 0, "y": 0, "w": 3, "h": 2},
+            {**result, "pixels": [0] * 5},
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": source, "x": 0, "y": 0, "w": 3, "h": 2},
+            {**result, "pixels": [0, 0, 0, 0, 0, True]},
+        )
+        self.assert_rejected(
+            "uimage.copy",
+            {"source": source, "x": 0, "y": 0, "w": 3, "h": 2},
+            {**result, "kind": "bytes"},
+        )
+        self.assert_rejected(
+            "uimage.mirrored",
+            {"source": source, "horizontal": True, "vertical": 0},
+            {"kind": "image", "width": 2, "height": 2,
+             "pixels": [0, 0, 0, 0]},
+        )
+        self.assert_rejected(
+            "uimage.mirrored",
+            {"source": source, "horizontal": 2, "vertical": 0},
+            {"kind": "image", "width": 2, "height": 2,
+             "pixels": [0, 0, 0, 0]},
+        )
+        self.assert_rejected(
+            "uimage.mirrored",
+            {"source": source, "horizontal": 0, "vertical": 0},
+            {"kind": "image", "width": 3, "height": 2,
+             "pixels": [0] * 6},
+        )
 
 
 class CuratedEmitterTests(unittest.TestCase):

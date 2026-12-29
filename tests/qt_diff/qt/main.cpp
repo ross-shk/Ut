@@ -2,6 +2,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QFile>
+#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -69,6 +70,44 @@ static QJsonObject rectResult(int rc, const QRect &value)
     };
 }
 
+static QImage imageArgument(const QJsonObject &object)
+{
+    const int width = integer(object, "width");
+    const int height = integer(object, "height");
+    const QJsonArray pixels = object.value(QStringLiteral("pixels")).toArray();
+    const qint64 expected = static_cast<qint64>(width) * static_cast<qint64>(height);
+    require(width > 0 && height > 0 && expected <= 16 * 1024 * 1024 &&
+            pixels.size() == expected, "invalid image dimensions or pixel count");
+    QImage image(width, height, QImage::Format_RGB32);
+    require(!image.isNull(), "QImage allocation failed");
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            const int rgb = integer(pixels.at(y * width + x));
+            require(rgb >= 0 && rgb <= 0x00ffffff, "RGB pixel is outside 24-bit range");
+            image.setPixel(x, y, qRgb(qRed(rgb), qGreen(rgb), qBlue(rgb)));
+        }
+    }
+    return image;
+}
+
+static QJsonObject imageResult(const QImage &image)
+{
+    require(!image.isNull(), "Qt returned a null image for a valid differential case");
+    QJsonArray pixels;
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            const QRgb value = image.pixel(x, y);
+            pixels.append((qRed(value) << 16) | (qGreen(value) << 8) | qBlue(value));
+        }
+    }
+    return QJsonObject{
+        {QStringLiteral("kind"), QStringLiteral("image")},
+        {QStringLiteral("width"), image.width()},
+        {QStringLiteral("height"), image.height()},
+        {QStringLiteral("pixels"), pixels}
+    };
+}
+
 static QJsonObject runCase(const QJsonObject &test)
 {
     const QString op = test.value(QStringLiteral("op")).toString();
@@ -97,6 +136,21 @@ static QJsonObject runCase(const QJsonObject &test)
         const QRect left = rectangle(args.value(QStringLiteral("left")).toObject());
         const QRect right = rectangle(args.value(QStringLiteral("right")).toObject());
         return rectResult(0, left.intersected(right));
+    }
+    if (op == QStringLiteral("uimage.copy")) {
+        const QImage source = imageArgument(args.value(QStringLiteral("source")).toObject());
+        const QRect area(integer(args, "x"), integer(args, "y"),
+                         integer(args, "w"), integer(args, "h"));
+        require(area.width() > 0 && area.height() > 0, "copy dimensions must be positive");
+        return imageResult(source.copy(area));
+    }
+    if (op == QStringLiteral("uimage.mirrored")) {
+        const QImage source = imageArgument(args.value(QStringLiteral("source")).toObject());
+        const int horizontal = integer(args, "horizontal");
+        const int vertical = integer(args, "vertical");
+        require((horizontal == 0 || horizontal == 1) &&
+                (vertical == 0 || vertical == 1), "mirror flags must be boolean");
+        return imageResult(source.mirrored(horizontal != 0, vertical != 0));
     }
     throw std::runtime_error("unsupported operation");
 }

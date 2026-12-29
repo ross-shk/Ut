@@ -5,119 +5,85 @@
     {
       "id": "ustring.index_of.ascii-overlap",
       "op": "ustring.index_of",
-      "args": {
-        "haystack": "62616e616e6162616e61",
-        "needle": "616e61",
-        "from": 2
-      }
+      "args": {"haystack": "62616e616e6162616e61", "needle": "616e61", "from": 2}
     },
     {
       "id": "ustring.index_of.utf8-byte-offset",
       "op": "ustring.index_of",
-      "args": {
-        "haystack": "61c3a9c3a962c3a9",
-        "needle": "c3a9",
-        "from": 2
-      }
+      "args": {"haystack": "61c3a9c3a962c3a9", "needle": "c3a9", "from": 2}
     },
     {
       "id": "ustring.index_of.empty-needle",
       "op": "ustring.index_of",
-      "args": {
-        "haystack": "62616e616e61",
-        "needle": "",
-        "from": 4
-      }
+      "args": {"haystack": "62616e616e61", "needle": "", "from": 4}
     },
     {
       "id": "ustring.index_of.embedded-nul",
       "op": "ustring.index_of",
-      "args": {
-        "haystack": "6100620063",
-        "needle": "6200",
-        "from": 0
-      }
+      "args": {"haystack": "6100620063", "needle": "6200", "from": 0}
     },
     {
       "id": "ustring.mid.split-utf8-sequence",
       "op": "ustring.mid",
-      "args": {
-        "source": "61c3a962",
-        "pos": 1,
-        "count": 1
-      }
+      "args": {"source": "61c3a962", "pos": 1, "count": 1}
     },
     {
       "id": "ustring.mid.clamped-count",
       "op": "ustring.mid",
-      "args": {
-        "source": "68656c6c6f",
-        "pos": 3,
-        "count": 50
-      }
+      "args": {"source": "68656c6c6f", "pos": 3, "count": 50}
     },
     {
       "id": "urect.contains.right-bottom-exclusive",
       "op": "urect.contains",
-      "args": {
-        "rect": {
-          "x": 10,
-          "y": 20,
-          "w": 5,
-          "h": 3
-        },
-        "px": 15,
-        "py": 20
-      }
+      "args": {"rect": {"x": 10, "y": 20, "w": 5, "h": 3}, "px": 15, "py": 20}
     },
     {
       "id": "urect.contains.last-inside-point",
       "op": "urect.contains",
-      "args": {
-        "rect": {
-          "x": 10,
-          "y": 20,
-          "w": 5,
-          "h": 3
-        },
-        "px": 14,
-        "py": 22
-      }
+      "args": {"rect": {"x": 10, "y": 20, "w": 5, "h": 3}, "px": 14, "py": 22}
     },
     {
       "id": "urect.intersected.positive-overlap",
       "op": "urect.intersected",
       "args": {
-        "left": {
-          "x": 0,
-          "y": 0,
-          "w": 10,
-          "h": 10
-        },
-        "right": {
-          "x": 5,
-          "y": 5,
-          "w": 10,
-          "h": 10
-        }
+        "left": {"x": 0, "y": 0, "w": 10, "h": 10},
+        "right": {"x": 5, "y": 5, "w": 10, "h": 10}
       }
     },
     {
       "id": "urect.intersected.touching-edges",
       "op": "urect.intersected",
       "args": {
-        "left": {
-          "x": 0,
-          "y": 0,
-          "w": 10,
-          "h": 10
+        "left": {"x": 0, "y": 0, "w": 10, "h": 10},
+        "right": {"x": 10, "y": 0, "w": 5, "h": 10}
+      }
+    },
+    {
+      "id": "uimage.copy.zero-filled-out-of-bounds",
+      "op": "uimage.copy",
+      "args": {
+        "source": {
+          "width": 2,
+          "height": 2,
+          "pixels": [16711680, 65280, 255, 16776960]
         },
-        "right": {
-          "x": 10,
-          "y": 0,
-          "w": 5,
-          "h": 10
-        }
+        "x": 1,
+        "y": 0,
+        "w": 3,
+        "h": 2
+      }
+    },
+    {
+      "id": "uimage.mirrored.horizontal-vertical",
+      "op": "uimage.mirrored",
+      "args": {
+        "source": {
+          "width": 2,
+          "height": 2,
+          "pixels": [16711680, 65280, 255, 16776960]
+        },
+        "horizontal": 1,
+        "vertical": 1
       }
     }
   ]
