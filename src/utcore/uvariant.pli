@@ -3,14 +3,29 @@
       Owner: utcore. Spec: specs/utcore.json. Tests:
       tests/t_utcore_variant_*.pli. */
 
-
-
  UVariant: package exports(UVariant_New_Int, UVariant_New_Float,
     UVariant_New_Bool, UVariant_New_String, UVariant_New_Pointer,
     UVariant_Type, UVariant_Int, UVariant_String,
       UVariant_Delete,
     UVariant_To_Int, UVariant_To_Float, UVariant_To_Bool,
     UVariant_To_String, UVariant_Can_Convert);
+
+ %xinclude utcore_ids;
+
+  /* Private tagged-value layout; str_val also holds pointer values. */
+  dcl 1 variant_shape,
+      2 type_code fixed bin(31),
+      2 int_val fixed bin(31),
+      2 float_val float,
+      2 bool_val fixed bin(31),
+      2 str_val pointer;
+  dcl variant_node_bytes fixed bin(31) static initial(32);
+  dcl variant_type_int fixed bin(31) static initial(1);
+  dcl variant_type_float fixed bin(31) static initial(2);
+  dcl variant_type_bool fixed bin(31) static initial(3);
+  dcl variant_type_string fixed bin(31) static initial(4);
+  dcl variant_type_pointer fixed bin(31) static initial(5);
+  dcl max_text_parse_len fixed bin(31) static initial(4095);
 
   dcl UCore_Alloc_Bytes entry(fixed bin(31)) returns(pointer)
     external;
@@ -24,11 +39,11 @@
   dcl UString_Dup_Handle entry(pointer) returns(pointer)
     external;
 
-  uvr_set_ok: procedure(okp, val);
-    dcl okp pointer;
-    dcl val fixed bin(31);
-    dcl oki fixed bin(31) based(okp);
-    if okp ^= null() then oki = val;
+  uvr_set_ok: procedure(ok_ptr, flag_value);
+    dcl ok_ptr pointer;
+    dcl flag_value fixed bin(31);
+    dcl ok_out fixed bin(31) based(ok_ptr);
+    if ok_ptr ^= null() then ok_out = flag_value;
   end uvr_set_ok;
 
   uvr_is_space: procedure(ch) returns(fixed bin(31));
@@ -38,573 +53,494 @@
     return(0);
   end uvr_is_space;
 
- /* Strict trimmed ASCII integer: optional sign, digits only, int32
-    range. */
+  /* Return a trimmed varying copy without trailing pad bytes. */
+  uvr_trim_text: procedure(text) returns(char(*) varying);
+    dcl text char(*) varying;
+    dcl text_len fixed bin(31);
+    dcl start_pos fixed bin(31);
+    dcl end_pos fixed bin(31);
 
+    text_len = length(text);
+    start_pos = 1;
+    do while (start_pos <= text_len);
+      if uvr_is_space(substr(text, start_pos, 1)) = 1 then
+        start_pos = start_pos + 1;
+      else leave;
+    end;
+    end_pos = text_len;
+    do while (end_pos >= start_pos);
+      if uvr_is_space(substr(text, end_pos, 1)) = 1 then
+        end_pos = end_pos - 1;
+      else leave;
+    end;
+    if start_pos > end_pos then return('');
+    return(substr(text, start_pos, end_pos - start_pos + 1));
+  end uvr_trim_text;
 
-  uvr_parse_int: procedure(sptr, okp) returns(fixed bin(31));
+  /* Strict trimmed integer: optional sign, digits, int32 range. */
+  uvr_parse_int: procedure(sptr, ok_ptr) returns(fixed bin(31));
     dcl sptr pointer;
-    dcl okp pointer;
-    dcl oki fixed bin(31) based(okp);
-    dcl tmp char(4096) varying;
-    dcl sl fixed bin(31);
-    dcl p fixed bin(31);
-    dcl lastp fixed bin(31);
-    dcl sign fixed bin(31);
-    dcl lim fixed bin(63);
-    dcl acc fixed bin(63);
-    dcl k fixed bin(31);
+    dcl ok_ptr pointer;
+    dcl ok_out fixed bin(31) based(ok_ptr);
+    dcl raw_text char(4096) varying;
+    dcl text char(4096) varying;
+    dcl text_len fixed bin(31);
+    dcl pos fixed bin(31);
+    dcl sign_mult fixed bin(31);
+    dcl limit_val fixed bin(63);
+    dcl accum fixed bin(63);
+    dcl digit_pos fixed bin(31);
     dcl ch char(1);
-    dcl outv fixed bin(31);
+    dcl result_val fixed bin(31);
 
-    oki = 0;
+    ok_out = 0;
     if sptr = null() then return(0);
-    sl = UString_Length(sptr);
-    if sl <= 0 | sl > 4095 then return(0);
-    call UString_Copy_To(sptr, tmp);
-    sl = length(tmp);
-    p = 1;
-    do while (p <= sl);
-      if uvr_is_space(substr(tmp, p, 1)) = 1 then p = p + 1;
-      else leave;
+    text_len = UString_Length(sptr);
+    if text_len <= 0 | text_len > max_text_parse_len then return(0);
+    call UString_Copy_To(sptr, raw_text);
+    text = uvr_trim_text(raw_text);
+    text_len = length(text);
+    pos = 1;
+    sign_mult = 1;
+    if pos <= text_len then do;
+      ch = substr(text, pos, 1);
+      if ch = '+' then pos = pos + 1;
+      else if ch = '-' then do;
+        sign_mult = -1;
+        pos = pos + 1;
+      end;
     end;
-    lastp = sl;
-    do while (lastp >= p);
-      if uvr_is_space(substr(tmp, lastp, 1)) = 1 then lastp =
-        lastp - 1;
-      else leave;
+    if pos > text_len then return(0);
+    if sign_mult > 0 then limit_val = 2147483647;
+    else limit_val = 2147483648;
+    accum = 0;
+    /* Accumulate in 64 bits and reject as soon as limit is exceeded. */
+    do while (pos <= text_len);
+      digit_pos = index('0123456789', substr(text, pos, 1));
+      if digit_pos = 0 then return(0);
+      accum = accum * 10 + (digit_pos - 1);
+      if accum > limit_val then return(0);
+      pos = pos + 1;
     end;
-    if p > lastp then return(0);
-    sign = 1;
-    ch = substr(tmp, p, 1);
-    if ch = '+' then p = p + 1;
-    else if ch = '-' then do;
-      sign = -1;
-      p = p + 1;
-    end;
-    if p > lastp then return(0);
-    if sign > 0 then lim = 2147483647;
-    else lim = 2147483648;
-    acc = 0;
-    do while (p <= lastp);
-      k = index('0123456789', substr(tmp, p, 1));
-      if k = 0 then return(0);
-      acc = acc * 10 + (k - 1);
-      if acc > lim then return(0);
-      p = p + 1;
-    end;
-    acc = acc * sign;
-    outv = acc;
-    oki = 1;
-    return(outv);
+    result_val = accum * sign_mult;
+    ok_out = 1;
+    return(result_val);
   end uvr_parse_int;
 
- /* Strict trimmed ASCII float/exponent syntax with manual decimal
-    parse. */
-
-
-  uvr_parse_flt: procedure(sptr, okp) returns(float bin(53));
+  /* Strict trimmed ASCII float/exponent syntax with manual decimal
+     parse. */
+  uvr_parse_flt: procedure(sptr, ok_ptr) returns(float bin(53));
     dcl sptr pointer;
-    dcl okp pointer;
-    dcl oki fixed bin(31) based(okp);
-    dcl tmp char(4096) varying;
-    dcl sl fixed bin(31);
-    dcl p fixed bin(31);
-    dcl lastp fixed bin(31);
-    dcl neg fixed bin(31);
-    dcl v float bin(53);
-    dcl nd fixed bin(31);
-    dcl frac fixed bin(31);
-    dcl dot fixed bin(31);
-    dcl e fixed bin(31);
-    dcl es fixed bin(31);
-    dcl ed fixed bin(31);
-    dcl e10 fixed bin(31);
-    dcl k fixed bin(31);
+    dcl ok_ptr pointer;
+    dcl ok_out fixed bin(31) based(ok_ptr);
+    dcl raw_text char(4096) varying;
+    dcl text char(4096) varying;
+    dcl text_len fixed bin(31);
+    dcl pos fixed bin(31);
+    dcl sign_mult fixed bin(31);
+    dcl mantissa float bin(53);
+    dcl digit_count fixed bin(31);
+    dcl frac_digits fixed bin(31);
+    dcl saw_dot fixed bin(31);
+    dcl exponent fixed bin(31);
+    dcl exp_sign fixed bin(31);
+    dcl exp_digits fixed bin(31);
+    dcl power10 fixed bin(31);
+    dcl digit_pos fixed bin(31);
     dcl ch char(1);
 
-    oki = 0;
+    ok_out = 0;
     if sptr = null() then return(0.0);
-    sl = UString_Length(sptr);
-    if sl <= 0 | sl > 4095 then return(0.0);
-    call UString_Copy_To(sptr, tmp);
-    sl = length(tmp);
-    p = 1;
-    do while (p <= sl);
-      if uvr_is_space(substr(tmp, p, 1)) = 1 then p = p + 1;
-      else leave;
-    end;
-    lastp = sl;
-    do while (lastp >= p);
-      if uvr_is_space(substr(tmp, lastp, 1)) = 1 then lastp =
-        lastp - 1;
-      else leave;
-    end;
-    if p > lastp then return(0.0);
-    neg = 1;
-    ch = substr(tmp, p, 1);
-    if ch = '+' then p = p + 1;
-    else if ch = '-' then do;
-      neg = -1;
-      p = p + 1;
-    end;
-    v = 0.0;
-    nd = 0;
-    frac = 0;
-    dot = 0;
-    do while (p <= lastp);
-      ch = substr(tmp, p, 1);
-      k = index('0123456789', ch);
-      if k > 0 then do;
-        v = v * 10.0 + (k - 1);
-        nd = nd + 1;
-        if dot ^= 0 then frac = frac + 1;
-        p = p + 1;
+    text_len = UString_Length(sptr);
+    if text_len <= 0 | text_len > max_text_parse_len then return(0.0);
+    call UString_Copy_To(sptr, raw_text);
+    text = uvr_trim_text(raw_text);
+    text_len = length(text);
+    pos = 1;
+    sign_mult = 1;
+    if pos <= text_len then do;
+      ch = substr(text, pos, 1);
+      if ch = '+' then pos = pos + 1;
+      else if ch = '-' then do;
+        sign_mult = -1;
+        pos = pos + 1;
       end;
-      else if ch = '.' & dot = 0 then do;
-        dot = 1;
-        p = p + 1;
+    end;
+    mantissa = 0.0;
+    digit_count = 0;
+    frac_digits = 0;
+    saw_dot = 0;
+    do while (pos <= text_len);
+      ch = substr(text, pos, 1);
+      digit_pos = index('0123456789', ch);
+      if digit_pos > 0 then do;
+        mantissa = mantissa * 10.0 + (digit_pos - 1);
+        digit_count = digit_count + 1;
+        if saw_dot ^= 0 then frac_digits = frac_digits + 1;
+        pos = pos + 1;
+      end;
+      else if ch = '.' & saw_dot = 0 then do;
+        saw_dot = 1;
+        pos = pos + 1;
       end;
       else leave;
     end;
-    if nd = 0 then return(0.0);
-    e = 0;
-    es = 1;
-    if p <= lastp then do;
-      ch = substr(tmp, p, 1);
-      if ch = 'e' | ch = 'E' then do;
-        p = p + 1;
-        if p > lastp then return(0.0);
-        ch = substr(tmp, p, 1);
-        if ch = '+' then p = p + 1;
-        else if ch = '-' then do;
-          es = -1;
-          p = p + 1;
-        end;
-        ed = 0;
-        do while (p <= lastp);
-          k = index('0123456789', substr(tmp, p, 1));
-          if k = 0 then return(0.0);
-          if e <= 10000 then e = e * 10 + (k - 1);
-          ed = ed + 1;
-          p = p + 1;
-        end;
-        if ed = 0 then return(0.0);
+    if digit_count = 0 then return(0.0);
+
+    exponent = 0;
+    exp_sign = 1;
+    if pos <= text_len then do;
+      ch = substr(text, pos, 1);
+      if ch ^= 'e' & ch ^= 'E' then return(0.0);
+      pos = pos + 1;
+      if pos > text_len then return(0.0);
+      ch = substr(text, pos, 1);
+      if ch = '+' then pos = pos + 1;
+      else if ch = '-' then do;
+        exp_sign = -1;
+        pos = pos + 1;
       end;
-      else return(0.0);
+      exp_digits = 0;
+      /* Saturate exponent sum so huge exponents cannot wrap. */
+      do while (pos <= text_len);
+        digit_pos = index('0123456789', substr(text, pos, 1));
+        if digit_pos = 0 then return(0.0);
+        if exponent <= 10000 then
+          exponent = exponent * 10 + (digit_pos - 1);
+        exp_digits = exp_digits + 1;
+        pos = pos + 1;
+      end;
+      if exp_digits = 0 then return(0.0);
     end;
-    if e > 10000 then e = 10000;
-    e10 = (e * es) - frac;
-    do while (e10 > 0);
-      if v > 1.7976931348623157e307 then return(0.0);
-      v = v * 10.0;
-      e10 = e10 - 1;
+    if exponent > 10000 then exponent = 10000;
+    power10 = (exponent * exp_sign) - frac_digits;
+    /* Apply powers of ten iteratively, rejecting overflow or NaN. */
+    do while (power10 > 0);
+      if mantissa > 1.7976931348623157e307 then return(0.0);
+      mantissa = mantissa * 10.0;
+      power10 = power10 - 1;
     end;
-    do while (e10 < 0);
-      v = v / 10.0;
-      e10 = e10 + 1;
+    do while (power10 < 0);
+      mantissa = mantissa / 10.0;
+      power10 = power10 + 1;
     end;
-    if neg < 0 then v = -v;
-    if v ^= v then return(0.0);
-    oki = 1;
-    return(v);
+    if sign_mult < 0 then mantissa = -mantissa;
+    if mantissa ^= mantissa then return(0.0);
+    ok_out = 1;
+    return(mantissa);
   end uvr_parse_flt;
+
+  /* Allocate a zeroed variant record with the given type tag. */
+  uvr_new_value: procedure(type_code) returns(pointer);
+    dcl type_code fixed bin(31);
+    dcl value_ptr pointer;
+    dcl 1 var_view based(value_ptr) like variant_shape;
+
+    value_ptr = UCore_Alloc_Bytes(variant_node_bytes);
+    if value_ptr = null() then return(null());
+    var_view.type_code = type_code;
+    var_view.int_val = 0;
+    var_view.float_val = 0;
+    var_view.bool_val = 0;
+    var_view.str_val = null();
+    return(value_ptr);
+  end uvr_new_value;
 
   UVariant_New_Int: procedure(v) returns(pointer);
     dcl v fixed bin(31);
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    h = UCore_Alloc_Bytes(32);
-    if h = null() then return(null());
-    uv.type = 1;
-    uv.intv = v;
-    uv.flt = 0;
-    uv.boolv = 0;
-    uv.strv = null();
-    return(h);
+    dcl value_ptr pointer;
+    dcl 1 var_view based(value_ptr) like variant_shape;
+
+    value_ptr = uvr_new_value(variant_type_int);
+    if value_ptr = null() then return(null());
+    var_view.int_val = v;
+    return(value_ptr);
   end UVariant_New_Int;
 
   UVariant_New_Float: procedure(v) returns(pointer);
     dcl v float bin(53);
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    h = UCore_Alloc_Bytes(32);
-    if h = null() then return(null());
-    uv.type = 2;
-    uv.intv = 0;
-    uv.flt = v;
-    uv.boolv = 0;
-    uv.strv = null();
-    return(h);
+    dcl value_ptr pointer;
+    dcl 1 var_view based(value_ptr) like variant_shape;
+
+    value_ptr = uvr_new_value(variant_type_float);
+    if value_ptr = null() then return(null());
+    var_view.float_val = v;
+    return(value_ptr);
   end UVariant_New_Float;
 
   UVariant_New_Bool: procedure(v) returns(pointer);
     dcl v fixed bin(31);
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    h = UCore_Alloc_Bytes(32);
-    if h = null() then return(null());
-    uv.type = 3;
-    uv.intv = 0;
-    uv.flt = 0;
-    uv.boolv = v;
-    uv.strv = null();
-    return(h);
+    dcl value_ptr pointer;
+    dcl 1 var_view based(value_ptr) like variant_shape;
+
+    value_ptr = uvr_new_value(variant_type_bool);
+    if value_ptr = null() then return(null());
+    var_view.bool_val = v;
+    return(value_ptr);
   end UVariant_New_Bool;
 
   UVariant_New_String: procedure(v) returns(pointer);
     dcl v pointer;
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    h = UCore_Alloc_Bytes(32);
-    if h = null() then return(null());
-    uv.type = 4;
-    uv.intv = 0;
-    uv.flt = 0;
-    uv.boolv = 0;
-    uv.strv = v;
-    return(h);
+    dcl value_ptr pointer;
+    dcl 1 var_view based(value_ptr) like variant_shape;
+
+    value_ptr = uvr_new_value(variant_type_string);
+    if value_ptr = null() then return(null());
+    var_view.str_val = v;
+    return(value_ptr);
   end UVariant_New_String;
 
   UVariant_New_Pointer: procedure(v) returns(pointer);
     dcl v pointer;
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    h = UCore_Alloc_Bytes(32);
-    if h = null() then return(null());
-    uv.type = 5;
-    uv.intv = 0;
-    uv.flt = 0;
-    uv.boolv = 0;
-    uv.strv = v;
-    return(h);
+    dcl value_ptr pointer;
+    dcl 1 var_view based(value_ptr) like variant_shape;
+
+    value_ptr = uvr_new_value(variant_type_pointer);
+    if value_ptr = null() then return(null());
+    var_view.str_val = v;
+    return(value_ptr);
   end UVariant_New_Pointer;
 
-  UVariant_Type: procedure(h) returns(fixed bin(31));
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    if h = null() then return(0);
-    return(uv.type);
+  UVariant_Type: procedure(value) returns(fixed bin(31));
+    dcl value pointer;
+    dcl 1 var_view based(value) like variant_shape;
+    if value = null() then return(0);
+    return(var_view.type_code);
   end UVariant_Type;
 
-  UVariant_Int: procedure(h) returns(fixed bin(31));
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    if h = null() then return(0);
-    if uv.type ^= 1 then return(0);
-    return(uv.intv);
+  UVariant_Int: procedure(value) returns(fixed bin(31));
+    dcl value pointer;
+    dcl 1 var_view based(value) like variant_shape;
+    if value = null() then return(0);
+    if var_view.type_code ^= variant_type_int then return(0);
+    return(var_view.int_val);
   end UVariant_Int;
 
-  UVariant_String: procedure(h) returns(pointer);
-    dcl h pointer;
-    dcl 1 uv based(h),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
-    if h = null() then return(null());
-    if uv.type ^= 4 then return(null());
-    return(uv.strv);
+  UVariant_String: procedure(value) returns(pointer);
+    dcl value pointer;
+    dcl 1 var_view based(value) like variant_shape;
+    if value = null() then return(null());
+    if var_view.type_code ^= variant_type_string then return(null());
+    return(var_view.str_val);
   end UVariant_String;
 
-  UVariant_Delete: procedure(h);
-    dcl h pointer;
-    if h = null() then return;
-    call UCore_Free_Bytes(h, 32);
+  UVariant_Delete: procedure(value);
+    dcl value pointer;
+    /* String and pointer payloads are borrowed by the variant. */
+    if value = null() then return;
+    call UCore_Free_Bytes(value, variant_node_bytes);
   end UVariant_Delete;
 
-  UVariant_To_Int: procedure(value, okp) returns(fixed bin(31));
+  UVariant_To_Int: procedure(value, ok_ptr) returns(fixed bin(31));
     dcl value pointer;
-    dcl okp pointer;
-    dcl okv fixed bin(31);
-    dcl r fixed bin(31);
-    dcl f float bin(53);
-    dcl 1 uv based(value),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
+    dcl ok_ptr pointer;
+    dcl ok_flag fixed bin(31);
+    dcl result_val fixed bin(31);
+    dcl float_val float bin(53);
+    dcl 1 var_view based(value) like variant_shape;
 
-    okv = 0;
-    r = 0;
+    ok_flag = 0;
+    result_val = 0;
     if value ^= null() then do;
-      if uv.type = 1 then do;
-        r = uv.intv;
-        okv = 1;
+      if var_view.type_code = variant_type_int then do;
+        result_val = var_view.int_val;
+        ok_flag = 1;
       end;
-      else if uv.type = 3 then do;
-        if uv.boolv ^= 0 then r = 1;
-        else r = 0;
-        okv = 1;
+      else if var_view.type_code = variant_type_bool then do;
+        if var_view.bool_val ^= 0 then result_val = 1;
+        else result_val = 0;
+        ok_flag = 1;
       end;
-      else if uv.type = 2 then do;
-        f = uv.flt;
-        if f = f then do;
-          if f >= -2147483648.0 & f <= 2147483647.0 then do;
-            if f = floor(f) then do;
-              r = f;
-              okv = 1;
+      else if var_view.type_code = variant_type_float then do;
+        float_val = var_view.float_val;
+        /* Only finite, integral floats within int32 range convert. */
+        if float_val = float_val then do;
+          if float_val >= -2147483648.0 &
+             float_val <= 2147483647.0 then do;
+            if float_val = floor(float_val) then do;
+              result_val = float_val;
+              ok_flag = 1;
             end;
           end;
         end;
       end;
-      else if uv.type = 4 then do;
-        r = uvr_parse_int(uv.strv, addr(okv));
+      else if var_view.type_code = variant_type_string then do;
+        result_val = uvr_parse_int(var_view.str_val, addr(ok_flag));
       end;
     end;
-    call uvr_set_ok(okp, okv);
-    if okv = 0 then call UError_Set(-3);
-    return(r);
+    call uvr_set_ok(ok_ptr, ok_flag);
+    if ok_flag = 0 then call UError_Set(UErr_Invalid_Argument);
+    return(result_val);
   end UVariant_To_Int;
 
-  UVariant_To_Float: procedure(value, okp) returns(float bin(53));
+  UVariant_To_Float: procedure(value, ok_ptr) returns(float bin(53));
     dcl value pointer;
-    dcl okp pointer;
-    dcl okv fixed bin(31);
-    dcl r float bin(53);
-    dcl 1 uv based(value),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
+    dcl ok_ptr pointer;
+    dcl ok_flag fixed bin(31);
+    dcl result_val float bin(53);
+    dcl 1 var_view based(value) like variant_shape;
 
-    okv = 0;
-    r = 0.0;
+    ok_flag = 0;
+    result_val = 0.0;
     if value ^= null() then do;
-      if uv.type = 2 then do;
-        r = uv.flt;
-        okv = 1;
+      if var_view.type_code = variant_type_float then do;
+        result_val = var_view.float_val;
+        ok_flag = 1;
       end;
-      else if uv.type = 1 then do;
-        r = uv.intv;
-        okv = 1;
+      else if var_view.type_code = variant_type_int then do;
+        result_val = var_view.int_val;
+        ok_flag = 1;
       end;
-      else if uv.type = 3 then do;
-        if uv.boolv ^= 0 then r = 1.0;
-        else r = 0.0;
-        okv = 1;
+      else if var_view.type_code = variant_type_bool then do;
+        if var_view.bool_val ^= 0 then result_val = 1.0;
+        else result_val = 0.0;
+        ok_flag = 1;
       end;
-      else if uv.type = 4 then do;
-        r = uvr_parse_flt(uv.strv, addr(okv));
+      else if var_view.type_code = variant_type_string then do;
+        result_val = uvr_parse_flt(var_view.str_val, addr(ok_flag));
       end;
     end;
-    call uvr_set_ok(okp, okv);
-    if okv = 0 then call UError_Set(-3);
-    return(r);
+    call uvr_set_ok(ok_ptr, ok_flag);
+    if ok_flag = 0 then call UError_Set(UErr_Invalid_Argument);
+    return(result_val);
   end UVariant_To_Float;
 
-  UVariant_To_Bool: procedure(value, okp) returns(fixed bin(31));
+  UVariant_To_Bool: procedure(value, ok_ptr) returns(fixed bin(31));
     dcl value pointer;
-    dcl okp pointer;
-    dcl okv fixed bin(31);
-    dcl r fixed bin(31);
-    dcl f float bin(53);
-    dcl tmp char(4096) varying;
-    dcl tok char(16) varying;
-    dcl sl fixed bin(31);
-    dcl p fixed bin(31);
-    dcl lastp fixed bin(31);
-    dcl i fixed bin(31);
-    dcl k fixed bin(31);
+    dcl ok_ptr pointer;
+    dcl ok_flag fixed bin(31);
+    dcl result_val fixed bin(31);
+    dcl float_val float bin(53);
+    dcl raw_text char(4096) varying;
+    dcl trimmed char(4096) varying;
+    dcl token_text char(16) varying;
+    dcl byte_index fixed bin(31);
+    dcl char_pos fixed bin(31);
     dcl ch char(1);
-    dcl 1 uv based(value),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
+    dcl 1 var_view based(value) like variant_shape;
 
-    okv = 0;
-    r = 0;
+    ok_flag = 0;
+    result_val = 0;
     if value ^= null() then do;
-      if uv.type = 3 then do;
-        if uv.boolv ^= 0 then r = 1;
-        else r = 0;
-        okv = 1;
+      if var_view.type_code = variant_type_bool then do;
+        if var_view.bool_val ^= 0 then result_val = 1;
+        else result_val = 0;
+        ok_flag = 1;
       end;
-      else if uv.type = 1 then do;
-        if uv.intv ^= 0 then r = 1;
-        else r = 0;
-        okv = 1;
+      else if var_view.type_code = variant_type_int then do;
+        if var_view.int_val ^= 0 then result_val = 1;
+        else result_val = 0;
+        ok_flag = 1;
       end;
-      else if uv.type = 2 then do;
-        f = uv.flt;
-        if f = f then do;
-          if f ^= 0.0 then r = 1;
-          else r = 0;
-          okv = 1;
+      else if var_view.type_code = variant_type_float then do;
+        float_val = var_view.float_val;
+        if float_val = float_val then do;
+          if float_val ^= 0.0 then result_val = 1;
+          else result_val = 0;
+          ok_flag = 1;
         end;
       end;
-      else if uv.type = 4 then do;
-        if uv.strv ^= null() then do;
-          sl = UString_Length(uv.strv);
-          if sl > 0 & sl <= 4095 then do;
-            call UString_Copy_To(uv.strv, tmp);
-            sl = length(tmp);
-            p = 1;
-            do while (p <= sl);
-              if uvr_is_space(substr(tmp, p, 1)) = 1 then p = p
-            + 1;
-              else leave;
-            end;
-            lastp = sl;
-            do while (lastp >= p);
-              if uvr_is_space(substr(tmp, lastp, 1)) = 1 then
-                lastp = lastp - 1;
-              else leave;
-            end;
-            if lastp - p + 1 <= 16 then do;
-              tok = '';
-              do i = p to lastp;
-                ch = substr(tmp, i, 1);
-                k = index('ABCDEFGHIJKLMNOPQRSTUVWXYZ', ch);
-                if k > 0 then ch = substr(
-            'abcdefghijklmnopqrstuvwxyz', k, 1);
-                tok = tok || ch;
+      else if var_view.type_code = variant_type_string then do;
+        if var_view.str_val ^= null() then do;
+          byte_index = UString_Length(var_view.str_val);
+          if byte_index > 0 & byte_index <= max_text_parse_len then
+            do;
+            call UString_Copy_To(var_view.str_val, raw_text);
+            trimmed = uvr_trim_text(raw_text);
+            /* Accept case-insensitive true/false or 1/0 tokens. */
+            if length(trimmed) > 0 & length(trimmed) <= 16 then do;
+              token_text = '';
+              do char_pos = 1 to length(trimmed);
+                ch = substr(trimmed, char_pos, 1);
+                byte_index = index('ABCDEFGHIJKLMNOPQRSTUVWXYZ', ch);
+                if byte_index > 0 then
+                  ch = substr('abcdefghijklmnopqrstuvwxyz',
+                    byte_index, 1);
+                token_text = token_text || ch;
               end;
-              if tok = 'true' | tok = '1' then do;
-                r = 1;
-                okv = 1;
+              if token_text = 'true' | token_text = '1' then do;
+                result_val = 1;
+                ok_flag = 1;
               end;
-              else if tok = 'false' | tok = '0' then do;
-                r = 0;
-                okv = 1;
+              else if token_text = 'false' | token_text = '0' then do;
+                result_val = 0;
+                ok_flag = 1;
               end;
             end;
           end;
         end;
       end;
     end;
-    call uvr_set_ok(okp, okv);
-    if okv = 0 then call UError_Set(-3);
-    return(r);
+    call uvr_set_ok(ok_ptr, ok_flag);
+    if ok_flag = 0 then call UError_Set(UErr_Invalid_Argument);
+    return(result_val);
   end UVariant_To_Bool;
 
   UVariant_To_String: procedure(value) returns(pointer);
     dcl value pointer;
-    dcl buf char(64) varying;
-    dcl outs char(64) varying;
-    dcl p fixed bin(31);
-    dcl lastp fixed bin(31);
-    dcl bl fixed bin(31);
-    dcl 1 uv based(value),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
+    dcl num_buf char(64) varying;
+    dcl trimmed char(64) varying;
+    dcl 1 var_view based(value) like variant_shape;
 
     if value = null() then do;
-      call UError_Set(-3);
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    if uv.type = 4 then do;
-      if uv.strv = null() then do;
-        call UError_Set(-3);
+    if var_view.type_code = variant_type_string then do;
+      if var_view.str_val = null() then do;
+        call UError_Set(UErr_Invalid_Argument);
         return(null());
       end;
-      return(UString_Dup_Handle(uv.strv));
+      return(UString_Dup_Handle(var_view.str_val));
     end;
-    if uv.type = 3 then do;
-      if uv.boolv ^= 0 then return(UString_From_Utf8('true'));
+    if var_view.type_code = variant_type_bool then do;
+      if var_view.bool_val ^= 0 then
+        return(UString_From_Utf8('true'));
       return(UString_From_Utf8('false'));
     end;
-    if uv.type = 1 then put string(buf) list(uv.intv);
-    else if uv.type = 2 then put string(buf) list(uv.flt);
+    if var_view.type_code = variant_type_int then
+      put string(num_buf) list(var_view.int_val);
+    else if var_view.type_code = variant_type_float then
+      put string(num_buf) list(var_view.float_val);
     else do;
-      call UError_Set(-3);
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    bl = length(buf);
-    p = 1;
-    do while (p <= bl);
-      if uvr_is_space(substr(buf, p, 1)) = 1 then p = p + 1;
-      else leave;
-    end;
-    lastp = bl;
-    do while (lastp >= p);
-      if uvr_is_space(substr(buf, lastp, 1)) = 1 then lastp =
-        lastp - 1;
-      else leave;
-    end;
-    if p > lastp then outs = '';
-    else outs = substr(buf, p, lastp - p + 1);
-    return(UString_From_Utf8(outs));
+    trimmed = uvr_trim_text(num_buf);
+    return(UString_From_Utf8(trimmed));
   end UVariant_To_String;
 
   UVariant_Can_Convert: procedure(value, target) returns(fixed
     bin(31));
     dcl value pointer;
     dcl target fixed bin(31);
-    dcl okv fixed bin(31);
+    dcl ok_flag fixed bin(31);
     dcl iv fixed bin(31);
     dcl bv fixed bin(31);
     dcl fv float bin(53);
-    dcl 1 uv based(value),
-        2 type fixed bin(31),
-        2 intv fixed bin(31),
-        2 flt float,
-        2 boolv fixed bin(31),
-        2 strv pointer;
+    dcl 1 var_view based(value) like variant_shape;
 
     if value = null() then return(0);
-    okv = 0;
-    if target = 1 then do;
-      iv = UVariant_To_Int(value, addr(okv));
-      return(okv);
+    ok_flag = 0;
+    if target = variant_type_int then do;
+      iv = UVariant_To_Int(value, addr(ok_flag));
+      return(ok_flag);
     end;
-    if target = 2 then do;
-      fv = UVariant_To_Float(value, addr(okv));
-      return(okv);
+    if target = variant_type_float then do;
+      fv = UVariant_To_Float(value, addr(ok_flag));
+      return(ok_flag);
     end;
-    if target = 3 then do;
-      bv = UVariant_To_Bool(value, addr(okv));
-      return(okv);
+    if target = variant_type_bool then do;
+      bv = UVariant_To_Bool(value, addr(ok_flag));
+      return(ok_flag);
     end;
-    if target = 4 then do;
-      if uv.type = 4 then do;
-        if uv.strv = null() then return(0);
+    if target = variant_type_string then do;
+      if var_view.type_code = variant_type_string then do;
+        if var_view.str_val = null() then return(0);
         return(1);
       end;
-      if uv.type >= 1 & uv.type <= 3 then return(1);
+      if var_view.type_code >= variant_type_int &
+         var_view.type_code <= variant_type_bool then return(1);
       return(0);
     end;
     return(0);
