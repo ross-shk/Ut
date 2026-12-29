@@ -747,41 +747,49 @@ returning from an ON-unit to avoid leaking the handler into the caller.
 <!-- ut-example-source: examples/hello.pli -->
 <!-- ut-example: run -->
 ```pli
- hello: procedure options(main);
+ hello: proc options(main);
+
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   dcl app pointer;
-   dcl w pointer;
-   dcl l pointer;
+   declare
+     application pointer,
+     window pointer,
+     label pointer;
 
    on error begin; put skip list('fail hello'); stop; end;
 
-   app = UApplication_New();
-   if app = null() then do; put skip list('fail app'); stop; end;
+   application = UApplication_New();
+   if application = null() then do;
+     put skip list('fail application'); stop;
+   end;
 
-   w = UMainWindow_New();
-   if w = null() then do; put skip list('fail window'); stop;
-     end;
-   call UMainWindow_Set_Window_Title(w, 'Hello Ut');
+   window = UMainWindow_New();
+   if window = null() then do;
+     put skip list('fail window'); stop;
+   end;
+   call UMainWindow_Set_Window_Title(window, 'Hello Ut');
 
-   l = ULabel_New(w);
-   if l = null() then do; put skip list('fail label'); stop; end;
-   call ULabel_Set_Text(l, 'Hello, world!');
+   label = ULabel_New(window);
+   if label = null() then do;
+     put skip list('fail label'); stop;
+   end;
+   call ULabel_Set_Text(label, 'Hello, world!');
 
-   call UMainWindow_Set_Central_Widget(w, l);
-   call UMainWindow_Show(w);
+   call UMainWindow_Set_Central_Widget(window, label);
+   call UMainWindow_Show(window);
 
-   call UApplication_Quit(app);
-   if UApplication_Exec(app) ^= 0 then do;
+   call UApplication_Quit(application);
+   if UApplication_Exec(application) ^= 0 then do;
      put skip list('fail exec'); stop;
    end;
-   call UMainWindow_Delete(w);
-   call UApplication_Delete(app);
+
+   call UMainWindow_Delete(window);
+   call UApplication_Delete(application);
    put skip list('pass hello');
- end hello;
+ end;
 ```
 
 `UApplication_Exec` returns 0 on normal quit, a negative `UErr_*` on failure. The event loop is

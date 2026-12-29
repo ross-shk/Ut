@@ -1,30 +1,33 @@
  /* examples/spec_inspector.pli — prints generated metadata counts. */
- spec_inspector: procedure options(main);
+ spec_inspector: proc options(main);
+
  %xinclude utcore_ids;
  %xinclude utcore_api;
 
-  dcl UTCORE_PROC_COUNT entry() returns(fixed bin(31)) external;
-  dcl UTCORE_SIG_COUNT entry() returns(fixed bin(31)) external;
-  dcl UTCORE_PROP_COUNT entry() returns(fixed bin(31)) external;
-  dcl UTCORE_CONST_COUNT entry() returns(fixed bin(31)) external;
-  dcl UTCORE_EVENT_COUNT entry() returns(fixed bin(31)) external;
-  dcl UTCORE_PROC_NAME entry(fixed bin(31)) returns(char(*)
-    varying) external;
+   declare
+     UTCORE_PROC_COUNT entry() returns(fixed bin(31)) external,
+     UTCORE_SIG_COUNT entry() returns(fixed bin(31)) external,
+     UTCORE_PROP_COUNT entry() returns(fixed bin(31)) external,
+     UTCORE_CONST_COUNT entry() returns(fixed bin(31)) external,
+     UTCORE_EVENT_COUNT entry() returns(fixed bin(31)) external,
+     UTCORE_PROC_NAME entry(fixed bin(31)) returns(char(*)
+       varying) external;
 
-  dcl i fixed bin(31);
-  dcl n fixed bin(31);
+   declare
+     index fixed bin(31),
+     proc_count fixed bin(31);
 
-  on error begin; put skip list('FAIL spec_inspector'); stop;
-    end;
+   on error begin; put skip list('FAIL spec_inspector'); stop; end;
 
-  n = UTCORE_PROC_COUNT();
-  put skip list('utcore procedures:', n);
-  do i = 1 to n;
-    put skip list(i, UTCORE_PROC_NAME(i));
-  end;
-  put skip list('signals:', UTCORE_SIG_COUNT());
-  put skip list('properties:', UTCORE_PROP_COUNT());
-  put skip list('constants:', UTCORE_CONST_COUNT());
-  put skip list('events:', UTCORE_EVENT_COUNT());
-  put skip list('PASS spec_inspector');
- end spec_inspector;
+   proc_count = UTCORE_PROC_COUNT();
+   put skip list('utcore procedures:', proc_count);
+   do index = 1 to proc_count;
+     put skip list(index, UTCORE_PROC_NAME(index));
+   end;
+
+   put skip list('signals:', UTCORE_SIG_COUNT());
+   put skip list('properties:', UTCORE_PROP_COUNT());
+   put skip list('constants:', UTCORE_CONST_COUNT());
+   put skip list('events:', UTCORE_EVENT_COUNT());
+   put skip list('PASS spec_inspector');
+ end;

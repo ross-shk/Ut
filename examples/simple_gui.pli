@@ -1,60 +1,69 @@
- /* examples/simple_gui.pli — window with layout, label, and button.
-  */
+ /* examples/simple_gui.pli — window with layout, label, and
+    button. */
+ simple_gui: proc options(main);
 
-
- simple_gui: procedure options(main);
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   dcl app pointer;
-   dcl w pointer;
-   dcl bl pointer;
-   dcl l pointer;
-   dcl b pointer;
-   dcl i fixed bin(31);
+   declare
+     application pointer,
+     window pointer,
+     box_layout pointer,
+     label pointer,
+     button pointer,
+     index fixed bin(31);
 
    on error begin; put skip list('fail simple_gui'); stop; end;
 
-   app = UApplication_New();
-   if app = null() then do; put skip list('fail app'); stop; end;
+   application = UApplication_New();
+   if application = null() then do;
+     put skip list('fail application'); stop;
+   end;
 
-   w = UMainWindow_New();
-   if w = null() then do; put skip list('fail window'); stop;
-     end;
-   call UMainWindow_Set_Window_Title(w, 'Simple Ut GUI');
+   window = UMainWindow_New();
+   if window = null() then do;
+     put skip list('fail window'); stop;
+   end;
+   call UMainWindow_Set_Window_Title(window, 'Simple Ut GUI');
 
-   bl = UBoxlayout_New(w);
-   if bl = null() then do; put skip list('fail layout'); stop;
-     end;
+   box_layout = UBoxlayout_New(window);
+   if box_layout = null() then do;
+     put skip list('fail layout'); stop;
+   end;
 
-   l = ULabel_New(w);
-   if l = null() then do; put skip list('fail label'); stop; end;
-   call ULabel_Set_Text(l, 'Click the button below');
-   call ULayout_Add_Widget(bl, l, 0);
+   label = ULabel_New(window);
+   if label = null() then do;
+     put skip list('fail label'); stop;
+   end;
+   call ULabel_Set_Text(label, 'Click the button below');
+   call ULayout_Add_Widget(box_layout, label, 0);
 
-   b = UPushButton_New(w);
-   if b = null() then do; put skip list('fail button'); stop;
-     end;
-   call UPushButton_Set_Text(b, 'Click Me');
-   call ULayout_Add_Widget(bl, b, 0);
+   button = UPushButton_New(window);
+   if button = null() then do;
+     put skip list('fail button'); stop;
+   end;
+   call UPushButton_Set_Text(button, 'Click Me');
+   call ULayout_Add_Widget(box_layout, button, 0);
 
-   call ULayout_Activate(bl);
-   call UMainWindow_Set_Central_Widget(w, l);
-   call UWidget_Set_Geometry(w, 100, 100, 400, 300);
-   call UMainWindow_Show(w);
+   call ULayout_Activate(box_layout);
+   call UMainWindow_Set_Central_Widget(window, label);
+   call UWidget_Set_Geometry(window, 100, 100, 400, 300);
+   call UMainWindow_Show(window);
 
    put skip list(
      'simple_gui running (window shows for 5 seconds)');
-   do i = 1 to 50;
-     call UApplication_Process_Events(app, 100);
+   do index = 1 to 50;
+     call UApplication_Process_Events(application, 100);
    end;
-   call UApplication_Quit(app);
-   if UApplication_Exec(app) ^= 0 then do;
+
+   call UApplication_Quit(application);
+   if UApplication_Exec(application) ^= 0 then do;
      put skip list('fail exec'); stop;
    end;
-   call UMainWindow_Delete(w);
-   call UApplication_Delete(app);
+
+   call UMainWindow_Delete(window);
+   call UApplication_Delete(application);
    put skip list('pass simple_gui');
- end simple_gui;
+ end;

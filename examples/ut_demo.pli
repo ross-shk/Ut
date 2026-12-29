@@ -1,371 +1,348 @@
  /* examples/ut_demo.pli — simple interactive Ut GUI demo. */
  ut_demo_state: package exports(ut_demo_init, ut_demo_greet,
-    ut_demo_toggled, ut_demo_slider, ut_demo_style,
-    ut_demo_clear);
+   ut_demo_toggled, ut_demo_slider, ut_demo_style,
+   ut_demo_clear);
 
-  dcl ULineEdit_Text entry(pointer) returns(char(*) varying)
-    external;
-  dcl ULineEdit_Set_Text entry(pointer, char(*) varying)
-      returns(fixed bin(31)) external;
-  dcl ULabel_Set_Text entry(pointer, char(*) varying)
-      returns(fixed bin(31)) external;
-  dcl UCheckbox_Is_Checked entry(pointer) returns(fixed bin(31))
-      external;
-  dcl UCheckbox_Set_Checked entry(pointer, fixed bin(31))
-    external;
-  dcl USlider_Value entry(pointer) returns(fixed bin(31))
-    external;
-  dcl USlider_Set_Value entry(pointer, fixed bin(31)) external;
-  dcl UComboBox_Current_Index entry(pointer) returns(fixed bin(
-    31))
-      external;
-  dcl UComboBox_Set_Current_Index entry(pointer, fixed bin(31))
-      external;
-  dcl UStatusBar_Show_Message entry(pointer, char(*) varying)
-      external;
+   declare
+     ULineEdit_Text entry(pointer) returns(char(*) varying) external,
+     ULineEdit_Set_Text entry(pointer, char(*) varying)
+       returns(fixed bin(31)) external,
+     ULabel_Set_Text entry(pointer, char(*) varying)
+       returns(fixed bin(31)) external,
+     UCheckbox_Is_Checked entry(pointer)
+       returns(fixed bin(31)) external,
+     UCheckbox_Set_Checked entry(pointer, fixed bin(31))
+       external,
+     USlider_Value entry(pointer) returns(fixed bin(31)) external,
+     USlider_Set_Value entry(pointer, fixed bin(31)) external,
+     UComboBox_Current_Index entry(pointer)
+       returns(fixed bin(31)) external,
+     UComboBox_Set_Current_Index entry(pointer, fixed bin(31))
+       external,
+     UStatusBar_Show_Message entry(pointer, char(*) varying)
+       external;
 
-  dcl name_edit pointer static;
-  dcl output_label pointer static;
-  dcl excited_box pointer static;
-  dcl level_slider pointer static;
-  dcl status_bar pointer static;
-  dcl style_combo pointer static;
-  dcl shout_box pointer static;
+   declare
+     name_edit pointer static,
+     output_label pointer static,
+     excited_box pointer static,
+     level_slider pointer static,
+     status_bar pointer static,
+     style_combo pointer static,
+     shout_box pointer static;
 
-  ut_demo_init: procedure(n, o, c, s, b, y, h);
-    dcl n pointer;
-    dcl o pointer;
-    dcl c pointer;
-    dcl s pointer;
-    dcl b pointer;
-    dcl y pointer;
-    dcl h pointer;
-    name_edit = n;
-    output_label = o;
-    excited_box = c;
-    level_slider = s;
-    status_bar = b;
-    style_combo = y;
-    shout_box = h;
-  end ut_demo_init;
+   ut_demo_init: proc(name_edit_ptr, output_label_ptr,
+       excited_box_ptr, level_slider_ptr, status_bar_ptr,
+       style_combo_ptr, shout_box_ptr);
+     declare
+       name_edit_ptr pointer,
+       output_label_ptr pointer,
+       excited_box_ptr pointer,
+       level_slider_ptr pointer,
+       status_bar_ptr pointer,
+       style_combo_ptr pointer,
+       shout_box_ptr pointer;
 
-  ut_demo_refresh: procedure;
-    dcl name char(80) varying;
-    dcl msg char(160) varying;
-    dcl i fixed bin(31);
-    dcl n fixed bin(31);
-    dcl style fixed bin(31);
-    dcl excited fixed bin(31);
+     name_edit = name_edit_ptr;
+     output_label = output_label_ptr;
+     excited_box = excited_box_ptr;
+     level_slider = level_slider_ptr;
+     status_bar = status_bar_ptr;
+     style_combo = style_combo_ptr;
+     shout_box = shout_box_ptr;
+   end;
 
-    name = ULineEdit_Text(name_edit);
+   ut_demo_refresh: proc;
+     declare
+       name char(80) varying,
+       msg char(160) varying,
+       index fixed bin(31),
+       slider_value fixed bin(31),
+       style fixed bin(31),
+       excited fixed bin(31);
 
-    if UCheckbox_Is_Checked(shout_box) = 1 then
-      name = uppercase(name);
+     name = ULineEdit_Text(name_edit);
 
-    do while (length(name) > 0);
-      if substr(name, length(name), 1) ^= ' ' then leave;
-      name = substr(name, 1, length(name) - 1);
-    end;
+     if UCheckbox_Is_Checked(shout_box) = 1 then
+       name = uppercase(name);
 
-    if name = '' then name = 'world';
+     do while (length(name) > 0);
+       if substr(name, length(name), 1) ^= ' ' then leave;
+       name = substr(name, 1, length(name) - 1);
+     end;
 
-    style = UComboBox_Current_Index(style_combo);
-    if style = 1 then
-      msg = 'Hi, ' || name;
-    else if style = 2 then
-      msg = 'Howdy, ' || name;
-    else
-      msg = 'Hello, ' || name;
+     if name = '' then name = 'world';
 
-    excited = UCheckbox_Is_Checked(excited_box);
-    if excited = 1 then
-      msg = msg || '!';
-    else
-      msg = msg || '.';
+     style = UComboBox_Current_Index(style_combo);
+     if style = 1 then
+       msg = 'Hi, ' || name;
+     else if style = 2 then
+       msg = 'Howdy, ' || name;
+     else
+       msg = 'Hello, ' || name;
 
-    if excited = 1 then do;
-      n = USlider_Value(level_slider);
-      do i = 1 to n;
-        msg = msg || '!';
-      end;
-    end;
+     excited = UCheckbox_Is_Checked(excited_box);
+     if excited = 1 then
+       msg = msg || '!';
+     else
+       msg = msg || '.';
 
-    call ULabel_Set_Text(output_label, msg);
-    call UStatusBar_Show_Message(status_bar, 'Greeting updated');
-  end ut_demo_refresh;
+     if excited = 1 then do;
+       slider_value = USlider_Value(level_slider);
+       do index = 1 to slider_value;
+         msg = msg || '!';
+       end;
+     end;
 
-  ut_demo_greet: procedure(r, s, a);
-    dcl r pointer;
-    dcl s pointer;
-    dcl a pointer;
-    call ut_demo_refresh();
-  end ut_demo_greet;
+     call ULabel_Set_Text(output_label, msg);
+     call UStatusBar_Show_Message(status_bar,
+       'Greeting updated');
+   end;
 
-  ut_demo_toggled: procedure(r, s, a);
-    dcl r pointer;
-    dcl s pointer;
-    dcl a pointer;
-    call ut_demo_refresh();
-  end ut_demo_toggled;
+   ut_demo_greet: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
 
-  ut_demo_slider: procedure(r, s, a);
-    dcl r pointer;
-    dcl s pointer;
-    dcl a pointer;
-    call ut_demo_refresh();
-  end ut_demo_slider;
+     call ut_demo_refresh();
+   end;
 
-  ut_demo_style: procedure(r, s, a);
-    dcl r pointer;
-    dcl s pointer;
-    dcl a pointer;
-    call ut_demo_refresh();
-  end ut_demo_style;
+   ut_demo_toggled: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
 
-  ut_demo_clear: procedure(r, s, a);
-    dcl r pointer;
-    dcl s pointer;
-    dcl a pointer;
-    call ULineEdit_Set_Text(name_edit, 'Ada Lovelace');
-    call UCheckbox_Set_Checked(excited_box, 1);
-    call UCheckbox_Set_Checked(shout_box, 0);
-    call USlider_Set_Value(level_slider, 2);
-    call UComboBox_Set_Current_Index(style_combo, 0);
-    call ut_demo_refresh();
-  end ut_demo_clear;
+     call ut_demo_refresh();
+   end;
 
- end ut_demo_state;
+   ut_demo_slider: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
 
- ut_demo: procedure options(main);
+     call ut_demo_refresh();
+   end;
+
+   ut_demo_style: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     call ut_demo_refresh();
+   end;
+
+   ut_demo_clear: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     call ULineEdit_Set_Text(name_edit, 'Ada Lovelace');
+     call UCheckbox_Set_Checked(excited_box, 1);
+     call UCheckbox_Set_Checked(shout_box, 0);
+     call USlider_Set_Value(level_slider, 2);
+     call UComboBox_Set_Current_Index(style_combo, 0);
+
+     call ut_demo_refresh();
+   end;
+
+ end;
+
+ ut_demo: proc options(main);
+
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-  dcl ut_demo_init entry(pointer, pointer, pointer, pointer,
-      pointer, pointer, pointer) external;
-  dcl ut_demo_greet entry(pointer, pointer, pointer) external;
-  dcl ut_demo_toggled entry(pointer, pointer, pointer) external;
-  dcl ut_demo_slider entry(pointer, pointer, pointer) external;
-  dcl ut_demo_style entry(pointer, pointer, pointer) external;
-  dcl ut_demo_clear entry(pointer, pointer, pointer) external;
+   declare
+     ut_demo_init entry(pointer, pointer, pointer, pointer,
+       pointer, pointer, pointer) external,
+     ut_demo_greet entry(pointer, pointer, pointer) external,
+     ut_demo_toggled entry(pointer, pointer, pointer) external,
+     ut_demo_slider entry(pointer, pointer, pointer) external,
+     ut_demo_style entry(pointer, pointer, pointer) external,
+     ut_demo_clear entry(pointer, pointer, pointer) external;
 
-  dcl app pointer;
-  dcl w pointer;
-  dcl layout pointer;
-  dcl header pointer;
-  dcl name_label pointer;
-  dcl name_edit pointer;
-  dcl greet_button pointer;
-  dcl excited_box pointer;
-  dcl shout_box pointer;
-  dcl style_label pointer;
-  dcl style_combo pointer;
-  dcl level_label pointer;
-  dcl level_slider pointer;
-  dcl output_label pointer;
-  dcl clear_button pointer;
-  dcl status_bar pointer;
-  dcl greet_cb entry(pointer, pointer, pointer) variable;
-  dcl toggle_cb entry(pointer, pointer, pointer) variable;
-  dcl slider_cb entry(pointer, pointer, pointer) variable;
-  dcl style_cb entry(pointer, pointer, pointer) variable;
-  dcl clear_cb entry(pointer, pointer, pointer) variable;
+   declare
+     application pointer,
+     window pointer,
+     layout pointer,
+     header pointer,
+     name_label pointer,
+     name_edit pointer,
+     greet_button pointer,
+     excited_box pointer,
+     shout_box pointer,
+     style_label pointer,
+     style_combo pointer,
+     level_label pointer,
+     level_slider pointer,
+     output_label pointer,
+     clear_button pointer,
+     status_bar pointer,
+     greet_callback entry(pointer, pointer, pointer) variable,
+     toggle_callback entry(pointer, pointer, pointer) variable,
+     slider_callback entry(pointer, pointer, pointer) variable,
+     style_callback entry(pointer, pointer, pointer) variable,
+     clear_callback entry(pointer, pointer, pointer) variable;
 
-  on error begin;
-    put skip list('FAIL ut_demo');
-    stop;
-  end;
+   on error begin; put skip list('FAIL ut_demo'); stop; end;
 
-  app = UApplication_New();
-  if app = null() then do;
-    put skip list('FAIL app');
-    stop;
-  end;
+   application = UApplication_New();
+   if application = null() then do;
+     put skip list('FAIL application'); stop;
+   end;
 
-  w = UMainWindow_New();
-  if w = null() then do;
-    put skip list('FAIL window');
-    stop;
-  end;
-  call UMainWindow_Set_Window_Title(w, 'Ut GUI Demo');
-  call UWidget_Set_Geometry(w, 100, 40, 520, 390);
+   window = UMainWindow_New();
+   if window = null() then do;
+     put skip list('FAIL window'); stop;
+   end;
+   call UMainWindow_Set_Window_Title(window, 'Ut GUI Demo');
+   call UWidget_Set_Geometry(window, 100, 40, 520, 390);
 
-  status_bar = UMainWindow_Status_Bar(w);
-  if status_bar = null() then do;
-    put skip list('FAIL status bar');
-    stop;
-  end;
-  call UStatusBar_Show_Message(status_bar, 'Ready');
+   status_bar = UMainWindow_Status_Bar(window);
+   if status_bar = null() then do;
+     put skip list('FAIL status bar'); stop;
+   end;
+   call UStatusBar_Show_Message(status_bar, 'Ready');
 
-  layout = UGridlayout_New(w);
-  if layout = null() then do;
-    put skip list('FAIL layout');
-    stop;
-  end;
-  call ULayout_Set_Contents_Margins(layout, 18, 14, 18, 14);
-  call ULayout_Set_Spacing(layout, 8);
+   layout = UGridlayout_New(window);
+   if layout = null() then do;
+     put skip list('FAIL layout'); stop;
+   end;
+   call ULayout_Set_Contents_Margins(layout, 18, 14, 18, 14);
+   call ULayout_Set_Spacing(layout, 8);
 
-  header = ULabel_New(w);
-  if header = null() then do;
-    put skip list('FAIL header');
-    stop;
-  end;
-  call ULabel_Set_Text(header, 'Welcome to the Ut GUI demo');
-  call UGridlayout_Add_Widget(layout, header, 0, 0, 1, 2);
+   header = ULabel_New(window);
+   if header = null() then do;
+     put skip list('FAIL header'); stop;
+   end;
+   call ULabel_Set_Text(header, 'Welcome to the Ut GUI demo');
+   call UGridlayout_Add_Widget(layout, header, 0, 0, 1, 2);
 
-  name_label = ULabel_New(w);
-  if name_label = null() then do;
-    put skip list('FAIL name label');
-    stop;
-  end;
-  call ULabel_Set_Text(name_label, 'Your name:');
-  call UGridlayout_Add_Widget(layout, name_label, 1, 0, 1, 1);
+   name_label = ULabel_New(window);
+   if name_label = null() then do;
+     put skip list('FAIL name label'); stop;
+   end;
+   call ULabel_Set_Text(name_label, 'Your name:');
+   call UGridlayout_Add_Widget(layout, name_label, 1, 0, 1, 1);
 
-  name_edit = ULineEdit_New(w);
-  if name_edit = null() then do;
-    put skip list('FAIL line edit');
-    stop;
-  end;
-  call ULineEdit_Set_Text(name_edit, 'Ada Lovelace');
-  call UGridlayout_Add_Widget(layout, name_edit, 1, 1, 1, 1);
+   name_edit = ULineEdit_New(window);
+   if name_edit = null() then do;
+     put skip list('FAIL line edit'); stop;
+   end;
+   call ULineEdit_Set_Text(name_edit, 'Ada Lovelace');
+   call UGridlayout_Add_Widget(layout, name_edit, 1, 1, 1, 1);
 
-  greet_button = UPushButton_New(w);
-  if greet_button = null() then do;
-    put skip list('FAIL button');
-    stop;
-  end;
-  call UPushButton_Set_Text(greet_button, 'Say hello');
-  call UGridlayout_Add_Widget(layout, greet_button, 2, 1, 1, 1);
+   greet_button = UPushButton_New(window);
+   if greet_button = null() then do;
+     put skip list('FAIL button'); stop;
+   end;
+   call UPushButton_Set_Text(greet_button, 'Say hello');
+   call UGridlayout_Add_Widget(layout, greet_button, 2, 1, 1, 1);
 
-  excited_box = UCheckbox_New(w);
-  if excited_box = null() then do;
-    put skip list('FAIL checkbox');
-    stop;
-  end;
-  call UCheckbox_Set_Text(excited_box, 'Excited');
-  call UCheckbox_Set_Checked(excited_box, 1);
-  call UGridlayout_Add_Widget(layout, excited_box, 3, 1, 1, 1);
+   excited_box = UCheckbox_New(window);
+   if excited_box = null() then do;
+     put skip list('FAIL checkbox'); stop;
+   end;
+   call UCheckbox_Set_Text(excited_box, 'Excited');
+   call UCheckbox_Set_Checked(excited_box, 1);
+   call UGridlayout_Add_Widget(layout, excited_box, 3, 1, 1, 1);
 
-  shout_box = UCheckbox_New(w);
-  if shout_box = null() then do;
-    put skip list('FAIL shout checkbox');
-    stop;
-  end;
-  call UCheckbox_Set_Text(shout_box, 'Shout (uppercase)');
-  call UCheckbox_Set_Checked(shout_box, 0);
-  call UGridlayout_Add_Widget(layout, shout_box, 4, 1, 1, 1);
+   shout_box = UCheckbox_New(window);
+   if shout_box = null() then do;
+     put skip list('FAIL shout checkbox'); stop;
+   end;
+   call UCheckbox_Set_Text(shout_box, 'Shout (uppercase)');
+   call UCheckbox_Set_Checked(shout_box, 0);
+   call UGridlayout_Add_Widget(layout, shout_box, 4, 1, 1, 1);
 
-  style_label = ULabel_New(w);
-  if style_label = null() then do;
-    put skip list('FAIL style label');
-    stop;
-  end;
-  call ULabel_Set_Text(style_label, 'Greeting style:');
-  call UGridlayout_Add_Widget(layout, style_label, 5, 0, 1, 1);
+   style_label = ULabel_New(window);
+   if style_label = null() then do;
+     put skip list('FAIL style label'); stop;
+   end;
+   call ULabel_Set_Text(style_label, 'Greeting style:');
+   call UGridlayout_Add_Widget(layout, style_label, 5, 0, 1, 1);
 
-  style_combo = UComboBox_New(w);
-  if style_combo = null() then do;
-    put skip list('FAIL style combo');
-    stop;
-  end;
-  call UComboBox_Add_Item(style_combo, 'Hello');
-  call UComboBox_Add_Item(style_combo, 'Hi');
-  call UComboBox_Add_Item(style_combo, 'Howdy');
-  call UComboBox_Set_Current_Index(style_combo, 0);
-  call UGridlayout_Add_Widget(layout, style_combo, 5, 1, 1, 1);
+   style_combo = UComboBox_New(window);
+   if style_combo = null() then do;
+     put skip list('FAIL style combo'); stop;
+   end;
+   call UComboBox_Add_Item(style_combo, 'Hello');
+   call UComboBox_Add_Item(style_combo, 'Hi');
+   call UComboBox_Add_Item(style_combo, 'Howdy');
+   call UComboBox_Set_Current_Index(style_combo, 0);
+   call UGridlayout_Add_Widget(layout, style_combo, 5, 1, 1, 1);
 
-  level_label = ULabel_New(w);
-  if level_label = null() then do;
-    put skip list('FAIL level label');
-    stop;
-  end;
-  call ULabel_Set_Text(level_label, 'Excitement level:');
-  call UGridlayout_Add_Widget(layout, level_label, 6, 0, 1, 1);
+   level_label = ULabel_New(window);
+   if level_label = null() then do;
+     put skip list('FAIL level label'); stop;
+   end;
+   call ULabel_Set_Text(level_label, 'Excitement level:');
+   call UGridlayout_Add_Widget(layout, level_label, 6, 0, 1, 1);
 
-  level_slider = USlider_New(w);
-  if level_slider = null() then do;
-    put skip list('FAIL slider');
-    stop;
-  end;
-  call USlider_Set_Range(level_slider, 0, 5);
-  call USlider_Set_Value(level_slider, 2);
-  call UGridlayout_Add_Widget(layout, level_slider, 6, 1, 1, 1);
+   level_slider = USlider_New(window);
+   if level_slider = null() then do;
+     put skip list('FAIL slider'); stop;
+   end;
+   call USlider_Set_Range(level_slider, 0, 5);
+   call USlider_Set_Value(level_slider, 2);
+   call UGridlayout_Add_Widget(layout, level_slider, 6, 1, 1, 1);
 
-  clear_button = UPushButton_New(w);
-  if clear_button = null() then do;
-    put skip list('FAIL clear button');
-    stop;
-  end;
-  call UPushButton_Set_Text(clear_button, 'Reset demo');
-  call UGridlayout_Add_Widget(layout, clear_button, 7, 1, 1, 1);
+   clear_button = UPushButton_New(window);
+   if clear_button = null() then do;
+     put skip list('FAIL clear button'); stop;
+   end;
+   call UPushButton_Set_Text(clear_button, 'Reset demo');
+   call UGridlayout_Add_Widget(layout, clear_button, 7, 1, 1, 1);
 
-  output_label = ULabel_New(w);
-  if output_label = null() then do;
-    put skip list('FAIL output label');
-    stop;
-  end;
-  call ULabel_Set_Text(output_label, 'Hello, Ada Lovelace!!!');
-  call UGridlayout_Add_Widget(layout, output_label, 8, 0, 1, 2);
+   output_label = ULabel_New(window);
+   if output_label = null() then do;
+     put skip list('FAIL output label'); stop;
+   end;
+   call ULabel_Set_Text(output_label, 'Hello, Ada Lovelace!!!');
+   call UGridlayout_Add_Widget(layout, output_label, 8, 0, 1, 2);
 
-  call ULayout_Activate(layout);
+   call ULayout_Activate(layout);
 
-  call ut_demo_init(name_edit, output_label, excited_box,
-      level_slider, status_bar, style_combo, shout_box);
+   call ut_demo_init(name_edit, output_label, excited_box,
+     level_slider, status_bar, style_combo, shout_box);
 
-  greet_cb = ut_demo_greet;
-  toggle_cb = ut_demo_toggled;
-  slider_cb = ut_demo_slider;
-  style_cb = ut_demo_style;
-  clear_cb = ut_demo_clear;
+   greet_callback = ut_demo_greet;
+   toggle_callback = ut_demo_toggled;
+   slider_callback = ut_demo_slider;
+   style_callback = ut_demo_style;
+   clear_callback = ut_demo_clear;
 
-  if UObject_Connect(greet_button, UPushButton_Sig_Clicked,
-      greet_button, greet_cb) ^= UErr_None then do;
-    put skip list('FAIL connect button');
-    stop;
-  end;
-  if UObject_Connect(name_edit, ULineEdit_Sig_Return_Pressed,
-      name_edit, greet_cb) ^= UErr_None then do;
-    put skip list('FAIL connect line edit');
-    stop;
-  end;
-  if UObject_Connect(excited_box, UCheckbox_Sig_Toggled,
-      excited_box, toggle_cb) ^= UErr_None then do;
-    put skip list('FAIL connect checkbox');
-    stop;
-  end;
-  if UObject_Connect(level_slider, USlider_Sig_Value_Changed,
-      level_slider, slider_cb) ^= UErr_None then do;
-    put skip list('FAIL connect slider');
-    stop;
-  end;
-  if UObject_Connect(shout_box, UCheckbox_Sig_Toggled,
-      shout_box, toggle_cb) ^= UErr_None then do;
-    put skip list('FAIL connect shout');
-    stop;
-  end;
-  if UObject_Connect(style_combo,
-      UComboBox_Sig_Current_Index_Changed,
-      style_combo, style_cb) ^= UErr_None then do;
-    put skip list('FAIL connect style');
-    stop;
-  end;
-  if UObject_Connect(clear_button, UPushButton_Sig_Clicked,
-      clear_button, clear_cb) ^= UErr_None then do;
-    put skip list('FAIL connect clear');
-    stop;
-  end;
+   if UObject_Connect(greet_button, UPushButton_Sig_Clicked,
+     greet_button, greet_callback) ^= UErr_None then do;
+     put skip list('FAIL connect button'); stop;
+   end;
+   if UObject_Connect(name_edit, ULineEdit_Sig_Return_Pressed,
+     name_edit, greet_callback) ^= UErr_None then do;
+     put skip list('FAIL connect line edit'); stop;
+   end;
+   if UObject_Connect(excited_box, UCheckbox_Sig_Toggled,
+     excited_box, toggle_callback) ^= UErr_None then do;
+     put skip list('FAIL connect checkbox'); stop;
+   end;
+   if UObject_Connect(level_slider, USlider_Sig_Value_Changed,
+     level_slider, slider_callback) ^= UErr_None then do;
+     put skip list('FAIL connect slider'); stop;
+   end;
+   if UObject_Connect(shout_box, UCheckbox_Sig_Toggled,
+     shout_box, toggle_callback) ^= UErr_None then do;
+     put skip list('FAIL connect shout'); stop;
+   end;
+   if UObject_Connect(style_combo,
+     UComboBox_Sig_Current_Index_Changed,
+     style_combo, style_callback) ^= UErr_None then do;
+     put skip list('FAIL connect style'); stop;
+   end;
+   if UObject_Connect(clear_button, UPushButton_Sig_Clicked,
+     clear_button, clear_callback) ^= UErr_None then do;
+     put skip list('FAIL connect clear'); stop;
+   end;
 
-  call UMainWindow_Show(w);
+   call UMainWindow_Show(window);
 
-  put skip list(
-    'ut_demo running (close window or press Ctrl+C to exit)');
-  if UApplication_Exec(app) ^= 0 then do;
-    put skip list('FAIL exec');
-    stop;
-  end;
+   put skip list(
+     'ut_demo running (close window or press Ctrl+C to exit)');
+   if UApplication_Exec(application) ^= 0 then do;
+     put skip list('FAIL exec'); stop;
+   end;
 
-  call UMainWindow_Delete(w);
-  call UApplication_Delete(app);
-  put skip list('PASS ut_demo');
- end ut_demo;
+   call UMainWindow_Delete(window);
+   call UApplication_Delete(application);
+   put skip list('PASS ut_demo');
+ end;

@@ -24,24 +24,26 @@ against the headless backend without opening a window.
 <!-- ut-example-source: examples/uobject_basic.pli -->
 <!-- ut-example: run -->
 ```pli
- uobject_basic: procedure options(main);
+ uobject_basic: proc options(main);
+
  %xinclude utcore_ids;
  %xinclude utcore_api;
-  dcl object_handle pointer;
 
-  /* Create a root object and check allocation before using it. */
-  object_handle = UObject_New(null());
-  if object_handle = null() then do;
-    put skip list('FAIL uobject_basic: allocation');
-    stop;
-  end;
-  if UObject_Tag(object_handle) ^= UObj_Tag_Object then do;
-    put skip list('FAIL uobject_basic: tag');
-    stop;
-  end;
-  call UObject_Delete(object_handle);
-  put skip list('PASS uobject_basic');
- end uobject_basic;
+   dcl object_handle pointer;
+
+   /* Create a root object and check allocation before using it. */
+   object_handle = UObject_New(null());
+   if object_handle = null() then do;
+     put skip list('FAIL uobject_basic: allocation'); stop;
+   end;
+
+   if UObject_Tag(object_handle) ^= UObj_Tag_Object then do;
+     put skip list('FAIL uobject_basic: tag'); stop;
+   end;
+
+   call UObject_Delete(object_handle);
+   put skip list('PASS uobject_basic');
+ end;
 ```
 
 ## Callbacks

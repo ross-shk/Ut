@@ -1,191 +1,230 @@
  /* examples/calculator.pli — button-driven calculator demo. */
- calc: package exports(calc_set_label, calc_set_digit,
-   calc_set_op,
-     calc_digit_cb,
-     calc_op_cb, calc_equals_cb, calc_clear_cb);
+ calc: package exports(calc_set_label, calc_set_digit, calc_set_op, 
+   calc_digit_cb, calc_op_cb, calc_equals_cb, calc_clear_cb);
 
-   dcl ULabel_Set_Text entry(pointer, char(*) varying)
+   declare ULabel_Set_Text entry(pointer, char(*) varying)
        returns(fixed bin(31)) external;
+   
+   declare
+     label pointer static,
+     digits(0: 9) pointer static,
+     ops(0: 3) pointer static,
+     accumulator fixed bin(31) static init(0),
+     current_value fixed bin(31) static init(0),
+     operation fixed bin(31) static init(0),
+     has_operation fixed bin(31) static init(0);
 
-   dcl label pointer static;
-   dcl digits(0: 9) pointer static;
-   dcl ops(0: 3) pointer static;
-   dcl acc fixed bin(31) static initial(0);
-   dcl cur fixed bin(31) static initial(0);
-   dcl op fixed bin(31) static initial(0);
-   dcl has_op fixed bin(31) static initial(0);
+   calc_set_label: proc(label_widget);
+     dcl label_widget pointer;
+     label = label_widget;
+   end;
 
-   calc_set_label: procedure(l);
-     dcl l pointer;
-     label = l;
-   end calc_set_label;
+   calc_set_digit: proc(index, button);
+     declare
+       index fixed bin(31),
+       button pointer;
+       
+     digits(index) = button;
+   end;
 
-   calc_set_digit: procedure(i, b);
-     dcl i fixed bin(31);
-     dcl b pointer;
-     digits(i) = b;
-   end calc_set_digit;
+   calc_set_op: proc(index, button);
+     declare
+       index fixed bin(31),
+       button pointer;
+       
+     ops(index) = button;
+   end;
 
-   calc_set_op: procedure(i, b);
-     dcl i fixed bin(31);
-     dcl b pointer;
-     ops(i) = b;
-   end calc_set_op;
+   calc_refresh: proc;
+     declare
+       buffer char(64) varying,
+       trimmed char(64),
+       index fixed bin(31);
 
-   calc_refresh: procedure;
-     dcl b char(64) varying;
-     dcl t char(64);
-     dcl i fixed bin(31);
-     b = '';
-     put string(b) edit(cur)(f(10));
-     t = trim(b);
-     b = '';
-     do i = 1 to 64;
-       if substr(t, i, 1) ^= ' ' then b = b || substr(t, i, 1);
+     buffer = '';
+     put string(buffer) edit(current_value)(f(10));
+
+     trimmed = trim(buffer);
+     buffer = '';
+
+     do index = 1 to 64;
+       if substr(trimmed, index, 1) ^= ' ' then do;
+         buffer = buffer || substr(trimmed, index, 1);
+       end;
      end;
-     if label ^= null() then call ULabel_Set_Text(label, b);
-   end calc_refresh;
 
-   calc_digit_cb: procedure(r, s, a);
-     dcl r pointer; dcl s pointer; dcl a pointer;
-     dcl i fixed bin(31);
-     do i = 0 to 9;
-       if s = digits(i) then do;
-         cur = cur * 10 + i;
+     if label ^= null() then call ULabel_Set_Text(label, buffer);
+   end;
+
+   calc_digit_cb: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     dcl index fixed bin(31);
+     do index = 0 to 9;
+        if sender = digits(index) then do;
+         current_value = current_value * 10 + index;
+
          call calc_refresh();
          return;
        end;
      end;
-   end calc_digit_cb;
+   end;
 
-   calc_op_cb: procedure(r, s, a);
-     dcl r pointer; dcl s pointer; dcl a pointer;
-     dcl i fixed bin(31);
-     do i = 0 to 3;
-       if s = ops(i) then do;
-         acc = cur;
-         cur = 0;
-         op = i + 1;
-         has_op = 1;
+   calc_op_cb: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     dcl index fixed bin(31);
+     do index = 0 to 3;
+        if sender = ops(index) then do;
+         accumulator = current_value;
+         current_value = 0;
+         operation = index + 1;
+         has_operation = 1;
+
          call calc_refresh();
          return;
        end;
      end;
-   end calc_op_cb;
+   end;
 
-   calc_equals_cb: procedure(r, s, a);
-     dcl r pointer; dcl s pointer; dcl a pointer;
-     if has_op = 1 then do;
-       select(op);
-         when(1) cur = acc + cur;
-         when(2) cur = acc - cur;
-         when(3) cur = acc * cur;
-         when(4) if cur ^= 0 then cur = acc / cur; else cur = 0;
+   calc_equals_cb: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     if has_operation = 1 then do;
+       select(operation);
+         when(1) current_value = accumulator + current_value;
+         when(2) current_value = accumulator - current_value;
+         when(3) current_value = accumulator * current_value;
+         when(4) if current_value ^= 0 then do;
+           current_value = accumulator / current_value;
+         end;
+         else current_value = 0;
        end;
-       has_op = 0;
-       acc = 0;
-       op = 0;
+
+       has_operation = 0;
+       accumulator = 0;
+       operation = 0;
      end;
      call calc_refresh();
-   end calc_equals_cb;
+   end;
 
-   calc_clear_cb: procedure(r, s, a);
-     dcl r pointer; dcl s pointer; dcl a pointer;
-     acc = 0;
-     cur = 0;
-     op = 0;
-     has_op = 0;
+   calc_clear_cb: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     accumulator = 0;
+     current_value = 0;
+     operation = 0;
+     has_operation = 0;
+
      call calc_refresh();
-   end calc_clear_cb;
+   end;
 
- end calc;
+ end;
 
- calculator: procedure options(main);
+ calculator: proc options(main);
+
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
+  
+   declare
+     calc_set_label entry(pointer) external,
+     calc_set_digit entry(fixed bin(31), pointer) external,
+     calc_set_op entry(fixed bin(31), pointer) external,
+     calc_digit_cb entry(pointer, pointer, pointer) external,
+     calc_op_cb entry(pointer, pointer, pointer) external,
+     calc_equals_cb entry(pointer, pointer, pointer) external,
+     calc_clear_cb entry(pointer, pointer, pointer) external;
 
-   dcl calc_set_label entry(pointer) external;
-   dcl calc_set_digit entry(fixed bin(31), pointer) external;
-   dcl calc_set_op entry(fixed bin(31), pointer) external;
-   dcl calc_digit_cb entry(pointer, pointer, pointer) external;
-   dcl calc_op_cb entry(pointer, pointer, pointer) external;
-   dcl calc_equals_cb entry(pointer, pointer, pointer) external;
-   dcl calc_clear_cb entry(pointer, pointer, pointer) external;
-
-   dcl app pointer;
-   dcl w pointer;
-   dcl l pointer;
-   dcl display pointer;
-   dcl b pointer;
-   dcl i fixed bin(31);
-   dcl digcb entry(pointer, pointer, pointer) variable;
-   dcl opcb entry(pointer, pointer, pointer) variable;
-   dcl eqcb entry(pointer, pointer, pointer) variable;
-   dcl clrcb entry(pointer, pointer, pointer) variable;
-   dcl opnames(0: 3) char(1) static initial('+','-','*','/');
-   dcl digitchar(0: 9) char(1)
-       static initial('0','1','2','3','4','5','6','7','8','9');
+   declare
+     application pointer,
+     window pointer,
+     layout pointer,
+     display pointer,
+     button pointer,
+     index fixed bin(31),
+     digit_cb entry(pointer, pointer, pointer) variable,
+     operation_cb entry(pointer, pointer, pointer) variable,
+     equals_cb entry(pointer, pointer, pointer) variable,
+     clear_cb entry(pointer, pointer, pointer) variable,
+     operator_names(0: 3) char(1) static init('+','-','*','/'),
+     digit_char(0: 9) char(1)
+       static init('0','1','2','3','4','5','6','7','8','9');
 
    on error begin; put skip list('FAIL calculator'); stop; end;
 
-   app = UApplication_New();
-   w = UMainWindow_New();
-   if w = null() | app = null() then do;
+   application = UApplication_New();
+   window = UMainWindow_New();
+
+   if window = null() | application = null() then do;
      put skip list('FAIL alloc'); stop;
    end;
-   call UMainWindow_Set_Window_Title(w, 'Calculator');
 
-   display = ULabel_New(w);
+   call UMainWindow_Set_Window_Title(window, 'Calculator');
+
+   display = ULabel_New(window);
+
    call ULabel_Set_Text(display, '0');
    call calc_set_label(display);
 
-   l = UBoxlayout_New(w);
-   call ULayout_Add_Widget(l, display, 1);
+   layout = UBoxlayout_New(window);
+   call ULayout_Add_Widget(layout, display, 1);
 
-   digcb = calc_digit_cb;
-   do i = 0 to 9;
-     b = UPushButton_New(w);
-     call UPushButton_Set_Text(b, digitchar(i));
-     call calc_set_digit(i, b);
-     call UObject_Connect(b, UPushButton_Sig_Clicked, b, digcb);
-     call ULayout_Add_Widget(l, b, 1);
+   digit_cb = calc_digit_cb;
+   do index = 0 to 9;
+     button = UPushButton_New(window);
+
+     call UPushButton_Set_Text(button, digit_char(index));
+     call calc_set_digit(index, button);
+     call UObject_Connect(button, UPushButton_Sig_Clicked,
+       button, digit_cb);
+     call ULayout_Add_Widget(layout, button, 1);
    end;
 
-   opcb = calc_op_cb;
-   do i = 0 to 3;
-     b = UPushButton_New(w);
-     call UPushButton_Set_Text(b, opnames(i));
-     call calc_set_op(i, b);
-     call UObject_Connect(b, UPushButton_Sig_Clicked, b, opcb);
-     call ULayout_Add_Widget(l, b, 1);
+   operation_cb = calc_op_cb;
+   do index = 0 to 3;
+      button = UPushButton_New(window);
+
+      call UPushButton_Set_Text(button, operator_names(index));
+      call calc_set_op(index, button);
+      call UObject_Connect(button, UPushButton_Sig_Clicked,
+        button, operation_cb);
+      call ULayout_Add_Widget(layout, button, 1);
    end;
 
-   b = UPushButton_New(w);
-   call UPushButton_Set_Text(b, '=');
-   eqcb = calc_equals_cb;
-   call UObject_Connect(b, UPushButton_Sig_Clicked, b, eqcb);
-   call ULayout_Add_Widget(l, b, 1);
+   button = UPushButton_New(window);
 
-   b = UPushButton_New(w);
-   call UPushButton_Set_Text(b, 'C');
-   clrcb = calc_clear_cb;
-   call UObject_Connect(b, UPushButton_Sig_Clicked, b, clrcb);
-   call ULayout_Add_Widget(l, b, 1);
+   call UPushButton_Set_Text(button, '=');
+   equals_cb = calc_equals_cb;
 
-   call ULayout_Activate(l);
-   call UMainWindow_Set_Central_Widget(w, null());
-   call UMainWindow_Show(w);
+   call UObject_Connect(button, UPushButton_Sig_Clicked,
+     button, equals_cb);
+   call ULayout_Add_Widget(layout, button, 1);
 
-   call UApplication_Quit(app);
-   if UApplication_Exec(app) ^= 0 then do;
+   button = UPushButton_New(window);
+   call UPushButton_Set_Text(button, 'C');
+
+   clear_cb = calc_clear_cb;
+   call UObject_Connect(button, UPushButton_Sig_Clicked,
+       button, clear_cb);
+   call ULayout_Add_Widget(layout, button, 1);
+
+   call ULayout_Activate(layout);
+   call UMainWindow_Set_Central_Widget(window, null());
+   call UMainWindow_Show(window);
+
+   call UApplication_Quit(application);
+
+   if UApplication_Exec(application) ^= 0 then do;
      put skip list('FAIL exec'); stop;
    end;
+
  /* Deletion emits signal 1, which is also clicked for push buttons. */
    call calc_set_label(null());
-   call UMainWindow_Delete(w);
-   call UApplication_Delete(app);
+   call UMainWindow_Delete(window);
+   call UApplication_Delete(application);
+
    put skip list('PASS calculator');
    return;
- end calculator;
+ end;

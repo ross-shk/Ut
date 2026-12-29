@@ -1,106 +1,147 @@
  /* examples/tabs.pli — in-window tabbed pages demo. */
  tabs: package exports(tabs_set_pages, tabs_switch_cb);
 
-  dcl UWidget_Show entry(pointer) external;
-  dcl UWidget_Hide entry(pointer) external;
-  dcl n fixed bin(31) static initial(0);
-  dcl pages(0: 2) pointer static;
-  dcl tabs(0: 2) pointer static;
-  dcl current fixed bin(31) static initial(0);
+   declare
+     UWidget_Show entry(pointer) external,
+     UWidget_Hide entry(pointer) external;
 
-  tabs_set_pages: procedure(np, p0, p1, p2, t0, t1, t2);
-    dcl np fixed bin(31);
-    dcl p0 pointer; dcl p1 pointer; dcl p2 pointer;
-    dcl t0 pointer; dcl t1 pointer; dcl t2 pointer;
-    n = np;
-    pages(0) = p0; pages(1) = p1; pages(2) = p2;
-    tabs(0) = t0; tabs(1) = t1; tabs(2) = t2;
-  end tabs_set_pages;
+   declare
+     page_count fixed bin(31) static init(0),
+     pages(0: 2) pointer static,
+     tabs(0: 2) pointer static,
+     current fixed bin(31) static init(0);
 
-  tabs_switch_cb: procedure(r, s, a);
-    dcl r pointer; dcl s pointer; dcl a pointer;
-    dcl i fixed bin(31);
-    do i = 0 to 2;
-      if s = tabs(i) then do;
-        call UWidget_Hide(pages(current));
-        current = i;
-        call UWidget_Show(pages(current));
-        return;
-      end;
-    end;
-  end tabs_switch_cb;
+   tabs_set_pages: proc(num_pages, page_0, page_1,
+       page_2, tab_0, tab_1, tab_2);
+     declare
+       num_pages fixed bin(31),
+       page_0 pointer,
+       page_1 pointer,
+       page_2 pointer,
+       tab_0 pointer,
+       tab_1 pointer,
+       tab_2 pointer;
 
- end tabs;
+     page_count = num_pages;
+     pages(0) = page_0;
+     pages(1) = page_1;
+     pages(2) = page_2;
+     tabs(0) = tab_0;
+     tabs(1) = tab_1;
+     tabs(2) = tab_2;
+   end;
 
- tabsdemo: procedure options(main);
+   tabs_switch_cb: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+
+     dcl index fixed bin(31);
+     do index = 0 to 2;
+       if sender = tabs(index) then do;
+         call UWidget_Hide(pages(current));
+         current = index;
+         call UWidget_Show(pages(current));
+         return;
+       end;
+     end;
+   end;
+
+ end;
+
+ tabsdemo: proc options(main);
+
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-  dcl tabs_set_pages entry(fixed bin(31), pointer, pointer,
-    pointer, pointer, pointer, pointer) external;
-  dcl tabs_switch_cb entry(pointer, pointer, pointer) external;
-  dcl app pointer;
-  dcl w pointer;
-  dcl l pointer;
-  dcl bar pointer;
-  dcl bl pointer;
-  dcl p0 pointer; dcl p1 pointer; dcl p2 pointer;
-  dcl t0 pointer; dcl t1 pointer; dcl t2 pointer;
-  dcl i fixed bin(31);
-  dcl cb entry(pointer, pointer, pointer) variable;
+   declare
+     tabs_set_pages entry(fixed bin(31), pointer, pointer,
+       pointer, pointer, pointer, pointer) external,
+     tabs_switch_cb entry(pointer, pointer, pointer) external;
 
-  on error begin; put skip list('FAIL tabs'); stop; end;
+   declare
+     application pointer,
+     window pointer,
+     tab_bar pointer,
+     box_layout pointer,
+     page_0 pointer,
+     page_1 pointer,
+     page_2 pointer,
+     tab_0 pointer,
+     tab_1 pointer,
+     tab_2 pointer,
+     index fixed bin(31),
+     callback entry(pointer, pointer, pointer) variable;
 
-  app = UApplication_New();
-  w = UMainWindow_New();
-  if app = null() | w = null() then do; put skip list(
-    'FAIL alloc'); stop; end;
+   on error begin; put skip list('FAIL tabs'); stop; end;
 
-  bl = UBoxlayout_New(w);
+   application = UApplication_New();
+   window = UMainWindow_New();
+   if application = null() | window = null() then do;
+     put skip list('FAIL alloc'); stop;
+   end;
 
-  bar = UBoxlayout_New(w);
-  t0 = UPushButton_New(w); call UPushButton_Set_Text(t0, 'Tab 1');
-    call ULayout_Add_Widget(bar, t0, 1);
-  t1 = UPushButton_New(w); call UPushButton_Set_Text(t1, 'Tab 2');
-    call ULayout_Add_Widget(bar, t1, 1);
-  t2 = UPushButton_New(w); call UPushButton_Set_Text(t2, 'Tab 3');
-    call ULayout_Add_Widget(bar, t2, 1);
+   box_layout = UBoxlayout_New(window);
 
-  p0 = ULabel_New(w); call ULabel_Set_Text(p0, 'Page one');
-  p1 = ULabel_New(w); call ULabel_Set_Text(p1, 'Page two');
-  p2 = ULabel_New(w); call ULabel_Set_Text(p2, 'Page three');
-  call UWidget_Hide(p1);
-  call UWidget_Hide(p2);
+   tab_bar = UBoxlayout_New(window);
 
-  call tabs_set_pages(3, p0, p1, p2, t0, t1, t2);
+   tab_0 = UPushButton_New(window);
+   call UPushButton_Set_Text(tab_0, 'Tab 1');
+   call ULayout_Add_Widget(tab_bar, tab_0, 1);
 
-  call ULayout_Add_Widget(bl, bar, 0);
-  call ULayout_Add_Widget(bl, p0, 1);
-  call ULayout_Add_Widget(bl, p1, 1);
-  call ULayout_Add_Widget(bl, p2, 1);
-  call ULayout_Activate(bl);
+   tab_1 = UPushButton_New(window);
+   call UPushButton_Set_Text(tab_1, 'Tab 2');
+   call ULayout_Add_Widget(tab_bar, tab_1, 1);
 
-  cb = tabs_switch_cb;
-  put skip list('cb assigned');
-  call UObject_Connect(t0, UPushButton_Sig_Clicked, t0, cb);
-  put skip list('connected 0');
-  call UObject_Connect(t1, UPushButton_Sig_Clicked, t1, cb);
-  put skip list('connected 1');
-  call UObject_Connect(t2, UPushButton_Sig_Clicked, t2, cb);
-  put skip list('connected 2');
+   tab_2 = UPushButton_New(window);
+   call UPushButton_Set_Text(tab_2, 'Tab 3');
+   call ULayout_Add_Widget(tab_bar, tab_2, 1);
 
-  call UMainWindow_Set_Central_Widget(w, null());
-  call UMainWindow_Show(w);
+   page_0 = ULabel_New(window);
+   call ULabel_Set_Text(page_0, 'Page one');
 
-  put skip list('before exec');
-  call UApplication_Quit(app);
-  if UApplication_Exec(app) ^= 0 then do; put skip list(
-    'FAIL exec'); stop; end;
-  put skip list('after exec');
+   page_1 = ULabel_New(window);
+   call ULabel_Set_Text(page_1, 'Page two');
 
-  call UMainWindow_Delete(w);
-  call UApplication_Delete(app);
-  put skip list('PASS tabs');
- end tabsdemo;
+   page_2 = ULabel_New(window);
+   call ULabel_Set_Text(page_2, 'Page three');
+
+   call UWidget_Hide(page_1);
+   call UWidget_Hide(page_2);
+
+   call tabs_set_pages(3, page_0, page_1, page_2,
+     tab_0, tab_1, tab_2);
+
+   call ULayout_Add_Widget(box_layout, tab_bar, 0);
+   call ULayout_Add_Widget(box_layout, page_0, 1);
+   call ULayout_Add_Widget(box_layout, page_1, 1);
+   call ULayout_Add_Widget(box_layout, page_2, 1);
+   call ULayout_Activate(box_layout);
+
+   callback = tabs_switch_cb;
+   put skip list('callback assigned');
+
+   call UObject_Connect(tab_0, UPushButton_Sig_Clicked,
+     tab_0, callback);
+   put skip list('connected 0');
+   call UObject_Connect(tab_1, UPushButton_Sig_Clicked,
+     tab_1, callback);
+   put skip list('connected 1');
+   call UObject_Connect(tab_2, UPushButton_Sig_Clicked,
+     tab_2, callback);
+   put skip list('connected 2');
+
+   call UMainWindow_Set_Central_Widget(window, null());
+   call UMainWindow_Show(window);
+
+   put skip list('before exec');
+   call UApplication_Quit(application);
+   if UApplication_Exec(application) ^= 0 then do;
+     put skip list('FAIL exec'); stop;
+   end;
+   put skip list('after exec');
+
+   call UMainWindow_Delete(window);
+   call UApplication_Delete(application);
+   put skip list('PASS tabs');
+ end;
