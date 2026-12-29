@@ -23,6 +23,16 @@ Logs and generated PL/I are under `build/qt-diff/core/`.
 
 python tools/qt_diff.py verify-qt --domain core --probe /absolute/path/to/qt_diff_qt
 
+## Seeded ephemeral differential fuzzing
+
+python tools/qt_diff.py generate-cases --seed 20261229 --count 250 --out build/qt-diff/generated-core.json
+python tools/qt_diff.py update --cases build/qt-diff/generated-core.json --golden build/qt-diff/generated-core.qt6.json --probe /absolute/path/to/qt_diff_qt
+python tools/qt_diff.py run --cases build/qt-diff/generated-core.json --golden build/qt-diff/generated-core.qt6.json --backend headless
+
+Generated cases and goldens are ephemeral files under `build/qt-diff/` and are
+never committed wholesale. Promote minimized failures into `tests/qt_diff/cases/core.json`
+and refresh the committed golden from Qt only after reviewing the input.
+
 ## Add an operation
 
 1. Read the Ut procedure's spec semantics and preconditions.

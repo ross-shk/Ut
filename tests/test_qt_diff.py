@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from qtdiff.compare import compare_results  # noqa: E402
-from qtdiff.emit import emit_pli  # noqa: E402
+from qtdiff.emit import emit_pli, pli_byte_expression  # noqa: E402
+from qtdiff.generate import generate_cases  # noqa: E402
 from qtdiff.model import load_cases, validate_golden  # noqa: E402
 from qtdiff.runner import update_golden  # noqa: E402
 
@@ -410,6 +411,49 @@ class CuratedEmitterTests(unittest.TestCase):
         source = emit_pli(cases, golden)
         oversized = [line for line in source.splitlines() if len(line) > 72]
         self.assertEqual(oversized, [])
+
+
+class GeneratedCaseTests(unittest.TestCase):
+    def test_same_seed_is_reproducible_and_inputs_stay_in_domain(self) -> None:
+        first = generate_cases(seed=20261229, count=100)
+        second = generate_cases(seed=20261229, count=100)
+        self.assertEqual(first, second)
+        self.assertEqual(len(first["cases"]), 100)
+        ids = [case["id"] for case in first["cases"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for case in first["cases"]:
+            if case["op"] == "ustring.index_of":
+                size = len(case["args"]["haystack"]) // 2
+                self.assertGreaterEqual(case["args"]["from"], 0)
+                self.assertLessEqual(case["args"]["from"], size)
+            if case["op"] == "ustring.mid":
+                size = len(case["args"]["source"]) // 2
+                self.assertGreaterEqual(case["args"]["pos"], 0)
+                self.assertLessEqual(case["args"]["pos"], size)
+                self.assertGreaterEqual(case["args"]["count"], 0)
+        with self.assertRaisesRegex(ValueError, "seed"):
+            generate_cases(seed=-1, count=1)
+        with self.assertRaisesRegex(ValueError, "count"):
+            generate_cases(seed=1, count=0)
+
+    def test_long_byte_literals_wrap_within_pli_margins(self) -> None:
+        raw = bytes(range(256)) * 2
+        expression = pli_byte_expression(raw.hex())
+        self.assertIn(" ||\n    ", expression)
+        chunks = [line.strip() for line in expression.replace(" ||\n", "\n").splitlines()]
+        self.assertGreater(len(chunks), 1)
+        self.assertEqual(
+            "".join(chunk[1:-2] for chunk in chunks),
+            raw.hex(),
+        )
+        self.assertTrue(all(len(line) <= 72 for line in expression.splitlines()))
+        source = EmitterTests().emit_with(
+            "ustring.index_of",
+            {"haystack": raw.hex(), "needle": "61", "from": 0},
+            {"kind": "int32", "value": -1},
+        )
+        self.assertTrue(all(len(line) <= 72 for line in source.splitlines()))
+        self.assertGreater(source.count("'x"), 1)
 
 
 class RepositoryGateTests(unittest.TestCase):

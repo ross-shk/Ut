@@ -13,7 +13,7 @@ def int32(value: Any, field: str) -> int:
     return value
 
 
-def pli_bytes(hex_text: str) -> str:
+def pli_byte_expression(hex_text: str, indent: int = 4) -> str:
     if not isinstance(hex_text, str):
         raise ValueError("byte value must be a hexadecimal string")
     try:
@@ -22,7 +22,17 @@ def pli_bytes(hex_text: str) -> str:
         raise ValueError("byte value contains non-hexadecimal characters") from error
     if raw.hex() != hex_text.lower():
         raise ValueError("byte value contains non-hexadecimal characters")
-    return "''" if not raw else f"'{raw.hex()}'x"
+    if not raw:
+        return "''"
+    chunks = [raw[index:index + 16].hex() for index in range(0, len(raw), 16)]
+    if len(chunks) == 1:
+        return f"'{chunks[0]}'x"
+    separator = " ||\n" + " " * indent
+    return separator.join(f"'{chunk}'x" for chunk in chunks)
+
+
+def pli_bytes(hex_text: str) -> str:
+    return pli_byte_expression(hex_text)
 
 
 def _rect(value: Any, label: str) -> dict[str, int]:

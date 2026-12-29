@@ -7,6 +7,7 @@ import subprocess
 import sys
 from typing import Sequence
 
+from .generate import generate_cases
 from .model import load_cases, validate_golden
 from .runner import run_qt_probe, run_ut, update_golden
 
@@ -100,6 +101,23 @@ def command_run(args: argparse.Namespace) -> int:
         return 2
 
 
+def command_generate_cases(args: argparse.Namespace) -> int:
+    try:
+        document = generate_cases(seed=args.seed, count=args.count)
+        out = Path(args.out) if args.out else BUILD_DIR / "generated-core.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            json.dumps(document, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+    except (OSError, ValueError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 2
+    print(f"generated {len(document['cases'])} cases: {_display(out)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Qt reference-data differential testing for Ut"
@@ -138,6 +156,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--only", help="run only this case ID")
     run.set_defaults(handler=command_run)
+
+    generate = subparsers.add_parser(
+        "generate-cases", help="write a deterministic ephemeral case file"
+    )
+    generate.add_argument("--seed", type=int, required=True)
+    generate.add_argument("--count", type=int, required=True)
+    generate.add_argument(
+        "--out", default=str(BUILD_DIR / "generated-core.json"),
+        help="output case-file path (default: build/qt-diff/generated-core.json)",
+    )
+    generate.set_defaults(handler=command_generate_cases)
 
     return parser
 
