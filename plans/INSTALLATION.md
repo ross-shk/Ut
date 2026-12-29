@@ -168,16 +168,18 @@ the zero-dependency workflow. The normal build must work without `pkg-config`.
 
 ### 6.1 GitHub release artifacts
 
-Publish versioned archives:
+Publish versioned archives matching the release tag (shown for `v0.1`):
 
 ```text
-ut-1.0.0-linux-x86_64.tar.gz
-ut-1.0.0-macos-arm64.tar.gz
-ut-1.0.0-macos-x86_64.tar.gz
-ut-1.0.0-windows-x86_64.zip
+ut-0.1-linux-x86_64.tar.gz
+ut-0.1-macos-arm64.tar.gz
+ut-0.1-macos-x86_64.tar.gz
+ut-0.1-windows-x86_64.zip
 ```
 
-Each archive contains the standard layout plus checksums and a manifest.
+Each archive contains `include/ut/` headers and `lib/<backend>/libutall_<backend>.a`
+static libraries at its root. SHA-256 digests for all archives are published
+alongside them in the release-level `checksums.sha256` asset.
 
 ### 6.2 Install scripts
 

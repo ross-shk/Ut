@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-windows-v0-1
+  group: release-v0-1
   cancel-in-progress: false
 
 jobs:

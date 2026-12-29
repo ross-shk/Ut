@@ -52,6 +52,7 @@ typedef struct {
 } pal_event_output;
 
 static Display *xdisplay = NULL;
+static Atom g_wm_protocols = 0;
 static Atom g_wm_delete = 0;
 static xwin_t *g_windows = NULL;
 static pal_event *g_event_head = NULL;
@@ -197,7 +198,7 @@ static void pump_xevents(void) {
             break;
         }
         case ClientMessage:
-            if (ev.xclient.message_type == XA_WM_PROTOCOLS &&
+            if (ev.xclient.message_type == g_wm_protocols &&
                     (Atom)ev.xclient.data.l[0] == g_wm_delete)
                 enqueue_event(PAL_EVENT_CLOSE, find_window(ev.xclient.window),
                     0, 0, 0, 0);
@@ -258,8 +259,12 @@ static void ensure_font(void) {
 
 int palx_init(void) {
     if (xdisplay == NULL) xdisplay = XOpenDisplay(NULL);
-    if (xdisplay != NULL && g_wm_delete == 0)
-        g_wm_delete = XInternAtom(xdisplay, "WM_DELETE_WINDOW", False);
+    if (xdisplay != NULL) {
+        if (g_wm_protocols == 0)
+            g_wm_protocols = XInternAtom(xdisplay, "WM_PROTOCOLS", False);
+        if (g_wm_delete == 0)
+            g_wm_delete = XInternAtom(xdisplay, "WM_DELETE_WINDOW", False);
+    }
     return 0;
 }
 

@@ -271,22 +271,22 @@ static int evdev_to_ascii(int code, int shift) {
     if (code == 28 || code == 96) return 13;
     if (code == 57) return ' ';
     if (code >= 2 && code <= 11) {
-        static const char unshifted[10] = "1234567890";
-        static const char shifted[10] = "!@#$%^&*()";
+        static const char unshifted[] = "1234567890";
+        static const char shifted[] = "!@#$%^&*()";
         return shift ? shifted[code - 2] : unshifted[code - 2];
     }
     if (code >= 16 && code <= 25) {
-        static const char letters[10] = "qwertyuiop";
+        static const char letters[] = "qwertyuiop";
         char c = letters[code - 16];
         return shift ? (c - 'a' + 'A') : c;
     }
     if (code >= 30 && code <= 38) {
-        static const char letters[9] = "asdfghjkl";
+        static const char letters[] = "asdfghjkl";
         char c = letters[code - 30];
         return shift ? (c - 'a' + 'A') : c;
     }
     if (code >= 44 && code <= 50) {
-        static const char letters[7] = "zxcvbnm";
+        static const char letters[] = "zxcvbnm";
         char c = letters[code - 44];
         return shift ? (c - 'a' + 'A') : c;
     }
