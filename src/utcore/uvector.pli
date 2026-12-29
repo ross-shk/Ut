@@ -3,89 +3,89 @@
       Owner: utcore. Spec: specs/utcore.json. Tests:
       tests/t_utcore_uvector*.pli. */
 
-
-
  UVector: package exports(UVector_New, UVector_Delete,
-   UVector_Count,
-    UVector_At, UVector_Append, UVector_Remove, UVector_Clear,
-    UVector_Reserve, UVector_Capacity,
-    UVector_Prepend, UVector_Insert, UVector_Replace,
-      UVector_Take_At,
-    UVector_First, UVector_Last, UVector_Index_Of,
-      UVector_Last_Index_Of,
-    UVector_Contains, UVector_Count_Item, UVector_Remove_One,
-    UVector_Remove_All, UVector_Move, UVector_Swap_Items,
-    UVector_Resize, UVector_Squeeze, UVector_Mid);
+   UVector_Count, UVector_At, UVector_Append, UVector_Remove,
+   UVector_Clear, UVector_Reserve, UVector_Capacity,
+   UVector_Prepend, UVector_Insert, UVector_Replace,
+   UVector_Take_At, UVector_First, UVector_Last, UVector_Index_Of,
+   UVector_Last_Index_Of, UVector_Contains, UVector_Count_Item,
+   UVector_Remove_One, UVector_Remove_All, UVector_Move,
+   UVector_Swap_Items, UVector_Resize, UVector_Squeeze,
+   UVector_Mid);
+
+ %xinclude utcore_ids;
+
+  /* Private vector header layout; item slots are 8-byte pointers. */
+  dcl 1 vector_shape,
+      2 count fixed bin(31),
+      2 capacity fixed bin(31),
+      2 data pointer;
+  dcl vector_header_bytes fixed bin(31) static initial(16);
+  dcl vector_slot_bytes fixed bin(31) static initial(8);
+  /* Max slots such that capacity * 8 still fits in signed int32. */
+  dcl max_vector_slots fixed bin(31) static initial(268435455);
+  dcl min_vector_capacity fixed bin(31) static initial(4);
 
   dcl UCore_Alloc_Bytes entry(fixed bin(31)) returns(pointer)
     external;
   dcl UCore_Free_Bytes entry(pointer, fixed bin(31)) external;
   dcl UError_Set entry(fixed bin(31)) external;
 
-  /* Replacement-first reallocation to NEW_CAP slots; zero-fills all
-     slots
-        past COUNT and leaves the original untouched on allocation
-        failure. */
-
-
-
+  /* Reallocate to new_cap slots, zero-filling spare capacity. On
+     allocation failure the original array is left unchanged. */
   uvector_realloc: procedure(v, new_cap) returns(fixed bin(31));
     dcl v pointer;
     dcl new_cap fixed bin(31);
-    dcl np pointer;
-    dcl dp pointer;
-    dcl old_dp pointer;
-    dcl i fixed bin(31);
-    dcl oldcap fixed bin(31);
-    dcl 1 vec based(v),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl nit(1) pointer based(np);
-    dcl oit(1) pointer based(old_dp);
+    dcl new_ptr pointer;
+    dcl old_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl old_cap fixed bin(31);
+    dcl 1 vec_view based(v) like vector_shape;
+    dcl new_items(1) pointer based(new_ptr);
+    dcl old_items(1) pointer based(old_ptr);
 
-    if new_cap < 0 | new_cap > 268435455 then do;
-      call UError_Set(-1);
-      return(-1);
+    if new_cap < 0 | new_cap > max_vector_slots then do;
+      call UError_Set(UErr_Out_Of_Memory);
+      return(UErr_Out_Of_Memory);
     end;
     if new_cap = 0 then do;
-      old_dp = vec.data;
-      oldcap = vec.cap;
-      vec.data = null();
-      vec.cap = 0;
-      if old_dp ^= null() then call UCore_Free_Bytes(old_dp,
-        oldcap * 8);
-      return(0);
+      old_ptr = vec_view.data;
+      old_cap = vec_view.capacity;
+      vec_view.data = null();
+      vec_view.capacity = 0;
+      if old_ptr ^= null() then
+        call UCore_Free_Bytes(old_ptr, old_cap * vector_slot_bytes);
+      return(UErr_None);
     end;
-    np = UCore_Alloc_Bytes(new_cap * 8);
-    if np = null() then return(-1);
-    old_dp = vec.data;
-    do i = 1 to vec.count;
-      nit(i) = oit(i);
+    new_ptr = UCore_Alloc_Bytes(new_cap * vector_slot_bytes);
+    if new_ptr = null() then return(UErr_Out_Of_Memory);
+    old_ptr = vec_view.data;
+    do slot_index = 1 to vec_view.count;
+      new_items(slot_index) = old_items(slot_index);
     end;
-    do i = vec.count + 1 to new_cap;
-      nit(i) = null();
+    do slot_index = vec_view.count + 1 to new_cap;
+      new_items(slot_index) = null();
     end;
-    oldcap = vec.cap;
-    vec.data = np;
-    vec.cap = new_cap;
-    if old_dp ^= null() then call UCore_Free_Bytes(old_dp,
-      oldcap * 8);
-    return(0);
+    old_cap = vec_view.capacity;
+    vec_view.data = new_ptr;
+    vec_view.capacity = new_cap;
+    if old_ptr ^= null() then
+      call UCore_Free_Bytes(old_ptr, old_cap * vector_slot_bytes);
+    return(UErr_None);
   end uvector_realloc;
 
- /* Ensure capacity for at least NEEDED slots. */
+  /* Ensure capacity for at least needed slots, doubling if needed. */
   uvector_ensure: procedure(v, needed) returns(fixed bin(31));
     dcl v pointer;
     dcl needed fixed bin(31);
     dcl new_cap fixed bin(31);
-    dcl 1 vec based(v),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    if needed <= vec.cap then return(0);
-    new_cap = vec.cap;
-    if new_cap < 4 then new_cap = 4;
+    dcl 1 vec_view based(v) like vector_shape;
+
+    if needed <= vec_view.capacity then return(UErr_None);
+    new_cap = vec_view.capacity;
+    if new_cap < min_vector_capacity then
+      new_cap = min_vector_capacity;
+    /* Keep doubled capacity under the byte-size overflow bound. */
     do while (new_cap < needed);
       if new_cap > 134217727 then do;
         new_cap = needed;
@@ -97,56 +97,45 @@
   end uvector_ensure;
 
   UVector_New: procedure() returns(pointer);
-    dcl v pointer;
-    dcl 1 vec based(v),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    v = UCore_Alloc_Bytes(16);
-    if v = null() then return(null());
-    vec.count = 0;
-    vec.cap = 0;
-    vec.data = null();
-    return(v);
+    dcl vector_ptr pointer;
+    dcl 1 vec_view based(vector_ptr) like vector_shape;
+
+    vector_ptr = UCore_Alloc_Bytes(vector_header_bytes);
+    if vector_ptr = null() then return(null());
+    vec_view.count = 0;
+    vec_view.capacity = 0;
+    vec_view.data = null();
+    return(vector_ptr);
   end UVector_New;
 
   UVector_Delete: procedure(vector);
     dcl vector pointer;
-    dcl dp pointer;
-    dcl cap fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap2 fixed bin(31),
-        2 data pointer;
+    dcl data_ptr pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
     if vector = null() then return;
-    dp = vec.data;
-    cap = vec.cap2;
-    if dp ^= null() then call UCore_Free_Bytes(dp, cap * 8);
-    call UCore_Free_Bytes(vector, 16);
+    data_ptr = vec_view.data;
+    if data_ptr ^= null() then
+      call UCore_Free_Bytes(data_ptr,
+        vec_view.capacity * vector_slot_bytes);
+    call UCore_Free_Bytes(vector, vector_header_bytes);
   end UVector_Delete;
 
   UVector_Count: procedure(vector) returns(fixed bin(31));
     dcl vector pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
     if vector = null() then return(0);
-    return(vec.count);
+    return(vec_view.count);
   end UVector_Count;
 
   UVector_At: procedure(vector, index) returns(pointer);
     dcl vector pointer;
     dcl index fixed bin(31);
-    dcl dp pointer;
-    dcl items(1) pointer based(dp);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
+    dcl data_ptr pointer;
+    dcl items(1) pointer based(data_ptr);
+    dcl 1 vec_view based(vector) like vector_shape;
     if vector = null() then return(null());
-    if index < 0 | index >= vec.count then return(null());
-    dp = vec.data;
+    if index < 0 | index >= vec_view.count then return(null());
+    data_ptr = vec_view.data;
     return(items(index + 1));
   end UVector_At;
 
@@ -155,38 +144,34 @@
     dcl vector pointer;
     dcl index fixed bin(31);
     dcl item pointer;
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
 
-    if vector = null() then return(-3);
-    if index < 0 | index > vec.count then return(-3);
-    if vec.count >= vec.cap then do;
-      if uvector_ensure(vector, vec.count + 1) ^= 0 then return(
-        -1);
+    if vector = null() then return(UErr_Invalid_Argument);
+    if index < 0 | index > vec_view.count then
+      return(UErr_Invalid_Argument);
+    if vec_view.count >= vec_view.capacity then do;
+      if uvector_ensure(vector, vec_view.count + 1) ^= 0 then
+        return(UErr_Out_Of_Memory);
     end;
-    dp = vec.data;
-    do i = vec.count to index + 1 by -1;
-      items(i + 1) = items(i);
+    data_ptr = vec_view.data;
+    /* Shift tail right from last element down to insertion point. */
+    do slot_index = vec_view.count to index + 1 by -1;
+      items(slot_index + 1) = items(slot_index);
     end;
     items(index + 1) = item;
-    vec.count = vec.count + 1;
-    return(0);
+    vec_view.count = vec_view.count + 1;
+    return(UErr_None);
   end UVector_Insert;
 
   UVector_Append: procedure(vector, item) returns(fixed bin(31));
     dcl vector pointer;
     dcl item pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    if vector = null() then return(-3);
-    return(UVector_Insert(vector, vec.count, item));
+    dcl 1 vec_view based(vector) like vector_shape;
+    if vector = null() then return(UErr_Invalid_Argument);
+    return(UVector_Insert(vector, vec_view.count, item));
   end UVector_Append;
 
   UVector_Prepend: procedure(vector, item) returns(fixed bin(31));
@@ -198,64 +183,53 @@
   UVector_Remove: procedure(vector, index) returns(fixed bin(31));
     dcl vector pointer;
     dcl index fixed bin(31);
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() then return(-3);
-    if index < 0 | index >= vec.count then return(-3);
-    dp = vec.data;
-    do i = index + 2 to vec.count;
-      items(i - 1) = items(i);
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+    if vector = null() then return(UErr_Invalid_Argument);
+    if index < 0 | index >= vec_view.count then
+      return(UErr_Invalid_Argument);
+    data_ptr = vec_view.data;
+    do slot_index = index + 2 to vec_view.count;
+      items(slot_index - 1) = items(slot_index);
     end;
-    items(vec.count) = null();
-    vec.count = vec.count - 1;
-    return(0);
+    items(vec_view.count) = null();
+    vec_view.count = vec_view.count - 1;
+    return(UErr_None);
   end UVector_Remove;
 
   UVector_Clear: procedure(vector);
     dcl vector pointer;
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
     if vector = null() then return;
-    dp = vec.data;
-    if dp ^= null() then do;
-      do i = 1 to vec.cap;
-        items(i) = null();
+    data_ptr = vec_view.data;
+    if data_ptr ^= null() then do;
+      do slot_index = 1 to vec_view.capacity;
+        items(slot_index) = null();
       end;
     end;
-    vec.count = 0;
+    vec_view.count = 0;
   end UVector_Clear;
 
   UVector_Reserve: procedure(vector, capacity) returns(fixed bin
     (31));
     dcl vector pointer;
     dcl capacity fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    if vector = null() then return(-3);
-    if capacity <= vec.cap then return(0);
+    dcl 1 vec_view based(vector) like vector_shape;
+    if vector = null() then return(UErr_Invalid_Argument);
+    if capacity <= vec_view.capacity then return(UErr_None);
     return(uvector_realloc(vector, capacity));
   end UVector_Reserve;
 
   UVector_Capacity: procedure(vector) returns(fixed bin(31));
     dcl vector pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
     if vector = null() then return(0);
-    return(vec.cap);
+    return(vec_view.capacity);
   end UVector_Capacity;
 
   UVector_Replace: procedure(vector, index, item) returns(fixed
@@ -263,44 +237,40 @@
     dcl vector pointer;
     dcl index fixed bin(31);
     dcl item pointer;
-    dcl dp pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() then return(-3);
-    if index < 0 | index >= vec.count then return(-3);
-    dp = vec.data;
+    dcl data_ptr pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+    if vector = null() then return(UErr_Invalid_Argument);
+    if index < 0 | index >= vec_view.count then
+      return(UErr_Invalid_Argument);
+    data_ptr = vec_view.data;
     items(index + 1) = item;
-    return(0);
+    return(UErr_None);
   end UVector_Replace;
 
   UVector_Take_At: procedure(vector, index) returns(pointer);
     dcl vector pointer;
     dcl index fixed bin(31);
-    dcl it pointer;
-    dcl dp pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() | index < 0 then do;
-      call UError_Set(-3);
+    dcl item_ptr pointer;
+    dcl data_ptr pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    if index >= vec.count then do;
-      call UError_Set(-3);
+    if index < 0 | index >= vec_view.count then do;
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    dp = vec.data;
-    it = items(index + 1);
+    data_ptr = vec_view.data;
+    item_ptr = items(index + 1);
     if UVector_Remove(vector, index) ^= 0 then do;
-      call UError_Set(-3);
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(it);
+    return(item_ptr);
   end UVector_Take_At;
 
   UVector_First: procedure(vector) returns(pointer);
@@ -310,12 +280,9 @@
 
   UVector_Last: procedure(vector) returns(pointer);
     dcl vector pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
     if vector = null() then return(null());
-    return(UVector_At(vector, vec.count - 1));
+    return(UVector_At(vector, vec_view.count - 1));
   end UVector_Last;
 
   UVector_Index_Of: procedure(vector, item, frompos) returns(
@@ -323,24 +290,22 @@
     dcl vector pointer;
     dcl item pointer;
     dcl frompos fixed bin(31);
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() | frompos < 0 then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if frompos > vec.count then do;
-      call UError_Set(-3);
-      return(-3);
+    if frompos < 0 | frompos > vec_view.count then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    dp = vec.data;
-    do i = frompos to vec.count - 1;
-      if items(i + 1) = item then return(i);
+    data_ptr = vec_view.data;
+    do slot_index = frompos to vec_view.count - 1;
+      if items(slot_index + 1) = item then return(slot_index);
     end;
     return(-1);
   end UVector_Index_Of;
@@ -350,24 +315,27 @@
     dcl vector pointer;
     dcl item pointer;
     dcl frompos fixed bin(31);
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl startp fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() | frompos < 0 then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl start_pos fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    startp = frompos;
-    if startp > vec.count - 1 then startp = vec.count - 1;
-    if startp < 0 then return(-1);
-    dp = vec.data;
-    do i = startp to 0 by -1;
-      if items(i + 1) = item then return(i);
+    if frompos < 0 then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    start_pos = frompos;
+    if start_pos > vec_view.count - 1 then
+      start_pos = vec_view.count - 1;
+    if start_pos < 0 then return(-1);
+    data_ptr = vec_view.data;
+    do slot_index = start_pos to 0 by -1;
+      if items(slot_index + 1) = item then return(slot_index);
     end;
     return(-1);
   end UVector_Last_Index_Of;
@@ -376,8 +344,8 @@
     dcl vector pointer;
     dcl item pointer;
     if vector = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
     if UVector_Index_Of(vector, item, 0) >= 0 then return(1);
     return(0);
@@ -387,38 +355,37 @@
     31));
     dcl vector pointer;
     dcl item pointer;
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl cnt fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl match_count fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
     if vector = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    dp = vec.data;
-    cnt = 0;
-    do i = 1 to vec.count;
-      if items(i) = item then cnt = cnt + 1;
+    data_ptr = vec_view.data;
+    match_count = 0;
+    do slot_index = 1 to vec_view.count;
+      if items(slot_index) = item then
+        match_count = match_count + 1;
     end;
-    return(cnt);
+    return(match_count);
   end UVector_Count_Item;
 
   UVector_Remove_One: procedure(vector, item) returns(fixed bin(
     31));
     dcl vector pointer;
     dcl item pointer;
-    dcl ix fixed bin(31);
+    dcl found_index fixed bin(31);
     if vector = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    ix = UVector_Index_Of(vector, item, 0);
-    if ix < 0 then return(0);
-    call UVector_Remove(vector, ix);
+    found_index = UVector_Index_Of(vector, item, 0);
+    if found_index < 0 then return(0);
+    call UVector_Remove(vector, found_index);
     return(1);
   end UVector_Remove_One;
 
@@ -426,33 +393,32 @@
     31));
     dcl vector pointer;
     dcl item pointer;
-    dcl dp pointer;
-    dcl r fixed bin(31);
-    dcl w fixed bin(31);
-    dcl cnt fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
+    dcl data_ptr pointer;
+    dcl read_index fixed bin(31);
+    dcl write_index fixed bin(31);
+    dcl removed_count fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
     if vector = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    dp = vec.data;
-    w = 0;
-    do r = 0 to vec.count - 1;
-      if items(r + 1) ^= item then do;
-        w = w + 1;
-        items(w) = items(r + 1);
+    /* Compact survivors in place using separate read/write cursors. */
+    data_ptr = vec_view.data;
+    write_index = 0;
+    do read_index = 0 to vec_view.count - 1;
+      if items(read_index + 1) ^= item then do;
+        write_index = write_index + 1;
+        items(write_index) = items(read_index + 1);
       end;
     end;
-    cnt = vec.count - w;
-    do r = w + 1 to vec.count;
-      items(r) = null();
+    removed_count = vec_view.count - write_index;
+    do read_index = write_index + 1 to vec_view.count;
+      items(read_index) = null();
     end;
-    vec.count = w;
-    return(cnt);
+    vec_view.count = write_index;
+    return(removed_count);
   end UVector_Remove_All;
 
   UVector_Move: procedure(vector, frompos, topos) returns(fixed
@@ -460,34 +426,37 @@
     dcl vector pointer;
     dcl frompos fixed bin(31);
     dcl topos fixed bin(31);
-    dcl dp pointer;
-    dcl tmp pointer;
-    dcl i fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() | frompos < 0 | frompos >= vec.count |
-       topos < 0 | topos >= vec.count then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl data_ptr pointer;
+    dcl saved_item pointer;
+    dcl slot_index fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if frompos = topos then return(0);
-    dp = vec.data;
-    tmp = items(frompos + 1);
+    if frompos < 0 | frompos >= vec_view.count |
+       topos < 0 | topos >= vec_view.count then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    if frompos = topos then return(UErr_None);
+    data_ptr = vec_view.data;
+    saved_item = items(frompos + 1);
+    /* Shift the span between old and new positions by one slot. */
     if frompos < topos then do;
-      do i = frompos to topos - 1;
-        items(i + 1) = items(i + 2);
+      do slot_index = frompos to topos - 1;
+        items(slot_index + 1) = items(slot_index + 2);
       end;
     end;
     else do;
-      do i = frompos to topos + 1 by -1;
-        items(i + 1) = items(i);
+      do slot_index = frompos to topos + 1 by -1;
+        items(slot_index + 1) = items(slot_index);
       end;
     end;
-    items(topos + 1) = tmp;
-    return(0);
+    items(topos + 1) = saved_item;
+    return(UErr_None);
   end UVector_Move;
 
   UVector_Swap_Items: procedure(vector, i, j) returns(fixed bin(
@@ -495,105 +464,113 @@
     dcl vector pointer;
     dcl i fixed bin(31);
     dcl j fixed bin(31);
-    dcl dp pointer;
-    dcl tmp pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() | i < 0 | i >= vec.count |
-       j < 0 | j >= vec.count then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl data_ptr pointer;
+    dcl temp_item pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    dp = vec.data;
-    tmp = items(i + 1);
+    if i < 0 | i >= vec_view.count | j < 0 | j >= vec_view.count then
+      do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    data_ptr = vec_view.data;
+    temp_item = items(i + 1);
     items(i + 1) = items(j + 1);
-    items(j + 1) = tmp;
-    return(0);
+    items(j + 1) = temp_item;
+    return(UErr_None);
   end UVector_Swap_Items;
 
   UVector_Resize: procedure(vector, count) returns(fixed bin(31));
     dcl vector pointer;
     dcl count fixed bin(31);
     dcl new_cap fixed bin(31);
-    dcl i fixed bin(31);
-    dcl dp pointer;
-    dcl 1 vec based(vector),
-        2 vcount fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
-    if vector = null() | count < 0 then do;
-      call UError_Set(-3);
-      return(-3);
+    dcl old_count fixed bin(31);
+    dcl slot_index fixed bin(31);
+    dcl data_ptr pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
+
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if count > vec.cap then do;
+    if count < 0 then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
+    end;
+    if count > vec_view.capacity then do;
       new_cap = count;
-      if new_cap < vec.cap * 2 then new_cap = vec.cap * 2;
-      if uvector_realloc(vector, new_cap) ^= 0 then return(-1);
+      if new_cap < vec_view.capacity * 2 then
+        new_cap = vec_view.capacity * 2;
+      if uvector_realloc(vector, new_cap) ^= 0 then
+        return(UErr_Out_Of_Memory);
     end;
-    if count < vec.vcount then do;
-      dp = vec.data;
-      do i = count + 1 to vec.vcount;
-        items(i) = null();
+    /* Null slots vacated by shrinking or added by growing. */
+    old_count = vec_view.count;
+    data_ptr = vec_view.data;
+    if count < old_count then do;
+      do slot_index = count + 1 to old_count;
+        items(slot_index) = null();
       end;
     end;
     else do;
-      dp = vec.data;
-      do i = vec.vcount + 1 to count;
-        items(i) = null();
+      do slot_index = old_count + 1 to count;
+        items(slot_index) = null();
       end;
     end;
-    vec.vcount = count;
-    return(0);
+    vec_view.count = count;
+    return(UErr_None);
   end UVector_Resize;
 
   UVector_Squeeze: procedure(vector) returns(fixed bin(31));
     dcl vector pointer;
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
+    dcl 1 vec_view based(vector) like vector_shape;
     if vector = null() then do;
-      call UError_Set(-3);
-      return(-3);
+      call UError_Set(UErr_Invalid_Argument);
+      return(UErr_Invalid_Argument);
     end;
-    if vec.cap = vec.count then return(0);
-    return(uvector_realloc(vector, vec.count));
+    if vec_view.capacity = vec_view.count then return(UErr_None);
+    return(uvector_realloc(vector, vec_view.count));
   end UVector_Squeeze;
 
   UVector_Mid: procedure(vector, pos, len) returns(pointer);
     dcl vector pointer;
     dcl pos fixed bin(31);
     dcl len fixed bin(31);
-    dcl m pointer;
-    dcl dp pointer;
-    dcl i fixed bin(31);
-    dcl 1 vec based(vector),
-        2 count fixed bin(31),
-        2 cap fixed bin(31),
-        2 data pointer;
-    dcl items(1) pointer based(dp);
+    dcl slice_len fixed bin(31);
+    dcl out_vec pointer;
+    dcl data_ptr pointer;
+    dcl slot_index fixed bin(31);
+    dcl 1 vec_view based(vector) like vector_shape;
+    dcl items(1) pointer based(data_ptr);
 
-    if vector = null() | pos < 0 | pos > vec.count | len < 0
-      then do;
-      call UError_Set(-3);
+    if vector = null() then do;
+      call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    if len > vec.count - pos then len = vec.count - pos;
-    m = UVector_New();
-    if m = null() then return(null());
-    dp = vec.data;
-    do i = pos + 1 to pos + len;
-      if UVector_Append(m, items(i)) ^= 0 then do;
-        call UVector_Delete(m);
-        call UError_Set(-1);
+    if pos < 0 | pos > vec_view.count | len < 0 then do;
+      call UError_Set(UErr_Invalid_Argument);
+      return(null());
+    end;
+    slice_len = len;
+    if slice_len > vec_view.count - pos then
+      slice_len = vec_view.count - pos;
+    out_vec = UVector_New();
+    if out_vec = null() then return(null());
+    data_ptr = vec_view.data;
+    do slot_index = pos + 1 to pos + slice_len;
+      if UVector_Append(out_vec, items(slot_index)) ^= 0 then do;
+        call UVector_Delete(out_vec);
+        call UError_Set(UErr_Out_Of_Memory);
         return(null());
       end;
     end;
-    return(m);
+    return(out_vec);
   end UVector_Mid;
 
  end UVector;
