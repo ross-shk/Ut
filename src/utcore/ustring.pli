@@ -37,19 +37,19 @@
     external;
 
   /* Ensure capacity covers required bytes, doubling when possible. */
-  ustring_grow: procedure(s, required) returns(fixed bin(31));
-    dcl s pointer;
+  ustring_grow: procedure(str_ptr, required) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl required fixed bin(31);
     dcl new_ptr pointer;
     dcl old_ptr pointer;
     dcl byte_index fixed bin(31);
     dcl new_cap fixed bin(31);
     dcl old_cap fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl new_bytes(1) char(1) based(new_ptr);
     dcl old_bytes(1) char(1) based(old_ptr);
 
-    if s = null() then return(UErr_Invalid_Argument);
+    if str_ptr = null() then return(UErr_Invalid_Argument);
     if required < 0 then return(UErr_Out_Of_Memory);
     if required <= str_view.capacity then return(UErr_None);
     new_cap = str_view.capacity;
@@ -104,8 +104,8 @@
   end ustr_alloc;
 
   /* Copy a byte range: start0 is 0-based and len is a byte count. */
-  ustr_slice: procedure(s, start0, len) returns(pointer);
-    dcl s pointer;
+  ustr_slice: procedure(str_ptr, start0, len) returns(pointer);
+    dcl str_ptr pointer;
     dcl start0 fixed bin(31);
     dcl len fixed bin(31);
     dcl slice_len fixed bin(31);
@@ -113,12 +113,12 @@
     dcl dst_ptr pointer;
     dcl src_ptr pointer;
     dcl byte_index fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 out_view based(result_ptr) like ustring_shape;
     dcl src_bytes(1) char(1) based(src_ptr);
     dcl dst_bytes(1) char(1) based(dst_ptr);
 
-    if s = null() then return(null());
+    if str_ptr = null() then return(null());
     if start0 < 0 | start0 > str_view.byte_count | len < 0 then
       return(null());
     slice_len = len;
@@ -136,19 +136,20 @@
   end ustr_slice;
 
   /* Private byte match at 0-based byte offset start0: 1 or 0. */
-  ustr_sub_at: procedure(s, needle, start0) returns(fixed bin(31));
-    dcl s pointer;
+  ustr_sub_at: procedure(str_ptr, needle, start0) returns(fixed
+    bin(31));
+    dcl str_ptr pointer;
     dcl needle pointer;
     dcl start0 fixed bin(31);
     dcl src_ptr pointer;
     dcl needle_ptr pointer;
     dcl byte_index fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 needle_view based(needle) like ustring_shape;
     dcl src_bytes(1) char(1) based(src_ptr);
     dcl needle_bytes(1) char(1) based(needle_ptr);
 
-    if s = null() | needle = null() then return(0);
+    if str_ptr = null() | needle = null() then return(0);
     if start0 < 0 then return(0);
     /* Subtraction form cannot overflow on large start0. */
     if start0 > str_view.byte_count - needle_view.byte_count then
@@ -175,9 +176,9 @@
   end ustr_is_space;
 
   /* Copy from_chars to to_chars in a fresh handle (ASCII-only). */
-  ustr_case_copy: procedure(s, from_chars, to_chars) returns(
+  ustr_case_copy: procedure(str_ptr, from_chars, to_chars) returns(
     pointer);
-    dcl s pointer;
+    dcl str_ptr pointer;
     dcl from_chars char(26);
     dcl to_chars char(26);
     dcl result_ptr pointer;
@@ -185,11 +186,11 @@
     dcl byte_index fixed bin(31);
     dcl char_pos fixed bin(31);
     dcl ch char(1);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 out_view based(result_ptr) like ustring_shape;
     dcl out_bytes(1) char(1) based(out_ptr);
 
-    result_ptr = ustr_slice(s, 0, str_view.byte_count);
+    result_ptr = ustr_slice(str_ptr, 0, str_view.byte_count);
     if result_ptr = null() then return(null());
     out_ptr = out_view.data;
     do byte_index = 1 to out_view.byte_count;
@@ -228,14 +229,14 @@
     return(result_ptr);
   end UString_From_Bytes;
 
-  UString_Dup_Handle: procedure(s) returns(pointer);
-    dcl s pointer;
-    dcl 1 str_view based(s) like ustring_shape;
-    if s = null() then do;
+  UString_Dup_Handle: procedure(str_ptr) returns(pointer);
+    dcl str_ptr pointer;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(ustr_slice(s, 0, str_view.byte_count));
+    return(ustr_slice(str_ptr, 0, str_view.byte_count));
   end UString_Dup_Handle;
 
   UString_From_Utf8: procedure(text) returns(pointer);
@@ -257,59 +258,59 @@
     return(result_ptr);
   end UString_From_Utf8;
 
-  UString_Delete: procedure(s);
-    dcl s pointer;
+  UString_Delete: procedure(str_ptr);
+    dcl str_ptr pointer;
     dcl data_ptr pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() then return;
+    if str_ptr = null() then return;
     data_ptr = str_view.data;
     if data_ptr ^= null() then
       call UCore_Free_Bytes(data_ptr, str_view.capacity);
-    call UCore_Free_Bytes(s, ustring_node_bytes);
+    call UCore_Free_Bytes(str_ptr, ustring_node_bytes);
   end UString_Delete;
 
-  UString_Length: procedure(s) returns(fixed bin(31));
-    dcl s pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+  UString_Length: procedure(str_ptr) returns(fixed bin(31));
+    dcl str_ptr pointer;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() then return(0);
+    if str_ptr = null() then return(0);
     return(str_view.byte_count);
   end UString_Length;
 
-  UString_Copy_To: procedure(s, buffer);
-    dcl s pointer;
+  UString_Copy_To: procedure(str_ptr, buffer);
+    dcl str_ptr pointer;
     dcl buffer char(*) varying;
     dcl data_ptr pointer;
     dcl byte_index fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl src_bytes(1) char(1) based(data_ptr);
 
     buffer = '';
-    if s = null() then return;
+    if str_ptr = null() then return;
     data_ptr = str_view.data;
     do byte_index = 1 to str_view.byte_count;
       buffer = buffer || src_bytes(byte_index);
     end;
   end UString_Copy_To;
 
-  UString_Append: procedure(s, text) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Append: procedure(str_ptr, text) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl text char(*) varying;
     dcl data_ptr pointer;
     dcl byte_index fixed bin(31);
     dcl append_len fixed bin(31);
     dcl old_len fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl dst_bytes(1) char(1) based(data_ptr);
 
-    if s = null() then return(UErr_Invalid_Argument);
+    if str_ptr = null() then return(UErr_Invalid_Argument);
     append_len = length(text);
     if append_len = 0 then return(UErr_None);
     old_len = str_view.byte_count;
     if old_len > 2147483647 - append_len then
       return(UErr_Out_Of_Memory);
-    if ustring_grow(s, old_len + append_len) ^= 0 then
+    if ustring_grow(str_ptr, old_len + append_len) ^= 0 then
       return(UErr_Out_Of_Memory);
     /* Grow may reallocate, so re-read data pointer afterwards. */
     data_ptr = str_view.data;
@@ -350,16 +351,16 @@
     return(0);
   end UString_Compare;
 
-  UString_To_Utf8: procedure(s) returns(char(*) varying);
-    dcl s pointer;
+  UString_To_Utf8: procedure(str_ptr) returns(char(*) varying);
+    dcl str_ptr pointer;
     dcl data_ptr pointer;
     dcl byte_index fixed bin(31);
     dcl out_text char(32767) varying;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl src_bytes(1) char(1) based(data_ptr);
 
     out_text = '';
-    if s = null() then return(out_text);
+    if str_ptr = null() then return(out_text);
     data_ptr = str_view.data;
     do byte_index = 1 to str_view.byte_count;
       out_text = out_text || src_bytes(byte_index);
@@ -367,11 +368,11 @@
     return(out_text);
   end UString_To_Utf8;
 
-  UString_Is_Empty: procedure(s) returns(fixed bin(31));
-    dcl s pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+  UString_Is_Empty: procedure(str_ptr) returns(fixed bin(31));
+    dcl str_ptr pointer;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -379,11 +380,11 @@
     return(0);
   end UString_Is_Empty;
 
-  UString_Clear: procedure(s) returns(fixed bin(31));
-    dcl s pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+  UString_Clear: procedure(str_ptr) returns(fixed bin(31));
+    dcl str_ptr pointer;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -391,23 +392,23 @@
     return(UErr_None);
   end UString_Clear;
 
-  UString_Reserve: procedure(s, reqbytes) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Reserve: procedure(str_ptr, reqbytes) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl reqbytes fixed bin(31);
 
-    if s = null() | reqbytes < 0 then do;
+    if str_ptr = null() | reqbytes < 0 then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
-    return(ustring_grow(s, reqbytes));
+    return(ustring_grow(str_ptr, reqbytes));
   end UString_Reserve;
 
-  UString_Chop: procedure(s, nbytes) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Chop: procedure(str_ptr, nbytes) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl nbytes fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() | nbytes < 0 then do;
+    if str_ptr = null() | nbytes < 0 then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -417,39 +418,39 @@
     return(UErr_None);
   end UString_Chop;
 
-  UString_Left: procedure(s, nbytes) returns(pointer);
-    dcl s pointer;
+  UString_Left: procedure(str_ptr, nbytes) returns(pointer);
+    dcl str_ptr pointer;
     dcl nbytes fixed bin(31);
 
-    if s = null() | nbytes < 0 then do;
+    if str_ptr = null() | nbytes < 0 then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(ustr_slice(s, 0, nbytes));
+    return(ustr_slice(str_ptr, 0, nbytes));
   end UString_Left;
 
-  UString_Right: procedure(s, nbytes) returns(pointer);
-    dcl s pointer;
+  UString_Right: procedure(str_ptr, nbytes) returns(pointer);
+    dcl str_ptr pointer;
     dcl nbytes fixed bin(31);
     dcl start_pos fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() | nbytes < 0 then do;
+    if str_ptr = null() | nbytes < 0 then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
     start_pos = str_view.byte_count - nbytes;
     if start_pos < 0 then start_pos = 0;
-    return(ustr_slice(s, start_pos, nbytes));
+    return(ustr_slice(str_ptr, start_pos, nbytes));
   end UString_Right;
 
-  UString_Mid: procedure(s, pos, nbytes) returns(pointer);
-    dcl s pointer;
+  UString_Mid: procedure(str_ptr, pos, nbytes) returns(pointer);
+    dcl str_ptr pointer;
     dcl pos fixed bin(31);
     dcl nbytes fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
@@ -457,22 +458,22 @@
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(ustr_slice(s, pos, nbytes));
+    return(ustr_slice(str_ptr, pos, nbytes));
   end UString_Mid;
 
-  UString_Index_Of: procedure(s, needle, frompos) returns(fixed
+  UString_Index_Of: procedure(str_ptr, needle, frompos) returns(fixed
     bin(31));
-    dcl s pointer;
+    dcl str_ptr pointer;
     dcl needle pointer;
     dcl frompos fixed bin(31);
     dcl pos fixed bin(31);
     dcl last_match_pos fixed bin(31);
     dcl str_len fixed bin(31);
     dcl needle_len fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 needle_view based(needle) like ustring_shape;
 
-    if s = null() | needle = null() then do;
+    if str_ptr = null() | needle = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -487,24 +488,24 @@
     last_match_pos = str_len - needle_len;
     if last_match_pos < frompos then return(-1);
     do pos = frompos to last_match_pos;
-      if ustr_sub_at(s, needle, pos) = 1 then return(pos);
+      if ustr_sub_at(str_ptr, needle, pos) = 1 then return(pos);
     end;
     return(-1);
   end UString_Index_Of;
 
-  UString_Last_Index_Of: procedure(s, needle, frompos)
+  UString_Last_Index_Of: procedure(str_ptr, needle, frompos)
       returns(fixed bin(31));
-    dcl s pointer;
+    dcl str_ptr pointer;
     dcl needle pointer;
     dcl frompos fixed bin(31);
     dcl pos fixed bin(31);
     dcl last_match_pos fixed bin(31);
     dcl str_len fixed bin(31);
     dcl needle_len fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 needle_view based(needle) like ustring_shape;
 
-    if s = null() | needle = null() then do;
+    if str_ptr = null() | needle = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -522,64 +523,65 @@
     if last_match_pos < 0 then return(-1);
     if frompos < last_match_pos then last_match_pos = frompos;
     do pos = last_match_pos to 0 by -1;
-      if ustr_sub_at(s, needle, pos) = 1 then return(pos);
+      if ustr_sub_at(str_ptr, needle, pos) = 1 then return(pos);
     end;
     return(-1);
   end UString_Last_Index_Of;
 
-  UString_Contains: procedure(s, needle) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Contains: procedure(str_ptr, needle) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl needle pointer;
     dcl pos fixed bin(31);
 
-    if s = null() | needle = null() then do;
+    if str_ptr = null() | needle = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
-    pos = UString_Index_Of(s, needle, 0);
+    pos = UString_Index_Of(str_ptr, needle, 0);
     if pos >= 0 then return(1);
     return(0);
   end UString_Contains;
 
-  UString_Starts_With: procedure(s, needle) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Starts_With: procedure(str_ptr, needle) returns(fixed
+    bin(31));
+    dcl str_ptr pointer;
     dcl needle pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 needle_view based(needle) like ustring_shape;
 
-    if s = null() | needle = null() then do;
+    if str_ptr = null() | needle = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
     if needle_view.byte_count > str_view.byte_count then return(0);
-    return(ustr_sub_at(s, needle, 0));
+    return(ustr_sub_at(str_ptr, needle, 0));
   end UString_Starts_With;
 
-  UString_Ends_With: procedure(s, needle) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Ends_With: procedure(str_ptr, needle) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl needle pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 needle_view based(needle) like ustring_shape;
 
-    if s = null() | needle = null() then do;
+    if str_ptr = null() | needle = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
     if needle_view.byte_count > str_view.byte_count then return(0);
-    return(ustr_sub_at(s, needle,
+    return(ustr_sub_at(str_ptr, needle,
       str_view.byte_count - needle_view.byte_count));
   end UString_Ends_With;
 
-  UString_Count: procedure(s, needle) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Count: procedure(str_ptr, needle) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl needle pointer;
     dcl offset fixed bin(31);
     dcl match_count fixed bin(31);
     dcl last_start fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 needle_view based(needle) like ustring_shape;
 
-    if s = null() | needle = null() then do;
+    if str_ptr = null() | needle = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -592,7 +594,7 @@
     match_count = 0;
     last_start = str_view.byte_count - needle_view.byte_count;
     do while (offset <= last_start);
-      if ustr_sub_at(s, needle, offset) = 1 then do;
+      if ustr_sub_at(str_ptr, needle, offset) = 1 then do;
         match_count = match_count + 1;
         offset = offset + needle_view.byte_count;
       end;
@@ -601,8 +603,8 @@
     return(match_count);
   end UString_Count;
 
-  UString_Insert: procedure(s, pos, text) returns(fixed bin(31));
-    dcl s pointer;
+  UString_Insert: procedure(str_ptr, pos, text) returns(fixed bin(31));
+    dcl str_ptr pointer;
     dcl pos fixed bin(31);
     dcl text pointer;
     dcl old_len fixed bin(31);
@@ -614,13 +616,13 @@
     dcl insert_data pointer;
     dcl target_data pointer;
     dcl byte_index fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 insert_view based(text) like ustring_shape;
     dcl source_bytes(1) char(1) based(source_data);
     dcl insert_bytes(1) char(1) based(insert_data);
     dcl target_bytes(1) char(1) based(target_data);
 
-    if s = null() | text = null() then do;
+    if str_ptr = null() | text = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -664,19 +666,19 @@
     return(UErr_None);
   end UString_Insert;
 
-  UString_Remove_Range: procedure(s, pos, nbytes)
+  UString_Remove_Range: procedure(str_ptr, pos, nbytes)
       returns(fixed bin(31));
-    dcl s pointer;
+    dcl str_ptr pointer;
     dcl pos fixed bin(31);
     dcl nbytes fixed bin(31);
     dcl remove_len fixed bin(31);
     dcl old_len fixed bin(31);
     dcl byte_index fixed bin(31);
     dcl data_ptr pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl bytes(1) char(1) based(data_ptr);
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -698,9 +700,9 @@
     return(UErr_None);
   end UString_Remove_Range;
 
-  UString_Replace: procedure(s, before, after) returns(fixed bin
+  UString_Replace: procedure(str_ptr, before, after) returns(fixed bin
     (31));
-    dcl s pointer;
+    dcl str_ptr pointer;
     dcl before pointer;
     dcl after pointer;
     dcl source_len fixed bin(31);
@@ -718,14 +720,14 @@
     dcl source_data pointer;
     dcl after_data pointer;
     dcl target_data pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 before_view based(before) like ustring_shape;
     dcl 1 after_view based(after) like ustring_shape;
     dcl source_bytes(1) char(1) based(source_data);
     dcl after_bytes(1) char(1) based(after_data);
     dcl target_bytes(1) char(1) based(target_data);
 
-    if s = null() | before = null() | after = null() then do;
+    if str_ptr = null() | before = null() | after = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(UErr_Invalid_Argument);
     end;
@@ -740,7 +742,7 @@
     match_count = 0;
     scan_pos = 0;
     do while (scan_pos <= source_len - before_len);
-      if ustr_sub_at(s, before, scan_pos) = 1 then do;
+      if ustr_sub_at(str_ptr, before, scan_pos) = 1 then do;
         match_count = match_count + 1;
         scan_pos = scan_pos + before_len;
       end;
@@ -766,7 +768,7 @@
     scan_pos = 0;
     write_pos = 0;
     do while (scan_pos < source_len);
-      if ustr_sub_at(s, before, scan_pos) = 1 then do;
+      if ustr_sub_at(str_ptr, before, scan_pos) = 1 then do;
         do byte_index = 1 to after_len;
           target_bytes(write_pos + byte_index) =
             after_bytes(byte_index);
@@ -789,16 +791,16 @@
     return(UErr_None);
   end UString_Replace;
 
-  UString_Trimmed: procedure(s) returns(pointer);
-    dcl s pointer;
+  UString_Trimmed: procedure(str_ptr) returns(pointer);
+    dcl str_ptr pointer;
     dcl byte_len fixed bin(31);
     dcl first_nonspace fixed bin(31);
     dcl end_boundary fixed bin(31);
     dcl data_ptr pointer;
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl src_bytes(1) char(1) based(data_ptr);
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
@@ -817,64 +819,64 @@
         end_boundary = end_boundary - 1;
       else leave;
     end;
-    return(ustr_slice(s, first_nonspace,
+    return(ustr_slice(str_ptr, first_nonspace,
       end_boundary - first_nonspace));
   end UString_Trimmed;
 
-  UString_To_Upper: procedure(s) returns(pointer);
-    dcl s pointer;
+  UString_To_Upper: procedure(str_ptr) returns(pointer);
+    dcl str_ptr pointer;
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(ustr_case_copy(s, 'abcdefghijklmnopqrstuvwxyz',
+    return(ustr_case_copy(str_ptr, 'abcdefghijklmnopqrstuvwxyz',
       'ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
   end UString_To_Upper;
 
-  UString_To_Lower: procedure(s) returns(pointer);
-    dcl s pointer;
+  UString_To_Lower: procedure(str_ptr) returns(pointer);
+    dcl str_ptr pointer;
 
-    if s = null() then do;
+    if str_ptr = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
-    return(ustr_case_copy(s, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    return(ustr_case_copy(str_ptr, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
       'abcdefghijklmnopqrstuvwxyz'));
   end UString_To_Lower;
 
-  ustr_list_free_all: procedure(l);
-    dcl l pointer;
+  ustr_list_free_all: procedure(list_ptr);
+    dcl list_ptr pointer;
     dcl item_index fixed bin(31);
     dcl item_count fixed bin(31);
-    if l = null() then return;
-    item_count = UList_Count(l);
+    if list_ptr = null() then return;
+    item_count = UList_Count(list_ptr);
     do item_index = 0 to item_count - 1;
-      call UString_Delete(UList_At(l, item_index));
+      call UString_Delete(UList_At(list_ptr, item_index));
     end;
-    call UList_Delete(l);
+    call UList_Delete(list_ptr);
   end ustr_list_free_all;
 
   /* Clean up partial split results and report OOM. */
-  ustr_split_fail: procedure(l) returns(pointer);
-    dcl l pointer;
-    call ustr_list_free_all(l);
+  ustr_split_fail: procedure(list_ptr) returns(pointer);
+    dcl list_ptr pointer;
+    call ustr_list_free_all(list_ptr);
     call UError_Set(UErr_Out_Of_Memory);
     return(null());
   end ustr_split_fail;
 
-  ustr_split_add: procedure(l, s, start0, field_len)
+  ustr_split_add: procedure(list_ptr, str_ptr, start0, field_len)
       returns(fixed bin(31));
-    dcl l pointer;
-    dcl s pointer;
+    dcl list_ptr pointer;
+    dcl str_ptr pointer;
     dcl start0 fixed bin(31);
     dcl field_len fixed bin(31);
     dcl field_ptr pointer;
     dcl append_rc fixed bin(31);
 
-    field_ptr = ustr_slice(s, start0, field_len);
+    field_ptr = ustr_slice(str_ptr, start0, field_len);
     if field_ptr = null() then return(UErr_Out_Of_Memory);
-    append_rc = UList_Append(l, field_ptr);
+    append_rc = UList_Append(list_ptr, field_ptr);
     if append_rc ^= 0 then do;
       call UString_Delete(field_ptr);
       return(UErr_Out_Of_Memory);
@@ -882,8 +884,8 @@
     return(UErr_None);
   end ustr_split_add;
 
-  UString_Split: procedure(s, sep, keep_empty) returns(pointer);
-    dcl s pointer;
+  UString_Split: procedure(str_ptr, sep, keep_empty) returns(pointer);
+    dcl str_ptr pointer;
     dcl sep pointer;
     dcl keep_empty fixed bin(31);
     dcl split_list pointer;
@@ -892,10 +894,10 @@
     dcl field_start fixed bin(31);
     dcl field_len fixed bin(31);
     dcl byte_index fixed bin(31);
-    dcl 1 str_view based(s) like ustring_shape;
+    dcl 1 str_view based(str_ptr) like ustring_shape;
     dcl 1 sep_view based(sep) like ustring_shape;
 
-    if s = null() | sep = null() then do;
+    if str_ptr = null() | sep = null() then do;
       call UError_Set(UErr_Invalid_Argument);
       return(null());
     end;
@@ -908,14 +910,14 @@
     /* Empty separator splits into single-byte strings. */
     if sep_view.byte_count = 0 then do;
       do byte_index = 0 to byte_len - 1;
-        if ustr_split_add(split_list, s, byte_index, 1) ^= 0 then
+        if ustr_split_add(split_list, str_ptr, byte_index, 1) ^= 0 then
           return(ustr_split_fail(split_list));
       end;
       return(split_list);
     end;
     if byte_len = 0 then do;
       if keep_empty ^= 0 then do;
-        if ustr_split_add(split_list, s, 0, 0) ^= 0 then
+        if ustr_split_add(split_list, str_ptr, 0, 0) ^= 0 then
           return(ustr_split_fail(split_list));
       end;
       return(split_list);
@@ -923,10 +925,10 @@
     offset = 0;
     field_start = 0;
     do while (offset <= byte_len - sep_view.byte_count);
-      if ustr_sub_at(s, sep, offset) = 1 then do;
+      if ustr_sub_at(str_ptr, sep, offset) = 1 then do;
         field_len = offset - field_start;
         if field_len > 0 | keep_empty ^= 0 then do;
-          if ustr_split_add(split_list, s, field_start,
+          if ustr_split_add(split_list, str_ptr, field_start,
              field_len) ^= 0 then
             return(ustr_split_fail(split_list));
         end;
@@ -937,8 +939,9 @@
     end;
     field_len = byte_len - field_start;
     if field_len > 0 | keep_empty ^= 0 then do;
-      if ustr_split_add(split_list, s, field_start, field_len) ^= 0
-        then return(ustr_split_fail(split_list));
+      if ustr_split_add(split_list, str_ptr, field_start,
+         field_len) ^= 0 then
+        return(ustr_split_fail(split_list));
     end;
     return(split_list);
   end UString_Split;
