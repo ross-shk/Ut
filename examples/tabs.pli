@@ -1,24 +1,27 @@
- /* examples/tabs.pli — Ut GUI demo. */
- tabs: procedure options(main);
+ /* examples/tabs.pli — tabbed pages widget demo.
+     Build with: pli examples/tabs.pli -o tabs.exe */
+ tabs: proc options(main);
 
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   dcl application pointer;
-   dcl window pointer;
-   dcl tab_widget pointer;
-   dcl p1 pointer;
-   dcl p2 pointer;
-   dcl p3 pointer;
-   dcl l1 pointer;
-   dcl l2 pointer;
-   dcl l3 pointer;
-   dcl b1 pointer;
-   dcl b2 pointer;
-   dcl b3 pointer;
+   declare
+     application pointer,
+     window pointer,
+     tab_widget pointer,
+     p1 pointer,
+     p2 pointer,
+     p3 pointer,
+     l1 pointer,
+     l2 pointer,
+     l3 pointer,
+     b1 pointer,
+     b2 pointer,
+     b3 pointer;
 
+   /* Create the main window and an empty tab widget. */
    application = UApplication_New();
    window = UMainWindow_New();
    call UMainWindow_Set_Window_Title(window, 'Tab Demo');
@@ -26,6 +29,7 @@
 
    tab_widget = UTabWidget_New(window);
 
+   /* Page 1: label and push button placed in local coordinates. */
    p1 = UWidget_New(tab_widget);
    l1 = ULabel_New(p1);
    call ULabel_Set_Text(l1, 'Content of page one');
@@ -35,6 +39,7 @@
    call UWidget_Set_Geometry(b1, 20, 56, 140, 28);
    call UTabWidget_Add_Tab(tab_widget, p1, 'Page 1');
 
+   /* Page 2: label and push button placed in local coordinates. */
    p2 = UWidget_New(tab_widget);
    l2 = ULabel_New(p2);
    call ULabel_Set_Text(l2, 'Content of page two');
@@ -44,6 +49,7 @@
    call UWidget_Set_Geometry(b2, 20, 56, 140, 28);
    call UTabWidget_Add_Tab(tab_widget, p2, 'Page 2');
 
+   /* Page 3: label and push button placed in local coordinates. */
    p3 = UWidget_New(tab_widget);
    l3 = ULabel_New(p3);
    call ULabel_Set_Text(l3, 'Content of page three');
@@ -53,13 +59,15 @@
    call UWidget_Set_Geometry(b3, 20, 56, 140, 28);
    call UTabWidget_Add_Tab(tab_widget, p3, 'Page 3');
 
+   /* Select the first tab and run the event loop until close. */
    call UTabWidget_Set_Current_Index(tab_widget, 0);
    call UMainWindow_Set_Central_Widget(window, tab_widget);
    call UMainWindow_Show(window);
    call UApplication_Exec(application);
 
+   /* Main window deletion cleans up tabs and child controls. */
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
    put skip list('tabs: demo complete');
    return;
- end tabs;
+ end;

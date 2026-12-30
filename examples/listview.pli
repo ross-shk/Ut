@@ -1,5 +1,6 @@
- /* examples/listview.pli — Ut GUI demo. */
- listview: procedure options(main);
+ /* examples/listview.pli — model/view list demo.
+     Build with: pli examples/listview.pli -o listview.exe */
+ listview: proc options(main);
 
  %xinclude utcore_ids;
  %xinclude utcore_api;
@@ -8,16 +9,19 @@
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   dcl application pointer;
-   dcl window pointer;
-   dcl list_view pointer;
-   dcl model pointer;
+   declare
+     application pointer,
+     window pointer,
+     list_view pointer,
+     model pointer;
 
+   /* Create the main window with a simple vertical layout. */
    application = UApplication_New();
    window = UMainWindow_New();
    call UMainWindow_Set_Window_Title(window, 'List View Demo');
    call UWidget_Set_Geometry(window, 0, 0, 360, 380);
 
+   /* Populate a string-list model with seven named rows. */
    model = UStringListModel_New();
    call UStringListModel_Append(model, 'Alpha');
    call UStringListModel_Append(model, 'Beta');
@@ -27,18 +31,21 @@
    call UStringListModel_Append(model, 'Zeta');
    call UStringListModel_Append(model, 'Eta');
 
+   /* Attach the model to a list view and preselect 'Gamma'. */
    list_view = UListView_New(window);
    call UListView_Set_Model(list_view, model);
    call UListView_Set_Current_Row(list_view, 2);
    call UMainWindow_Set_Central_Widget(window, list_view);
 
+   /* Show the window and run until the user closes it. */
    call UMainWindow_Show(window);
    call UApplication_Exec(application);
 
+   /* Delete the view and model before tearing down the window. */
    call UListView_Delete(list_view);
    call UStringListModel_Delete(model);
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
    put skip list('listview: demo complete');
    return;
- end listview;
+ end;

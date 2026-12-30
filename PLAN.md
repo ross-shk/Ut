@@ -746,34 +746,39 @@ returning from an ON-unit to avoid leaking the handler into the caller.
 
 <!-- ut-example-source: examples/hello.pli -->
 ```pli
- hello: procedure options(main);
+ hello: proc options(main);
 
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   dcl application pointer;
-   dcl window pointer;
-   dcl label pointer;
+   declare
+     application pointer,
+     window pointer,
+     label pointer;
 
+   /* Create the application and a fixed-size main window. */
    application = UApplication_New();
    window = UMainWindow_New();
    call UMainWindow_Set_Window_Title(window, 'Hello Ut');
    call UWidget_Set_Geometry(window, 0, 0, 360, 160);
 
+   /* Show a greeting label filling the central client area. */
    label = ULabel_New(window);
    call ULabel_Set_Text(label, 'Hello, world!');
    call UMainWindow_Set_Central_Widget(window, label);
 
+   /* Run the event loop until the user closes the window. */
    call UMainWindow_Show(window);
    call UApplication_Exec(application);
 
+   /* Release the window and application, then report clean exit. */
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
    put skip list('hello: window shown and closed');
    return;
- end hello;
+ end;
 ```
 
 `UApplication_Exec` runs until the window is closed (or `UApplication_Quit` is

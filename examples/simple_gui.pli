@@ -1,45 +1,50 @@
- /* examples/simple_gui.pli — Ut GUI demo. */
+ /* examples/simple_gui.pli — button click updates a label.
+     Build with: pli examples/simple_gui.pli -o simple_gui.exe */
  simple_gui_actions: package exports(simple_gui_init,
    simple_gui_clicked);
 
-   dcl label_widget pointer static;
+   declare label_widget pointer static;
 
-   simple_gui_init: procedure(l);
-     dcl l pointer;
+   /* Remember the label handle so the callback can update it. */
+   simple_gui_init: proc(l);
+     declare l pointer;
+
      label_widget = l;
-   end simple_gui_init;
+   end;
 
-   simple_gui_clicked: procedure(receiver, sender, arg);
-     dcl receiver pointer;
-     dcl sender pointer;
-     dcl arg pointer;
-     dcl ULabel_Set_Text entry(pointer, char(*) varying)
+   /* Replace the label text when the push button is clicked. */
+   simple_gui_clicked: proc(receiver, sender, argument);
+     declare (receiver, sender, argument) pointer;
+     declare ULabel_Set_Text entry(pointer, char(*) varying)
        returns(fixed bin(31)) external;
+
      if label_widget ^= null() then
        call ULabel_Set_Text(label_widget, 'Button clicked!');
-   end simple_gui_clicked;
+   end;
 
- end simple_gui_actions;
+ end;
 
- simple_gui: procedure options(main);
+ simple_gui: proc options(main);
 
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   dcl simple_gui_init entry(pointer) external;
-   dcl simple_gui_clicked entry(pointer, pointer, pointer)
-     external;
+   declare
+     simple_gui_init entry(pointer) external,
+     simple_gui_clicked entry(pointer, pointer, pointer) external;
 
-   dcl application pointer;
-   dcl window pointer;
-   dcl layout pointer;
-   dcl label pointer;
-   dcl button pointer;
-   dcl index fixed bin(31);
-   dcl click_cb entry(pointer, pointer, pointer) variable;
+   declare
+     application pointer,
+     window pointer,
+     layout pointer,
+     label pointer,
+     button pointer,
+     index fixed bin(31),
+     click_cb entry(pointer, pointer, pointer) variable;
 
+   /* Create the main window and its grid layout with margins. */
    application = UApplication_New();
    window = UMainWindow_New();
    call UMainWindow_Set_Window_Title(window, 'Simple Ut GUI');
@@ -49,6 +54,7 @@
    call ULayout_Set_Contents_Margins(layout, 24, 24, 24, 24);
    call ULayout_Set_Spacing(layout, 12);
 
+   /* Stack the label and push button in two grid rows. */
    label = ULabel_New(window);
    call ULabel_Set_Text(label, 'Click the button below');
    call UGridlayout_Add_Widget(layout, label, 0, 0, 1, 1);
@@ -57,6 +63,7 @@
    call UPushButton_Set_Text(button, 'Click Me');
    call UGridlayout_Add_Widget(layout, button, 1, 0, 1, 1);
 
+   /* Connect button clicks to update the label text. */
    call simple_gui_init(label);
    click_cb = simple_gui_clicked;
    call UObject_Connect(button, UPushButton_Sig_Clicked,
@@ -65,14 +72,16 @@
    call ULayout_Activate(layout);
    call UMainWindow_Show(window);
 
+   /* Pump events for about five seconds so automated runs exit. */
    do index = 1 to 50;
      call UApplication_Process_Events(application, 100);
    end;
    call UApplication_Quit(application);
 
+   /* Free the layout and window before deleting the application. */
    call ULayout_Delete(layout);
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
    put skip list('pass simple_gui');
    return;
- end simple_gui;
+ end;

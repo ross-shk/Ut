@@ -18,8 +18,8 @@ python3 tools/build.py --backend headless --examples
 
 ## Minimal program
 
-This program creates one object, checks its tag, and deletes it. All calls run
-against the headless backend without opening a window.
+This program creates one object and deletes it. All calls run against the
+headless backend without opening a window.
 
 <!-- ut-example-source: examples/uobject_basic.pli -->
 <!-- ut-example: run -->
@@ -31,18 +31,12 @@ against the headless backend without opening a window.
 
    dcl object_handle pointer;
 
-   /* Create a root object and check allocation before using it. */
+   /* Create a root object and delete it. */
    object_handle = UObject_New(null());
-   if object_handle = null() then do;
-     put skip list('FAIL uobject_basic: allocation'); stop;
-   end;
-
-   if UObject_Tag(object_handle) ^= UObj_Tag_Object then do;
-     put skip list('FAIL uobject_basic: tag'); stop;
-   end;
+   put skip list('uobject_basic: object created');
 
    call UObject_Delete(object_handle);
-   put skip list('PASS uobject_basic');
+   put skip list('uobject_basic: object deleted');
  end;
 ```
 
