@@ -129,9 +129,25 @@ class UnixReleaseWiringTests(unittest.TestCase):
     def test_install_sh_parses_and_targets_linux_archive(self) -> None:
         script = (ROOT / "install.sh").read_text()
         self.assertIn(ARCHIVE, script)
-        self.assertIn("tools/build_linux_gui.py", script)
-        self.assertIn("--backend wayland", script)
-        self.assertIn("--backend x11", script)
+        self.assertIn("lib/ut-static-sysroot", script)
+        self.assertIn("ut-static-x11.ld", script)
+        self.assertIn("libX11.a", script)
+        self.assertNotIn("--dynamic-linker", script)
+        self.assertNotIn("build_linux_gui.py", script)
+
+    def test_static_x11_object_list_replaces_only_shim(self) -> None:
+        objs = [Path("/o/a.o"), Path("/o/pal_x11_shim.o"), Path("/o/b.o")]
+        out = package_unix.static_x11_object_list(objs, Path("/tmp/shim.o"))
+        self.assertEqual(out, [Path("/o/a.o"), Path("/tmp/shim.o"), Path("/o/b.o")])
+
+    def test_compile_static_x11_shim_defines_no_dlopen(self) -> None:
+        from unittest import mock
+
+        with mock.patch.object(package_unix.shutil, "which", return_value=None), \
+             mock.patch.object(package_unix.subprocess, "run") as run:
+            package_unix.compile_static_x11_shim(Path("/tmp/shim.o"))
+        args = run.call_args.args[0]
+        self.assertIn("-DUT_PAL_NO_DLOPEN", args)
         subprocess.run(["sh", "-n", str(ROOT / "install.sh")], check=True)
 
 

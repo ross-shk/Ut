@@ -34,40 +34,41 @@ and Windows x64. For other systems, [build from source](#build-from-source).
 Run this command in the directory where you want to install Ut:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=4 | sh
 ```
 
 To choose another directory:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh -s -- --prefix "$HOME/.local"
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=4 | sh -s -- --prefix "$HOME/.local"
 ```
 
-For native GUI programs, install a C compiler and the SQLite and GUI development
-files (Debian/Ubuntu package names):
+For self-contained static GUI programs, install the static development archives
+(Debian/Ubuntu package names; `gcc` supplies `libgcc.a`/`libgcc_eh.a` and `libc6-dev`):
 
 ```bash
-sudo apt-get install build-essential libsqlite3-dev libcairo2 libx11-dev
-# For Wayland instead of (or alongside) X11:
-sudo apt-get install libwayland-dev wayland-protocols
+sudo apt-get install libx11-dev libsqlite3-dev gcc
 ```
 
-Building native GUI executables uses `tools/build_linux_gui.py` from the source
-checkout (see [Run your first program](#run-your-first-program)), because plain
-`pli` linking defaults to a static runtime that cannot load shared GUI libraries.
+No Python is needed, and `pli` links with its built-in linker (it never runs the
+`gcc` compiler). `install.sh` points `lib/ut-static-sysroot/` and
+`lib/ut-static-x11.ld` at the system static archives. Linux GUI executables built
+this way are **fully static** — no dynamic linker and no shared `.so` dependencies
+— and use the built-in Xlib font path for text (Wayland distro packages ship no
+static client library, so self-contained static GUI uses X11).
 
 ### macOS
 
 Run this command in the directory where you want to install Ut:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=4 | sh
 ```
 
 To choose another directory:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh -s -- --prefix "$HOME/.local"
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=4 | sh -s -- --prefix "$HOME/.local"
 ```
 
 The Cocoa backend needs the Xcode Command Line Tools:
@@ -104,28 +105,21 @@ The [`ut_demo.pli`](examples/ut_demo.pli) example creates a visual window with
 text fields, buttons, checkboxes, a drop-down list, and a slider. Enter a name
 and choose the greeting options to see how the controls work together.
 
-Linux prebuilt packages include `tools/build_linux_gui.py` and the demo sources,
-so the Linux commands below run directly in the install directory. For macOS and
-Windows, use a source checkout with Ut installed into its root directory.
+Linux prebuilt packages include the demo source, so the command below runs
+directly in the install directory with `pli` alone. For macOS and Windows, use a
+source checkout with Ut installed into its root directory.
 
-Linux (native GUI, run from the install directory or a source checkout):
-
-X11:
+Linux (self-contained static X11 GUI, run from the install directory):
 
 ```bash
-python3 tools/build_linux_gui.py examples/ut_demo.pli -o ut_demo --backend x11
+pli --sysroot ./lib/ut-static-sysroot -I ./include \
+  examples/ut_demo.pli -o ut_demo \
+  ./lib/x11/libutall_x11.a ./lib/ut-static-x11.ld
 ```
 
-Wayland (run inside a Wayland session):
-
-```bash
-python3 tools/build_linux_gui.py examples/ut_demo.pli -o ut_demo --backend wayland
-```
-
-If you installed Ut with `--prefix` into another directory, pass that directory
-with `--prefix`, for example `--prefix "$HOME/.local"`. The script links the
-prebuilt `lib/<backend>/libutall_<backend>.a` library against shared system glibc,
-X11 or Wayland, and SQLite so Cairo text rendering can load normally.
+Confirm it is self-contained (`ldd ./ut_demo` prints `not a dynamic executable`),
+then run `./ut_demo`. You can copy `ut_demo` to another x86_64 Linux machine and
+run it without installing Ut or shared libraries there.
 
 macOS:
 

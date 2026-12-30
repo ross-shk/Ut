@@ -69,14 +69,48 @@ def build_backend(backend: str, staging: Path, archiver: str, allowed: tuple[str
     library = staging / "lib" / backend / f"libutall_{backend}.a"
     library.parent.mkdir(parents=True, exist_ok=True)
     library.unlink(missing_ok=True)
-    subprocess.run(
-        [archiver, "rcs", str(library), *(str(path) for path in objects)],
-        check=True,
-    )
+    if backend == "x11":
+        with tempfile.TemporaryDirectory(prefix="x11-static-shim-") as temporary:
+            shim = Path(temporary) / "pal_x11_shim.o"
+            compile_static_x11_shim(shim)
+            archive_objects(archiver, library, static_x11_object_list(objects, shim))
+    else:
+        archive_objects(archiver, library, objects)
     if not library.is_file():
         raise RuntimeError(f"archiver did not create {library}")
     print(f"library: {library} ({len(objects)} objects)")
     return library
+
+
+def archive_objects(archiver: str, library: Path, objects: list[Path]) -> None:
+    subprocess.run(
+        [archiver, "rcs", str(library), *(str(path) for path in objects)],
+        check=True,
+    )
+
+
+def static_x11_object_list(objects: list[Path], shim_obj: Path) -> list[Path]:
+    return [shim_obj if path.stem == "pal_x11_shim" else path for path in objects]
+
+
+def compile_static_x11_shim(output: Path) -> None:
+    cflags: list[str] = []
+    if shutil.which("pkg-config") is not None:
+        try:
+            cflags = subprocess.check_output(
+                ["pkg-config", "--cflags", "x11"], text=True
+            ).split()
+        except subprocess.CalledProcessError:
+            cflags = []
+    if not cflags:
+        cflags = ["-I/usr/include"]
+    subprocess.run(
+        [
+            build.CC, "-c", "-DUT_PAL_NO_DLOPEN", *cflags,
+            str(ROOT / "platform/x11/pal_x11_shim.c"), "-o", str(output),
+        ],
+        check=True,
+    )
 
 
 def stage_headers(staging: Path) -> None:
@@ -91,7 +125,6 @@ def stage_headers(staging: Path) -> None:
 
 
 LINUX_SUPPORT_FILES = (
-    "tools/build_linux_gui.py",
     "examples/ut_demo.pli",
     "examples/simple_gui.pli",
 )
