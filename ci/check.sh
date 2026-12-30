@@ -31,6 +31,8 @@ echo "== Windows packaging =="
 "$PYTHON" tests/test_build_dependencies.py
 "$PYTHON" tests/test_install_ps1.py
 "$PYTHON" tests/test_package_windows.py
+"$PYTHON" tests/test_package_unix.py
+"$PYTHON" tests/test_build_linux_gui.py
 
 echo "== packaging =="
 "$PYTHON" tools/package.py --check

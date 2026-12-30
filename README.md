@@ -10,6 +10,7 @@ useful for tests and for learning the API.
 
 ## Current status
 
+<<<<<<< HEAD
 The headless test suite passes on Ubuntu, macOS, and Windows. All six main-window
 GUI examples (`hello`, `simple_gui`, `calculator`, `listview`, `tabs`, `ut_demo`)
 are verified on native Windows, with Qt 6 C++ reference equivalents and
@@ -25,21 +26,48 @@ that every module is ready for production.
 
 First install [pli v1.0a](https://github.com/ross-shk/pli-llvm/releases/tag/v1.0a) and make sure `pli` is on your `PATH`.
 
-The v0.1 Ut package currently supports macOS on Apple Silicon and Windows x64. For other
-systems, [build from source](#build-from-source).
+The v0.1 Ut package currently supports macOS on Apple Silicon, Linux on x86_64,
+and Windows x64. For other systems, [build from source](#build-from-source).
+
+### Linux
+
+Run this command in the directory where you want to install Ut:
+
+```bash
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh
+```
+
+To choose another directory:
+
+```bash
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh -s -- --prefix "$HOME/.local"
+```
+
+For native GUI programs, install a C compiler and the SQLite and GUI development
+files (Debian/Ubuntu package names):
+
+```bash
+sudo apt-get install build-essential libsqlite3-dev libcairo2 libx11-dev
+# For Wayland instead of (or alongside) X11:
+sudo apt-get install libwayland-dev wayland-protocols
+```
+
+Building native GUI executables uses `tools/build_linux_gui.py` from the source
+checkout (see [Run your first program](#run-your-first-program)), because plain
+`pli` linking defaults to a static runtime that cannot load shared GUI libraries.
 
 ### macOS
 
 Run this command in the directory where you want to install Ut:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh
 ```
 
 To choose another directory:
 
 ```bash
-curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh | sh -s -- --prefix "$HOME/.local"
+curl -fsSL https://github.com/ross-shk/Ut/releases/download/v0.1/install.sh?v=2 | sh -s -- --prefix "$HOME/.local"
 ```
 
 The Cocoa backend needs the Xcode Command Line Tools:
@@ -76,8 +104,28 @@ The [`ut_demo.pli`](examples/ut_demo.pli) example creates a visual window with
 text fields, buttons, checkboxes, a drop-down list, and a slider. Enter a name
 and choose the greeting options to see how the controls work together.
 
-You need a Ut source checkout for this example. Install Ut into the
-checkout's root directory, then compile for your platform.
+Linux prebuilt packages include `tools/build_linux_gui.py` and the demo sources,
+so the Linux commands below run directly in the install directory. For macOS and
+Windows, use a source checkout with Ut installed into its root directory.
+
+Linux (native GUI, run from the install directory or a source checkout):
+
+X11:
+
+```bash
+python3 tools/build_linux_gui.py examples/ut_demo.pli -o ut_demo --backend x11
+```
+
+Wayland (run inside a Wayland session):
+
+```bash
+python3 tools/build_linux_gui.py examples/ut_demo.pli -o ut_demo --backend wayland
+```
+
+If you installed Ut with `--prefix` into another directory, pass that directory
+with `--prefix`, for example `--prefix "$HOME/.local"`. The script links the
+prebuilt `lib/<backend>/libutall_<backend>.a` library against shared system glibc,
+X11 or Wayland, and SQLite so Cairo text rendering can load normally.
 
 macOS:
 
@@ -100,7 +148,8 @@ pli examples\ut_demo.pli -o ut_demo.exe `
   .\lib\win\libutall_win.a -L .\lib\win -luser32 -lgdi32 -lsqlite3 -lws2_32
 ```
 
-Run `./ut_demo` (`.\ut_demo.exe` on Windows), then close the window to exit.
+Run `./ut_demo` (`.\ut_demo.exe` on Windows), then close the window or press
+Ctrl+C to exit.
 A normal exit prints `PASS ut_demo`.
 
 The example uses `UApplication_New` to start the application, creates controls
@@ -108,6 +157,7 @@ with constructors such as `ULabel_New` and `UPushButton_New`, and connects their
 signals to PL/I callbacks. Read the source alongside the
 [usage guide](docs/usage.md) to see how these pieces fit together.
 
+<<<<<<< HEAD
 Beyond the Windows checks noted above, native GUI behavior is still
 experimental on other platforms. For a non-visual start that works anywhere, build
 [`uobject_basic.pli`](examples/uobject_basic.pli) with the headless library.
