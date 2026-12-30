@@ -37,7 +37,7 @@
     {
       "name": "UAbstractItemModel",
       "kind": "handle",
-      "tag": 40,
+      "tag": 60,
       "destructor": "UAbstractItemModel_Delete",
       "parentOwned": false,
       "description": "Abstract item model.",
@@ -46,7 +46,7 @@
     {
       "name": "UStringListModel",
       "kind": "handle",
-      "tag": 41,
+      "tag": 61,
       "destructor": "UStringListModel_Delete",
       "parentOwned": false,
       "description": "String list model.",
@@ -55,7 +55,7 @@
     {
       "name": "UStandardItemModel",
       "kind": "handle",
-      "tag": 42,
+      "tag": 62,
       "destructor": "UStandardItemModel_Delete",
       "parentOwned": false,
       "description": "Standard item model.",
@@ -64,7 +64,7 @@
     {
       "name": "UListView",
       "kind": "handle",
-      "tag": 43,
+      "tag": 63,
       "destructor": "UListView_Delete",
       "parentOwned": true,
       "description": "List view widget.",
@@ -73,7 +73,7 @@
     {
       "name": "UTableView",
       "kind": "handle",
-      "tag": 44,
+      "tag": 64,
       "destructor": "UTableView_Delete",
       "parentOwned": true,
       "description": "Table view widget.",
@@ -82,7 +82,7 @@
     {
       "name": "UTreeView",
       "kind": "handle",
-      "tag": 46,
+      "tag": 65,
       "destructor": "UTreeView_Delete",
       "parentOwned": true,
       "description": "Tree view widget.",
@@ -91,7 +91,7 @@
     {
       "name": "UItemSelectionModel",
       "kind": "handle",
-      "tag": 45,
+      "tag": 66,
       "destructor": "UItemSelectionModel_Delete",
       "parentOwned": false,
       "description": "Selection model.",
@@ -100,7 +100,7 @@
     {
       "name": "USortFilterProxyModel",
       "kind": "handle",
-      "tag": 47,
+      "tag": 67,
       "destructor": "USortFilterProxyModel_Delete",
       "parentOwned": false,
       "description": "Sort/filter proxy model that wraps a source model.",

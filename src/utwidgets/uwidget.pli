@@ -183,6 +183,16 @@
   dcl UBrush_Set_Color entry(pointer, fixed bin(31)) external;
   dcl UPainter_Set_Brush entry(pointer, pointer) external;
   dcl paint_reg_head pointer static;
+  dcl tabitem_head pointer static;
+  dcl tag_listview fixed bin(31) static initial(63);
+  dcl UListView_Row_Count entry(pointer) returns(fixed bin(31))
+    external;
+  dcl UListView_Current_Row entry(pointer) returns(fixed bin(31))
+    external;
+  dcl UListView_Set_Current_Row entry(pointer, fixed bin(31))
+    external;
+  dcl UListView_Data entry(pointer, fixed bin(31)) returns(
+    char(*) varying) external;
   dcl focused_edit pointer static;
   dcl focused_widget pointer static;
   dcl uwextra_head pointer static;
@@ -211,6 +221,40 @@
       lreg_l(lreg_n) = l;
     end;
   end register_root_layout;
+
+  lreg_forget_widget: procedure(w);
+    dcl w pointer;
+    dcl i fixed bin(31);
+    dcl m fixed bin(31);
+    i = 1;
+    do while (i <= lreg_n);
+      if lreg_w(i) = w then do;
+        do m = i to lreg_n - 1;
+          lreg_w(m) = lreg_w(m + 1);
+          lreg_l(m) = lreg_l(m + 1);
+        end;
+        lreg_n = lreg_n - 1;
+      end;
+      else i = i + 1;
+    end;
+  end lreg_forget_widget;
+
+  lreg_forget_layout: procedure(l);
+    dcl l pointer;
+    dcl i fixed bin(31);
+    dcl m fixed bin(31);
+    i = 1;
+    do while (i <= lreg_n);
+      if lreg_l(i) = l then do;
+        do m = i to lreg_n - 1;
+          lreg_w(m) = lreg_w(m + 1);
+          lreg_l(m) = lreg_l(m + 1);
+        end;
+        lreg_n = lreg_n - 1;
+      end;
+      else i = i + 1;
+    end;
+  end lreg_forget_layout;
 
   citem_add: procedure(c, txt);
     dcl c pointer;
@@ -372,7 +416,15 @@
       2 format char(256) varying,
       2 tool_tip char(256) varying,
       2 status_tip char(256) varying,
-      2 whats_this char(256) varying;
+      2 whats_this char(256) varying,
+      2 line_width fixed bin(31),
+      2 flat fixed bin(31),
+      2 orientation fixed bin(31),
+      2 child_count fixed bin(31),
+      2 widget_ptr pointer,
+      2 widget_resizable fixed bin(31),
+      2 tab_current fixed bin(31),
+      2 tab_count fixed bin(31);
 
   dcl 1 ule_state_tmpl static,
       2 next pointer,
@@ -478,6 +530,14 @@
     ne.tool_tip = '';
     ne.status_tip = '';
     ne.whats_this = '';
+    ne.line_width = 1;
+    ne.flat = 0;
+    ne.orientation = 0;
+    ne.child_count = 0;
+    ne.widget_ptr = null();
+    ne.widget_resizable = 1;
+    ne.tab_current = -1;
+    ne.tab_count = 0;
     uwextra_head = np;
     return(np);
   end uwextra_get;
@@ -503,6 +563,224 @@
       cur = nxt;
     end;
   end uwextra_remove;
+
+  dcl 1 tabitem_tmpl static,
+      2 tnext pointer,
+      2 towner pointer,
+      2 tpage pointer,
+      2 ttext char(256) varying;
+
+  tabitem_add: procedure(t, page, label);
+    dcl t pointer;
+    dcl page pointer;
+    dcl label char(*) varying;
+    dcl cur pointer;
+    dcl lastp pointer;
+    dcl 1 ti based(cur) like tabitem_tmpl;
+    dcl 1 tl based(lastp) like tabitem_tmpl;
+    allocate ti set(cur);
+    ti.tnext = null();
+    ti.towner = t;
+    ti.tpage = page;
+    ti.ttext = label;
+    if tabitem_head = null() then tabitem_head = cur;
+    else do;
+      lastp = tabitem_head;
+      do while (tl.tnext ^= null());
+        lastp = tl.tnext;
+      end;
+      tl.tnext = cur;
+    end;
+  end tabitem_add;
+
+  tabitem_page: procedure(t, idx) returns(pointer);
+    dcl t pointer;
+    dcl idx fixed bin(31);
+    dcl cur pointer;
+    dcl n fixed bin(31);
+    dcl 1 ti based(cur) like tabitem_tmpl;
+    n = 0;
+    cur = tabitem_head;
+    do while (cur ^= null());
+      if ti.towner = t then do;
+        if n = idx then return(ti.tpage);
+        n = n + 1;
+      end;
+      cur = ti.tnext;
+    end;
+    return(null());
+  end tabitem_page;
+
+  tabitem_text: procedure(t, idx) returns(char(256) varying);
+    dcl t pointer;
+    dcl idx fixed bin(31);
+    dcl cur pointer;
+    dcl n fixed bin(31);
+    dcl 1 ti based(cur) like tabitem_tmpl;
+    n = 0;
+    cur = tabitem_head;
+    do while (cur ^= null());
+      if ti.towner = t then do;
+        if n = idx then return(ti.ttext);
+        n = n + 1;
+      end;
+      cur = ti.tnext;
+    end;
+    return('');
+  end tabitem_text;
+
+  tabitem_set_text: procedure(t, idx, label);
+    dcl t pointer;
+    dcl idx fixed bin(31);
+    dcl label char(*) varying;
+    dcl cur pointer;
+    dcl n fixed bin(31);
+    dcl 1 ti based(cur) like tabitem_tmpl;
+    n = 0;
+    cur = tabitem_head;
+    do while (cur ^= null());
+      if ti.towner = t then do;
+        if n = idx then do;
+          ti.ttext = label;
+          return;
+        end;
+        n = n + 1;
+      end;
+      cur = ti.tnext;
+    end;
+  end tabitem_set_text;
+
+  tabitem_free: procedure(t);
+    dcl t pointer;
+    dcl cur pointer;
+    dcl nxt pointer;
+    dcl prev pointer;
+    dcl 1 ti based(cur) like tabitem_tmpl;
+    dcl 1 tp based(prev), 2 pnext pointer;
+    prev = null();
+    cur = tabitem_head;
+    do while (cur ^= null());
+      nxt = ti.tnext;
+      if ti.towner = t then do;
+        if prev = null() then tabitem_head = nxt;
+        else tp.pnext = nxt;
+        free ti;
+      end;
+      else prev = cur;
+      cur = nxt;
+    end;
+  end tabitem_free;
+
+  tab_header_width: procedure(t, idx) returns(fixed bin(31));
+    dcl t pointer;
+    dcl idx fixed bin(31);
+    dcl hw fixed bin(31);
+    hw = UText_Width(tabitem_text(t, idx), 16) + 28;
+    if hw < 72 then hw = 72;
+    return(hw);
+  end tab_header_width;
+
+  tab_header_at: procedure(t, relx) returns(fixed bin(31));
+    dcl t pointer;
+    dcl relx fixed bin(31);
+    dcl hx fixed bin(31);
+    dcl hw fixed bin(31);
+    dcl i fixed bin(31);
+    hx = 4;
+    do i = 0 to UTabWidget_Count(t) - 1;
+      hw = tab_header_width(t, i);
+      if relx >= hx & relx < hx + hw then return(i);
+      hx = hx + hw + 2;
+    end;
+    return(-1);
+  end tab_header_at;
+
+  tabwidget_layout_pages: procedure(t);
+    dcl t pointer;
+    dcl xpi pointer;
+    dcl page pointer;
+    dcl tw fixed bin(31);
+    dcl th fixed bin(31);
+    dcl i fixed bin(31);
+    dcl 1 ub based(page) like uwbase_tmpl;
+    dcl 1 x based(xpi) like uwextra_tmpl;
+    if t = null() then return;
+    xpi = uwextra_get(t, 0);
+    if xpi = null() then return;
+    tw = UWidget_Width(t);
+    th = UWidget_Height(t) - 28;
+    if tw < 0 then tw = 0;
+    if th < 0 then th = 0;
+    do i = 0 to x.tab_count - 1;
+      page = tabitem_page(t, i);
+      if page ^= null() then do;
+        ub.x = 0;
+        ub.y = 28;
+        ub.w = tw;
+        ub.height2 = th;
+        if i = x.tab_current then call UWidget_Show(page);
+        else call UWidget_Hide(page);
+      end;
+    end;
+  end tabwidget_layout_pages;
+
+  layout_mainwindow_central: procedure(window);
+    dcl window pointer;
+    dcl r pointer;
+    dcl c pointer;
+    dcl ch pointer;
+    dcl found fixed bin(31);
+    dcl chh fixed bin(31);
+    dcl 1 mwreg based(r),
+        2 widget2 pointer,
+        2 menubar pointer,
+        2 statusbar pointer,
+        2 first_toolbar pointer,
+        2 last_toolbar pointer,
+        2 central pointer,
+        2 title2 char(256) varying,
+        2 next pointer;
+    dcl 1 uw based(window),
+        2 tag fixed bin(31),
+        2 parent2 pointer,
+        2 first_child pointer,
+        2 child_next pointer,
+        2 first_conn pointer,
+        2 name char(64) varying,
+        2 visible fixed bin(31),
+        2 x2 fixed bin(31),
+        2 y2 fixed bin(31),
+        2 width2 fixed bin(31),
+        2 height2 fixed bin(31);
+    dcl 1 uc based(ch),
+        2 tagc fixed bin(31),
+        2 parentc pointer,
+        2 first_childc pointer,
+        2 child_nextc pointer;
+    if window = null() then return;
+    r = mw_reg_head;
+    do while (r ^= null());
+      if mwreg.widget2 = window then do;
+        c = mwreg.central;
+        if c = null() then return;
+        found = 0;
+        ch = uw.first_child;
+        do while (ch ^= null());
+          if ch = c then do;
+            found = 1;
+            leave;
+          end;
+          ch = uc.child_nextc;
+        end;
+        if found = 0 then return;
+        chh = uw.height2 - 28;
+        if chh < 0 then chh = 0;
+        call UWidget_Set_Geometry(c, 0, 0, uw.width2, chh);
+        return;
+      end;
+      r = mwreg.next;
+    end;
+  end layout_mainwindow_central;
 
   le_state_get: procedure(e, create) returns(pointer);
     dcl e pointer;
@@ -1183,6 +1461,7 @@
     call uwextra_remove(h);
     call le_state_remove(h);
     if UObject_Tag(h) = UObj_Tag_ComboBox then call citem_free(h);
+    if UObject_Tag(h) = UObj_Tag_TabWidget then call tabitem_free(h);
     if UObject_Tag(h) = UObj_Tag_Dialog then do;
       call UObject_Unregister(h);
       free ud;
@@ -1316,16 +1595,14 @@
       return;
     end;
 
-    dcl ap pointer;
-    dcl 1 ua based(ap),
-        2 object pointer;
-    allocate ua set(ap);
-    ua.object = w;
-    call UObject_Emit(w, 1, ap);
-    free ua;
-
     call UObject_Disconnect_All(w);
+    call lreg_forget_widget(w);
     if focused_edit = w then focused_edit = null();
+    r = mw_reg_head;
+    do while (r ^= null());
+      if mwreg.central = w then mwreg.central = null();
+      r = mwreg.next;
+    end;
 
     if UObject_Tag(w) = UObj_Tag_MainWindow then do;
       prev = null();
@@ -1402,6 +1679,7 @@
 
     if w = null() then return;
     uw.visible = 1;
+    if uw.parent2 = null() then call maybe_register_paint_handler();
     if uw.parent2 = null() & uw.palwin = null() then do;
       if uw.width2 <= 0 then uw.width2 = 100;
       if uw.height2 <= 0 then uw.height2 = 100;
@@ -1473,6 +1751,8 @@
     uw.y2 = y;
     uw.width2 = width;
     uw.height2 = height;
+    if uw.tag = UObj_Tag_TabWidget then
+      call tabwidget_layout_pages(w);
   end UWidget_Set_Geometry;
 
   UWidget_X: procedure(w) returns(fixed bin(31));
@@ -1705,6 +1985,10 @@
       wid = UText_Width(uw.text2, 16) + 32;
       if wid < 64 then wid = 64;
       hei = 24;
+    end;
+    else if t = tag_listview then do;
+      if uw.width2 > 0 then wid = uw.width2; else wid = 240;
+      if uw.height2 > 0 then hei = uw.height2; else hei = 180;
     end;
     else do;
       if uw.width2 > 0 then wid = uw.width2; else wid = 160;
@@ -2010,6 +2294,7 @@
         2 colspan fixed bin(31);
 
     if l = null() then return;
+    call lreg_forget_layout(l);
     call UObject_Unregister(l);
     item = ul.first_item;
     do while (item ^= null());
@@ -2068,6 +2353,8 @@
         2 activatedl fixed bin(31);
 
     if l = null() | w = null() then return;
+    if ul.parentw ^= null() then
+      call UObject_Set_Parent(w, ul.parentw);
     allocate ui set(item);
     ui.next = null();
     ui.item_kind = 0;
@@ -2129,6 +2416,8 @@
         2 nextv pointer;
 
     if l = null() | w = null() then return;
+    if ul.parentw ^= null() then
+      call UObject_Set_Parent(w, ul.parentw);
     if rowspan < 1 then rs = 1; else rs = rowspan;
     if colspan < 1 then cs = 1; else cs = colspan;
 
@@ -3678,8 +3967,11 @@
     do while (r ^= null());
       if mwreg.widget2 = window then do;
         mwreg.central = widget;
-        if widget ^= null() then call UObject_Set_Parent(widget,
-          window);
+        if widget ^= null() then do;
+          call UObject_Set_Parent(widget, window);
+          call UWidget_Show(widget);
+        end;
+        call layout_mainwindow_central(window);
         return;
       end;
       r = mwreg.next;
@@ -3883,6 +4175,7 @@
 
     call maybe_register_paint_handler();
     call UWidget_Show(window);
+    call layout_mainwindow_central(window);
     if uw.palwin = null() then return;
     r = mw_reg_head;
     do while (r ^= null());
@@ -5655,205 +5948,105 @@
   UFrame_New: procedure(parent) returns(pointer);
     dcl parent pointer;
     dcl h pointer;
-    dcl 1 uf based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 line_width fixed bin(31);
-    allocate uf set(h);
-    uf.tag = UObj_Tag_Frame;
-    uf.parent2 = parent;
-    uf.first_child = null();
-    uf.child_next = null();
-    uf.first_conn = null();
-    uf.name = '';
-    uf.text2 = '';
-    uf.line_width = 1;
-    call UObject_Register(h);
+    h = widget_alloc(parent, UObj_Tag_Frame);
     return(h);
   end UFrame_New;
 
   UFrame_Set_Text: procedure(f, text) returns(fixed bin(31));
     dcl f pointer;
     dcl text char(*) varying;
-    dcl 1 uf based(f),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 line_width fixed bin(31);
+    dcl 1 wb based(f) like uwbase_tmpl;
     if f = null() then return(-3);
-    uf.text2 = text;
+    wb.text = text;
     return(0);
   end UFrame_Set_Text;
 
   UFrame_Text: procedure(f) returns(char(*) varying);
     dcl f pointer;
-    dcl 1 uf based(f),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 line_width fixed bin(31);
+    dcl 1 wb based(f) like uwbase_tmpl;
     if f = null() then return('');
-    return(uf.text2);
+    return(wb.text);
   end UFrame_Text;
 
   UFrame_Set_Line_Width: procedure(f, width) returns(fixed bin(
     31));
     dcl f pointer;
     dcl width fixed bin(31);
-    dcl 1 uf based(f),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 line_width fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if f = null() then return(-3);
     if width < 0 then width = 0;
-    uf.line_width = width;
+    xp = uwextra_get(f, 1);
+    if xp ^= null() then x.line_width = width;
     return(0);
   end UFrame_Set_Line_Width;
 
   UFrame_Line_Width: procedure(f) returns(fixed bin(31));
     dcl f pointer;
-    dcl 1 uf based(f),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 line_width fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if f = null() then return(0);
-    return(uf.line_width);
+    xp = uwextra_get(f, 0);
+    if xp = null() then return(1);
+    return(x.line_width);
   end UFrame_Line_Width;
 
   UGroupBox_New: procedure(parent) returns(pointer);
     dcl parent pointer;
     dcl h pointer;
-    dcl 1 ug based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 flat fixed bin(31);
-    allocate ug set(h);
-    ug.tag = UObj_Tag_GroupBox;
-    ug.parent2 = parent;
-    ug.first_child = null();
-    ug.child_next = null();
-    ug.first_conn = null();
-    ug.name = '';
-    ug.text2 = '';
-    ug.flat = 0;
-    call UObject_Register(h);
+    h = widget_alloc(parent, UObj_Tag_GroupBox);
     return(h);
   end UGroupBox_New;
 
   UGroupBox_Set_Text: procedure(g, text) returns(fixed bin(31));
     dcl g pointer;
     dcl text char(*) varying;
-    dcl 1 ug based(g),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 flat fixed bin(31);
+    dcl 1 wb based(g) like uwbase_tmpl;
     if g = null() then return(-3);
-    ug.text2 = text;
+    wb.text = text;
     return(0);
   end UGroupBox_Set_Text;
 
   UGroupBox_Text: procedure(g) returns(char(*) varying);
     dcl g pointer;
-    dcl 1 ug based(g),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 flat fixed bin(31);
+    dcl 1 wb based(g) like uwbase_tmpl;
     if g = null() then return('');
-    return(ug.text2);
+    return(wb.text);
   end UGroupBox_Text;
 
   UGroupBox_Set_Flat: procedure(g, flat) returns(fixed bin(31));
     dcl g pointer;
     dcl flat fixed bin(31);
-    dcl 1 ug based(g),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 flat2 fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if g = null() then return(-3);
-    ug.flat2 = flat;
+    xp = uwextra_get(g, 1);
+    if xp ^= null() then x.flat = flat;
     return(0);
   end UGroupBox_Set_Flat;
 
   UGroupBox_Is_Flat: procedure(g) returns(fixed bin(31));
     dcl g pointer;
-    dcl 1 ug based(g),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 text2 char(256) varying,
-        2 flat fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if g = null() then return(0);
-    return(ug.flat);
+    xp = uwextra_get(g, 0);
+    if xp = null() then return(0);
+    return(x.flat);
   end UGroupBox_Is_Flat;
 
   UTabWidget_New: procedure(parent) returns(pointer);
     dcl parent pointer;
     dcl h pointer;
-    dcl 1 ut based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
-    allocate ut set(h);
-    ut.tag = UObj_Tag_TabWidget;
-    ut.parent2 = parent;
-    ut.first_child = null();
-    ut.child_next = null();
-    ut.first_conn = null();
-    ut.name = '';
-    ut.current_index = -1;
-    ut.tab_count = 0;
-    call UObject_Register(h);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
+    h = widget_alloc(parent, UObj_Tag_TabWidget);
+    if h = null() then return(null());
+    xp = uwextra_get(h, 1);
+    if xp ^= null() then do;
+      x.tab_current = -1;
+      x.tab_count = 0;
+    end;
     return(h);
   end UTabWidget_New;
 
@@ -5862,80 +6055,64 @@
     dcl t pointer;
     dcl page pointer;
     dcl label char(*) varying;
-    dcl 1 ut based(t),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     dcl ap pointer;
     dcl 1 ua based(ap),
         2 indexv fixed bin(31);
-    if t = null() then return(-3);
-    if page = null() then return(-3);
-    ut.tab_count = ut.tab_count + 1;
-    if ut.current_index = -1 then
-      ut.current_index = 0;
-    allocate ua set(ap);
-    ua.indexv = ut.current_index;
-    call UObject_Emit(t, UTabWidget_Sig_Current_Changed, ap);
-    free ua;
-    return(ut.tab_count - 1);
+    if t = null() | page = null() then return(-3);
+    xp = uwextra_get(t, 1);
+    if xp = null() then return(-3);
+    call UObject_Set_Parent(page, t);
+    call tabitem_add(t, page, label);
+    x.tab_count = x.tab_count + 1;
+    if x.tab_current = -1 then do;
+      x.tab_current = 0;
+      allocate ua set(ap);
+      ua.indexv = 0;
+      call UObject_Emit(t, UTabWidget_Sig_Current_Changed, ap);
+      free ua;
+    end;
+    call tabwidget_layout_pages(t);
+    return(x.tab_count - 1);
   end UTabWidget_Add_Tab;
 
   UTabWidget_Count: procedure(t) returns(fixed bin(31));
     dcl t pointer;
-    dcl 1 ut based(t),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if t = null() then return(0);
-    return(ut.tab_count);
+    xp = uwextra_get(t, 0);
+    if xp = null() then return(0);
+    return(x.tab_count);
   end UTabWidget_Count;
 
   UTabWidget_Current_Index: procedure(t) returns(fixed bin(31));
     dcl t pointer;
-    dcl 1 ut based(t),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if t = null() then return(-1);
-    return(ut.current_index);
+    xp = uwextra_get(t, 0);
+    if xp = null() then return(-1);
+    return(x.tab_current);
   end UTabWidget_Current_Index;
 
   UTabWidget_Set_Current_Index: procedure(t, index);
     dcl t pointer;
     dcl index fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     dcl ap pointer;
     dcl 1 ua based(ap),
         2 indexv fixed bin(31);
-    dcl 1 ut based(t),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
     if t = null() then return;
+    xp = uwextra_get(t, 0);
+    if xp = null() then return;
     if index < 0 then index = 0;
-    if index >= ut.tab_count then index = ut.tab_count - 1;
-    if ut.tab_count = 0 then index = -1;
-    ut.current_index = index;
+    if index >= x.tab_count then index = x.tab_count - 1;
+    if x.tab_count = 0 then index = -1;
+    x.tab_current = index;
+    call tabwidget_layout_pages(t);
     allocate ua set(ap);
     ua.indexv = index;
     call UObject_Emit(t, UTabWidget_Sig_Current_Changed, ap);
@@ -5946,18 +6123,9 @@
     varying);
     dcl t pointer;
     dcl index fixed bin(31);
-    dcl 1 ut based(t),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
     if t = null() then return('');
-    if index < 0 | index >= ut.tab_count then return('');
-    return(ut.name);
+    if index < 0 | index >= UTabWidget_Count(t) then return('');
+    return(tabitem_text(t, index));
   end UTabWidget_Tab_Text;
 
   UTabWidget_Set_Tab_Text: procedure(t, index, label) returns(
@@ -5965,43 +6133,16 @@
     dcl t pointer;
     dcl index fixed bin(31);
     dcl label char(*) varying;
-    dcl 1 ut based(t),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 current_index fixed bin(31),
-        2 tab_count fixed bin(31);
     if t = null() then return(-3);
-    if index < 0 | index >= ut.tab_count then return(-3);
-    ut.name = label;
+    if index < 0 | index >= UTabWidget_Count(t) then return(-3);
+    call tabitem_set_text(t, index, label);
     return(0);
   end UTabWidget_Set_Tab_Text;
 
   USplitter_New: procedure(parent) returns(pointer);
     dcl parent pointer;
     dcl h pointer;
-    dcl 1 us based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 orientation fixed bin(31),
-        2 child_count fixed bin(31);
-    allocate us set(h);
-    us.tag = UObj_Tag_Splitter;
-    us.parent2 = parent;
-    us.first_child = null();
-    us.child_next = null();
-    us.first_conn = null();
-    us.name = '';
-    us.orientation = 0;
-    us.child_count = 0;
-    call UObject_Register(h);
+    h = widget_alloc(parent, UObj_Tag_Splitter);
     return(h);
   end USplitter_New;
 
@@ -6009,91 +6150,51 @@
     31));
     dcl s pointer;
     dcl widget pointer;
-    dcl 1 us based(s),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 orientation fixed bin(31),
-        2 child_count fixed bin(31);
-    if s = null() then return(-3);
-    if widget = null() then return(-3);
-    us.child_count = us.child_count + 1;
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
+    if s = null() | widget = null() then return(-3);
+    xp = uwextra_get(s, 1);
+    if xp = null() then return(-3);
+    x.child_count = x.child_count + 1;
     return(0);
   end USplitter_Add_Widget;
 
   USplitter_Count: procedure(s) returns(fixed bin(31));
     dcl s pointer;
-    dcl 1 us based(s),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 orientation fixed bin(31),
-        2 child_count fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if s = null() then return(0);
-    return(us.child_count);
+    xp = uwextra_get(s, 0);
+    if xp = null() then return(0);
+    return(x.child_count);
   end USplitter_Count;
 
   USplitter_Set_Orientation: procedure(s, orientation) returns(
     fixed bin(31));
     dcl s pointer;
     dcl orientation fixed bin(31);
-    dcl 1 us based(s),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 orientation2 fixed bin(31),
-        2 child_count fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if s = null() then return(-3);
-    us.orientation2 = orientation;
+    xp = uwextra_get(s, 1);
+    if xp ^= null() then x.orientation = orientation;
     return(0);
   end USplitter_Set_Orientation;
 
   USplitter_Orientation: procedure(s) returns(fixed bin(31));
     dcl s pointer;
-    dcl 1 us based(s),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 orientation fixed bin(31),
-        2 child_count fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if s = null() then return(0);
-    return(us.orientation);
+    xp = uwextra_get(s, 0);
+    if xp = null() then return(0);
+    return(x.orientation);
   end USplitter_Orientation;
 
   UScrollArea_New: procedure(parent) returns(pointer);
     dcl parent pointer;
     dcl h pointer;
-    dcl 1 ua based(h),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 widget_ptr pointer,
-        2 widget_resizable fixed bin(31);
-    allocate ua set(h);
-    ua.tag = UObj_Tag_ScrollArea;
-    ua.parent2 = parent;
-    ua.first_child = null();
-    ua.child_next = null();
-    ua.first_conn = null();
-    ua.name = '';
-    ua.widget_ptr = null();
-    ua.widget_resizable = 1;
-    call UObject_Register(h);
+    h = widget_alloc(parent, UObj_Tag_ScrollArea);
     return(h);
   end UScrollArea_New;
 
@@ -6101,67 +6202,45 @@
     bin(31));
     dcl sa pointer;
     dcl widget pointer;
-    dcl 1 ua based(sa),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 widget_ptr pointer,
-        2 widget_resizable fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if sa = null() then return(-3);
-    ua.widget_ptr = widget;
+    xp = uwextra_get(sa, 1);
+    if xp ^= null() then x.widget_ptr = widget;
     return(0);
   end UScrollArea_Set_Widget;
 
   UScrollArea_Widget: procedure(sa) returns(pointer);
     dcl sa pointer;
-    dcl 1 ua based(sa),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 widget_ptr pointer,
-        2 widget_resizable fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if sa = null() then return(null());
-    return(ua.widget_ptr);
+    xp = uwextra_get(sa, 0);
+    if xp = null() then return(null());
+    return(x.widget_ptr);
   end UScrollArea_Widget;
 
   UScrollArea_Set_Widget_Resizable: procedure(sa, resizable)
     returns(fixed bin(31));
     dcl sa pointer;
     dcl resizable fixed bin(31);
-    dcl 1 ua based(sa),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 widget_ptr pointer,
-        2 widget_resizable fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if sa = null() then return(-3);
-    ua.widget_resizable = resizable;
+    xp = uwextra_get(sa, 1);
+    if xp ^= null() then x.widget_resizable = resizable;
     return(0);
   end UScrollArea_Set_Widget_Resizable;
 
   UScrollArea_Widget_Resizable: procedure(sa) returns(fixed bin(
     31));
     dcl sa pointer;
-    dcl 1 ua based(sa),
-        2 tag fixed bin(31),
-        2 parent2 pointer,
-        2 first_child pointer,
-        2 child_next pointer,
-        2 first_conn pointer,
-        2 name char(64) varying,
-        2 widget_ptr pointer,
-        2 widget_resizable fixed bin(31);
+    dcl xp pointer;
+    dcl 1 x based(xp) like uwextra_tmpl;
     if sa = null() then return(1);
-    return(ua.widget_resizable);
+    xp = uwextra_get(sa, 0);
+    if xp = null() then return(1);
+    return(x.widget_resizable);
   end UScrollArea_Widget_Resizable;
 
   UDialog_New: procedure(parent) returns(pointer);
@@ -6814,6 +6893,13 @@
     dcl c_accent fixed bin(31);
     dcl c_groove fixed bin(31);
     dcl c_muted fixed bin(31);
+    dcl lrc fixed bin(31);
+    dcl lr fixed bin(31);
+    dcl lry fixed bin(31);
+    dcl lsel fixed bin(31);
+    dcl thx fixed bin(31);
+    dcl thw fixed bin(31);
+    dcl ti_idx fixed bin(31);
 
     if w = null() then return;
     if uw.visible = 0 then return;
@@ -6873,6 +6959,10 @@
               uw.tag = UObj_Tag_Frame then do;
         call draw_round_box(p, 0, 0, uw.width2, uw.height2,
             radius, c_border, c_winbg);
+      end;
+      else if uw.tag = tag_listview then do;
+        call draw_round_box(p, 0, 0, uw.width2, uw.height2,
+            radius, c_border, c_input);
       end;
       else do;
         call fill_rect_color(p, 0, 0, uw.width2, uw.height2,
@@ -6950,10 +7040,47 @@
         end;
       end;
 
+ /* Tab widget headers */
+      if uw.tag = UObj_Tag_TabWidget then do;
+        call tabwidget_layout_pages(w);
+        thx = 4;
+        do ti_idx = 0 to UTabWidget_Count(w) - 1;
+          thw = tab_header_width(w, ti_idx);
+          if thx + thw <= uw.width2 then do;
+            if ti_idx = UTabWidget_Current_Index(w) then
+              call fill_round_rect(p, thx, 3, thw, 25, radius,
+                c_input);
+            else
+              call fill_round_rect(p, thx, 3, thw, 25, radius,
+                c_face);
+            call UPainter_Draw_Text(p, fit_draw_text(tabitem_text(
+              w, ti_idx), thw - 14), thx + 7, 4);
+          end;
+          thx = thx + thw + 2;
+        end;
+        call fill_rect_color(p, 0, 28, uw.width2, 1, c_border);
+      end;
+
+ /* List view rows */
+      if uw.tag = tag_listview then do;
+        lrc = UListView_Row_Count(w);
+        lsel = UListView_Current_Row(w);
+        do lr = 0 to lrc - 1;
+          lry = lr * 24;
+          if lry + 24 > uw.height2 - 2 then leave;
+          if lr = lsel then
+            call fill_round_rect(p, 2, lry + 2, uw.width2 - 4, 20,
+              3, PAL_THEME_COLOR(UPAL_THEME_HIGHLIGHT_BG));
+          call UPainter_Draw_Text(p, fit_draw_text(UListView_Data(
+            w, lr), uw.width2 - 16), 8, lry + 1);
+        end;
+      end;
+
  /* Text */
       if uw.text ^= '' & uw.tag ^= UObj_Tag_Slider &
          uw.tag ^= UObj_Tag_ProgressBar &
-         uw.tag ^= UObj_Tag_LineEdit then do;
+         uw.tag ^= UObj_Tag_LineEdit &
+         uw.tag ^= tag_listview then do;
         if uw.tag = UObj_Tag_Checkbox |
            uw.tag = UObj_Tag_RadioButton then
           tx = 24;
@@ -7128,6 +7255,11 @@
     dcl popw fixed bin(31);
     dcl poph fixed bin(31);
     dcl popidx fixed bin(31);
+    dcl iox fixed bin(31);
+    dcl ioy fixed bin(31);
+    dcl tidx fixed bin(31);
+    dcl lrow fixed bin(31);
+    dcl lrc2 fixed bin(31);
     dcl 1 uw based(w),
         2 tag fixed bin(31),
         2 parent2 pointer,
@@ -7233,6 +7365,23 @@
         focused_edit = null();
         if ut.extra2 > 0 then open_combo = t;
         else open_combo = null();
+        return(1);
+      end;
+      if ut.tagt = UObj_Tag_TabWidget then do;
+        call widget_root_pos(t, iox, ioy);
+        if y - ioy >= 0 & y - ioy < 28 then do;
+          tidx = tab_header_at(t, x - iox);
+          if tidx >= 0 then
+            call UTabWidget_Set_Current_Index(t, tidx);
+        end;
+        return(1);
+      end;
+      if ut.tagt = tag_listview then do;
+        call widget_root_pos(t, iox, ioy);
+        lrow = (y - ioy) / 24;
+        lrc2 = UListView_Row_Count(t);
+        if lrow >= 0 & lrow < lrc2 then
+          call UListView_Set_Current_Row(t, lrow);
         return(1);
       end;
       return(0);
@@ -7370,6 +7519,7 @@
       if lreg_w(li) = w then
         call ULayout_Activate(lreg_l(li));
     end;
+    call layout_mainwindow_central(w);
 
     ch = uw.first_child;
     do while (ch ^= null());

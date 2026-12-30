@@ -1,50 +1,78 @@
-/* examples/simple_gui.pli — window with layout, label, and
-    button.
-    Build with: pli examples/simple_gui.pli -o simple_gui.exe */
-simple_gui: proc options(main);
+ /* examples/simple_gui.pli — Ut GUI demo. */
+ simple_gui_actions: package exports(simple_gui_init,
+   simple_gui_clicked);
 
-%xinclude utcore_ids;
-%xinclude utcore_api;
-%xinclude utwidgets_ids;
-%xinclude utwidgets_api;
+   dcl label_widget pointer static;
 
-   declare
-     application pointer,
-     window pointer,
-     box_layout pointer,
-     label pointer,
-     button pointer,
-     index fixed bin(31);
+   simple_gui_init: procedure(l);
+     dcl l pointer;
+     label_widget = l;
+   end simple_gui_init;
+
+   simple_gui_clicked: procedure(receiver, sender, arg);
+     dcl receiver pointer;
+     dcl sender pointer;
+     dcl arg pointer;
+     dcl ULabel_Set_Text entry(pointer, char(*) varying)
+       returns(fixed bin(31)) external;
+     if label_widget ^= null() then
+       call ULabel_Set_Text(label_widget, 'Button clicked!');
+   end simple_gui_clicked;
+
+ end simple_gui_actions;
+
+ simple_gui: procedure options(main);
+
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+
+   dcl simple_gui_init entry(pointer) external;
+   dcl simple_gui_clicked entry(pointer, pointer, pointer)
+     external;
+
+   dcl application pointer;
+   dcl window pointer;
+   dcl layout pointer;
+   dcl label pointer;
+   dcl button pointer;
+   dcl index fixed bin(31);
+   dcl click_cb entry(pointer, pointer, pointer) variable;
 
    application = UApplication_New();
    window = UMainWindow_New();
    call UMainWindow_Set_Window_Title(window, 'Simple Ut GUI');
+   call UWidget_Set_Geometry(window, 0, 0, 400, 300);
 
-   box_layout = UBoxlayout_New(window);
+   layout = UGridlayout_New(window);
+   call ULayout_Set_Contents_Margins(layout, 24, 24, 24, 24);
+   call ULayout_Set_Spacing(layout, 12);
 
    label = ULabel_New(window);
    call ULabel_Set_Text(label, 'Click the button below');
-   call ULayout_Add_Widget(box_layout, label, 0);
+   call UGridlayout_Add_Widget(layout, label, 0, 0, 1, 1);
 
    button = UPushButton_New(window);
    call UPushButton_Set_Text(button, 'Click Me');
-   call ULayout_Add_Widget(box_layout, button, 0);
+   call UGridlayout_Add_Widget(layout, button, 1, 0, 1, 1);
 
-   call ULayout_Activate(box_layout);
-   call UMainWindow_Set_Central_Widget(window, label);
-   call UWidget_Set_Geometry(window, 100, 100, 400, 300);
+   call simple_gui_init(label);
+   click_cb = simple_gui_clicked;
+   call UObject_Connect(button, UPushButton_Sig_Clicked,
+     button, click_cb);
+
+   call ULayout_Activate(layout);
    call UMainWindow_Show(window);
 
-   put skip list(
-     'simple_gui running (window shows for 5 seconds)');
    do index = 1 to 50;
      call UApplication_Process_Events(application, 100);
    end;
-
    call UApplication_Quit(application);
-   call UApplication_Exec(application);
 
+   call ULayout_Delete(layout);
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
-   put skip list('simple_gui: demo complete');
-end;
+   put skip list('pass simple_gui');
+   return;
+ end simple_gui;

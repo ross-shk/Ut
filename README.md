@@ -10,9 +10,11 @@ useful for tests and for learning the API.
 
 ## Current status
 
-The headless test suite passes on Ubuntu, macOS, and Windows. A native Windows
-`simple_gui` window has also been verified. Native GUI behavior on macOS,
-Wayland, and X11 still needs runtime verification.
+The headless test suite passes on Ubuntu, macOS, and Windows. All six main-window
+GUI examples (`hello`, `simple_gui`, `calculator`, `listview`, `tabs`, `ut_demo`)
+are verified on native Windows, with Qt 6 C++ reference equivalents and
+side-by-side screenshots in [GUI examples](docs/gui-examples.md). Native GUI
+behavior on macOS, Wayland, and X11 still needs runtime verification.
 
 HTTP/TLS, SQLite, OpenGL, and printing are experimental. See the
 [capability matrix](docs/capabilities.md) for platform details and known limits.
@@ -107,7 +109,7 @@ signals to PL/I callbacks. Read the source alongside the
 [usage guide](docs/usage.md) to see how these pieces fit together.
 
 Beyond the Windows checks noted above, native GUI behavior is still
-experimental. For a non-visual start that works anywhere, build
+experimental on other platforms. For a non-visual start that works anywhere, build
 [`uobject_basic.pli`](examples/uobject_basic.pli) with the headless library.
 
 ## Build from source
@@ -133,7 +135,9 @@ python3 tools/build.py --backend headless --examples
 
 On Windows, the executable is `.\build\examples\simple_gui.exe`. Headless
 examples run the same logic without displaying a window. `simple_gui` exits
-after about five seconds; `ut_demo` runs until you press Ctrl+C.
+after about five seconds; `ut_demo` and the other window examples run until the
+window is closed. See [GUI examples](docs/gui-examples.md) for all six examples,
+Qt 6 C++ reference sources, and screenshots.
 
 To check PL/I syntax without building or running programs:
 

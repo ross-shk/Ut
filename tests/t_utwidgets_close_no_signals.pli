@@ -1,0 +1,129 @@
+ /* t_utwidgets_close_no_signals.pli */
+ t_close_sig_state: package exports(close_sig_reset, close_sig_bump,
+  close_sig_count);
+
+  dcl clicks fixed bin(31) static initial(0);
+
+  close_sig_reset: procedure();
+    clicks = 0;
+  end close_sig_reset;
+
+  close_sig_bump: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    clicks = clicks + 1;
+  end close_sig_bump;
+
+  close_sig_count: procedure() returns(fixed bin(31));
+    return(clicks);
+  end close_sig_count;
+
+ end t_close_sig_state;
+
+ t_utwidgets_close_no_signals: procedure options(main);
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+
+  dcl close_sig_bump entry(pointer, pointer, pointer) external;
+  dcl close_sig_count entry() returns(fixed bin(31)) external;
+  dcl close_sig_reset entry() external;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+    fixed bin(31), fixed bin(31), fixed bin(31)) external;
+
+  dcl app pointer;
+  dcl mw pointer;
+  dcl b1 pointer;
+  dcl b2 pointer;
+  dcl lab pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl pw pointer;
+  dcl n fixed bin(31);
+  dcl 1 uw based(mw),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x2 fixed bin(31),
+      2 y2 fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text char(256) varying,
+      2 palwin pointer,
+      2 dirty fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_close_no_signals: condition');
+    stop;
+  end;
+
+  call close_sig_reset();
+  cb = close_sig_bump;
+
+ /* Direct deletion of a connected push button must not emit clicked. */
+  b1 = UPushButton_New(null());
+  if b1 = null() then do;
+    put skip list('FAIL button new'); stop;
+  end;
+  if UObject_Connect(b1, UPushButton_Sig_Clicked, b1, cb) ^= 0 then
+    do;
+    put skip list('FAIL connect direct'); stop;
+  end;
+  call UWidget_Delete(b1);
+  if close_sig_count() ^= 0 then do;
+    put skip list('FAIL direct delete fired clicked'); stop;
+  end;
+
+ /* Same-parent reparent must keep later siblings. */
+  app = UApplication_New();
+  mw = UMainWindow_New();
+  if app = null() | mw = null() then do;
+    put skip list('FAIL app or mw'); stop;
+  end;
+  call UWidget_Set_Geometry(mw, 0, 0, 300, 200);
+  lab = ULabel_New(mw);
+  call ULabel_Set_Text(lab, 'Header label');
+  b1 = UPushButton_New(mw);
+  b2 = UPushButton_New(mw);
+  call UPushButton_Set_Text(b1, 'First');
+  call UPushButton_Set_Text(b2, 'Second');
+  call UWidget_Set_Geometry(b1, 10, 50, 100, 30);
+  call UWidget_Set_Geometry(b2, 130, 50, 100, 30);
+  if UObject_Connect(b2, UPushButton_Sig_Clicked, mw, cb) ^= 0 then
+    do;
+    put skip list('FAIL connect second'); stop;
+  end;
+  call UMainWindow_Set_Central_Widget(mw, lab);
+  call UMainWindow_Show(mw);
+  pw = uw.palwin;
+  if pw = null() then do;
+    put skip list('FAIL pal window'); stop;
+  end;
+  call PAL_INJECT_EVENT(5, pw, 150, 60, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, 150, 60, 0, 1);
+  n = UApplication_Process_Events(app, 0);
+  if close_sig_count() ^= 1 then do;
+    put skip list('FAIL sibling button unreachable after central');
+    stop;
+  end;
+
+ /* Closing a window with signal-1 connections must not run slots. */
+  if UObject_Connect(b1, UPushButton_Sig_Clicked, mw, cb) ^= 0 then
+    do;
+    put skip list('FAIL connect first'); stop;
+  end;
+  call PAL_INJECT_EVENT(7, pw, 0, 0, 0, 0);
+  n = UApplication_Exec(app);
+  call UMainWindow_Delete(mw);
+  if close_sig_count() ^= 1 then do;
+    put skip list('FAIL window close fired button callbacks');
+    stop;
+  end;
+  call UApplication_Delete(app);
+
+  put skip list('PASS t_utwidgets_close_no_signals');
+  return;
+ end t_utwidgets_close_no_signals;

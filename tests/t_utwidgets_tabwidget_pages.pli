@@ -1,0 +1,142 @@
+ /* t_utwidgets_tabwidget_pages.pli */
+ t_tab_pages_state: package exports(tab_pages_bump, tab_pages_count);
+
+  dcl changes fixed bin(31) static initial(0);
+
+  tab_pages_bump: procedure(r, s, a);
+    dcl r pointer; dcl s pointer; dcl a pointer;
+    changes = changes + 1;
+  end tab_pages_bump;
+
+  tab_pages_count: procedure() returns(fixed bin(31));
+    return(changes);
+  end tab_pages_count;
+
+ end t_tab_pages_state;
+
+ t_utwidgets_tabwidget_pages: procedure options(main);
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+
+  dcl tab_pages_bump entry(pointer, pointer, pointer) external;
+  dcl tab_pages_count entry() returns(fixed bin(31)) external;
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+    fixed bin(31), fixed bin(31), fixed bin(31)) external;
+
+  dcl app pointer;
+  dcl w pointer;
+  dcl t pointer;
+  dcl p1 pointer;
+  dcl p2 pointer;
+  dcl l1 pointer;
+  dcl cb entry(pointer, pointer, pointer) variable;
+  dcl pw pointer;
+  dcl n fixed bin(31);
+  dcl 1 uw based(w),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x2 fixed bin(31),
+      2 y2 fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text char(256) varying,
+      2 palwin pointer,
+      2 dirty fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utwidgets_tabwidget_pages: condition');
+    stop;
+  end;
+
+  app = UApplication_New();
+  w = UWidget_New(null());
+  t = UTabWidget_New(w);
+  if app = null() | w = null() | t = null() then do;
+    put skip list('FAIL constructors'); stop;
+  end;
+  if UWidget_Is_Visible(t) ^= 1 then do;
+    put skip list('FAIL tab widget not visible'); stop;
+  end;
+  call UWidget_Set_Geometry(w, 0, 0, 360, 240);
+  call UWidget_Set_Geometry(t, 10, 10, 340, 210);
+
+  p1 = UWidget_New(t);
+  p2 = UWidget_New(t);
+  l1 = ULabel_New(p1);
+  call ULabel_Set_Text(l1, 'First page body');
+  call ULabel_Set_Text(p2, 'Second page body');
+  if UTabWidget_Add_Tab(t, p1, 'First') ^= 0 then do;
+    put skip list('FAIL add tab 0'); stop;
+  end;
+  if UTabWidget_Add_Tab(t, p2, 'Second') ^= 1 then do;
+    put skip list('FAIL add tab 1'); stop;
+  end;
+
+  if UTabWidget_Tab_Text(t, 0) ^= 'First' then do;
+    put skip list('FAIL tab text 0'); stop;
+  end;
+  if UTabWidget_Tab_Text(t, 1) ^= 'Second' then do;
+    put skip list('FAIL tab text 1'); stop;
+  end;
+  if UTabWidget_Current_Index(t) ^= 0 then do;
+    put skip list('FAIL initial current'); stop;
+  end;
+  if UWidget_Is_Visible(p1) ^= 1 | UWidget_Is_Visible(p2) ^= 0 then
+    do;
+    put skip list('FAIL initial page visibility'); stop;
+  end;
+
+  call UTabWidget_Set_Current_Index(t, 0);
+  if UWidget_Is_Visible(t) ^= 1 then do;
+    put skip list('FAIL selecting tab 0 hid tab widget'); stop;
+  end;
+  call UTabWidget_Set_Current_Index(t, 1);
+  if UWidget_Is_Visible(p1) ^= 0 | UWidget_Is_Visible(p2) ^= 1 then
+    do;
+    put skip list('FAIL page visibility after switch'); stop;
+  end;
+  if UWidget_Y(p2) < 28 then do;
+    put skip list('FAIL page not below tab strip'); stop;
+  end;
+
+  cb = tab_pages_bump;
+  if UObject_Connect(t, UTabWidget_Sig_Current_Changed, w, cb) ^= 0
+    then do;
+    put skip list('FAIL connect current changed'); stop;
+  end;
+
+  call UWidget_Show(w);
+  pw = uw.palwin;
+  if pw = null() then do;
+    put skip list('FAIL pal window'); stop;
+  end;
+
+ /* Click the first tab header near the left edge of the strip. */
+  call PAL_INJECT_EVENT(5, pw, 40, 24, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, 40, 24, 0, 1);
+  n = UApplication_Process_Events(app, 0);
+  if UTabWidget_Current_Index(t) ^= 0 then do;
+    put skip list('FAIL header click did not select tab 0'); stop;
+  end;
+  if UWidget_Is_Visible(p1) ^= 1 | UWidget_Is_Visible(p2) ^= 0 then
+    do;
+    put skip list('FAIL header click page switch'); stop;
+  end;
+
+ /* Deleting parent must not emit currentChanged on the way down. */
+  call UWidget_Delete(w);
+  if tab_pages_count() ^= 1 then do;
+    put skip list('FAIL delete emitted tab currentChanged'); stop;
+  end;
+  call UApplication_Delete(app);
+
+  put skip list('PASS t_utwidgets_tabwidget_pages');
+  return;
+ end t_utwidgets_tabwidget_pages;

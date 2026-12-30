@@ -10,19 +10,19 @@ implementation is complete.
 |---|---|---|---|---|---|
 | utcore | implemented | 35/35 utcore group tests passed, including receiver-lifetime, heap UString edit/slice, container/variant conversion, timer deadline/restart/connection, and argument-access tests | PL/I syntax checked; C shim linked in headless tests | not exercised | stable |
 | utgui | implemented | 11/11 utgui group tests passed (incl. painter save/restore, clip, opacity, primitives, and UImage pixel/copy/scale/mirror/metadata); primitive scenes byte-compared against golden PPMs in `tests/golden/utgui_draw_*.ppm` (visually reviewed 2026-12-28) | PL/I syntax checked | not exercised | stable |
-| utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | 29/29 utwidgets group tests passed (incl. line-edit state/selection/history, combo item editing, spin/progress format, widget focus/tips) | PL/I syntax checked; linked and run on Windows | `ut_demo` verified on Windows (dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
-| utmodelview | implemented | 37/37 passed in headless suite | PL/I syntax checked | not exercised | stable |
+| utwidgets | implemented; software-rendered controls with mouse/keyboard routing, combo drop-downs, slider drag, and native-themed palette/shapes via `PAL_THEME_*` | 31/31 utwidgets group tests passed (incl. line-edit state/selection/history, combo item editing, spin/progress format, widget focus/tips, tab page switching, safe close deletion) | PL/I syntax checked; linked and run on Windows | `hello`, `simple_gui`, `calculator`, `tabs`, and `ut_demo` verified on native Windows with screenshots (clicks, dropdown select, slider drag, keyboard, close, native theme rendering) | stable |
+| utmodelview | implemented | 38/38 passed in headless suite (incl. `t_utmodelview_listview_gui`) | PL/I syntax checked; linked and run on Windows | `listview` verified on native Windows (selection highlight, click select, clean close) | stable |
 | utnetwork | TCP sockets with exact binary I/O/state/error functions; HTTP `Get_Into` with timeout/status/error queries plus legacy string-based HTTP GET | 6/6 utnetwork group tests passed on headless on Windows (lifetime smoke, loopback binary TCP, 64 KiB transfer, bounds, state/ports, clean EOF/RST, HTTP 200/204/404/500, binary NUL bodies, exact/short capacity, close-delimited body, malformed headers, unsupported scheme, enforced timeout and post-timeout reuse); no HTTPS proof | PL/I syntax checked; C shim linked and run in tests on Windows | TCP and scripted raw-HTTP loopback fixtures run on Windows (127.0.0.1 only); public hosts and TLS not exercised | TCP functions stable; HTTP GET/`Get_Into` experimental; plain HTTP only (no TLS) |
 | utsq | experimental | covered by headless suite | PL/I syntax checked; C shim linked in tests | not exercised | experimental |
 | utxml | implemented | covered by headless suite | PL/I syntax checked | not exercised | stable |
 | utopengl | experimental | partial scaffold tests; no rendering proof | PL/I syntax checked | not exercised | experimental |
 | utprint | experimental | partial scaffold tests; no document-output proof | PL/I syntax checked | not exercised | experimental |
-| ut-all | meta-package | covered by headless suite (134/134 on Windows) | no independent native build | Windows static-link `ut_demo` check | mixed; see modules |
-| backend: headless | implemented | runtime gate: 134/134 passed (zero failures/skips) | PL/I syntax checked (30/30); test executables linked | n/a | stable |
-| backend: wayland | native shim (palwl_*): wl_seat pointer/keyboard/motion/button input, resize client dimensions, shm present stride fix, close/quit events, PAL_INJECT_EVENT, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif `palwl_text_draw`/`palwl_text_measure` (fallback `len*8` measure / no-op draw without libcairo) | n/a | PL/I syntax checked (29/29); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock Wayland headers on Windows host (not compiled against real Wayland headers or linked) | not exercised (no native Linux/Wayland testing run) | experimental |
-| backend: cocoa | native shim (palc_*): PalContentView mouse/key/drag input, window delegate close/resize, poll/wait loop, `systemFontOfSize` NSFont text measure/draw in theme text color, `PAL_THEME_*` from NSColor/controlAccentColor/effectiveAppearance, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); Objective-C shim not compiled on Windows host | not exercised (no native macOS testing run) | experimental |
-| backend: windows | native shim (palw_*): event loop/quit/close, char keys, resize dimensions, left-drag motion with mouse capture, PAL_INJECT_EVENT, `PAL_THEME_*` from GetSysColor, GDI text/raster in Segoe UI with theme text color | n/a | 29/29 PL/I syntax checks, MinGW object builds, and native shim tests passed | `simple_gui` and interactive `ut_demo` (dropdown select, slider drag, typing, close) verified | experimental |
-| backend: x11 | native shim (palx_*): event queue/pump and poll/wait, WM_DELETE_WINDOW close, button/drag/key input, cached present, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif text measure/draw with Xlib core-font fallback, PAL_INJECT_EVENT | n/a | PL/I syntax checked (29/29); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock X11/dlfcn headers on Windows host (not compiled against real X11 headers or linked) | not exercised (no native Linux/X11 testing run) | experimental |
+| ut-all | meta-package | covered by headless suite (137/137 on Windows) | no independent native build | Windows static-link `ut_demo` check | mixed; see modules |
+| backend: headless | implemented | runtime gate: 137/137 passed (zero failures/skips) | PL/I syntax checked (30/30); test executables linked | n/a | stable |
+| backend: wayland | native shim (palwl_*): wl_seat pointer/keyboard/motion/button input, resize client dimensions, shm present stride fix, close/quit events, PAL_INJECT_EVENT, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif `palwl_text_draw`/`palwl_text_measure` (fallback `len*8` measure / no-op draw without libcairo) | n/a | PL/I syntax checked (30/30); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock Wayland headers on Windows host (not compiled against real Wayland headers or linked) | not exercised (no native Linux/Wayland testing run) | experimental |
+| backend: cocoa | native shim (palc_*): PalContentView mouse/key/drag input, window delegate close/resize, poll/wait loop, `systemFontOfSize` NSFont text measure/draw in theme text color, `PAL_THEME_*` from NSColor/controlAccentColor/effectiveAppearance, PAL_INJECT_EVENT | n/a | PL/I syntax checked (30/30); Objective-C shim not compiled on Windows host | not exercised (no native macOS testing run) | experimental |
+| backend: windows | native shim (palw_*): event loop/quit/close, char keys, resize dimensions, left-drag motion with mouse capture, PAL_INJECT_EVENT, `PAL_THEME_*` from GetSysColor, GDI text/raster in Segoe UI with theme text color | n/a | 30/30 PL/I syntax checks, MinGW object builds, and native shim tests passed | all six GUI examples (`hello`, `simple_gui`, `calculator`, `listview`, `tabs`, `ut_demo`) verified with screenshots and clean close | experimental |
+| backend: x11 | native shim (palx_*): event queue/pump and poll/wait, WM_DELETE_WINDOW close, button/drag/key input, cached present, Adwaita light/dark `PAL_THEME_*`, runtime-loaded Cairo sans-serif text measure/draw with Xlib core-font fallback, PAL_INJECT_EVENT | n/a | PL/I syntax checked (30/30); C shim passes `gcc -Wall -Wextra -Werror -fsyntax-only` against mock X11/dlfcn headers on Windows host (not compiled against real X11 headers or linked) | not exercised (no native Linux/X11 testing run) | experimental |
 
 On 2026-12-08, the Windows shim compiled with MinGW GCC 12.2.0 under
 `-Wall -Wextra -Werror`. `tools\check_win_gui.py` passed native assertions for
@@ -210,6 +210,65 @@ geometry/GUI work) was implemented and verified on this Windows host:
   Measured on Windows headless: utnetwork group **6/6** passed twice; static
   and backend gates recorded with the final expansion commit. All Qt 5
   expansion plan tasks (0-11) are implemented.
+
+On 2026-12-30, all six main-window GUI examples were rebuilt and verified on
+native Windows alongside equivalent Qt 6.8.3 C++ Widgets reference programs
+(`examples/qt_reference/`, compiled with MSVC `cl.exe`) and side-by-side
+screenshots (`docs/screenshots/qt-reference/` and `docs/screenshots/ut-fixed/`,
+documented in `docs/gui-examples.md`):
+
+- Library fixes: same-parent `UObject_Set_Parent` no longer clears
+  `next_sibling` (it previously orphaned sibling widgets);
+  `UMainWindow_Set_Central_Widget` reparents, shows, and sizes the central
+  widget above the status strip (re-applied on show/paint); `UWidget_Delete`
+  no longer emits signal `1` (`Clicked`/`Current_Changed`) on deletion, and
+  disconnects signals and forgets root-layout registry entries; layout
+  add-widget calls reparent items to the layout's owner widget; container
+  families (`UFrame`, `UGroupBox`, `UTabWidget`, `USplitter`, `UScrollArea`)
+  allocate on the common widget base struct plus extra-state side table;
+  `UTabWidget` positions pages below its 28-pixel header strip, toggles page
+  visibility, paints headers, and switches pages on header clicks; `UListView`
+  has a size hint, row/highlight painting, and click row selection;
+  `UWidget_Show` registers the paint handler for top-level widgets; and
+  `specs/utmodelview.json` type tags moved from colliding 40–47 to 60–67 so
+  `UObj_Tag_ListView` (63) no longer collides with `UObj_Tag_Slider` (43).
+  `examples/ut_demo.pli` cleanup also had a duplicate `ULayout_Delete` causing
+  `STATUS_HEAP_CORRUPTION` on close (now called once), and
+  `examples/calculator.pli` had a 2-argument `SUBSTR` rejected by `pli` (now
+  3-argument).
+- Measured on Windows: `run_tests.py --backend headless --workers 4
+  --compile-workers 4` passed **137/137, FAIL 0, SKIP 0** (including new
+  `t_utwidgets_close_no_signals`, `t_utwidgets_tabwidget_pages`, and
+  `t_utmodelview_listview_gui`; utwidgets 31/31, utmodelview 38/38).
+  `tools\check_win_gui.py` passed all three checks (`simple_gui` 416x339
+  window exiting with `pass simple_gui` in 6.50s; `ut_demo` 0.000–0.016s idle
+  CPU, clicks, typing, dropdown select, slider drag, clean `WM_CLOSE` exit
+  with `PASS ut_demo`). After rebuilding `lib\win\libutall_win.a` from 36
+  release objects, a README-style static link of `examples\ut_demo.pli`
+  passed the same `verify_ut_demo` check. All six native Ut GUI examples ran,
+  rendered, responded to real posted mouse messages for `_after` screenshots
+  (`Button clicked!`, calculator `12`, `Epsilon` selected, `Page 2` content,
+  `Hello, ADA LOVELACE!!!` with status `Greeting updated`), and exited with
+  return code 0.
+- Static/other gates measured on this host: `build.py --check` **30/30** on
+  all five backends (`headless`, `wayland`, `cocoa`, `win`, `x11`), spec lint
+  (0 warnings), generated drift, docs drift, `check_docs.py` (OK: 38 files,
+  7 programs, 1 headless run, 2 copied examples — after syncing the
+  `PLAN.md` `hello` block and `examples/uobject_basic.pli` to its
+  `docs/usage.md` block), `audit.py --gate`, `test_repository_line_endings.py`,
+  `package.py --check` and `--verify-checksums` (158 files), `utpkg`
+  resolve/install, `test_qt_diff.py`, and `qt_diff.py run --domain core
+  --backend headless` all passed. Forbidden-token grep passed.
+- Pre-existing red gates not fixed here: `check_lowercase.py` fails on legacy
+  `include/gen_*.inc` and untouched non-GUI examples (441 findings on HEAD
+  blobs, 396 now — **0 new** findings; none in touched PL/I files), and
+  `build.py --backend headless --examples` reported 22/25 OK because three
+  **untouched non-GUI** examples (`utopengl_context.pli`,
+  `utopengl_widget.pli`, `utxml_document.pli`) fail compile with `PUT LIST`
+  of a `POINTER` (TR 25.084 rule (110)); all six target GUI examples compiled,
+  with `simple_gui` running cleanly and the five `UApplication_Exec` demos
+  producing only the runner's non-failing 30s headless timeout WARNs.
+  Native macOS, Wayland, and X11 GUI execution was **not run**.
 
 The `stable` labels describe compatibility intent, not a release-readiness
 claim while optional behavior is unimplemented. Historical release claims are

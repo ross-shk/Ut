@@ -1,6 +1,5 @@
-/* examples/ut_demo.pli — simple interactive Ut GUI demo.
-    Build with: pli examples/ut_demo.pli -o ut_demo.exe */
-ut_demo_state: package exports(ut_demo_init, ut_demo_greet,
+ /* examples/ut_demo.pli — Ut GUI demo. */
+ ut_demo_state: package exports(ut_demo_init, ut_demo_greet,
     ut_demo_toggled, ut_demo_slider, ut_demo_style,
     ut_demo_clear);
 
@@ -136,14 +135,14 @@ ut_demo_state: package exports(ut_demo_init, ut_demo_greet,
      call ut_demo_refresh();
    end;
 
-end;
+ end;
 
-ut_demo: proc options(main);
+ ut_demo: proc options(main);
 
-%xinclude utcore_ids;
-%xinclude utcore_api;
-%xinclude utwidgets_ids;
-%xinclude utwidgets_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
 
    declare
      ut_demo_init entry(pointer, pointer, pointer, pointer,
@@ -276,7 +275,8 @@ ut_demo: proc options(main);
      'ut_demo running (close window or press Ctrl+C to exit)');
    call UApplication_Exec(application);
 
+   call ULayout_Delete(layout);
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
-   put skip list('ut_demo: demo complete');
-end;
+   put skip list('PASS ut_demo');
+ end;

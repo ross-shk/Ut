@@ -745,54 +745,39 @@ returning from an ON-unit to avoid leaking the handler into the caller.
 ### 4.8 Main application / event loop
 
 <!-- ut-example-source: examples/hello.pli -->
-<!-- ut-example: run -->
 ```pli
- hello: proc options(main);
+ hello: procedure options(main);
 
  %xinclude utcore_ids;
  %xinclude utcore_api;
  %xinclude utwidgets_ids;
  %xinclude utwidgets_api;
 
-   declare
-     application pointer,
-     window pointer,
-     label pointer;
-
-   on error begin; put skip list('fail hello'); stop; end;
+   dcl application pointer;
+   dcl window pointer;
+   dcl label pointer;
 
    application = UApplication_New();
-   if application = null() then do;
-     put skip list('fail application'); stop;
-   end;
-
    window = UMainWindow_New();
-   if window = null() then do;
-     put skip list('fail window'); stop;
-   end;
    call UMainWindow_Set_Window_Title(window, 'Hello Ut');
+   call UWidget_Set_Geometry(window, 0, 0, 360, 160);
 
    label = ULabel_New(window);
-   if label = null() then do;
-     put skip list('fail label'); stop;
-   end;
    call ULabel_Set_Text(label, 'Hello, world!');
-
    call UMainWindow_Set_Central_Widget(window, label);
-   call UMainWindow_Show(window);
 
-   call UApplication_Quit(application);
-   if UApplication_Exec(application) ^= 0 then do;
-     put skip list('fail exec'); stop;
-   end;
+   call UMainWindow_Show(window);
+   call UApplication_Exec(application);
 
    call UMainWindow_Delete(window);
    call UApplication_Delete(application);
-   put skip list('pass hello');
- end;
+   put skip list('hello: window shown and closed');
+   return;
+ end hello;
 ```
 
-`UApplication_Exec` returns 0 on normal quit, a negative `UErr_*` on failure. The event loop is
+`UApplication_Exec` runs until the window is closed (or `UApplication_Quit` is
+called) and returns 0 on normal quit, a negative `UErr_*` on failure. The event loop is
 described in §3.3; it calls `PAL_WAIT_EVENT`, dispatches, processes timers and posted events,
 and checks the quit flag.
 

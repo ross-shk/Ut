@@ -1,0 +1,91 @@
+ /* t_utmodelview_listview_gui.pli */
+ t_utmodelview_listview_gui: procedure options(main);
+ %xinclude utwidgets_ids;
+ %xinclude utwidgets_api;
+ %xinclude utmodelview_ids;
+ %xinclude utmodelview_api;
+ %xinclude utcore_ids;
+ %xinclude utcore_api;
+
+  dcl PAL_INJECT_EVENT entry(fixed bin(31), pointer, fixed bin(31),
+    fixed bin(31), fixed bin(31), fixed bin(31)) external;
+
+  dcl app pointer;
+  dcl mw pointer;
+  dcl lv pointer;
+  dcl model pointer;
+  dcl pw pointer;
+  dcl n fixed bin(31);
+  dcl 1 uw based(mw),
+      2 tag fixed bin(31),
+      2 parent2 pointer,
+      2 first_child pointer,
+      2 child_next pointer,
+      2 first_conn pointer,
+      2 name char(64) varying,
+      2 visible fixed bin(31),
+      2 x2 fixed bin(31),
+      2 y2 fixed bin(31),
+      2 width2 fixed bin(31),
+      2 height2 fixed bin(31),
+      2 text char(256) varying,
+      2 palwin pointer,
+      2 dirty fixed bin(31);
+
+  on error begin;
+    put skip list('FAIL t_utmodelview_listview_gui: condition');
+    stop;
+  end;
+
+  app = UApplication_New();
+  mw = UMainWindow_New();
+  if app = null() | mw = null() then do;
+    put skip list('FAIL app or window'); stop;
+  end;
+  call UWidget_Set_Geometry(mw, 0, 0, 320, 300);
+  call UMainWindow_Set_Window_Title(mw, 'List GUI Test');
+
+  model = UStringListModel_New();
+  call UStringListModel_Append(model, 'Alpha');
+  call UStringListModel_Append(model, 'Beta');
+  call UStringListModel_Append(model, 'Gamma');
+  call UStringListModel_Append(model, 'Delta');
+  call UStringListModel_Append(model, 'Epsilon');
+
+  lv = UListView_New(mw);
+  if lv = null() then do;
+    put skip list('FAIL list view new'); stop;
+  end;
+  call UListView_Set_Model(lv, model);
+  call UListView_Set_Current_Row(lv, 1);
+  call UMainWindow_Set_Central_Widget(mw, lv);
+  call UMainWindow_Show(mw);
+
+  pw = uw.palwin;
+  if pw = null() then do;
+    put skip list('FAIL pal window'); stop;
+  end;
+  call PAL_INJECT_EVENT(1, pw, 0, 0, 0, 0);
+  n = UApplication_Process_Events(app, 0);
+
+  if UWidget_Height(lv) < 150 then do;
+    put skip list('FAIL central list view too short'); stop;
+  end;
+
+ /* Row 3 is the fourth row: 24 px row height -> y = 3*24 + 12 = 84. */
+  call PAL_INJECT_EVENT(5, pw, 30, 84, 1, 1);
+  call PAL_INJECT_EVENT(5, pw, 30, 84, 0, 1);
+  n = UApplication_Process_Events(app, 0);
+  if UListView_Current_Row(lv) ^= 3 then do;
+    put skip list('FAIL click did not select row 3'); stop;
+  end;
+  if UListView_Data(lv, 3) ^= 'Delta' then do;
+    put skip list('FAIL row 3 text'); stop;
+  end;
+
+  call UMainWindow_Delete(mw);
+  call UStringListModel_Delete(model);
+  call UApplication_Delete(app);
+  put skip list('PASS t_utmodelview_listview_gui');
+  return;
+ end t_utmodelview_listview_gui;

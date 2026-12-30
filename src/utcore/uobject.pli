@@ -383,7 +383,6 @@
     if obj = null() then return(UErr_Invalid_Argument);
     old_parent = obj_view.parent;
     if old_parent = parent then do;
-      obj_view.next_sibling = null();
       return(UErr_None);
     end;
 
